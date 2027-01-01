@@ -27,7 +27,7 @@ for nm in names:
             s=np.clip(1.4-np.abs(dec(B[...,ch]))/.003,0,1)[...,None]; col=col*(1-.85*s)
         im=np.where(hit[...,None],col,.8)
         im=(im.clip(0,1)**(1/2.2)*255).astype(np.uint8)
-        if k=='top': im=im[::-1]; 
+        if k=='top': im=im[::-1];
         else: im=im[::-1]
         if k in('nose','tail'): im=np.concatenate([im[:,::-1],im],1)
         if k=='top': im=np.concatenate([im,im[::-1]],0)

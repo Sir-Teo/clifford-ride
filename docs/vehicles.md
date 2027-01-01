@@ -43,3 +43,7 @@ The car bands follow the camera every 3 m. Other layers still wait for 14 m. Mov
 ## Driving one
 
 The player's car uses the same close body. The driver appears when the seat is taken. A door opens along its shut line with the door card attached. Measured seams for the eight bodies are in [car-door.js](../car-door.js) and must follow `tools/cars/bodies.py`.
+
+## Buses
+
+The [bus models](buses.md) keep their painted sides. Both ends now round off into the sides and roof and the screen bows by 5 cm, for 220 more triangles. The estate's shuttles are about 10.5 m long according to [the route's vehicle list](https://buspedia.top/line/t3ikjj), which fits the 10.6 m model.
