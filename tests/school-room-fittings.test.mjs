@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Color,Raycaster,Vector3,DoubleSide} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
-import {switches,sockets,exitSign,eyeChart,firstAid,clock,grille,speaker} from '../school-room-fittings.js';
+import {switches,sockets,exitSign,eyeChart,firstAid,clock,grille,speaker} from '../school-details.js';
 import {makeAtrium} from '../school-atrium.js';
 import {makeClinic} from '../school-clinic.js';
 import {makeCafeteria} from '../school-cafeteria.js';

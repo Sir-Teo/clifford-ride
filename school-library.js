@@ -1,4 +1,4 @@
-import {exitSign,grille,speaker} from './school-room-fittings.js';
+import {exitSign,grille,speaker} from './school-details.js';
 import {roomShell,bookcase,bookSpine,workBoard,pi,ink,trim,pearl,steel,paint} from './school-fittings.js';
 export const libraryViews=[
   [1.46,1.41,12.7,340,-6,57],[-1.96,1.25,8.54,279,8,61],

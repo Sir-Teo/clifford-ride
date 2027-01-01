@@ -1,6 +1,6 @@
 // The Student Cafeteria view in the school's facilities gallery.
 // See docs/school-dining.md for the source and estimated dimensions.
-import {clock,exitSign,switches} from './school-room-fittings.js';
+import {clock,exitSign,switches} from './school-details.js';
 import {steel,pi,ink,trim,pearl} from './school-fittings.js';
 export const cafeViews=[
   [-5.683,1.506,9.446,46,-10.1,51],
@@ -179,8 +179,8 @@ function benches(W){
         if(k%2===0)box('metal',u,.19,z+.387,.068,.072,.842,rail);
         beam('metal',V(u,s<0?.012:.235,z),V(u,.417,z),.064,.067,rail,true);
         if(s>0){
-          cyl('plain',u,.401,z,.181,.042,seat,14,.219,1);
-          cyl('metal',u,.443,z,.219,.017,seat,14,.21,2);
+          cyl('plain',u,.401,z,.181,.042,seat,16,.219,0);
+          cyl('metal',u,.443,z,.219,.017,seat,16,.21,2);
         }else{
           box('metal',u,0,z,.073,.029,.073,'#1f1f1f');
           stool(u,z);

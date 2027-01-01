@@ -2319,7 +2319,7 @@ for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teach
 // Exposure under classroom lamps. It settles in the second or so after a
 // walker comes through the door, and returns to the street's on the way out.
 const ROOM_EXPOSURE=[1.6,1.6,1.3];
-const openAir=new Set(['atrium','garden','well']);
+const openAir=new Set(['atrium','garden']);
 let indoors=0;
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
 // The door action is local to the pedestrian. Keep aerial Drive as a
@@ -4167,8 +4167,8 @@ function tick(dt,elapsed=dt){
     PO.out.ex.value*=1+(stopHash==='#lakeview'?-.07:.17)*cloud*(1-rain);
   }
   const room=low?currentRoom():null;
-  // The entrance hall is no named room, but its lamps are as bright.
-  const roofed=room?!openAir.has(room.id):low&&mode==='ride'&&!fly&&!!door?.wing.inside(cam.position.x,cam.position.z);
+  // Entrance halls are no named rooms, but their lamps are as bright.
+  const roofed=room?!openAir.has(room.id):low&&mode==='ride'&&!fly&&!!door?.inside(cam.position.x,cam.position.z);
   indoors+=((roofed?1:0)-indoors)*(1-Math.exp(-4*dt));
   if(indoors>.001)PO.out.ex.value+=(ROOM_EXPOSURE[time]-PO.out.ex.value)*indoors;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);

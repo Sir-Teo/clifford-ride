@@ -87,9 +87,7 @@ for(const compact of [true,false]){
     camera.lookAt(270,foot+1.6,axis);
     update(322,axis,foot);
     assert.ok(hall.enclosed(camera)&&step.visible&&top.visible);
-    const lamps=[];
-    scene.traverseVisible(m=>{if(m.isPointLight&&m.layers.isEnabled(hall.layer))lamps.push(m)});
-    assert.equal(lamps.length,2);
+    scene.traverse(m=>assert.ok(!m.isPointLight));
     hall.restore();
     camera.lookAt(329,foot+1.6,axis);hall.enclosed(camera);
     assert.equal(step.visible,false);

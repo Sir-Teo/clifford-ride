@@ -455,6 +455,7 @@ function flowers(W){
 }
 
 export function makeAtrium(W){
+  W.openSky();
   W={...W,classroomPane:yardWindows(W,'rooms',.38)};
   tiles(W);
   art(W);

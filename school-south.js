@@ -22,7 +22,9 @@ export function southRooms(scene,ground,compact){
     const d=entries[id],dir=id==='boarding'?-1:1,y=threshold(d,ground);
     const body={},exit={x:(d.x-x-dir*.53)/scale,z:d.z-z};
     const place={id,labels:[en,zh],body,exit,outer:doorFor(id),doors:[]};
-    const opening=new Box3(new Vector3(d.x-.14,y,d.z-.808),new Vector3(d.x+.14,y+2.37,d.z+.808));
+    // Every sight line out crosses the door plane. A box with the wall's
+    // thickness left a corner in view with the door behind the camera.
+    const opening=new Box3(new Vector3(d.x,y,d.z-.808),new Vector3(d.x,y+2.37,d.z+.808));
     list.push({id,x,y,z,w,lo,hi,ceiling,scale,dir,d,draw,place,opening});
     branches[id]=views.map(([u,h,v,...rest])=>[x+scale*u,y+h,z+v,...rest]);
   }

@@ -195,7 +195,7 @@ for(const compact of [true,false])test('International classrooms share one conti
     walk(upper,railZ,lower,railZ);
     assert.equal(feet,33.09);
     wing.update(entranceX,-335.5,2,1);
-    assert.equal(scene.children[0].children.filter(c=>c.isLight&&c.visible).length,2);
+    scene.traverse(o=>assert.ok(!o.isLight,'rooms carry their own light'));
     const groups=scene.children.slice();
     wing.update(220,0,0,0);
     assert.equal(scene.children.length,0);

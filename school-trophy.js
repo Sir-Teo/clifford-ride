@@ -63,12 +63,13 @@ function office(W,b,r){
     const X=x+s*.368;
     b(X,.018,-4.187,.731,2.108,.062,teal);
     b(X,.994,-4.15,.269,.838,.016,steel);
-    box('glow',X,1.008,-4.138,.237,.807,.014,s<0?'#667c77':'#fbffff');
+    if(s<0)b(X,1.008,-4.138,.237,.807,.014,'#667c77');
+    else panel('day',X,1.008,-4.131,.237,.807,0,white,[[.3,.1],[.38,.1],[.38,.9],[.3,.9]]);
     for(const h of [1.135,1.216])b(X,h,-4.128,.224,.018,.009,s<0?'#485451':'#95aa92');
     box('metal',x+s*.054,.916,-4.123,.061,.058,.082,steel);
     for(const y of [.212,1.986])box('metal',x+s*.732,y,-4.151,.029,.141,.023,silver);
   }
-  box('glow',x+.359,.008,-4.154,.7,.013,.019,'#f5ffff');
+  b(x+.359,.008,-4.154,.7,.013,.019,'#dfe6df');
   b(x,2.26,-4.248,.423,.191,.122,charcoal);
   panel('cards',x,2.282,-4.177,.385,.139,0,white,tile(0));
   panel('clock',8.881,2.523,-4.26,.318,.318);
@@ -220,12 +221,14 @@ function seats(W,b){
         const pos=rotate(W.V(...inner).addScaledVector(n,R+bulge)).add(W.V(x,y,z));
         const s=axis===0?p[2]:p[0],t=axis===1?p[2]:p[1];
         const tex=[.5+.492*s,(striped?.758:.254)+.218*t];
-        return {p:pos.toArray(),n:rotate(n),tex};
+        rotate(n);
+        return cloth.v(pos.x,pos.y,pos.z,n.x,n.y,n.z,...tex,...tint);
       }));
+      // Shared normals keep the padding round without more faces.
       for(let i=0;i<4;i++)for(let j=0;j<4;j++){
         const q=[grid[i][j],grid[i+1][j],grid[i+1][j+1],grid[i][j+1]];
-        const normal=q.reduce((n,a)=>n.add(a.n),W.V(0,0,0)).normalize().toArray();
-        cloth.quad(...q.map(a=>a.p),normal,q.map(a=>a.tex),tint);
+        if(sign<0)q.reverse();
+        cloth.tri(q[0],q[1],q[2],q[0],q[2],q[3]);
       }
     }
   }
