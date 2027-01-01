@@ -23,6 +23,7 @@ import {makeMingwangPodium,mingwangLobby} from './mingwang-podium.js';
 import {makeAcademyHall,academyBlock} from './academy-hall.js';
 import {academyWest} from './academy-west.js';
 import {academyEntrance} from './academy-entrance.js';
+import {fieldGallery} from './field-gallery.js';
 import {rearLawn} from './rear-lawn.js';
 import {makeAcademyPlaza} from './academy-plaza.js';
 import {makeDormCourt} from './dorm-court.js';
@@ -273,6 +274,7 @@ function cliffordSchool(site,sports){
     lakeItems.push(...makeRearWalk(site,block(767)));
     makeKindergarten(site);
     schoolGarden(site);
+    fieldGallery(site);
     lakeItems.push(...makeAcademyPlaza(site),...rearLawn(site),...makeSchoolPool(site),...makeDormCourt(site));
     academyWest(site);
   }else{

@@ -24,3 +24,13 @@ export const galleryPair=(s,i,south)=>[0,2.7].map(d=>position(s,i,d,south));
 
 export const tileEdge=(s,i,d,south)=>i===7?[X+s*endX(south),Z+(south?1:-1)*(start(south)+(d+.41)*1.125)]
   :position(s,i,d,south);
+
+// Shared by both campus maps and the end-to-end walking check. Interior
+// points also mark places to inspect the transitions at walking height.
+export const fieldWalk=[
+  [352.5,-404],[352.5,-392.2],[336.96,-392.2],[336.96,-327],
+  [336.96,-307.75],[336.96,-280],[339.2,-270],[339.2,-233],
+  [339.2,-190],[337.25,-190],[337.25,-153.28],[337.25,-127.3],
+  [340.4,-127.3],[340.4,-102],[340.4,-81],[346.5,-81],
+  [346.5,-65],[346.5,-55]
+];

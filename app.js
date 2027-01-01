@@ -1,6 +1,6 @@
 import {drawDormWalk} from './dorm-map.js';
 import {drawWestYards} from './academy-west-map.js';
-import {drawEntrance} from './academy-entrance-map.js';
+import {drawEntrance,drawFieldWalk} from './academy-entrance-map.js';
 import {drawPool} from './school-pool-map.js';
 import {miniRoadPaths,miniOutline} from './mini-paths.js';
 import {sportsMap} from './school-sports-map.js';
@@ -3350,6 +3350,7 @@ function streetMini(school,guide){
     }
     if(Math.abs(player.x-314)<207&&Math.abs(player.z-10)<219)drawDormWalk(mini,.95);
     if(Math.abs(player.x-365)<184&&Math.abs(player.z+235)<194)drawPool(mini,.95);
+    if(Math.abs(player.x-345)<175&&Math.abs(player.z+230)<350)drawFieldWalk(mini,zoom);
   }
   if(D.academy&&Math.abs(player.x-286)<214&&Math.abs(player.z+340)<216){
     drawGateFive(mini,.95);drawCrossing(mini,zoom);

@@ -13,3 +13,5 @@ The [2018 CA film at 01:42–01:44](https://www.bilibili.com/video/BV1ft411Q7r5/
 ## Inferred details
 
 Photo 1 supplies the projecting white frames, narrow upper windows, turquoise panels, pots, stems, clipped hedge and hydrant. The eight gallery bays, root shapes, precise viewing angle and positions of the fittings are estimates. The route towards kindergarten is known from the recollection. The exact doorway and straight 2.6 m wide passage through the teaching block are a game reconstruction. The [walking check](../tests/rear-lawn.cjs) follows the 173.12 m round trip from the gap beside Administration into the blue court.
+
+Follow the [full corridor from the field](field-gallery.md) to reach the north end of this lawn.

@@ -141,6 +141,7 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
     g.save();g.translate(adminX-254,adminZ+190);
     g.fillStyle='#bbb5a9';g.fillRect(0,-6.96,8.87,13.92);
     g.fillRect(8.86,-6.96,3,12.72);
+    g.fillRect(5.56,-7.98,3.31,15.96);
     for(const s of [-1,1]){
       disc(planterInset,s*planterOffset,.626,'#372f2448');
       disc(planterInset,s*planterOffset,.463,'#372f2477');
@@ -827,11 +828,12 @@ function galleries(W){
     }else if(sx<0)plants.push({x,z,k:0,s:1.08});
     else{
       // In the flyover at 00:05–00:07 the crowns overlap behind
-      // the gallery and mask the side walls. Keep all six trunk sites.
+      // the gallery and mask the side walls. Keep the eastern pair
+      // just outside the straight field walk beside Administration.
       const north=sz<0;
       plants.push(
         {x,z,k:0,s:north?2.19:1.92,crown:0,crownPose:{stretch:.86,azimuth:.47}},
-        {x:335.35,z:Z+sz*18.39,k:0,s:north?2.03:1.94,crown:1,crownPose:{stretch:.81,azimuth:1.85}},
+        {x:334.27,z:Z+sz*18.39,k:0,s:north?2.03:1.94,crown:1,crownPose:{stretch:.81,azimuth:1.85}},
         {x:323.72,z:Z+sz*(north?25.42:23.53),k:0,s:north?2.02:1.79,crown:1,crownPose:{stretch:.87,azimuth:3.61}});
     }
   }

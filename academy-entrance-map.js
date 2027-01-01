@@ -1,5 +1,5 @@
 // Gate 1 and the Administration forecourt. See docs/forecourt-film.md.
-import {walkAxis,noticeBed,gateLanding,schoolGatehouses,piers,mast,entryPalms,X,Z,galleryPair,tileEdge} from './academy-entrance-plan.js';
+import {fieldWalk,walkAxis,noticeBed,gateLanding,schoolGatehouses,piers,mast,entryPalms,X,Z,galleryPair,tileEdge} from './academy-entrance-plan.js';
 
 let stone,turf,columns,rings,tiles,palms,galleries,posts;
 function prepare(){
@@ -95,4 +95,22 @@ export function drawEntrance(g,s){
   g.lineWidth=.16;g.strokeStyle='#7f995f';g.stroke(turf);
   g.fillStyle='#608759';g.fill(palms);
   g.fillStyle='#f6dfa1';g.beginPath();g.arc(mast.x,mast.z,.44,0,7);g.fill();
+}
+
+let fieldPath;
+export function drawFieldWalk(g,s){
+  if(!fieldPath){
+    fieldPath=new Path2D();
+    fieldPath.moveTo(...fieldWalk[0]);
+    for(const [x,z] of fieldWalk.slice(1))fieldPath.lineTo(x,z);
+  }
+  g.save();
+  g.lineJoin='round';
+  g.lineWidth=2.6;
+  g.strokeStyle='#c7ab8b';
+  g.stroke(fieldPath);
+  g.lineWidth=s<1.5?1.85:2.24;
+  g.strokeStyle='#f3e1c9';
+  g.stroke(fieldPath);
+  g.restore();
 }

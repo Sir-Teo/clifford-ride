@@ -11,7 +11,7 @@ const assert=require('node:assert/strict');
     const src=readFileSync(require.resolve('../academy-entrance-map.js'),'utf8').replace('./academy-entrance-plan.js',plan);
     const result=await page.evaluate(async ([src,plan])=>{
       const {galleryPair}=await import(plan);
-      const {drawEntrance}=await import(src);
+      const {drawEntrance,drawFieldWalk}=await import(src);
       const g=document.createElement('canvas').getContext('2d');
       const fills=[];
       g.fill=path=>{if(path)fills.push(path)};
@@ -42,6 +42,16 @@ const assert=require('node:assert/strict');
           const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
           if(!inside(walk,x,z)||inside(piers,x,z))throw Error('Blocked gallery '+x+','+z);
         }
+      }
+      const strokes=[];
+      g.stroke=p=>strokes.push(p);
+      drawFieldWalk(g,.95);
+      drawFieldWalk(g,5);
+      if(strokes.length!==4||!strokes.every(p=>p===strokes[0]))throw Error('Field walk cache');
+      g.lineWidth=1;
+      for(const [x,z] of [[352.5,-399],[336.96,-313],[339.2,-230],[337.25,-150],
+        [340.4,-105],[346.5,-57]]){
+        if(!g.isPointInStroke(strokes[0],x,z))throw Error('Missing corridor '+[x,z]);
       }
       return [simple,fills.length-simple,stone===fills[simple]];
     },['data:text/javascript;base64,'+Buffer.from(src).toString('base64'),plan]);

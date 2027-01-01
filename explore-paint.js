@@ -3,7 +3,7 @@ import {groundRooms} from './international-ground.js';
 import {drawDormWalk} from './dorm-map.js';
 import {westYards} from './academy-west-plan.js';
 import {drawWestYards} from './academy-west-map.js';
-import {drawEntrance} from './academy-entrance-map.js';
+import {drawEntrance,drawFieldWalk} from './academy-entrance-map.js';
 import {drawPool,isSchoolPool} from './school-pool-map.js';
 import {sportsMap} from './school-sports-map.js';
 import {drawGateFive,drawCrossing,drawPlazaEntry} from './gate-five-map.js';
@@ -265,6 +265,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     }
     if(yards&&s>=.9&&visible({l:260,r:368,t:-55,b:83}))drawDormWalk(g,s);
     if(pool&&s>=.9&&visible({l:341,r:389,t:-269,b:-184}))drawPool(g,s);
+    if(mainGate&&s>=.9&&visible({l:335,r:355,t:-405,b:-54}))drawFieldWalk(g,s);
     if(selected?.type==='building'){
       const roof=blocks[selected.id];
       g.fillStyle='#ec916a';g.strokeStyle='#a84924';g.lineWidth=1.7/s;

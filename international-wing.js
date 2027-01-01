@@ -26,16 +26,17 @@ export function makeTeachingWing(W,t){
   // the east end of the plaza. Its name is unreadable at 02:05.17.
   const z=-307.75,x=338.5,base=W.ground(x-2.63,z)+.046;
   const lintel=(u,y,d,w,h,b,c)=>W.box('plain',x-d,base+y,z+u,b,h,w,c);
-  lintel(0,-.09,1.42,16.46,.112,2.84,stone);
+  // The plaza paving follows the grade under the entire porch.
   lintel(0,3.44,1.55,16.45,1.31,3.1,white);
   lintel(0,4.75,1.54,16.75,.123,3.27,shade);
   lintel(0,3.4,3.12,9.47,1.6,.23,white);
   lintel(0,4.76,3.24,7.42,.114,.196,stone);
-  lintel(0,.016,.446,14.56,3.41,.09,'#344b4f');
+  lintel(0,-.94,.446,14.56,4.366,.09,'#344b4f');
   for(const side of [-1,1]){
     for(const u of [3.04,5.87,7.8]){
-      lintel(side*u,-.19,2.686,.61,3.67,.738,white);
-      lintel(side*u,-.075,2.686,.698,.29,.808,stone);
+      const foot=W.ground(x-2.686,z+side*u)+.045-base;
+      lintel(side*u,foot-.07,2.686,.61,3.55-foot,.738,white);
+      lintel(side*u,foot-.045,2.686,.698,.26,.808,stone);
       W.solid(x-2.686,z+u*side,.808,.698);
     }
     for(let j=0;j<3;j++){
