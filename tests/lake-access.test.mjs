@@ -14,7 +14,8 @@ const buf=m=>meshes[m]??=new W.Buf();
 const mats={lakePave:{},lakeStone:{},lakeDownlight:{}};
 // The south shelters share these batches with the western lookout.
 for(const name of ['lakePave','lakeStone'])buf(name).v(283,19,770,0,1,0,0,0,1,1,1);
-lakeAccess({ground:W.ground,lin:W.lin,items,mats,buf,V:(...v)=>new T.Vector3(...v),
+let samples=0;
+lakeAccess({ground:(x,z)=>{samples++;return W.ground(x,z)},lin:W.lin,items,mats,buf,V:(...v)=>new T.Vector3(...v),
   solid:(...v)=>solids.push(v),cyl(){},beam(){},at:(...p)=>p,put:(m,g,p)=>lenses.push([m,...p]),
   box:(m,x,y,z,w,h,d)=>{
     assert.ok(Math.min(w,h,d)>0&&Number.isFinite(x+y+z));
@@ -114,4 +115,28 @@ test('both grass grids, pavement returns and pavilion paths support wheels and f
   }
   for(const x of [323.9,327.6,330.9,335.1])assert.ok(!lakePaving(x,861));
   assert.ok(!lakePaving(325.73,866.2));
+});
+
+test('the flared feet, square shafts and capitals join on all twelve piers',()=>{
+  const {I,P,N,ni}=meshes.lakeStone;
+  // The fixture stores only a sample vertex for each box. These indexed
+  // faces are the continuous profiles that replace six boxes per pier.
+  assert.equal(ni/3,12*50);
+  const point=i=>new T.Vector3().fromArray(P,I[i]*3);
+  for(let i=0;i<ni;i+=3){
+    const a=point(i),b=point(i+1),c=point(i+2);
+    const normal=new T.Vector3().fromArray(N,I[i]*4);
+    assert.ok(b.sub(a).cross(c.sub(a)).dot(normal)>0);
+  }
+  for(let i=0;i<ni;i+=150){
+    for(const [j,w] of [.699,.699,.527,.436,.436,.663].entries()){
+      const start=i+j*24;
+      assert.ok(Math.abs(point(start).distanceTo(point(start+1))-w)<.0001);
+      if(j)for(let k=start;k<start+24;k+=6){
+        assert.deepEqual(point(k),point(k-24+5));
+        assert.deepEqual(point(k+1),point(k-24+2));
+      }
+    }
+  }
+  assert.ok(samples<=287);
 });

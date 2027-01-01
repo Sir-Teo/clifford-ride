@@ -46,7 +46,32 @@ function roof({box,beam,V,buf,lin},x,y,z,w,d,h,hip){
   box('plain',x,y-.19,z,w-.26,.145,d-.26,'#b6925d');
 }
 
-function shelters(site,lights){
+// The west view shows a splayed foot below the narrow square shaft.
+// Join each course to the next and leave the buried end open.
+function pier(mesh,x,y,z,eave,colours){
+  const section=(r,h)=>[[x-r,h,z+r],[x+r,h,z+r],[x+r,h,z-r],[x-r,h,z-r]];
+  const uv=[[0,0],[1,0],[1,1],[0,1]],sides=[[0,1],[1,0],[0,-1],[-1,0]];
+  let bottom=section(.3495,y-.195);
+  const course=(r,h,c)=>{
+    const top=section(r,h);
+    const dy=h-bottom[0][1],dr=bottom[0][2]-top[0][2],len=Math.hypot(dy,dr);
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4,[u,v]=sides[j];
+      mesh.quad(bottom[j],bottom[k],top[k],top[j],[u*dy/len,dr/len,v*dy/len],uv,colours[c]);
+    }
+    bottom=top;
+  };
+  course(.3495,y+.183,0);
+  course(.2635,y+.303,1);
+  course(.218,y+.385,2);
+  course(.218,eave-.688,2);
+  course(.3315,eave-.614,1);
+  course(.3315,eave-.526,2);
+  mesh.quad(...bottom,[0,1,0],uv,colours[2]);
+}
+
+function shelters(site,lights,stone){
+  const colours=[foot,ochre,cream].map(site.lin);
   const {ground,solid,box,cyl,mats}=site;
   const lens=mats.lakeDownlight?'lakeDownlight':'white';
   for(const court of [false,true]){
@@ -60,12 +85,7 @@ function shelters(site,lights){
       box('plain',x,eave-.531,z+s*dz,dx*2+.46,.34,.467,cream);
       for(const v of court?[-dz,-1.93,1.93,dz]:[-dz,dz]){
         const Z=z+v,y=ground(X,Z)+.114;
-        box('plain',X,y-.195,Z,.699,.378,.699,foot);
-        box('plain',X,y+.183,Z,.637,.12,.637,ochre);
-        box('plain',X,y+.303,Z,.527,.082,.527,cream);
-        box('plain',X,y+.385,Z,.436,eave-y-1.073,.436,cream);
-        box('plain',X,eave-.688,Z,.554,.074,.554,ochre);
-        box('plain',X,eave-.614,Z,.663,.088,.663,cream);
+        pier(stone,X,y,Z,eave,colours);
         // Pale shades on the west row only. See docs/pavilion-lamps.md.
         if(court&&s<0){
           const h=eave-1.12;
@@ -118,32 +138,30 @@ export function courtEntryLift(x,z){
 // ride from the western branch through the side shelter towards the net.
 function paving({ground},stone){
   const point=(x,z)=>[x,ground(x,z)+rise(z),z];
-  function course(x,X,z,Z,col){
-    const p=[point(x,z),point(x,Z),point(X,Z),point(X,z)];
-    stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),col);
-  }
   const edge=[.42,.29,.19],sand=[.86,.76,.58];
+  // Each row supplies both bands and the next slab's leading edge.
+  function strip(start,stop,step,row,arm=false){
+    let a=row(start);
+    for(let z=start;z<stop;z+=step){
+      const b=row(Math.min(stop,z+step));
+      for(let i=0;i<3;i++){
+        const p=[a[i],b[i],b[i+1],a[i+1]];
+        stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),i===1||arm&&i===2?sand:edge);
+      }
+      a=b;
+    }
+  }
   function terrace(x,X,z,Z){
     const xs=[x,x+.276,X-.276,X];
-    for(let i=1;i<xs.length;i++){
-      for(let a=z;a<Z;a+=1.27)course(xs[i-1],xs[i],a,Math.min(a+1.27,Z),i===2?sand:edge);
-    }
+    strip(z,Z,1.27,v=>xs.map(u=>point(u,v)));
   }
   terrace(326.44,333.36,815.21,823.93);
   terrace(334.08,339.82,830.8,840.3);
   // Follow the 70 cm drift of path 718 between the roof and the street.
   const cols=[-1.22,-.944,.944,1.22];
-  for(const [start,stop] of [[823.93,834.37],[834.37,836.73],[836.73,865.65]]){
-    for(let z=start;z<stop;z+=1.19){
-      const Z=Math.min(stop,z+1.19),arm=start===834.37;
-      const row=u=>cols.map(o=>point(centre(u)+o,u));
-      const a=row(z),b=row(Z);
-      for(let i=0;i<3;i++){
-        const p=[a[i],b[i],b[i+1],a[i+1]];
-        stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),i===1||arm&&i===2?sand:edge);
-      }
-    }
-  }
+  const row=z=>cols.map(o=>point(centre(z)+o,z));
+  for(const [start,stop] of [[823.93,834.37],[834.37,836.73],[836.73,865.65]])
+    strip(start,stop,1.19,row,start===834.37);
   for(const [z,Z,c] of [[834.37,834.64,edge],[834.64,836.46,sand],[836.46,836.73,edge]]){
     const p=[point(centre(z)+1.22,z),point(centre(Z)+1.22,Z),point(334.08,Z),point(334.08,z)];
     stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),c);
@@ -228,7 +246,7 @@ export function lakeAccess(site){
   const flags=buf(live?'lakePave':'pave',330,835);
   const stone=live&&buf('lakeStone',330,835),first=flags.nv,base=stone&&stone.nv;
   const box=(m,...p)=>site.box(m==='plain'?'lakeStone':m,...p);
-  shelters(live?{...site,box}:site,lights);
+  shelters(live?{...site,box}:site,lights,stone||buf('plain',330,835));
   paving(site,flags);
   entrance(site,lights);
   if(live)for(const [mesh,start] of [[flags,first],[stone,base]]){
