@@ -72,6 +72,17 @@ The free service is for non-commercial use, up to 10,000 calls a day, and its da
 - Crickets, the wait at each stop, city bus hours and the off-peak metro.
 - Clothing by temperature: jackets below 19 °C, shorts above 24 °C. The plan offers these as levels for the crowd.
 
+## Cost
+
+Same cameras before and after in the compact version, at the lake plaza, the school gate, 福怡路, 缤纷汇 and the terminal. "After" is Guangzhou time on a Tuesday in November. Before means the fixed light without the timed groups.
+
+| Time | Triangles | Draw calls |
+|---|---|---|
+| 07:50 | +0.3 % to +14 %, at most 92,000 | -5 to +28 |
+| 20:00 | -2 % to +7 %, at most 36,000 | -4 to +1 |
+
+Textures do not change. The morning rise comes from the low sun, which makes more objects cast into view, and from the timed groups. After this measurement the live crowd was cut by 15 % in return. At noon there are fewer walkers, cars and parked cars than under the fixed morning light. The new modules add about 40 KB before compression and no media.
+
 ## The residents
 
 Each resident has a short round for weekdays and, for most, another for the weekend. Between places they are at home, at work or in the city and are not drawn. The one being played is left out. Each keeps the figure of their card in the full version. The People page says where each one is now. Rain sends home everyone who has no need to be out.

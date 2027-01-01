@@ -8,16 +8,16 @@ const stand=(x,z,h,more)=>({x,z,h,speed:0,...more});
 const walk=(x,z,straight,r,speed,start,more)=>({...circuit(x,z,straight,r,speed,start),...more});
 // Each place keeps a few spots so that two people never share one.
 export const spots={
-  gate:{zh:'学校门口',en:'at the school gate',at:[stand(247.6,-159.8,2.6),stand(247.9,-149.6,.7),stand(247.3,-162.9,1.4)]},
+  gate:{zh:'学校门口',en:'at the school gate',at:[stand(246.8,-159.8,2.6),stand(247.1,-149.6,.7),stand(246.5,-162.9,1.4)]},
   school:{zh:'学校里',en:'at school',at:[walk(306.75,-308,26,1.05,1.21,44),walk(294,-317.8,14,.91,1.17,18,{eastWest:true}),stand(262.6,-149.2,-1.3)]},
   market:{zh:'福怡路街市',en:'at the Fuyi Road shops',at:[walk(-504.6,-741,11,.34,.82,3,{dodge:.3}),stand(-504.7,-752.2,-1.5),stand(-504.6,-757.4,-1.7),
     walk(-504.6,-741,11,.34,.82,16,{dodge:.3})]},
   mall:{zh:'缤纷汇',en:'at Binfen Plaza',at:[walk(436,-966,18,1.1,.96,5),stand(431,-946,1.1),walk(436,-966,18,1.1,.96,27),stand(442.5,-950,-2)]},
-  lake:{zh:'祈福湖边',en:'by the lake',at:[walk(274.9,738,22,.72,1.02,12,{dodge:.4}),walk(274.9,738,22,.72,1.14,34,{dodge:.4}),stand(581.4,820.6,-.8),
-    walk(274.9,738,22,.72,.84,26,{dodge:.4}),stand(587.4,821.6,-1),stand(580.6,823.2,.9)]},
+  lake:{zh:'祈福湖边',en:'by the lake',at:[walk(274.9,738,22,.72,1.02,12,{dodge:.4}),walk(274.9,738,22,.72,1.14,34,{dodge:.4}),stand(583.6,818.4,-.8),
+    walk(274.9,738,22,.72,.84,26,{dodge:.4}),stand(590.2,819.6,-1),stand(588.6,825.4,-2.6)]},
   metro:{zh:'市广路站',en:'at Shiguanglu station',at:[walk(776.5,-967.4,9,.5,1.25,2,{eastWest:true,dodge:.4}),stand(771.6,-966,1.9)]},
   terminal:{zh:'交通中心候车',en:'waiting for the shuttle',at:[stand(755.6,-880.9,.4),stand(757.4,-880.1,-.3)]},
-  dance:{zh:'广场舞',en:'dancing on the plaza',at:[]},
+  dance:{zh:'跳广场舞',en:'dancing on the plaza',at:[]},
   track:{zh:'田径场',en:'on the running track',at:[walk(-551,-25,78,39.25,1.5,140,{lift:.089,dodge:.68})]},
   garden:{zh:'千色园',en:'in Qianse Garden',at:[stand(116.2,-249.4,.6),stand(115.3,-248.3,-2.5),walk(118,-246.6,3,.9,.8,2,{eastWest:true}),stand(121.6,-248.2,-1.8)]},
   home:{zh:'家里',en:'at home'},
@@ -71,8 +71,8 @@ export function livingPeople(D,add,residents=[],looks){
   const school=!!(D?.academy&&D.estate);
   if(school){
     // Parents wait on the pavement and leave the gateway open.
-    group('gate',[[247.4,-147.2,.5],[248.1,-146.5,-2.4],[247.8,-144.1,1.4],[247.5,-165.4,2.9],[248.1,-164.7,-.5],[247.2,-168.3,1.2],
-      [248,-141.6,1.9],[247.4,-171.2,.8],[254.9,-150.2,-.4],[255.3,-160.4,1.9]].map(p=>stand(...p,{dodge:.3})),i=>.93+.02*(i%4),i=>i===0||i===1||i===3||i===4);
+    group('gate',[[246.6,-147.2,.5],[247.3,-146.5,-2.4],[247.0,-144.1,1.4],[246.7,-165.4,2.9],[247.3,-164.7,-.5],[246.4,-168.3,1.2],
+      [247.1,-141.6,1.9],[246.6,-171.2,.8],[254.9,-150.2,-.4],[255.3,-160.4,1.9]].map(p=>stand(...p,{dodge:.3})),i=>.93+.02*(i%4),i=>i===0||i===1||i===3||i===4);
     // Pupils in twos and threes, from the road gate to the forecourt.
     group('pupils',[[-154.4,2],[-154.4,3.3],[-155.3,8.2],[-154.4,13],[-155.3,14.1],[-154.4,19.5],[-155.3,24.6],[-154.4,26]]
       .map(([z,start],i)=>walk(260,z,15,.62,1.14+.0*i,start,{eastWest:true,dodge:.3})),i=>.66+.025*(i%5));
@@ -89,9 +89,9 @@ export function livingPeople(D,add,residents=[],looks){
   if(D?.estate)group('metro',[5,11,17,23].map((s,i)=>walk(776.5,-967.4,11,.95,1.3+.07*i,s,{eastWest:true,dodge:.4})),i=>.95+.015*i);
   const lake=D?.water?.some(w=>w[3]==='祈福湖');
   if(lake){
-    group('dance',floor(584.2,823,3,3,.9),i=>.94+.01*(i%3));
+    group('dance',floor(585.9,821.7,3,3,.9),i=>.94+.01*(i%3));
     // Slow morning exercise on the same paving, arms moving.
-    group('exercise',[[582.6,821.6,-.8],[584.9,821.1,-.8],[583.4,823.6,-.8],[585.8,823.3,-.8],[584.3,825.4,-.8]].map(p=>stand(...p,{sway:true})),.95);
+    group('exercise',[[584.2,820.3,-.8],[586.5,819.8,-.8],[585,822.3,-.8],[587.4,822,-.8],[586,824.1,-.8]].map(p=>stand(...p,{sway:true})),.95);
   }
   if(school)for(const r of residents)if(routines[r.id])
     add('living',{x:0,z:0,h:0,speed:0,person:r.id,away:true},looks?.(r)??'#7f8f88',r.build==='child'?.7:.95);

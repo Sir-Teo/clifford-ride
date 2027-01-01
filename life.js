@@ -403,9 +403,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     time.value+=dt;
     eyeX=x;eyeZ=z;
-    // The pool never grows. Quiet hours leave part of it at home.
+    // The pool never grows. Quiet hours leave part of it at home, and a
+    // seventh makes room for the timed groups.
     let riding=NS;
-    if(plan?.live){n=Math.round(NP*Math.min(plan.walkers,night?.7:1));riding=Math.round(NS*plan.riders)}
+    if(plan?.live){n=Math.round(NP*Math.min(.85*plan.walkers,night?.6:1));riding=Math.round(NS*plan.riders)}
     if(on)tick++;
     notice.track(x,z,on?dt:0);
     if(view){

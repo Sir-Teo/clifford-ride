@@ -119,8 +119,12 @@ function leafMat(draw,opt={},S=512){const g=leafSheet(S);g.scale(S/256,S/256);dr
     // Use a slightly coarser mip and a continuous, fixed coverage ramp.
     s.fragmentShader=s.fragmentShader
      .replace('#include <map_fragment>',T.ShaderChunk.map_fragment.replace('map, vMapUv )','map, vMapUv, .46 )')+`
-       {float petal=smoothstep(.01,.08,min(diffuseColor.r,diffuseColor.b)-diffuseColor.g);
-       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.05,.1,.02),petal*(1.-flowering));}`)
+       // Distant mips blend petals into the leaves. Judge by hue so that the
+       // blend turns green too, and leave bark alone.
+       {vec3 c=diffuseColor.rgb;
+       float petal=smoothstep(.35,.6,c.b/max(c.g,.001))*smoothstep(.5,.68,c.b/max(c.r,.001))*(1.-flowering);
+       float leafy=max(c.g,.24*(c.r+c.b));
+       diffuseColor.rgb=mix(c,leafy*vec3(.52,1.,.22),petal);}`)
      .replace('#include <alphatest_fragment>',`
        #ifdef ALPHA_TO_COVERAGE
          diffuseColor.a=smoothstep(.17,.97,diffuseColor.a);

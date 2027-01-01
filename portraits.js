@@ -76,7 +76,7 @@ export function residentCards(host,people,{lang,chosen,choose,where}){
     const zh=lang()==='zh';
     cards.forEach((b,i)=>{b.children[1].textContent=zh?people[i].zh:people[i].en;
       const role=people[i].role?.[zh?'zh':'en']||'',now=where?.(people[i].id,zh);
-      b.children[2].textContent=role+(now?(zh?'，此刻':', ')+now:'')});
+      b.children[2].textContent=role+(now?(zh?'。此刻在'+now:'. Now '+now):'')});
   }
   set(current);words();
   return {set,step,words,get id(){return current}};

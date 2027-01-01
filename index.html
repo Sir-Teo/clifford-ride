@@ -501,11 +501,11 @@ body:not(.driving) :is(#driveMeter,#carName){display:none}
 .pzPeople{flex-wrap:wrap}
 .pzPeople .qfCard{flex-basis:138px;padding-bottom:13px}.pzPeople .qfFace{width:108px;height:108px}
 .pzTime{display:flex;gap:12px;max-width:620px;margin-bottom:22px}
-.pzTime button{flex:1;padding:6px 6px 12px;border-radius:18px;font-size:17px;font-weight:600;background:#21443a}
+.pzTime button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.25;padding:6px 6px 12px;border-radius:18px;font-size:17px;font-weight:600;background:#21443a}
 .pzTime svg{display:block;width:100%;height:96px;border-radius:13px;margin-bottom:9px}
 .pzTime button[aria-checked=true]{background:var(--lamp);color:#10302a}
 .pzTime small{display:block;font-weight:400;font-size:15px;min-height:1.2em}.pzSource a{color:inherit}
-@media(max-width:560px){.pzTime{flex-wrap:wrap}.pzTime button{flex:1 1 40%}}
+@media(max-width:560px){.pzTime{gap:8px}.pzTime button{min-width:0;padding:5px 3px 9px;font-size:14px;line-height:1.2}.pzTime svg{height:60px}.pzTime small{font-size:14px}}
 .pzRow{display:flex;align-items:center;gap:18px;max-width:620px;min-height:68px;border-top:1px solid #fff6e226;padding:10px 0}
 .pzRow>:first-child{flex:1}.pzRow b{font-size:18px;font-weight:600}.pzRow small{display:block;font-size:15px;color:var(--soft)}
 .pzRow>button{min-width:112px;padding:0 18px;border-radius:14px;font-size:16px;font-weight:600;background:#2a5c45}
@@ -536,7 +536,7 @@ body:not(.driving) :is(#driveMeter,#carName){display:none}
 }
 @media(max-width:899px) and (orientation:portrait){
   #pause{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-  #pause[data-tab=sky]{background:linear-gradient(180deg,#0c1f1c 0,#0c1f1cf0 410px,#0c1f1c22 500px,#0c1f1c22 calc(100% - 90px),#0c1f1c calc(100% - 70px))}
+  #pause[data-tab=sky]{background:linear-gradient(180deg,#0c1f1c 0,#0c1f1cf0 480px,#0c1f1c22 570px,#0c1f1c22 calc(100% - 90px),#0c1f1c calc(100% - 70px))}
   #pause #resume{grid-row:1;justify-self:end;margin:max(12px,env(safe-area-inset-top)) 14px 10px;height:44px;padding:0 20px;font-size:16px;border-radius:22px}
   .pzBody{grid-column:1;grid-row:2}
   .pzTabs{grid-row:3;flex-direction:row;gap:0;padding:6px 6px max(8px,env(safe-area-inset-bottom));border-top:1px solid #fff6e226}
@@ -551,7 +551,7 @@ body:not(.driving) :is(#driveMeter,#carName){display:none}
   .pzTabs button{min-height:44px;font-size:14px;gap:9px;padding:0 9px;line-height:1.1}.pzTabs svg{width:20px;height:20px}
   #pause #resume{height:46px;font-size:16px;margin:0 6px 10px max(8px,env(safe-area-inset-left))}
   .pzSpot{left:8px;right:8px;bottom:8px;min-height:56px;padding:6px 8px 6px 14px}.pzSpot strong{font-size:16px}.pzSpot small{font-size:13px}.pzSpot button{padding:0 11px;font-size:14px;min-height:44px}
-  .pzTime svg{height:76px}
+  .pzTime svg{height:60px}.pzTime button{min-width:0;font-size:15px;padding:5px 4px 8px}.pzTime{gap:9px;margin-bottom:12px}
   .pzTime,[data-panel=sky] .pzRow{max-width:400px}
   #pause[data-tab=sky]{background:linear-gradient(90deg,#0c1f1c 0,#0c1f1cf0 580px,#0c1f1c26 700px)}
 }
