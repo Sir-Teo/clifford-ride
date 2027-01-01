@@ -7,7 +7,7 @@ import {studyWindows} from './school-windows.js';
 import {skew,northEnd,southEnd,fenceX,kerbX,paveX,bayLift,gate,nursery,terrace,drum,dock,
   annex,pumps,lane,path,inGate,inNursery,backLift} from './academy-back-plan.js';
 
-const ivory='#e9e6dd',cap='#c9c5b8',iron='#1f2422',blue='#afcbe6',white='#eeece6';
+const ivory='#e9e6dd',cap='#c9c5b8',iron='#1f2422',blue='#bdd1e3',white='#eeece6';
 const green=[.47,.69,.38],low=[.4,.58,.32],up=[0,1,0];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -63,8 +63,20 @@ function pier(W,x,z,w=.36,tall=2.42){
   W.box('plain',x,y-.12,z,w,tall+.12,w,ivory);
   W.put('plain',w>.4?gateCap:pierCap,W.at(x,y+tall+.085,z),cap);
   W.box('plain',x,y+tall+.17,z,w+.46,.085,w+.46,ivory);
-  W.put('metal',dome,W.at(x+w/2,y+2.1,z),'#4d453b');
+  W.put('metal',dome,W.at(x+w/2,y+(w>.4?2.27:2.1),z),'#4d453b');
   W.solid(x,z,w,w);
+}
+function earth({ground,buf,lin},a,b){
+  // Earth behind the kerb, a skirt of low leaves and the kerbstones.
+  for(let z=a;z<b-.01;z+=3){
+    const Z=Math.min(z+3,b),p=(u,v,h)=>[u+skew(v),ground(u+skew(v),v)+h,v];
+    const q=[p(fenceX+.1,z,bayLift+.09),p(fenceX+.1,Z,bayLift+.09),p(kerbX-.1,Z,bayLift+.06),p(kerbX-.1,z,bayLift+.06)];
+    buf('plain',fenceX,z).quad(...q,up,q.map(([x,,z])=>[x*.6,z*.6]),lin(['#6b5f45','#5f5a3c','#756446'][Math.abs(Math.round(z*7))%3]));
+    const t=[p(kerbX-.1,z,bayLift+.13),p(kerbX-.1,Z,bayLift+.13),p(kerbX+.04,Z,bayLift+.13),p(kerbX+.04,z,bayLift+.13)];
+    buf('plain',kerbX,z).quad(...t,up,uv,lin('#b3aea1'));
+    const f=[p(kerbX+.04,Z,-.05),p(kerbX+.04,z,-.05),p(kerbX+.04,z,bayLift+.13),p(kerbX+.04,Z,bayLift+.13)];
+    buf('plain',kerbX,z).quad(...f,[1,0,0],uv,lin('#989488'));
+  }
 }
 export function beltRow(W,a,b,seed=0){
   const {ground,buf,lin,walls,box}=W,n=Math.max(1,Math.round((b-a)/4.5)),s=(b-a)/n;
@@ -85,16 +97,7 @@ export function beltRow(W,a,b,seed=0){
     if(k%5===3)clippedHedge(W,axis,Z-.55,Z+.62,.96,h-.02,green,.58);
   }
   walls.push([X(a),a,X(b),b]);
-  // Earth behind the kerb, a skirt of low leaves and the kerbstones.
-  for(let z=a;z<b-.01;z+=3){
-    const Z=Math.min(z+3,b),p=(u,v,h)=>[u+skew(v),ground(u+skew(v),v)+h,v];
-    const q=[p(fenceX+.1,z,bayLift+.09),p(fenceX+.1,Z,bayLift+.09),p(kerbX-.1,Z,bayLift+.06),p(kerbX-.1,z,bayLift+.06)];
-    buf('plain',fenceX,z).quad(...q,up,q.map(([x,,z])=>[x*.6,z*.6]),lin(['#6b5f45','#5f5a3c','#756446'][Math.abs(Math.round(z*7))%3]));
-    const t=[p(kerbX-.1,z,bayLift+.13),p(kerbX-.1,Z,bayLift+.13),p(kerbX+.04,Z,bayLift+.13),p(kerbX+.04,z,bayLift+.13)];
-    buf('plain',kerbX,z).quad(...t,up,uv,lin('#b3aea1'));
-    const f=[p(kerbX+.04,Z,-.05),p(kerbX+.04,z,-.05),p(kerbX+.04,z,bayLift+.13),p(kerbX+.04,Z,bayLift+.13)];
-    buf('plain',kerbX,z).quad(...f,[1,0,0],uv,lin('#989488'));
-  }
+  earth(W,a,b);
   clippedHedge(W,z=>X(z)+1.62+.1*Math.sin(z*.8),a+.1,b-.1,.72,.86,low,.2);
 }
 
@@ -105,11 +108,11 @@ function paving(W){
     const Z=Math.min(z+3.9,-56.8),[a]=lane(z+.01),[c]=lane(Z-.01),b=lane((z+Z)/2)[1],m=lane((z+Z)/2)[0];
     const nurse=z>-73;
     const l=Math.min(Math.abs(a-c)>3?Math.min(a,c):m,b-3);
-    const mid=(l+b)/2,tone=nurse?'#7e93b4':concrete[i%3];
+    const mid=(l+b)/2,tone=nurse?'#8e9ca6':concrete[i%3];
     floor(W,nurse?'plain':'lane',l,mid,z,Z,.05,tone);
     floor(W,nurse?'plain':'lane',mid,b,z,Z,.05,tone);
     // Construction joint. The longitudinal one follows the middle.
-    if(!nurse)floor(W,'plain',l,b,z,z+.035,.056,'#75726a');
+    if(!nurse)floor(W,'plain',l,b,z,z+.035,.064,'#75726a');
   }
   // Drives rise to the bays through both gates.
   for(const [n,s,c] of [[gate.n,-147.3,'#bab6ac'],[nursery.n,nursery.s,'#9ea3a6']]){
@@ -174,6 +177,7 @@ function gatehouse(W){
   sheet(1.09,.4,'#e7c9c6');sheet(.66,.36,'#cfe0cc');
   concertina(W,px,pz-.42,gate.n+.1);
   boards(W,e,s);
+  earth(W,-147.25,s+.15);
 }
 // Stainless trellis, stretched across the drive. The drive head is at the
 // south end beside ③ and the last frame meets the clipped ficus.
@@ -288,7 +292,7 @@ export function theatreBack(W,t){
   const S=[south,ring[1]],L=Math.hypot(S[1][0]-S[0][0],S[1][1]-S[0][1]);
   panel(W,'plain',...along(...S,.06),lo-.7,lo+12.75,white,1/3,[.72,.72,1,1]);
   for(const [u,v] of [[4.1,8.1],[8.75,L-.35]])
-    panel(W,'plain',...along(...S,.082,u,L-v),lo+.1,lo+11.6,blue,1/3,[.84,.84,1,1]);
+    panel(W,'plain',...along(...S,.082,u,L-v),lo+.1,lo+11.6,'#cbd6df',1/3,[.84,.84,1,1]);
   panel(W,'metal',...along(...S,.1,11,L-12.3),lo+5.1,lo+5.7,'#9aa1a3');
   for(let j=0;j<4;j++)panel(W,'metal',...along(...S,.12,11.05,L-12.25),lo+5.17+j*.13,lo+5.23+j*.13,'#dde0de');
   panel(W,'plain',ring[1],step,lo-.3,rim,white);
@@ -300,6 +304,7 @@ export function theatreBack(W,t){
   panel(W,'plain',[361,-185],[361,-133.3],lo+11.3,rim,'#e2e1da');
   panel(W,'plain',[380,-191],[361,-185],lo+11.2,rim,white);
   panel(W,'plain',[362,-133.6],south,lo+11.2,rim-.4,white);
+  for(const u of [3.2,11.6]){const q=along(...N,.1,u,19-u)[0];box('metal',q[0],lo-.4,q[1],.1,13.2,.1,'#c9cbc6',.26)}
   // Roof of the drum, inside its parapet.
   const R=buf('plain',375,-155),tone=lin('#77776f'),poly=[[361,-133.3],south,...ring.slice(1),[380,-191],[361,-185]];
   const hub=[372,-157];
@@ -484,7 +489,9 @@ function nurseryGate(W){
 // hold one tiny window each. Read from five street views through the trees.
 function nurseryWall(W,t){
   const E=studyWindows(W,.3),{lo,top}=t,{box,fits}=W,frame='#d9dedb',teal='#2b9390';
-  const wall=(x,a,b)=>{
+  const wall=(line,a,b)=>{
+    // The plan leans a little, so every bay takes its own offset.
+    let x=line((a+b)/2);
     // z runs from the south end to the north end.
     const glass=E.buf('foyer',x,(a+b)/2),bars=W.buf('metal',x,(a+b)/2),plain=W.buf('plain',x,(a+b)/2);
     const face=(B,d,z,Z,y,Y,c,s=1/3)=>B.quad([x+d,y,z],[x+d,y,Z],[x+d,Y,Z],[x+d,Y,z],[1,0,0],
@@ -498,11 +505,13 @@ function nurseryWall(W,t){
     const n=Math.max(1,Math.round((a-b)/7.45)),s=(a-b)/n;
     for(let i=0;i<n;i++){
       const q=a-i*s,g=q-s*.3,w=3.55,p=q-s*.79;
+      x=line(q-s/2)+.045;
       if(x<390&&i===n-1){
         // End bay: one low strip window behind a steel stair, no teal.
         window(q-s*.5,4.5,lo+.95,1.5,5,1);window(g,2.5,lo+6.05,1.6,3,2);window(g,2.5,lo+9.05,1.55,3,2);
         box('plain',x+.07,lo+5.55,(q-s+q)/2,.14,.2,s,'#f1efe9');
         box('plain',x+.07,lo-.5,q-s*.06,.14,top-lo+.35,.42,'#f1efe9');
+        W.canopyLamps?.push({x:x+.5,z:q-.5,h:lo+3.5-W.ground(x+.5,q-.5)});
         steelStair(W,[[x,q+.7],[x,q-12]],lo+3.72);
         continue;
       }
@@ -518,10 +527,11 @@ function nurseryWall(W,t){
       if(i%3===1)fits?.push([3,x+.02,lo+4.55,p,Math.PI/2,1,1,[.84,.85,.81]]);
       if(i%2)box('metal',x+.07,lo-.5,q-s*.97,.09,top-lo,.09,'#cfd1cb');
     }
+    x=line((a+b)/2)+.1;
     box('plain',x+.05,lo+8.28,(a+b)/2,.1,.14,a-b,'#d8d7cf');
     box('plain',x+.56,top-.34,(a+b)/2,1.5,.2,a-b+.6,'#eceae3',0,0,.09);
   };
-  wall(385.95,-26.5,-78.9);wall(393.55,-9.1,-26.3);
+  wall(z=>385.9+.2*(z+79)/52.7,-26.5,-78.9);wall(z=>393.5+.1*(z+26.4)/17.4,-9.1,-26.3);
   panel(W,'plain',[393.55,-26.48],[386.1,-26.38],lo+.1,top,'#eceae4');
 }
 function oldTerrace(W){

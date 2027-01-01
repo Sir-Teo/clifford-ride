@@ -48,6 +48,7 @@ export function backLift(x,z){
     if(u>=e)return mix(.05,bayLift,(u-e)/(kerbX-e));
   }
   if(l&&x>=l[0]&&x<=Math.max(l[1],0))return .05;
+  if(x>=386&&x<=394.2&&z>-190.8&&z<annex.n)return .05;
   if(x>=path.w&&x<=path.e&&z>=path.n&&z<=path.s)return .05;
   if(u>fenceX+.2&&!inGate(z)&&!inNursery(z))return bayLift+.05;
   return 0;
