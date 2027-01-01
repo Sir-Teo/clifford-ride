@@ -170,18 +170,31 @@ test('the three walkers and their sidesteps clear the coping and stay on the pla
 test('shared paving rows keep the panel diagonals and sharp edge bands',()=>{
   for(const {batches:{pave}} of models){
     assert.equal(pave.ni,864*6);
-    const colours=new Set(),used=new Set();
+    const colours=new Set(),used=new Set(),edge=new Set(),{P}=pave;
+    let sill=0;
     for(let i=0;i<pave.ni;i+=6){
       const [a,b,c,A,C,d]=pave.I.subarray(i,i+6);
       assert.equal(a,A);
       assert.equal(c,C);
       const tint=j=>pave.C.subarray(j*4,j*4+3).join();
       colours.add(tint(a));
+      for(const [x,y,z] of [[a,b,c],[a,c,d]]){
+        const i=x*3,j=y*3,k=z*3;
+        assert.ok((P[j+2]-P[i+2])*(P[k]-P[i])>(P[j]-P[i])*(P[k+2]-P[i+2]));
+      }
+      const stations=[a,b,c,d].map(j=>plazaStation(P[3*j],P[3*j+2])[0]);
+      if(Math.max(...stations)>40.3){
+        assert.ok(Math.abs(Math.min(...stations)-39.83)<.0001);
+        edge.add(tint(a));
+        sill++;
+      }
       for(const j of [a,b,c,d]){
         assert.equal(tint(j),tint(a));
         used.add(j);
       }
     }
+    assert.equal(sill,12);
+    assert.equal(edge.size,1);
     assert.equal(colours.size,4);
     assert.equal(used.size,pave.nv);
   }

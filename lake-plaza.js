@@ -63,10 +63,6 @@ export function clearLandingTrees(items,first){
 
 function paving({buf,ground,lin},level){
   const mesh=buf('pave',574,805),kerb=buf('plain',574,805);
-  const P=(d,u)=>{
-    const [x,z]=plazaPoint(d,u),y=ground(x,z);
-    return [x,y+lakePlazaLift(x,z,ground,level,y),z];
-  };
   const sand=lin('#cbd3ed'),apron=lin('#c4cbe0'),band=lin('#adb3c3'),rim=lin('#b9bfc8');
   // Follow the 12 m terrain mesh with small panels. Use the same
   // paving grain on both sides of the basin and across the junctions.
@@ -74,41 +70,45 @@ function paving({buf,ground,lin},level){
     const [d,l,r]=a,[D,L,R]=b;
     const n=Math.ceil(Math.max(r-l,R-L)/1.38),m=Math.ceil((D-d)/1.11);
     const tint=j=>j===1||j===n+4?rim:j===2||j===n+3?band:flip?apron:sand;
-    const row=(i)=>{
-      const f=i/m,t=d+f*(D-d),x=l+f*(L-l),X=r+f*(R-r);
+    // One pale course closes the edge at the street, on the same grade.
+    const street=!flip&&D===sections.at(-1)[0];
+    const row=(i,lip=false)=>{
+      const f=street&&i===m-1?1-.48/(D-d):i/m,t=d+f*(D-d),x=l+f*(L-l),X=r+f*(R-r);
       const w=Math.min(.33,.36*(X-x));
       return [x,x+w*.4,x+w,...Array.from({length:n-1},(_,j)=>x+w+(X-x-2*w)*(j+1)/n),
         X-w,X-w*.4,X].map((u,j)=>{
         const [A,B]=flip?[u,t]:[t,u];
         // Share both rows and columns, splitting only at colour seams.
-        const p=P(A,B),vertex=c=>mesh.v(...p,0,1,0,A*.82,B*.82,...c);
-        const before=tint(j||1),after=tint(Math.min(n+4,j+1)),id=vertex(before);
-        return [p,id,before===after?id:vertex(after)];
+        const [X,Z]=plazaPoint(A,B),y=ground(X,Z);
+        const p=[X,y+lakePlazaLift(X,Z,ground,level,y),Z],vertex=c=>mesh.v(...p,0,1,0,A*.82,B*.82,...c);
+        const before=lip?rim:tint(j||1),after=lip?rim:tint(Math.min(n+4,j+1)),id=vertex(before);
+        return [p,id,before===after?id:vertex(after),y-.08];
       });
     };
+    const low=([p,,,y])=>[p[0],y,p[2]];
+    const face=(a,b,normal)=>kerb.quad(a[0],b[0],low(b),low(a),normal,[[0,0],[1,0],[1,1],[0,1]],rim);
     const endFace=(points,normal)=>{
-      for(let i=1;i<points.length;i++){
-        const [A]=points[i-1],[B]=points[i];
-        const low=([x,,z])=>[x,ground(x,z)-.08,z];
-        kerb.quad(A,B,low(B),low(A),normal,[[0,0],[1,0],[1,1],[0,1]],rim);
-      }
+      for(let i=1;i<points.length;i++)face(points[i-1],points[i],normal);
     };
     let prev=row(0);
     if(!flip&&d===sections[0][0])endFace(prev,[-k,0,-k]);
     for(let i=1;i<=m;i++){
-      const next=row(i);
+      const lip=street&&i===m;
+      if(lip)prev=row(i-1,true);
+      const next=row(i,lip);
       for(let j=1;j<next.length;j++){
         const a=prev[j-1][2],b=prev[j][1],c=next[j][1],d=next[j-1][2];
-        mesh.tri(a,b,c,a,c,d);
+        if(flip)mesh.tri(a,b,c,a,c,d);
+        else mesh.tri(a,d,c,a,c,b);
       }
       for(const j of [0,next.length-1]){
-        const A=prev[j][0],B=next[j][0],low=([x,y,z])=>[x,ground(x,z)-.08,z];
-        const dx=B[0]-A[0],dz=B[2]-A[2],s=(j?1:-1)*(flip?-1:1)/Math.hypot(dx,dz);
-        kerb.quad(A,B,low(B),low(A),[dz*s,0,-dx*s],[[0,0],[1,0],[1,1],[0,1]],rim);
+        const [a,b]=(j>0)!==flip?[prev[j],next[j]]:[next[j],prev[j]];
+        const dx=b[0][0]-a[0][0],dz=b[0][2]-a[0][2],len=Math.hypot(dx,dz);
+        face(a,b,[dz/len,0,-dx/len]);
       }
       prev=next;
     }
-    if(!flip&&D===sections.at(-1)[0])endFace(prev,[k,0,k]);
+    if(street)endFace(prev.reverse(),[k,0,k]);
   }
   for(let i=1;i<sections.length;i++){
     const a=sections[i-1],b=sections[i];
