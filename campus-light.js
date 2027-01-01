@@ -181,7 +181,7 @@ export const campusGrade=`
       // Divide the blue of the night sky out of the surface before the
       // lamp colour goes on. Keep the hue, compress only its brightness.
       // Ceilings see the pale floor, not the lamp.
-      vec3 bounce=c*mix(vec3(1.16,1.,.68),vec3(1.06,1.,.98),smoothstep(.3,.9,-n.y))*(3.7/sqrt(lum+.006));
+      vec3 bounce=c*mix(vec3(1.16,1.,.68),vec3(1.09,1.,.9),smoothstep(.3,.9,-n.y))*(3.7/sqrt(lum+.006));
       vec3 add=air*campusNight*gain*facing*spill*bounce*(1.-smoothstep(.15,.68,lum));
       c+=add/(1.+1.5*dot(add,vec3(.3,.6,.1)));
       // Glazed tile carries a soft image of the lamps overhead. Trace the
