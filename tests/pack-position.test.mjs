@@ -15,12 +15,12 @@ const packed=(...list)=>packScene(new T.Group().add(...list.map(g=>new T.Mesh(g,
 function unpack(g,i){
   const {position:p,positionRest}=g.attributes,rest=positionRest.getX(i);
   assert.notEqual(rest,0);
-  return [p.getX(i)/16+(rest>>1&63)/1024,p.getY(i)/256+(rest>>13&7)/2048,p.getZ(i)/16+(rest>>7&63)/1024];
+  return [p.getX(i)/16+(rest>>1&63)/1024,96+p.getY(i)/256+(rest>>13&7)/2048,p.getZ(i)/16+(rest>>7&63)/1024];
 }
 
 test('packed positions stay within half a millimetre across the estate',()=>{
   const points=[0,0,0,-.001,-.001,-.001];
-  for(let i=0;i<3000;i++)points.push(1900*Math.sin(i*7.1),60+58*Math.sin(i*3.7),1900*Math.cos(i*5.3));
+  for(let i=0;i<3000;i++)points.push(1900*Math.sin(i*7.1),96+125*Math.sin(i*3.7),1900*Math.cos(i*5.3));
   const g=geometry(points),sphere=(g.computeBoundingSphere(),g.boundingSphere.clone());
   assert.equal(packed(g),4*points.length/3);
   assert.equal(g.attributes.position.count,points.length/3);
@@ -33,7 +33,7 @@ test('packed positions stay within half a millimetre across the estate',()=>{
 });
 
 test('positions outside the shared grid keep their floats',()=>{
-  for(const p of [[3000,0,0],[0,200,0],[0,0,-2500]]){
+  for(const p of [[3000,0,0],[0,240,0],[0,0,-2500]]){
     const g=geometry([...Array(3000).fill(0),...p,1,1,1]);
     assert.equal(packed(g),0);
     assert.equal(g.attributes.position.array.constructor,Float32Array);

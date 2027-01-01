@@ -2,7 +2,8 @@
 // Three shorts hold steps of 1/16 m on the ground and 1/256 m in height. A
 // fourth keeps the rest: six bits each for x and z, three for y. That is
 // within half a millimetre anywhere in the estate, for every batch on one
-// shared grid, so edges which met before still meet exactly.
+// shared grid, so edges which met before still meet exactly. Heights count
+// from 96 m, halfway between the lake bed and the tallest tower.
 import * as T from './lib/three.module.min.js';
 import {dropUploadedArray,resizeStorage} from './static-storage.js';
 
@@ -14,7 +15,7 @@ vec3 unpackPosition(){
   int rest=int(positionRest);
   if(rest==0)return position;
   return position*vec3(.0625,.00390625,.0625)+
-    vec3(rest>>1&63,rest>>13&7,rest>>7&63)*vec3(.0009765625,.00048828125,.0009765625);
+    vec3(rest>>1&63,rest>>13&7,rest>>7&63)*vec3(.0009765625,.00048828125,.0009765625)+vec3(0.,96.,0.);
 }
 #define position unpackPosition()
 `;
@@ -27,7 +28,7 @@ function pack(position){
   // Four shorts always land at or before the three floats they replace.
   const a=position.array,n=position.count,b=new Int16Array(a.buffer);
   for(let i=0;i<n;i++){
-    const x=Math.round(a[3*i]*1024),y=Math.round(a[3*i+1]*2048),z=Math.round(a[3*i+2]*1024);
+    const x=Math.round(a[3*i]*1024),y=Math.round((a[3*i+1]-96)*2048),z=Math.round(a[3*i+2]*1024);
     b[4*i]=x>>6;
     b[4*i+1]=y>>3;
     b[4*i+2]=z>>6;
@@ -47,7 +48,7 @@ export function packScene(scene){
   const fits=g=>{
     if(!g.boundingBox)g.computeBoundingBox();
     const {min,max}=g.boundingBox;
-    return min.x>-2047&&min.z>-2047&&max.x<2047&&max.z<2047&&min.y>-127&&max.y<127;
+    return min.x>-2047&&min.z>-2047&&max.x<2047&&max.z<2047&&min.y>-31&&max.y<223;
   };
   scene.traverse(o=>{
     const g=o.geometry,p=g?.attributes?.position;
