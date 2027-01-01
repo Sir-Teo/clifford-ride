@@ -1,4 +1,5 @@
 import {depthShadow,sealEnvironment} from './shadow-depth.js';
+import {packScene} from './pack-position.js';
 import {drawDormWalk} from './dorm-map.js';
 import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance,drawFieldWalk} from './academy-entrance-map.js';
@@ -4204,6 +4205,7 @@ function tick(dt,elapsed=dt){
 const initialTime=new URLSearchParams(location.search).get('time')==='night'||
   (mall&&location.hash==='#eastbridge')?2:0;
 size();words();setTime(initialTime);snap();
+packScene(S);
 performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!D.academy&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){
     await ensureSchool();
