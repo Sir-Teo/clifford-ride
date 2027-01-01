@@ -6,6 +6,7 @@ import {groundRooms} from './international-ground.js';
 import {viewHash} from './explore-position.js';
 import {gateStreet} from './dorm-plan.js';
 import {sideline} from './school-sports-layout.js';
+import {lane,path} from './academy-back-plan.js';
 
 // The lobby opens the existing room tour. On the gallery, retain the
 // actual ground position and keep the player off the automatic lift pads.
@@ -19,6 +20,9 @@ export const atriumStops=[
 
 const {label:[zh,en],road,end,stop}=gateStreet;
 const exterior=spot('gate2',en,zh,325,road+(end-road)*stop,0);
+const gateThree=spot('gate3','Gate 3 yard','3号门',397.6,-152.6,-Math.PI/2);
+const rearLane=spot('rearlane','Rear lane','校园东侧通道',396.4,-204,Math.PI);
+const rearCourt=spot('rearcourt','Kindergarten gate','幼儿园东门',396.2,-64,-Math.PI/2);
 const notices={...groundStart('#xueyuan/notices'),start:'#xueyuan/notices'};
 
 export function campusMapStart(x,z){
@@ -73,6 +77,11 @@ export function campusMapStart(x,z){
   if(inside(281,-309,338.5,-306.45)||inside(331,-306.45,338.5,-289.5)||
     inside(303,-306.45,311,-284)||inside(285.4,-306.45,328.1,-293)&&
     Math.abs(x-306.75)<=3.68+17.67*((z+293)/13.45)**2)return at('high');
+  // The service lane behind the school, from the boundary trees to the dormitory.
+  const back=lane(z);
+  if(back&&x>=Math.max(back[0],388.2)&&x<=(z>-159&&z<-143?402:back[1]))
+    return z>-73?rearCourt:z>-172&&z<-130?gateThree:rearLane;
+  if(inside(path.w,path.n,path.e,path.s))return rearCourt;
   if(inside(383,-214,391,-193))return at('poolwing');
   const pool=poolStop(x,z);
   if(pool)return at(pool);

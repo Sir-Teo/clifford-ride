@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 async function check(page,quality){
   if(process.env.SOUTH){
-    await page[quality==='compact'?'tap':'click']('#bRideHere');
+    await page[quality==='compact'?'tap':'click']('#bLand');
     const start=await page.evaluate(()=>{
       for(let i=0;i<30;i++)ride.tick(.05);
       return [ride.mode,ride.player.x,ride.player.z];

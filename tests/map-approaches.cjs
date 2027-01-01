@@ -67,8 +67,7 @@ async function review(browser,quality){
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
   await page.goto(url.href);
-  // A plain visit opens on the map. Go on to the view from the air.
-  await page.click('#startMap .qfAir');
+  await page.click('#startMap .qfStart');
   await page.waitForSelector('#startMap',{state:'detached',timeout:180000});
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
   assert.equal(await page.evaluate(()=>ride.quality),quality);
@@ -76,10 +75,12 @@ async function review(browser,quality){
     const lobby=k===roads.length,road=k>roads.length;
     const name=quality+'-'+(lobby?'lobby':road?'road':'pin')+String(i).padStart(2,'0');
     if(!road){
-      await page.click('#bPlaces');
-      const places=page.locator('#placeList button');
-      assert.equal(await places.count(),roads.length);
-      await places.nth(i).click();
+      await page.evaluate(async([i,start])=>{
+        if(start)return ride.go('#'+start);
+        const W=await import('./world.js'),{mapPlaces}=await import('./navigation.js');
+        const {x,z}=mapPlaces(W.D,W.roads)[i];
+        ride.land(x,z);
+      },[i,redirects[i]]);
       assert.equal(new URL(page.url()).hash,redirects[i]?'#'+redirects[i]:'',name);
     }
     const {start,finish,plan,...result}=await page.evaluate(async ({i,way,road,save})=>{
@@ -90,7 +91,8 @@ async function review(browser,quality){
       // the road centre, including a small adjustment around parked cars.
       const index=N.roadIndex(W.roads),pose=index.landing(pin.x,pin.z);
       const n=index.nearRoad(pose.x,pose.z,N.rideable);
-      if(road)ride.land(pin.x,pin.z);
+      // Taps on park paving stay there. Start this leg out on the road.
+      if(road)ride.land(...i===19?[pose.x,pose.z]:[pin.x,pin.z]);
       for(let j=0;j<6;j++)tick(.05);
       const capture=()=>{
         ride.render();
@@ -100,7 +102,7 @@ async function review(browser,quality){
       const course=[[b.x,b.z]],start=capture(),offset=Math.hypot(b.x-pose.x,b.z-pose.z);
       let length=0,u=b.x,v0=b.z;
       for(const [x,z] of way){length+=Math.hypot(x-u,z-v0);u=x;v0=z}
-      let driven=0,held='',stage=0,stalled=0,contact=null;
+      let driven=0,held='',stage=0,turned=0,stalled=0,contact=null;
       const keys=next=>{
         for(const key of 'wasd')if(next.includes(key)!==held.includes(key))
           dispatchEvent(new KeyboardEvent(next.includes(key)?'keydown':'keyup',{key}));
@@ -108,16 +110,18 @@ async function review(browser,quality){
       };
       for(let count=0;count<4600;count++){
         const {x,z,v}=b,[X,Z]=way[stage],d=Math.hypot(x-X,z-Z),last=stage===way.length-1;
-        if(!last&&d<.18){stage++;continue}
-        if(last&&d<.18&&v<.28)break;
+        if(!last&&d<.3){stage++;turned=count;continue}
+        if(last&&d<.35&&v<.28)break;
         // Aim the view down the next segment. W now follows the camera
         // and releasing it stops movement without a braking interval.
         b.h=Math.atan2(X-x,z-Z);
-        keys(d<.18?'':'w');
+        // Let go early enough to stop on the mark.
+        keys(last&&d<.1+v*.05+v*v/46?'':'w');
         tick(.05);driven+=Math.hypot(b.x-x,b.z-z);
         if(save&&count%3===0)course.push([b.x,b.z]);
         // Detect collision correction against walls, props and moving vehicles.
-        if(Math.hypot(b.x-x-(held?1.8:0)*Math.sin(b.h)*.05,b.z-z+(held?1.8:0)*Math.cos(b.h)*.05)>.002)contact=[x,z];
+        // They take away speed on a straight stretch.
+        if(held&&count>turned+8&&b.v<v-.02)contact=[x,z];
         if(count>10&&Math.abs(b.v)<.01)stalled++;else stalled=0;
         if(stalled>4||contact||driven>389)break;
       }

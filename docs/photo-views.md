@@ -2,9 +2,7 @@
 
 The [Bilibili comparison guide](school-bilibili.md) pairs 20 exterior views and 48 indoor cameras with timestamps. Start [looking through the Gate 1 gable](https://teozeng.dev/clifford-ride/#flag2018) or [over the International atrium](https://teozeng.dev/clifford-ride/#school/well/1).
 
-On the 3D map, open **Places → Photo views**. The gallery has 12 photo views and 208 landmark views in 16 groups. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Walk nearby** starts you on foot on the [west shore walk](../index.html#lakewalk), in 千色园 or on the nearest suitable street. **Aerial view** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
-
-In **Clifford School on Bilibili**, open the [International Building ascent](../index.html#rise2019). Press **Play** or drag the slider through the six-second climb. Use the same controls in the [graduation plaza](../index.html#plaza2019) for a 16-second turn. The [low view of the lettering](../index.html#grad2019) looks north from (293.25, −301), 31 cm above the model ground. **Walk nearby** starts you facing north toward the entrance.
+Open any view below by its link. There are 12 photo views and 208 landmark views. Switch between morning, dusk and night with **T**, or try rain with **R**. **Land here** starts you on foot on the [west shore walk](../index.html#lakewalk), in 千色园 or on the nearest suitable street. Compact and full modes use the same coordinates.
 
 The nine distinct photographs and the 8.73-second clip below guided the geometry, lighting and camera angles. The game renders these scenes from the world model. The original media and the external reference images stay outside the repository.
 
@@ -20,8 +18,6 @@ The nine distinct photographs and the 8.73-second clip below guided the geometry
 
 ## Compare one place at a time
 
-Follow the [private review instructions](garden-lane.md#the-18th-street-panorama), adding `--places "$PHOTO_FOLDER"` to the `tools/pan-review.py` command. Set `PHOTO_FOLDER` to the directory with the first upload, retaining the names `1-Photo-1.jpg` through `5-Photo-5.jpg`, `7-Photo-7.jpg` and `8-Photo-8.jpg`. The courtyard and terrace arguments supply the remaining two photos. In `dist/18th-street/index.html`, choose a place with the arrows or menu. Drag across a still, select either side, or step through the turn at 29 frames per second. **Open view in game** takes you to the same viewpoint in the local game. The browser’s Back control restores that place. If you [generate the day and night gallery](street-review.md#offline-comparison-gallery) first, each review also links to the same stop there.
-
 The gate view fits the paired globe lights and upper cornice. The filmed turn keeps its own camera track, so the speed limit sign remains visible there. The portrait balcony framing uses the [roadside lamp](school-sports.md) and gate crest. Screens wider than the portrait retain the wider balcony framing. Daylight settings for the stills fade out in rain and give way to the shared evening and night lighting.
 
 ## Checking the wider area
@@ -36,6 +32,6 @@ Close vehicles use the three existing [18th Street parking-bay panoramas](garden
 
 ## Verification
 
-Run `node --test tests/*.test.mjs` and `node tools/compact-map.mjs --check`. Serve the project locally on port 8791 and set `CHROMIUM_PATH` to a Chromium executable with Playwright available. Run `node tests/photo-views.cjs` and `RIDE_QUALITY=full node tests/photo-views.cjs`. Set `RIDE_PROOF` to an existing directory to save the rendered frames. The browser checks visit all twelve camera angles, walk past both figures, and return to the map. The separate device check covers graphics recovery and the mobile canvas budget.
+Run `node --test tests/*.test.mjs` and `node tools/compact-map.mjs --check`. Serve the project locally on port 8791 and set `CHROMIUM_PATH` to a Chromium executable with Playwright available. Run `node tests/photo-views.cjs` and `RIDE_QUALITY=full node tests/photo-views.cjs`. Set `RIDE_PROOF` to an existing directory to save the rendered frames. The browser check opens each view and lands beside it. Pass one or more links such as `'#lakeview'` to check just those. The separate device check covers graphics recovery and the mobile canvas budget.
 
 For a single-file local build, create `dist` and run `python3 -B tools/standalone.py dist/clifford-offline.html`. The generated file and browser proof frames in `dist/views` stay outside Git. To repeat the full-detail file check, create the views directory and run `RIDE_URL="file://$PWD/dist/clifford-offline.html" RIDE_QUALITY=full RIDE_PROOF="$PWD/dist/views" node tests/photo-views.cjs`.

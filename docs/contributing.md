@@ -29,8 +29,7 @@ The driving test follows the Gate 5 route. The campus walk checks the paths and 
 
 | Check | Command |
 | --- | --- |
-| Search, routing and session recovery | `WEBKIT=1 RIDE_CHECK=1 node tests/explorer.cjs` |
-| Playback without WebGL | `node tests/map-ride.cjs` |
+| Opening, menu, driving, camera and the view from above at three sizes | `node tests/simple-ui.cjs` |
 | Draw calls and triangles with drawing suppressed | `node tests/render-submissions.cjs` |
 
 ### School rendering costs
@@ -41,7 +40,7 @@ Run `node tools/school-cost.mjs` to compare both graphics profiles, or pass spec
 
 The Pages job reports estimated gzip bytes for each starting view. Run `node tools/pages/size.mjs build-meta.json` after the workflow’s esbuild command to compare locally. Each row includes shared JavaScript once. The estimates exclude HTML, map data, textures, models and audio. The campus walk checks when the browser actually requests the school bundle.
 
-The Pages build stores the 3D survey in `world.bin`. Elevations use differences between neighbouring slopes. Road and building coordinates restart at each path. Compact devices also receive `compact.json`, which reuses survey outlines and repeated roof shapes. Decode these outlines before `W.setData` adjusts the world. Browsers without streaming decompression load `data/world.json` instead. The separate street map keeps its own JSON snapshot. The build round-trips each representation before publishing.
+The Pages build stores the 3D survey in `world.bin`. Elevations use differences between neighbouring slopes. Road and building coordinates restart at each path. Compact devices also receive `compact.json`, which reuses survey outlines and repeated roof shapes. Decode these outlines before `W.setData` adjusts the world. Browsers without streaming decompression load `data/world.json` instead.  The build round-trips each representation before publishing.
 
 The Pages packer also prints the compressed model file sizes. It stores differences between successive triangle indices and animation frames, then checks every decoded byte against the source models. Serve these binary files as ordinary bytes. The browser handles gzip inside the game. Compact mode loads the walker with the walk and idle clips. Full mode shares the original pack with the crowd. Source runs and browsers without `DecompressionStream` use the original model files.
 
@@ -73,7 +72,7 @@ Use `garden` for the slower ride to No. 2, `ninth` for 九街, `haojing` for 豪
 
 ## Compare routes
 
-Run `node tools/ride_atlas.mjs rides.html` to explore all 380 routes offline without WebGL. The HTML and CSV include distances, terrain profiles or elevation summaries, and turns. See [the ride tests](route-planner.md) for movement and street coverage.
+Run `node tools/ride_atlas.mjs rides.html` to explore all 380 routes offline without WebGL. The HTML and CSV include distances, terrain profiles or elevation summaries, and turns.
 
 Run `node tools/route_audit.mjs ride-routes.html` to compare any two starts before and after the junction repair. Open the generated HTML in a browser.
 
@@ -84,8 +83,8 @@ Run `node tools/route_audit.mjs ride-routes.html` to compare any two starts befo
 - `navigation.js` handles road queries and parking clearance. `follower.js` selects turns for traffic.
 - `third-person.js` and `foot-avatar.js` control the player and camera. `school-door.js` connects the courtyard, both elementary classrooms and the International Building. `school-teaching-walk.js` connects the Upper Elementary foyer and the Secondary staircase to their classrooms. `school-reading.js` places the two side halls and four open rooms in the same building. `school-entries.js` and `school-inside.js` handle the other thresholds.
 - `start-map.js` is the opening and `pause-menu.js` the menu. Both use `map-pane.js` to move around the drawing in `estate-map.js`, `start-places.js` for the place list and `portraits.js` for the resident cards. `drive-hud.js` draws the small map from a cached picture and fades the names. `touch-pad.js` reads fingers and gamepads. `waypoint.js` keeps the route to a destination.
-- `map-menu.js` handles the Places menu in the aerial view. `controls.js` holds the input shared by keyboard, touch and gamepad. `ride-starts.js` stores street bookmarks.
-- `route-graph.js` and `routing.js` calculate routes for the separate WebGL-free map. `plan-ui.js` and `ride-charts.js` show the route and elevation.
+- `hints.js` decides which first-time hint to show. `controls.js` holds the input shared by keyboard, touch and gamepad. `ride-starts.js` stores street bookmarks.
+- `route-graph.js` and `routing.js` calculate the way to a destination. `map-snapshot.js` and `data/map.json` are fixtures for the road and footpath tests. They are left out of the published site.
 - `static-range.js` reduces offscreen geometry in street and shadow draws. `metro.js` validates station placement.
 - `distance.js` groups distant trees for visibility checks. `loading.js` handles asset timeouts.
 

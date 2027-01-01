@@ -10,7 +10,7 @@ The [live orthophoto](https://server.arcgisonline.com/ArcGIS/rest/services/World
 
 ## Driving across the island bridge
 
-[Start on the approach](../index.html#bike/546.44/599.59/-1.718) facing west. Press **F** or tap **Drive**. The [railings and posts](../index.html#survey/538/601/270/-6/68/2.1) end before the junction with the east shore walk. This is a game route. Current permission to drive across the bridge is unknown.
+[Start on the approach](../index.html#bike/546.44/599.59/-1.718) facing west. Press **F** or choose **Drive from here** on the map. The [railings and posts](../index.html#survey/538/601/270/-6/68/2.1) end before the junction with the east shore walk. This is a game route. Current permission to drive across the bridge is unknown.
 
 The [upper tile behind the blue truck](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800121705021551351829B&from=PC) shows a bright top rail on dark uprights and a second rail lower down. The [lower tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021551351829B&from=PC) shows slim posts in front of the paving. A [small notice beside the opening](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021551351829B&from=PC) is also visible [from the south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800121705021551372439B&from=PC). Its lettering is unreadable. The [2022 Bilibili flight at 00:52](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=52) through [01:02](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=62) shows the wooded island and pale beach. The canopy hides the bridge details.
 

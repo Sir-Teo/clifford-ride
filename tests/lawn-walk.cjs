@@ -25,8 +25,8 @@ const sixth={
 };
 const site=process.env.SHADE?shade:({tenth,ninth,sixth,lawn})[process.env.WALK||'lawn'];
 run(site.hash,[async(p,quality)=>{
-  if(quality==='compact')await p.tap('#bRideHere');
-  else await p.click('#bRideHere');
+  if(quality==='compact')await p.tap('#bLand');
+  else await p.click('#bLand');
   const result=await p.evaluate(async path=>{
     const {player:b,key,tick,render,clearFoot,blocked,surf,R}=ride;
     const W=await import('./world.js');

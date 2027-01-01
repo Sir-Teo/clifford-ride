@@ -35,14 +35,8 @@ export function graphicsProfile(renderer,coarse){
   });
   // A killed tab cannot run an error handler. When the browser restores it
   // without pagehide, skip the heavy build, even at an explicit full URL.
-  const compactKey='clifford-ride-compact-pending';
-  function clear(){
-    try{
-      sessionStorage.removeItem(key);
-      sessionStorage.removeItem(compactKey);
-    }catch{}
-  }
-  function arm(){try{sessionStorage.setItem(compact?compactKey:key,'1')}catch{}}
+  function clear(){try{sessionStorage.removeItem(key)}catch{}}
+  function arm(){if(!compact)try{sessionStorage.setItem(key,'1')}catch{}}
   arm();
   addEventListener('pagehide',clear);
   const most=compact?0:[4,2].find(n=>[gl.RGBA16F,gl.DEPTH_COMPONENT24].every(format=>

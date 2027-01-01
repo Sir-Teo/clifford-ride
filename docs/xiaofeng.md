@@ -1,6 +1,6 @@
 # 晓峰园 · Five towers on the hillside
 
-[Ride downhill](https://teozeng.dev/clifford-ride/#xiaofeng) for 148 m. The bike stops at the gap between the western tower and its neighbour. Turn right and follow the drive uphill to a circular court. The path on its right leads around a turquoise basin. The [Kornville map comparison](https://teozeng.dev/clifford-ride/layout.html#kornville) extends south across the road to show all five towers.
+[Ride downhill](https://teozeng.dev/clifford-ride/#xiaofeng) for 148 m. The bike stops at the gap between the western tower and its neighbour. Turn right and follow the drive uphill to a circular court. The path on its right leads around a turquoise basin.
 
 ## Position and height
 

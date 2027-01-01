@@ -12,4 +12,4 @@ From [the island beach view](../index.html#islandbeach), the darker line follows
 
 The [sand mesh](../lake-island.js) shares integer grid points between triangles, retaining the clipped shoreline and all 2,187 original triangles. The sand and edge buffer falls from 6,169 to 1,724 vertices. This saves 142,240 bytes of vertex data before packing and avoids 22,225 ground queries during construction, using a temporary 5,300-byte index. Closing the shelter hips with single triangles removes eight collapsed faces without altering the two roof outlines. The source module adds 338 bytes gzipped.
 
-Desktop Chromium and mobile WebKit rendered the beach and switched via **Walk nearby** to the west bank. Both moved 1.11 m with forward input and reported no WebGL errors. The island remains separate from the bank walk.
+Desktop Chromium and mobile WebKit rendered the beach and switched via **Land here** to the west bank. Both moved 1.11 m with forward input and reported no WebGL errors. The island remains separate from the bank walk.

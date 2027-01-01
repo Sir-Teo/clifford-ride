@@ -1,6 +1,6 @@
 # 祈福医院 · Clifford Hospital
 
-[Look across the junction](https://teozeng.dev/clifford-ride/#hospitalgate) · [Ride the north drive](https://teozeng.dev/clifford-ride/#hospital) · [Compare the forecourts](https://teozeng.dev/clifford-ride/layout.html#hospital) · [South entrances and roof garden](hospital-court.md) · [Service lane and avenue](hospital-avenue.md)
+[Look across the junction](https://teozeng.dev/clifford-ride/#hospitalgate) · [Ride the north drive](https://teozeng.dev/clifford-ride/#hospital) · [South entrances and roof garden](hospital-court.md) · [Service lane and avenue](hospital-avenue.md)
 
 The 197-metre ride heads east. Look right for the curved glass entrance of 一号楼, then the vertical gold lettering on the older tower. The bike stops opposite the fountain at 二号楼. Take over to pass either side of the stone basin and cross the inner drive to the steps. At night the edges of the basin and the stairs light up.
 

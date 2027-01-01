@@ -129,8 +129,14 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     await state(5,'approach');
     assert.equal(await parked(first),1);
     const a=await enter(first,'first');
-    await pedal('driveGas','w',24);
-    await pedal('driveBrake',' ',18);
+    // Stop across the lane whatever the car's acceleration.
+    // The handbrake takes off about 3.9 m/s in a second.
+    for(let i=0;i<40;i++){
+      const {x,v}=(await state(0)).car;
+      if(x-v*v/7.8<first.x-4.9)break;
+      await pedal('driveGas','w',1);
+    }
+    await pedal('driveBrake',' ',touch?9:40);
     const saved=(await state(4,'pullout')).car;
     assert.ok(saved.x<first.x-4.4&&Math.abs(saved.v)<.05,JSON.stringify(saved));
     assert.equal(await parked(first),0);
@@ -139,7 +145,8 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     const stopped=await actor();
     assert.ok(gap(start,stopped)>7&&stopped.v<.2&&stopped.braking>0&&stopped.z>saved.z+3.5,JSON.stringify(stopped));
     await exit();
-    await walk([[-620.7,240.5],[-616.9,240.5]],second);
+    // The driver's door is on the far side. Walk round the nose.
+    await walk([[-624.4,254.6],[-624.4,249],[-620.7,240.5],[-616.9,240.5]],second);
     await state(5);
     const b=await enter(second,'second');
     assert.notEqual(a.k,b.k);
@@ -169,7 +176,8 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     assert.ok(next.car?.traffic&&now.v>0);
     const live=await enter(now,'traffic');
     assert.equal(live.k,now.k);
-    assert.equal(live.v,now.v);
+    // It pulls up and its driver steps out before the door opens.
+    assert.equal(live.v,0);
     await state(8);
     assert.equal(navigations.length,1);
     assert.deepEqual(errors,[]);

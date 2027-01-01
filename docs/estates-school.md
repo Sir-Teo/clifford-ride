@@ -1,6 +1,6 @@
 # 祈福新邨学校 · Clifford Estates School
 
-[Ride to the school](https://teozeng.dev/clifford-ride/#estates) or [compare the campus plans](https://teozeng.dev/clifford-ride/layout.html#estates). Follow the west wall north and turn east onto 晋福路. After the bike stops, turn right into the tree-lined drive. Follow either side of the circular garden to reach the entrance to 综合楼. The courts and running track are to the east.
+[Ride to the school](https://teozeng.dev/clifford-ride/#estates) or Follow the west wall north and turn east onto 晋福路. After the bike stops, turn right into the tree-lined drive. Follow either side of the circular garden to reach the entrance to 综合楼. The courts and running track are to the east.
 
 ## Placing the entrance
 

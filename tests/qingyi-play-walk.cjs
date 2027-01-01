@@ -7,8 +7,8 @@ const site={
     [-186,-292.5],[-183,-292.5],[-183,-284.7],[-186,-284.7],[-186,-288]]
 };
 run(site.hash,[async(p,quality)=>{
-  if(quality==='compact')await p.tap('#bRideHere');
-  else await p.click('#bRideHere');
+  if(quality==='compact')await p.tap('#bLand');
+  else await p.click('#bLand');
   const result=await p.evaluate(async path=>{
     const {player:b,key,tick,render,clearFoot,blocked,surf,R}=ride;
     const W=await import('./world.js');
