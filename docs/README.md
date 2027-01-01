@@ -17,6 +17,7 @@ Start with [mapping, sources and credits](model-notes.md) for the distinction be
 
 - [Estate coverage](estate-coverage.md) tracks the places reviewed and remaining gaps.
 - [School film guide](school-bilibili.md) links Bilibili timestamps to locations. [公众号 sources](wechat-sources.md) provide additional context.
+- [Pavement openings](pavement-drops.md) explains how walking height follows the slabs at driveways and parking bays.
 - [Building footprints](footprint-sources.md) explains how to trace a building back to the map export and reproduce the comparison.
 
 ## Develop
