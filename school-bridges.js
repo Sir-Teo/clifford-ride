@@ -489,7 +489,7 @@ function model(W,b,x,z,id){
 export function makeBridges(W,d={}){
   const D=d.depth??defaultDepth;
   const {block:b,shadow}=roomShell(W,width,D,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
-  lessonDoor(W);
+  lessonDoor(W,D);
   W.art('bridges',1024,1024,artwork);
   backWall(W,b,shadow,D);
   sink(W,b,shadow);

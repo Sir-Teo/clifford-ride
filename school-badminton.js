@@ -87,7 +87,7 @@ function finishes(W){
   const add=(name,options)=>W.mats[name]=new MeshLambertMaterial({vertexColors:true,...options});
   add('gymFloor',{map:finish(W,512,410,floor)});
   add('gymPaint',{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
-  add('gymWindow',{emissive:0xdff6ff,emissiveIntensity:.81});
+  W.mats.gymWindow=W.frosted(.45);
   add('gymLamp',{emissive:0xfff5e4,emissiveIntensity:1.75});
   const net=finish(W,32,32,g=>{
     g.fillStyle='#fff';g.fillRect(0,0,32,2.6);g.fillRect(0,0,2.6,32);
@@ -419,8 +419,8 @@ function shell({box,rect}){
       pushDoors(box,rect,s,x,u);
       box(x-.216*s,2.513,u,.173,.277,.623,'#296c55');
       box(x-.216*s,2.34,u,.078,.087,1.92,silver,'metal');
-      box(x-.311*s,2.56,u-.067,.041,.18,.113,white,'gymWindow');
-      box(x-.311*s,2.631,u+.075,.041,.043,.14,white,'gymWindow');
+      box(x-.311*s,2.56,u-.067,.041,.18,.113,white,'gymLamp');
+      box(x-.311*s,2.631,u+.075,.041,.043,.14,white,'gymLamp');
       // Dark kick mat, emergency push button, lower guiding light.
       box(x-.88*s,.002,u,1.09,.011,2.13,'#465659');
       box(x-.88*s,.014,u,1.02,.009,2.03,'#39464a');

@@ -111,8 +111,8 @@ export function secondaryStair(W){
   for(let i=-4;i<=4;i++)b(6.73,1.8,5+i*.49,2.18,.002,.009,joint);
   b(back+.094,1.5,5,.188,5.69,5.24);
   b(back-.03,1.782,5,.065,.159,4.87,skirt);
-  W.mats.daylight=W.mats.glow.clone();
-  panel('daylight',back-.061,2.725,-5,3.82,2.588,-Math.PI/2,'#d1e5ea');
+  W.mats.daylight=W.frosted();
+  panel('daylight',back-.061,2.725,-5,3.82,2.588,-Math.PI/2,'#ffffff');
   for(let j=-3;j<=3;j++)b(back-.095,2.688,5+j*.632,.08,2.67,.048,alloy,'metal');
   for(let j=0;j<4;j++)b(back-.098,2.695+j*.87,5,.081,.047,3.84,alloy,'metal');
   b(back-.117,2.623,5,.299,.076,3.99,skirt);

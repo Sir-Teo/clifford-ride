@@ -1,4 +1,5 @@
 // Bilingual secondary, 2024–25 independent reading. See docs/secondary-rooms.md.
+import {roomFittings} from './school-details.js';
 import {roomShell,bookcase,pi,ink,trim,pearl,steel,paint} from './school-fittings.js';
 
 export const secondaryViews=[
@@ -254,6 +255,7 @@ function openDay(W,p,shadow){
 export function makeSecondary(W){
   const {box,art,panel,plane}=W;
   const {block:p,shadow}=roomShell(W,9.6,9.6,3.72,{doorway:{z:1.51,width:1.66,height:2.46}});
+  roomFittings(W,9.6,9.6,3.72,{z:1.51,width:1.66},{side:1});
   const backpack=openDay(W,p,shadow);
   const navy='#244381';
   blueCurtain(W,4.443,.73,.65);

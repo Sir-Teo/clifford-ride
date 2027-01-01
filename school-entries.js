@@ -122,7 +122,8 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
 // route leads to the main room and side aisles to the other subjects.
 export function makeFoyer(W,id){
   const {box,panel,art}=W,b=(...args)=>box('plain',...args);
-  W.mats.hallPanes=W.mats.glow.clone();
+  // Side windows look out. Glass towards other rooms keeps its own colour.
+  W.mats.hallPanes=W.frosted(.2);
   const col={sports:'#416388',high:'#35616e',upper:'#297967'}[id];
   const doors=foyerDoors(id);
   if(id==='upper'){

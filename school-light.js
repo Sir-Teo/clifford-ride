@@ -2,9 +2,12 @@
 // when the desks and walls are mounted at the estate's classroom door.
 // No per-frame ray queries, extra draws or moving shadow maps.
 import {Box3,Color,Data3DTexture,LinearFilter,RedFormat,Vector3} from './lib/three.module.min.js';
+import {outlook,paintedPanes} from './school-outlook.js';
 
 const glass=new Set(['daylight','frost','milkGlass','glazing','day','sky']);
 const polished=['ash','floor','diningFloor','dormTiles','linoleum','labTiles','tiles','court','surface','gymFloor','gymPaint'];
+// The camera opens up after sunset for the grounds. Rooms hold their own
+// level, so paper, tiles and desks keep their edges at any hour.
 const limit=x=>Math.min(1,Math.max(0,x));
 
 // Two tent filters at different scales. The depth of clear air above each
@@ -272,7 +275,7 @@ export function roomLighting(){
   for(const k in tones)sky[k]={value:new Color(...tones[k][0])};
   // Tint the exterior view separately from printed artwork, room lamps
   // and screens. The shared light field keeps its baked contact shadows.
-  const panes=[],followers=[];
+  const panes=[],followers=[],view=outlook();
   function setSky(time,rain,court=false){
     const wet=1-rain*.33;
     for(const k in tones){
@@ -282,6 +285,7 @@ export function roomLighting(){
     // Courtyards are lit by their gallery fittings alone.
     if(court)sky.lampTone.value.multiplyScalar(1.9);
     sky.roomWindow.value=[1,.58,.05][time]*wet;
+    view.setSky(time,rain);
     for(const m of followers)m.userData.setSky(time,wet);
     for(const m of panes){
       // Drawn curtains catch the room light. Bare glass shows the sky.
@@ -292,9 +296,9 @@ export function roomLighting(){
     }
   }
   function box(m,x,y,z,w,h,d,rotation){
-    if(m==='glow'||m==='gymWindow'||m==='gymLamp'){
+    if(m==='glow'||m==='outlook'||m==='gymWindow'||m==='gymLamp'){
       if(h>1.5&&Math.max(w,d)>4)windows.push([x,y,z,Math.max(w,d),h,0,0,d>w]);
-      if(h<.18&&Math.max(w,d)>.33&&y>1.8)lamps.push([x,y,z]);
+      if(h<.18&&Math.max(w,d)>.33&&y>1.8&&m!=='outlook')lamps.push([x,y,z,w,h,d]);
       return;
     }
     if(w+h+d<.196)return;
@@ -311,9 +315,13 @@ export function roomLighting(){
     windows.push([x,y,z,w,h,Math.round(Math.sin(yaw)),Math.round(Math.cos(yaw))]);
   }
   function apply(meshes,compact,mats){
-    for(const name of [...glass,'gymWindow','gardenGlass','sash','cloth','hallPanes','garden'])
-      if(mats[name]?.color)panes.push(mats[name]);
     if(mats.cloth)mats.cloth.userData.cloth=true;
+    // Painted and plain panes get a view and the room's lamps after dark.
+    for(const name of paintedPanes)
+      if(mats[name]?.isMeshBasicMaterial&&mats[name].map&&!mats[name].userData.outlook)view.adopt(mats[name],name);
+    for(const name of [...glass,'gymWindow','gardenGlass','sash','cloth','hallPanes','garden'])
+      if(mats[name]?.color&&!mats[name].userData.outlook)panes.push(mats[name]);
+    view.setLamps(lamps);
     for(const m of Object.values(mats))if(m.userData.setSky)followers.push(m);
     if(!boxes.length)return [];
     const {texture,day,rig,low,dir,normal,centre,span,extent,size}=volume(meshes,compact,boxes,lamps,windows);
@@ -351,8 +359,8 @@ export function roomLighting(){
         s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+varying+light)
           .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=bounceLight(diffuseColor.rgb);')
           .replace('#include <opaque_fragment>',`
-            float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z));
-            if(peak>.73)outgoingLight*=(.73+.278*(1.-exp(-3.6*(peak-.73))))/peak;
+            float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z)),knee=.35,span=.52;
+            if(peak>knee)outgoingLight*=(knee+span*(1.-exp(-(peak-knee)/span)))/peak;
             #include <opaque_fragment>`);
       };
     }
@@ -364,7 +372,7 @@ export function roomLighting(){
       const u=p[0];
       p[0]=x+(quarter?p[2]:-u);
       p[2]=z-(quarter?u:p[2]);
-      if(items===boxes&&quarter)[p[3],p[5]]=[p[5],p[3]];
+      if((items===boxes||items===lamps)&&quarter)[p[3],p[5]]=[p[5],p[3]];
       if(items===windows){
         const a=p[5];
         p[5]=quarter?p[6]:-a;
@@ -373,5 +381,5 @@ export function roomLighting(){
       }
     }
   }
-  return {box,pane,apply,setSky,turn};
+  return {box,pane,apply,setSky,turn,view};
 }

@@ -288,16 +288,22 @@ function prizes(W,b){
     const tint=k%4===0?'#e0e4ed':k%3?'#e0b251':'#c48452',n=W.compact?10:14;
     b(x,y,z,h*.403,h*.147,h*.346,charcoal);
     b(x,y+h*.037,z+h*.175,h*.256,h*.071,.003,'#ebd694');
-    const point=(i,[v,r])=>[x+h*r*Math.cos(i*pi*2/n),y+h*v,z+h*r*Math.sin(i*pi*2/n)];
-    for(let j=1;j<profile.length;j++){
-      const a=profile[j-1],d=profile[j],A=d[0]-a[0],B=a[1]-d[1],l=Math.hypot(A,B);
+    // Rings share their normals and highlights, so the bowl stays round.
+    const first=mesh.nv,last=profile.length-1;
+    for(let j=0;j<=last;j++){
+      const [v,r]=profile[j],a=profile[Math.max(0,j-1)],d=profile[Math.min(last,j+1)];
+      const A=d[0]-a[0],B=a[1]-d[1],l=Math.hypot(A,B);
       for(let i=0;i<n;i++){
-        const t=(i+.5)*2*pi/n,k=.72+.26*Math.sin(t*4+.32*j)+.133*Math.cos(t*5);
-        const flare=Math.pow(Math.max(0,Math.cos(4*t+.051*j)),5);
-        const col=W.lin(tint).map(c=>c*k*(j>13?.56:1.24)+flare*.52);
-        mesh.quad(point(i,a),point(i+1,a),point(i+1,d),point(i,d),
-          [A/l*Math.cos(t),B/l,A/l*Math.sin(t)],uv,col);
+        const t=i*2*pi/n,c=Math.cos(t),s=Math.sin(t);
+        const k=.78+.2*Math.sin(t*2+.21*j)+.1*Math.cos(t*3);
+        const flare=Math.pow(Math.max(0,Math.cos(2*t+.051*j)),6);
+        mesh.v(x+h*r*c,y+h*v,z+h*r*s,A/l*c,B/l,A/l*s,0,0,
+          ...W.lin(tint).map(q=>q*k*(j>12?.56:1.24)+flare*.4));
       }
+    }
+    for(let j=0;j<last;j++)for(let i=0;i<n;i++){
+      const a=first+j*n+i,c=first+j*n+(i+1)%n;
+      mesh.tri(a,a+n,c,c,a+n,c+n);
     }
     for(const s of sides){
       const at=(u,v,q=0)=>W.V(x+s*h*u,y+h*v,z+h*q);

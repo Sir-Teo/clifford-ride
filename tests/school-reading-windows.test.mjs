@@ -32,9 +32,10 @@ for(const compact of [true,false])test('Ten south-facing hall windows share one 
       }
     }
     room.setSky(2,0);
-    assert.ok(material.color.r<.1&&material.color.b<.2);
+    // The painted strip gives way to the night view. See school-outlook.js.
+    assert.equal(material.userData.outlook.y,1);
     room.setSky(0,0);
-    assert.equal(material.color.r,1);
+    assert.equal(material.userData.outlook.y,0);
   }finally{
     room?.dispose();
     if(doc)globalThis.document=doc;else delete globalThis.document;
