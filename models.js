@@ -170,6 +170,7 @@ function barkMaterial(){
     `);
   };
   material.customProgramCacheKey=()=>'bark-phase';
+  material.name='bark';
   return material;
 }
 export function treeModels(compact=false){

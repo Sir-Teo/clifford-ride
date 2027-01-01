@@ -495,13 +495,15 @@ export const IM={};
 import {tileUV,splitWide} from './pack-geometry.js';
 import {measureArt} from './art-density.js';
 import {loadImage} from './loading.js';
-export async function loadTextures(small,compact=false) {
-  const n=compact?256:small?512:1024;
+// The scans in real-surfaces.js replace these. Their copies then only serve
+// the grit in the road wear and can stay small.
+export async function loadTextures(small,compact=false,scans=false) {
+  const n=compact||scans?256:small?512:1024;
   const defaults={road:'#808080',worn:'#85837c',tile:'#afa89c',pave:'#bab7ae',
     bark:'#79583e',grass:'#719350',plaster:'#dad9d1'};
   await Promise.all(Object.entries(defaults).map(async ([name, color]) => {
     try {
-      IM[name]={n,image:await loadImage('./tex/'+(compact?'compact-':'')+name+'.jpg')};
+      IM[name]={n,image:await loadImage('./tex/'+(compact||scans?'compact-':'')+name+'.jpg')};
     } catch (error) {
       console.warn('Using a plain surface',error);
       const [image,ctx]=cv(1);

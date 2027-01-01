@@ -142,6 +142,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
     },
     size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);U.depSize.set(x,y);U.invDepSize.set(1/Math.max(1,x),1/Math.max(1,y));for(const t of[ao,ao2])t.setSize(Math.max(1,Math.floor(x/(compact?3:2))),Math.max(1,Math.floor(y/(compact?3:2))));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i]?.setSize(w,h)}},
     render(scene,sun,enclosed=false){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
+      this.seen?.(scene,cam,main);
       // All passes share these vectors. Use the actual projection, including
       // optical zoom, when reconstructing view-space depth and reflections.
       const projection=cam.projectionMatrix.elements;

@@ -1,0 +1,85 @@
+// Which pages can this view see? Every few frames the scanned surfaces are
+// drawn again at an eighth of the size. Each pixel holds a surface, a mip
+// level and a page instead of a colour: a small visibility buffer. It is
+// tested against the depth of the frame just drawn, so a wall hides the
+// pages behind it. The answer is read back without waiting for the GPU.
+import * as T from './lib/three.module.min.js';
+import {scan,FEEDBACK} from './scan-shading.js';
+
+// Pixels to page keys. Pure, for tests.
+export function readPages(data,keyOf,into=new Map()){
+  into.clear();
+  let last=-1,key=0;
+  for(let i=0;i<data.length;i+=4){
+    if(data[i+3]!==255)continue;
+    const raw=data[i]|data[i+1]<<8|data[i+2]<<16;
+    if(raw!==last){last=raw;key=keyOf(data[i+2]>>3,data[i+2]&7,data[i],data[i+1])}
+    into.set(key,(into.get(key)||0)+1);
+  }
+  return into;
+}
+export function pageFeedback(renderer,cache,{every=3,scale=8}={}){
+  const target=new T.WebGLRenderTarget(4,4,{depthBuffer:true,generateMipmaps:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+  const eye=new T.PerspectiveCamera(),clear=new T.Color(),empty=scan.scanDepth.value,wanted=new Map();
+  eye.matrixAutoUpdate=eye.matrixWorldAutoUpdate=false;
+  eye.layers.set(FEEDBACK);
+  let frame=0,busy=false,data=null,turn=0;
+  const spot=[[-.25,-.25],[.25,.25],[-.25,.25],[.25,-.25],[0,0]];
+  function mark(scene){
+    // Lights join too. Leaving them out would change every program.
+    scene.traverse(o=>{if(o.isLight||o.material?.userData?.scan)o.layers.enable(FEEDBACK)});
+  }
+  function draw(scene,camera,main){
+    const w=Math.max(1,Math.ceil(main.width/scale)),h=Math.max(1,Math.ceil(main.height/scale));
+    if(target.width!==w||target.height!==h){target.setSize(w,h);data=null}
+    eye.near=camera.near;eye.far=camera.far;eye.position.copy(camera.position);
+    eye.matrixWorld.copy(camera.matrixWorld);eye.matrixWorldInverse.copy(camera.matrixWorldInverse);
+    eye.projectionMatrix.copy(camera.projectionMatrix);
+    const [x,y]=spot[turn++%spot.length],e=eye.projectionMatrix.elements;
+    e[8]+=2*x/w;e[9]+=2*y/h;
+    eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert();
+    const old=renderer.getRenderTarget(),background=scene.background,shadows=renderer.shadowMap.autoUpdate,stale=renderer.shadowMap.needsUpdate,info=renderer.info.autoReset;
+    const alpha=renderer.getClearAlpha(),auto=renderer.autoClear,world=scene.matrixWorldAutoUpdate;
+    renderer.getClearColor(clear);
+    scene.background=null;scene.matrixWorldAutoUpdate=false;
+    renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;renderer.info.autoReset=false;
+    renderer.setClearColor(0,0);renderer.autoClear=true;
+    scan.scanDepth.value=main.depthTexture;
+    scan.scanAsk.value.set(1,1/scale,1/w,1/h);
+    renderer.setRenderTarget(target);
+    try{renderer.render(scene,eye)}finally{
+      scan.scanAsk.value.set(0,1,0,0);scan.scanDepth.value=empty;
+      scene.background=background;scene.matrixWorldAutoUpdate=world;
+      renderer.shadowMap.autoUpdate=shadows;renderer.shadowMap.needsUpdate=stale;renderer.info.autoReset=info;
+      renderer.setClearColor(clear,alpha);renderer.autoClear=auto;renderer.setRenderTarget(old);
+    }
+  }
+  const take=()=>{data??=new Uint8Array(target.width*target.height*4);return data};
+  return {target,mark,wanted,
+    // Once a frame, straight after the main render.
+    update(scene,camera,main){
+      cache.update();
+      if(busy||++frame%every)return;
+      // Rooms and figures arrive while riding.
+      if(frame%(every*40)===0)mark(scene);
+      draw(scene,camera,main);
+      busy=true;
+      const b=take(),w=target.width,h=target.height;
+      renderer.readRenderTargetPixelsAsync(target,0,0,w,h,b).then(()=>{
+        if(b===data)cache.want(readPages(b,cache.keyOf,wanted));
+      },()=>{}).finally(()=>{busy=false});
+    },
+    // For fixed cameras: every page this view needs, now.
+    async settle(scene,camera,main,rounds=6){
+      const all=new Map();
+      for(let i=0;i<rounds;i++){
+        draw(scene,camera,main);
+        renderer.readRenderTargetPixels(target,0,0,target.width,target.height,take());
+        for(const [k,n] of readPages(data,cache.keyOf,new Map()))all.set(k,(all.get(k)||0)+n);
+      }
+      cache.want(all);
+      await cache.settled();
+      return all.size;
+    },
+    dispose(){target.dispose()}};
+}

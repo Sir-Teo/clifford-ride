@@ -1,6 +1,7 @@
 import {depthShadow,sealEnvironment} from './shadow-depth.js';
 import {artResidency} from './art-residency.js';
 import {packScene} from './pack-position.js';
+import {loadRealSurfaces} from './real-surfaces.js';
 import {drawDormWalk} from './dorm-map.js';
 import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance,drawFieldWalk} from './academy-entrance-map.js';
@@ -639,7 +640,7 @@ async function loadSkyTexture(name){
     return null;
   }
 }
-let duskHook;
+let duskHook,scans=null;
 async function loadSurfaces(){
   const photos=[null,null];
   // Load the dusk sky hemisphere in the background so daytime startup does not wait for it.
@@ -665,7 +666,7 @@ async function loadSurfaces(){
     compact?null:loadImage('./tex/luyi-junction.webp').then(setLuyiReflection).catch(error=>{
       console.warn('Using the sky alone in the 绿怡南路 mirror',error);
     }),
-    W.loadTextures(reduced,compact),
+    loadRealSurfaces(R,{compact}).then(s=>{scans=s;return W.loadTextures(reduced,compact,!!s)}),
     compact?null:Promise.race([document.fonts?.load('700 40px "Noto Sans SC"','祈福新村医院学校').catch(()=>0),new Promise(r=>setTimeout(r,450))])
   ]);
 }
@@ -4332,7 +4333,8 @@ for(const m of vbus){
   const at=m.instanceMatrix.array;
   art.figure(m,()=>{let d=Infinity;for(let i=12;i<at.length;i+=16)if(at[i-12]||at[i-10])d=Math.min(d,Math.hypot(at[i]-cam.position.x,at[i+2]-cam.position.z));return d-18},[m],compact?2:3);
 }
-art.collect();packScene(S);
+scans?.install(S,W.mats);art.collect();packScene(S);
+if(scans)PO.seen=scans.feedback.update;
 performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!D.academy&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){
     await ensureSchool();
@@ -4380,7 +4382,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
     },750);
   },30);
 };
-window.ride={avatar,boards,driving,motion,controls,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={scans,avatar,boards,driving,motion,controls,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
