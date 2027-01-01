@@ -101,3 +101,30 @@ test('the walking surface meets all sixteen stone faces at the two palm beds',()
     for(const t of palms)assert.equal(westBayLift(t.x,t.z),0);
   }
 });
+
+test('only neighbouring stalls share white stones, with unmarked planting edges',()=>{
+  const {P,U,nv}=batches.shanPaver,divides=[];
+  for(let j=0;j<nv;j+=4){
+    for(const i of [j,j+1]){
+      const u=U[2*i],z=P[3*i+2];
+      if(u===0||u===1)divides.push(z);
+      else assert.ok(u>.03&&u<.97);
+    }
+  }
+  assert.deepEqual(divides,[787.5,787.5,791,791,801,801,811,811]);
+});
+
+test('the shared rear walk follows the grade including the open middle stall',()=>{
+  const {P,U,I,nv,ni}=batches.pave;
+  assert.equal(nv,36);
+  assert.equal(ni/3,26);
+  for(let j=0;j<ni;j+=3){
+    if(U[I[j]*2]<4096)continue;
+    const [a,b,c]=Array.from(I.slice(j,j+3),i=>P.subarray(3*i,3*i+3));
+    for(let i=0;i<=20;i++)for(let k=0;k<=20-i;k++){
+      const [x,y,z]=Array.from(a,(v,d)=>v+((b[d]-v)*i+(c[d]-v)*k)/20);
+      const delta=Math.abs(y-W.ground(x,z)-westBayLift(x,z));
+      assert.ok(delta<.012,[x,z,delta].join());
+    }
+  }
+});

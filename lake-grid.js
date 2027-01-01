@@ -48,11 +48,17 @@ export function westBays({ground,buf,lin,mats,walls,drawDrain,roadY}){
     const x=edge(z)+u;
     return [x,ground(x,z)+rise(u,z)+h,z];
   };
-  function strip(l,r,a,b,material,c){
-    const p=[at(l,a),at(l,b),at(r,b),at(r,a)];
-    buf(material,245,a).quad(...p,[0,1,0],material==='shanPaver'?
-      [[0,0],[1,0],[1,1],[0,1]]:p.map(([x,,z])=>
-        l===rear?[walkU(16)+x-edge(z)-6,z-369.9]:[x*.45,z*.45]),c);
+  function strip(a,b,left,right){
+    const p=[at(-.01,a),at(-.01,b),at(rear,b),at(rear,a)];
+    if(left==null){
+      buf('pave',245,a).quad(...p,[0,1,0],p.map(([x,,z])=>[x*.45,z*.45]),grey);
+      return;
+    }
+    // The white stones on either half of a divide meet at the seam.
+    // Crop one six-pixel course and shade the unmarked planting edges.
+    const l=left?0:1/28,r=right?1:27/28,L=left?1:.7,R=right?1:.7;
+    buf('shanPaver',245,a).quad(...p,[0,1,0],[[l,0],[r,0],[r,1],[l,1]],
+      [.79,.76,.69],undefined,[L,R,R*.83,L*.83]);
   }
   function side(l,a,r,b){
     const bottom=([x,y,z])=>[x,y-.34,z];
@@ -88,24 +94,34 @@ export function westBays({ground,buf,lin,mats,walls,drawDrain,roadY}){
   // Return the footway behind the vehicles at each end. The slight
   // overlap covers both the 1.5 m and 3 m pavement samples.
   for(const [a,b] of [[777.55,780],[780,784],[814.5,818.1],[818.1,820.25]]){
-    strip(-.01,rear,a,b,'pave',grey);
+    strip(a,b);
     side(-.01,a,-.01,b);
   }
   side(end,777.55,-.01,777.55);
   side(-.01,820.25,end,820.25);
   for(const [a,n] of rows){
-    for(let i=0;i<n;i++)strip(-.01,rear,a+i*3.5,a+(i+1)*3.5,'shanPaver',[.85,.85,.85]);
+    for(let i=0;i<n;i++)strip(a+i*3.5,a+(i+1)*3.5,i>0,i<n-1);
   }
-  // Skip three stall divides where both rear edges are straight in grade.
-  const stops=[777.55,780,784,791,794.5,797.5,804.5,807.5,814.5,818.1,820.25];
+  // Follow the changes of grade, sharing each pair of rear walk
+  // vertices within its paving batch. The grass joints are independent.
+  const stops=[777.55,780,784,793,794.5,804.5,807.5,814.5,818.1,820.25];
+  let previous;
   for(let i=1;i<stops.length;i++){
-    const a=stops[i-1],b=stops[i];
-    strip(rear,end,a,b,'pave',grey);
+    const a=stops[i-1],b=stops[i],p=buf('pave',245,a);
+    const pair=z=>{
+      for(const u of [rear,end])p.v(...at(u,z),0,1,0,walkU(16)+u-6,z-369.9,...grey);
+    };
+    if(p!==previous)pair(a);
+    const j=p.nv-2;
+    pair(b);
+    // This diagonal follows the bend in the ground at the north return.
+    p.tri(j,j+2,j+1,j+1,j+2,j+3);
+    previous=p;
     side(end,b,end,a);
   }
   for(const a of [794.5,804.5]){
     const b=a+3;
-    strip(-.01,rear,a,b,'shanPaver',[.65,.7,.64]);
+    strip(a,b,false,false);
     bed(a);
   }
 }

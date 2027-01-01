@@ -1,0 +1,9 @@
+# Grass-block bays on 环湖西路
+
+[Look into the open stall](../index.html#survey/240.9/802.7/90/-24/52/1.69). In the 2 May 2017 [view beside the red car](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021605417489B&from=PC), white stones mark the divide across the grass blocks. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021605417489B&from=PC) shows the same treatment beside a silver car. The [palm bed on the other side](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021605417489B&from=PC) and the [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021605429999B&from=PC) show darker, grassy margins by the stone edging.
+
+The model keeps the [seven estimated stalls and two islands](lake-recreation.md#环湖西路-parking-and-walk). It uses the existing tile's full width where adjacent bays share the white stones, cropping one course at each unmarked edge. The four divider positions, darker margins, shading towards the footway and treatment of the hidden ends are estimates.
+
+The [geometry checks](../tests/lake-grid.test.mjs) sample the back walk at 20 intervals per triangle edge. Changing the diagonal cut the largest sampled mismatch at the north return from 17.1 to 11.4 mm. Sharing the rear path vertices and removing one redundant cross section reduced the current parking mesh from 384 vertices and 192 triangles to 360 and 188. The minified module grew by 112 bytes under gzip -9. No new textures are needed.
+
+Desktop Chromium and compact WebKit each tested [all four departures and the through walk](../tests/lake-grid-drive.cjs). The walk from the road through the middle stall, around the garden and up to the north canopies covered 685.79 m. The largest height change was 7.75 cm. At the open stall the draw counts stayed at 346 and 148 respectively.
