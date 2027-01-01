@@ -115,7 +115,8 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     const parked=spot=>p.evaluate(({x,z})=>{
       let count=0;
       ride.S.traverseVisible(o=>{
-        if(!o.isInstancedMesh||!o.geometry.attributes.kind)return;
+        // The windows are a second draw of the same car.
+        if(!o.isInstancedMesh||!o.geometry.attributes.kind||o.material.transparent)return;
         const a=o.instanceMatrix.array;
         for(let j=0;j<16*o.count;j+=16)
           if(Math.hypot(a[j+12]-x,a[j+14]-z)<.05&&Math.hypot(a[j],a[j+1],a[j+2])>.1)count++;

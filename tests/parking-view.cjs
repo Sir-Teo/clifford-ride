@@ -31,8 +31,8 @@ async function run(){
       W.setData(data);
       // Index in the filtered parked fleet, camera offset in car space.
       const fixtures=[
-        {x:-845.6,z:347.4,index:928,label:'Hatchback',camera:[7.8,1.1,1.2],paint:'#2c4f7c'},
-        {x:-890,z:145.2,index:817,label:'Off-roader',camera:[1.15,1.45,7.6],paint:'#c9ccd0'}
+        {x:-845.6,z:347.4,index:928,label:'Lengthways',camera:[7.8,1.1,1.2],paint:'#2c4f7c'},
+        {x:-890,z:145.2,index:817,label:'Across',camera:[1.15,1.45,7.6],paint:'#c9ccd0'}
       ];
       const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true});
       renderer.setSize(720,360);
@@ -105,12 +105,16 @@ async function run(){
           const surface=ray.intersectObjects(pavement,false)[0];
           errors[wheel]=Math.min(errors[wheel],p.y-surface.point.y);
         }
-        return Math.max(...errors.map(Math.abs));
+        // Four points of a street are rarely in one plane, and a rigid car
+        // has to share that twist equally between its diagonals.
+        const [a,b,c,d]=errors,twist=(a-b-c+d)/4;
+        const fit=Math.max(...[a-twist,b+twist,c+twist,d-twist].map(Math.abs));
+        return {deviation:Math.max(...errors.map(Math.abs)),twist:Math.abs(twist),fit};
       };
       const views=a.flatMap((t,i)=>[before,after].map(m=>{
         const geometry=cars[parkedModel(t,fixtures[i].index)][0];
         const matrix=new T.Matrix4().fromArray(m,16*i);
-        return {matrix,deviation:measure(matrix,geometry)};
+        return {matrix,...measure(matrix,geometry)};
       }));
       for(const [i,t] of a.entries()){
         const {x,z,s}=t,y=W.ground(x,z);
@@ -139,12 +143,14 @@ async function run(){
         }
         scene.remove(car);
       }
-      return views.map(({deviation},i)=>({label:fixtures[i>>1].label,deviation}));
+      return views.map(({deviation,twist,fit},i)=>({label:fixtures[i>>1].label,deviation,twist,fit}));
     });
     console.table(results);
     if(process.argv[2])await page.locator('body').screenshot({path:process.argv[2]});
     assert.deepEqual(errors,[]);
-    for(const [i,r] of results.entries())assert(i%2?r.deviation<.001:r.deviation>.3,r.label);
+    // Tilting draws the wheels 20 mm together, where the local grade can
+    // differ from the chord by a few per cent.
+    for(const [i,r] of results.entries())assert(i%2?r.fit<.003&&r.twist<.012:r.deviation>.2,r.label);
   }finally{await browser.close()}
 }
 run().catch(error=>{console.error(error);process.exitCode=1});

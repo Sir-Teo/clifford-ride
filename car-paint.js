@@ -88,7 +88,7 @@ if(skin||lp){
     vec2 o=fract(q)-.5-(h-.5)*.5;float r=.10+.30*h.x*h.y,l=length(o);
     float bead=carWet*step(h.y*.4+h.x*.6,.72)*(1.-smoothstep(r*.8,r,l))*(1.-smoothstep(4.,9.,length(vViewPosition)));
     vec3 side=normalize(abs(carNormal.y)>.45?vec3(o.x,0.,o.y):vec3(o.x*.7,o.y,o.x*.7));
-    carNormal=normalize(carNormal+side*bead*1.5*l/max(r,.05));
+    carNormal=normalize(carNormal+side*bead*l/max(r,.05));
     clearness*=1.-.35*bead;coat=mix(coat,1.,bead);
   }`:''}
   if(lp){
