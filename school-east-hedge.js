@@ -116,7 +116,7 @@ export function schoolEastHedge(W){
   // The mature row behind and between the blocks. Trunks fork low and
   // their crowns meet, so the sky shows only above them.
   let i=0;
-  for(const [X,a,b,step] of [[403.1,-455,-394,7.3],[402.4,-385,-350,5.2],[402.6,-334,-327,6],[396.9,-322,-292,6.1]])
+  for(const [X,a,b,step] of [[403.1,-418.8,-394,7.3],[402.4,-385,-350,5.2],[402.6,-334,-327,6],[396.9,-322,-292,6.1]])
     for(let z=a;z<b;z+=step,i++){
       const s=.60+.07*Math.sin(i*2.1);
       W.items?.push({x:X+.7*Math.sin(i*1.9),z:z+.8*Math.sin(i*3.7),k:0,crown:1,s,stretch:(.98+.1*Math.cos(i*2.7))/s,

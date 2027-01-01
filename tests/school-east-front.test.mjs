@@ -61,6 +61,8 @@ test('the lane under the deck can be walked from the barriers to the gap in the 
       const [a,b]=path[i-1],[c,d]=path[i],n=Math.ceil(Math.hypot(c-a,d-b)/.1);
       for(let j=0;j<=n;j++)assert.ok(clear(a+(c-a)*j/n,b+(d-b)*j/n),[a+(c-a)*j/n,b+(d-b)*j/n]);
     }
+  // No trunk stands in the footpath either.
+  for(const t of items)if(t.k===0&&t.z<lane.s)assert.ok(t.x-lane.path>.55,[t.x,t.z]);
   assert.ok(!clear(wallX,-500)&&!clear(railings.x,-420)&&!clear(401.4,-480));
   // The public pavement stays free of walls and planting.
   for(let z=-577;z<-330;z+=1)assert.ok(clear(408.1,z));

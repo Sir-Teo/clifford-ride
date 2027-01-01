@@ -16,7 +16,7 @@ export const lane={l:396.55,r:406.1,n:-549.5,s:-426.8,path:403.4};
 // Way out to the pavement where the tiled wall stops short of the railings.
 export const gap={n:-457.85,s:-455.75,r:407.1};
 export const laneTrees=[[404.9,-523.6],[405.1,-508.2],[404.8,-489.1],[405.2,-476.3],[404.9,-452.4],
-  [403.6,-438.7],[404.2,-424.6],[403.9,-412.8]];
+  [404.3,-438.7],[404.4,-424.6],[403.9,-412.8]];
 const clamp=t=>Math.max(0,Math.min(1,t));
 
 // The barrier lanes continue to the mouth. South of it a footpath runs
