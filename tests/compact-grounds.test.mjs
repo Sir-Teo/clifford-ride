@@ -38,7 +38,7 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     return canvas;
   }};
   try{
-    for(const key of ['road','worn','tile','pave','bark','grass','plaster'])W.IM[key]={width:1,height:1};
+    for(const key of ['road','worn','tile','pave','bark','grass','plaster'])W.IM[key]={n:1,image:{width:1,height:1}};
     W.setData(data);
     W.prepRoads();
     const scene=new T.Scene();

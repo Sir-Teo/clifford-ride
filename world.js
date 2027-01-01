@@ -76,7 +76,7 @@ import {utilityPlan,utilityCut} from './yihu-utility-plan.js';
 import {eastLine} from './luyi-east-axis.js';
 import {luyiEastParking,southRow,shadeApron} from './luyi-east-parking.js';
 import {shopPlan,shopCut} from './yihu-shops-plan.js';
-import {releaseSurfaceCopies} from './texture-copies.js';
+import {releaseSurfaceCopies,releasePixels} from './texture-copies.js';
 import {releasePaint} from './static-paint.js';
 import {closeDetails,trimPanel} from './detail.js';
 import {compactAttributes} from './static-storage.js';
@@ -487,7 +487,8 @@ function tex(c,srgb,rep=true){const t=new T.CanvasTexture(c);if(srgb)t.colorSpac
 // grain comes from one ready-made strip of random numbers, read from a new place on every row
 const GRAIN=(()=>{const r=rng(5),a=new Float32Array(65536);for(let i=0;i<65536;i++)a[i]=r()-.5;return a})();
 function noise(g,w,h,amt,r,step=1){const d=g.getImageData(0,0,w,h),a=d.data,W4=w*4;for(let y=0;y<h;y+=step){const o=r()*65536|0,Y=Math.min(h,y+step);for(let yy=y;yy<Y;yy++){let i=yy*W4;for(let x=0;x<w;x++,i+=4){const n=GRAIN[(o+(step===1?x:x/step|0))&65535]*amt;a[i]+=n;a[i+1]+=n;a[i+2]+=n}}}g.putImageData(d,0,0)}
-// photographed surfaces (CC0, Poly Haven), kept as canvases so they can be evened out and given relief
+// photographed surfaces (CC0, Poly Haven), to be evened out and given relief
+// The browser can drop the decoded picture of an image between draws.
 export const IM={};
 import {tileUV,splitWide} from './pack-geometry.js';
 import {loadImage} from './loading.js';
@@ -496,40 +497,74 @@ export async function loadTextures(small,compact=false) {
   const defaults={road:'#808080',worn:'#85837c',tile:'#afa89c',pave:'#bab7ae',
     bark:'#79583e',grass:'#719350',plaster:'#dad9d1'};
   await Promise.all(Object.entries(defaults).map(async ([name, color]) => {
-    const [canvas,ctx]=cv(n);
     try {
-      ctx.drawImage(await loadImage('./tex/'+(compact?'compact-':'')+name+'.jpg'),0,0,n,n);
+      IM[name]={n,image:await loadImage('./tex/'+(compact?'compact-':'')+name+'.jpg')};
     } catch (error) {
       console.warn('Using a plain surface',error);
+      const [image,ctx]=cv(1);
       ctx.fillStyle=color;
-      ctx.fillRect(0,0,n,n);
+      ctx.fillRect(0,0,1,1);
+      IM[name]={n,image};
     }
-    IM[name]=canvas;
   }));
 }
 // k = target brightness, mix = how much of the photo's own colour to keep
-function photo(name,k,mix=1,con=1){const c0=IM[name],n=c0.width,[c,g]=cv(n);g.drawImage(c0,0,0);const d=g.getImageData(0,0,n,n),a=d.data;let m=[0,0,0];for(let i=0;i<a.length;i+=64)for(let j=0;j<3;j++)m[j]+=a[i+j];m=m.map(v=>v/(a.length/64));const L=(m[0]+m[1]+m[2])/3;
+function photo(name,k,mix=1,con=1,[c,g]=cv(IM[name].n)){const {n,image}=IM[name];g.drawImage(image,0,0,n,n);const d=g.getImageData(0,0,n,n),a=d.data;let m=[0,0,0];for(let i=0;i<a.length;i+=64)for(let j=0;j<3;j++)m[j]+=a[i+j];m=m.map(v=>v/(a.length/64));const L=(m[0]+m[1]+m[2])/3;
   for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3;for(let j=0;j<3;j++){const v=l+(a[i+j]-l)*mix;a[i+j]=((v-L)*con+L)/L*k}}g.putImageData(d,0,0);return c}
 // The compact ride has finished all surface, tree bark and turf draws.
 // The separate full-resolution building viewer can still request photos.
 export function releaseTextureCopies(scene){
   releaseSurfaceCopies(mats,scene);
-  for(const key of Object.keys(IM)){
-    IM[key].width=IM[key].height=1;
-    delete IM[key];
-  }
+  for(const key of Object.keys(IM))delete IM[key];
+  if(scratch)scratch[0].width=scratch[0].height=1;
+  scratch=null;
 }
 export const photoTex=(...a)=>tex(photo(...a),true);
-// The height field occupies one channel. After copying it, write the
-// normals into that same pixel array. Single-purpose height canvases can
-// also become the output canvas, preserving the original colour map.
-function normalFrom(c,k,reuse=false){
-  const w=c.width,h=c.height,source=c.getContext('2d'),im=source.getImageData(0,0,w,h);
-  const [o,g]=reuse?[c,source]:cv(w,h),a=im.data,L=new Uint8Array(w*h),K=k/255;
+// One canvas for drawings which only leave their height field behind.
+let scratch=null;
+function sketch(w,h=w){
+  scratch??=cv(w,h);
+  const [c,g]=scratch;
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  else g.clearRect(0,0,w,h);
+  return scratch;
+}
+// A tangent normal is a unit vector facing out, so x and y fix z. Store
+// those two bytes and let the shader recover the third. Two-channel maps
+// read back z=-1 there, which no height field can produce.
+const chunk=T.ShaderChunk,sampled='vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;';
+chunk.normal_fragment_maps=chunk.normal_fragment_maps.replace(sampled,sampled+
+  '\n\tif( mapN.z < -.99 ) mapN.z = sqrt( max( 0., 1. - dot( mapN.xy, mapN.xy ) ) );');
+// Only the facades have a metal mask. It shares a two-channel sheet with the
+// roughness, metal in red and roughness in Three's usual green.
+chunk.metalnessmap_fragment=chunk.metalnessmap_fragment.replace('texelMetalness.b','texelMetalness.r');
+function finishMap(c){
+  const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h).data,b=new Uint8Array(2*w*h);
+  c.width=c.height=1;
+  for(let y=0,k=0;y<h;y++)for(let i=(h-1-y)*w*4,e=i+4*w;i<e;i+=4){b[k++]=a[i+2];b[k++]=a[i+1]}
+  return pairTexture(b,w,h);
+}
+// The height field occupies one channel. Set `spent` to free a drawing
+// which has no other use than its relief.
+function normalFrom(c,k,spent=false){
+  const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h).data,L=new Uint8Array(w*h),K=k/255;
+  if(spent&&c!==scratch?.[0])c.width=c.height=1;
   for(let i=0;i<L.length;i++)L[i]=a[i*4];
-  for(let y=0;y<h;y++){const r=y*w,u=(y?y-1:h-1)*w,d=(y<h-1?y+1:0)*w;for(let x=0;x<w;x++){const dx=(L[r+(x?x-1:w-1)]-L[r+(x<w-1?x+1:0)])*K,dy=(L[d+x]-L[u+x])*K,l=127.5/Math.sqrt(dx*dx+dy*dy+1),i=(r+x)*4;a[i]=dx*l+127.5;a[i+1]=dy*l+127.5;a[i+2]=l+127.5;a[i+3]=255}}
-  g.putImageData(im,0,0);
-  return fixedMap(o,false);
+  // Canvas rows run down the page. Store them the way GL reads them.
+  const b=new Uint8ClampedArray(2*w*h);
+  for(let y=0;y<h;y++){const r=y*w,u=(y?y-1:h-1)*w,d=(y<h-1?y+1:0)*w;for(let x=0;x<w;x++){const dx=(L[r+(x?x-1:w-1)]-L[r+(x<w-1?x+1:0)])*K,dy=(L[d+x]-L[u+x])*K,l=127.5/Math.sqrt(dx*dx+dy*dy+1),i=((h-1-y)*w+x)*2;b[i]=dx*l+127.5;b[i+1]=dy*l+127.5}}
+  return pairTexture(b,w,h);
+}
+// Two bytes a texel for masks and normals, released once uploaded.
+function pairTexture(b,w,h){
+  const t=new T.DataTexture(new Uint8Array(b.buffer),w,h,T.RGFormat);
+  t.wrapS=t.wrapT=T.RepeatWrapping;
+  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;
+  t.generateMipmaps=true;
+  t.anisotropy=aniso;
+  t.onUpdate=releasePixels;
+  t.needsUpdate=true;
+  return t;
 }
 function fixedMap(canvas,srgb){
   const t=tex(canvas,srgb);
@@ -732,7 +767,7 @@ function facade(kind){
     }else if(kind==='retail'){win(x+8,y+30,240,196,3,'#7c8588')
     }else{g.fillStyle='rgba(90,110,125,.16)';for(let k=0;k<B;k+=16)g.fillRect(x+k,y,7,B);if(j%2===0)win(x+24,y+70,208,80,4,'#9aa4a8')}
   }
-  const RM=fixedMap(rc,false);
+  const RM=finishMap(rc);
   const m=new T.MeshStandardMaterial({map:fixedMap(c,true),normalMap:normalFrom(hc,3.2,true),
     roughnessMap:RM,metalnessMap:RM,metalness:1,emissiveMap:fixedMap(ec,true),emissive:0xffffff,
     emissiveIntensity:0,vertexColors:true,roughness:1,envMapIntensity:1});
@@ -843,7 +878,7 @@ export function makeMaterials({singleBuilding=false,compact=false,tight=false}={
     mats.glass=mats.dquPane=new T.MeshStandardMaterial({vertexColors:true,roughness:.23,metalness:.42});
   }
   const r=rng(3);
-  const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:fixedMap(c,true),normalMap:normalFrom(photo(k,128,0,1),nk,true),vertexColors:true,roughness:.92,...o}),wall)};
+  const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:fixedMap(c,true),normalMap:normalFrom(photo(k,128,0,1,sketch(IM[k].n)),nk,true),vertexColors:true,roughness:.92,...o}),wall)};
   if(D?.academy&&!singleBuilding)mats.academyTurf=PT('grass',156,.82,1.52,2.3);
   mats.plain=PT('plaster',240,.5,.4,.8,{side:T.DoubleSide},2);{const k=mats.plain;mats.kerb=weather(new T.MeshStandardMaterial({map:k.map,normalMap:k.normalMap,vertexColors:true,roughness:.92,color:'#e4e2dc',side:T.DoubleSide}),1)}
   mats.tile=PT('tile',116,1,1.05,2.6,{roughness:.82,side:T.DoubleSide});
@@ -911,7 +946,17 @@ export function makeMaterials({singleBuilding=false,compact=false,tight=false}={
   mats.paint=wornPaint(new T.MeshStandardMaterial({color:0xb8b5aa,roughness:.8,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),mats.road.map);
 }
 // ---------- terrain
-let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;const[o,g]=cv(GW,GH);g.drawImage(c,0,0,GW,GH);const d=g.getImageData(0,0,GW,GH).data;o.width=o.height=1;GM=new Uint8Array(GW*GH);for(let i=0;i<GM.length;i++)GM[i]=d[i*4+1]>d[i*4]*1.04&&d[i*4+1]>d[i*4+2]*1.35?1:0}
+let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;GM=new Uint8Array(GW*GH);
+  // Shrink the ground map a strip at a time instead of holding a second copy.
+  const n=64,[o,g]=cv(GW,n);
+  for(let y=0;y<GH;y+=n){
+    g.setTransform(1,0,0,1,0,-y);
+    g.globalCompositeOperation='copy';
+    g.drawImage(c,0,0,GW,GH);
+    const d=g.getImageData(0,0,GW,Math.min(n,GH-y)).data;
+    for(let i=0;i<d.length;i+=4)GM[y*GW+i/4]=d[i+1]>d[i]*1.04&&d[i+1]>d[i+2]*1.35?1:0;
+  }
+}
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
@@ -2398,7 +2443,7 @@ export function flush(scene){
 // ---------- water
 export const waters=[];export let waterMat;
 export function makeWater(scene,trees=D.items){
-  const r=rng(9),[c,g]=cv(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
+  const r=rng(9),[c,g]=sketch(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
   waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5,true),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
   const shared=new Buf();

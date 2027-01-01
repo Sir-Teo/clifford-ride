@@ -6,6 +6,7 @@ import {compactSite} from '../landmarks.js';
 import {plateSheet} from '../fittings.js';
 import {tintPaint} from '../models.js';
 import {releasePaint} from '../static-paint.js';
+import {releasePixels} from '../texture-copies.js';
 
 // Track actual first-use dimensions without allocating browser canvases.
 function drawing(t){
@@ -63,7 +64,7 @@ test('the two vehicle plate resolutions retain the same UV layout',t=>{
 test('draw facade channels at upload resolution, sharing the metal and roughness masks',t=>{
   const sizes=drawing(t);
   for(const key of ['road','worn','tile','pave','bark','grass','plaster'])
-    W.IM[key]={width:1,height:1};
+    W.IM[key]={n:1,image:{width:1,height:1}};
   W.makeMaterials();
   assert.ok(!sizes.some(([w,h])=>w*h>1536**2));
   for(const name of ['old','mid','hi','villa','city','civic','hosp','glass']){
@@ -72,7 +73,7 @@ test('draw facade channels at upload resolution, sharing the metal and roughness
     for(const [texture,size] of [[map,1024],[normalMap,512],[roughnessMap,512],[emissiveMap,512]]){
       assert.equal(texture.image.width,size);
       assert.equal(texture.image.height,size);
-      assert.equal(texture.onUpdate,releasePaint);
+      assert.equal(texture.onUpdate,texture.isDataTexture?releasePixels:releasePaint);
     }
   }
 });

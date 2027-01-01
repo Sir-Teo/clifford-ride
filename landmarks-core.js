@@ -454,6 +454,7 @@ let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle
   for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/step)),q=i=>[a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m];const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,l=L/m/1.6;for(let i=0;i<m;i++){const s=q(i),e=q(i+1),c=[(s[0]+e[0])/2,(s[1]+e[1])/2];if(Math.min(roadGap(...s),roadGap(...e),roadGap(...c))<.6||inBld(...c))continue;const y=ground(...s),y1=ground(...e);buf('estateFence',c[0],c[1]).quad([s[0],y,s[1]],[e[0],y1,e[1]],[e[0],y1+h,e[1]],[s[0],y+h,s[1]],[nx,0,nz],[[0,0],[l,0],[l,1],[0,1]],[1,1,1]);walls.push([...s,...e]);box('white',s[0],y-.3,s[1],.42,h+.55,.42,WH);box('white',s[0],y+h+.25,s[1],.56,.12,.56,WH)}}}
 // a painted patch of ground: px pixels per metre
 // where painted ground is hard underfoot, so that no grass comes up through it; a small copy of each picture is kept
+let maskPen=null;
 const PAVED=[],PAVED_GRID=new Map();
 function addPaved(p){
   PAVED.push(p);
@@ -471,9 +472,7 @@ export const paved=(x,z)=>{
   for(let n=0;n<list.length;n++){
     const p=list[n];
     if(x<p.x0||x>p.x1||z<p.z0||z>p.z1)continue;
-    const i=(Math.min(p.w-1,(x-p.x0)*2|0)+Math.min(p.h-1,(z-p.z0)*2|0)*p.w)*4;
-    const d=p.d,a=d[i+3];
-    if(a>100){const r=d[i],g=d[i+1],b=d[i+2];if(!(g>r*1.1&&b<g*.66))return true}
+    if(p.hard[Math.min(p.w-1,(x-p.x0)*2|0)+Math.min(p.h-1,(z-p.z0)*2|0)*p.w])return true;
   }
   return false;
 };
@@ -513,10 +512,22 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level,fitted){
   g.scale(px,px);
   draw(g,w,d);
   {
-    const W1=Math.ceil(w*2),H1=Math.ceil(d*2),[k,q]=cv(W1,H1);
-    q.drawImage(c,0,0,W1,H1);
-    addPaved({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data});
-    k.width=k.height=1;
+    // Read the small copy back a tile at a time through one shared canvas,
+    // and keep a byte a sample: hard underfoot or not.
+    const W1=Math.ceil(w*2),H1=Math.ceil(d*2),n=256,hard=new Uint8Array(W1*H1);
+    const q=(maskPen??=cv(n,n))[1];
+    for(let v=0;v<H1;v+=n)for(let u=0;u<W1;u+=n){
+      const nx=Math.min(n,W1-u),nz=Math.min(n,H1-v);
+      q.setTransform(1,0,0,1,-u,-v);
+      q.globalCompositeOperation='copy';
+      q.drawImage(c,0,0,W1,H1);
+      const rgba=q.getImageData(0,0,nx,nz).data;
+      for(let j=0,o=0;j<nz;j++)for(let i=0;i<nx;i++,o+=4){
+        const r=rgba[o],l=rgba[o+1],b=rgba[o+2];
+        hard[(v+j)*W1+u+i]=rgba[o+3]>100&&!(l>r*1.1&&b<l*.66)?1:0;
+      }
+    }
+    addPaved({x0,z0,x1,z1,w:W1,h:H1,hard});
   }
   const G=patchGeometry(x0,z0,x1,z1,yo,level,fitted);
   for(const attr of Object.values(G.attributes))attr.onUpload(dropUploadedArray);
