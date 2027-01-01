@@ -4,6 +4,7 @@ import {studyWindows} from './school-windows.js';
 import {teachingRoof} from './academy-court-roof.js';
 import {classroomGlass} from './academy-lawn.js';
 import {topiary} from './xueyuan-planting.js';
+import {schoolLenses} from './school-lenses.js';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const frame='#bbc2c0';
 function paint(g,w,d){
@@ -170,7 +171,13 @@ function gallery(W,base,H,side){
           for(const v of [1.346,1.393])panel('metal',b,v,.087,.203,.018,'#466776');
         }
       }
-      if(!W.compact||!j)box(u,y+H-.323,depth*.48,1.59,.049,.143,'#eeeee1','white');
+      if(!W.compact||!j){
+        box(u,y+H-.323,depth*.48,1.59,.049,.143,'#eeeee1','white');
+        // Light the tubes along the three lower galleries for 晚自修.
+        if(j<3&&(j===0||(i+j)%4))schoolLenses.push({form:'strip',x:307.1+side*(10.5-depth*.48),y:base+y+H-.329,
+          z:-240.5+side*u,half:.055,tall:.74,normal:[0,-1,0],tint:[.93,.97,1],
+          ...!j&&{reach:5.2,level:.5,lift:1.5}});
+      }
     }
   }
   for(let i=-2;i<=2;i++){

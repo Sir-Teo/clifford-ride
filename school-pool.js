@@ -92,8 +92,37 @@ function poolLadder(W,x,y,z,s){
 // Reflect the two facing school wings and the steps into the specular
 // part of the existing water material. Rays terminate on four local planes.
 // No additional camera, scene draw or framebuffer is needed.
-export function poolReflection(m){
+// Underwater lamps along both long walls, six to a side, and the folded light their ripples throw across the floor.
+// The drift of the shared water normals is the only clock.
+const poolNight=`
+  uniform vec2 waterDrift;
+  float caustic(vec2 p,float t){
+    float s=0.,k=1.;
+    for(int i=0;i<3;i++){
+      p=mat2(.8,.6,-.6,.8)*p;
+      vec2 q=p+vec2(sin(p.y*1.7+t),cos(p.x*1.5-t*.83));
+      s+=k*(1.-abs(sin(q.x)*cos(q.y)));
+      p*=1.63;t*=-1.21;k*=.62;
+    }
+    return pow(s/2.01,5.5)*1.5;
+  }
+  vec3 poolGlow(vec2 p,vec2 ripple,vec3 floorInk,float band){
+    vec2 q=p-vec2(8.75,0.)+ripple*.9;
+    float side=12.5-abs(q.x);
+    float along=(fract(q.y/8.33+.5)-.5)*8.33;
+    // The beam widens and weakens as it crosses the lanes.
+    float spread=1.1+side*.42;
+    float lamp=exp(-along*along/(spread*spread))*exp(-side*.19)/(.55+.2*spread);
+    float core=exp(-(along*along*3.+side*side*7.));
+    float fine=smoothstep(.045,.0,fwidth(p.x)-.02);
+    float net=caustic(p*1.9+ripple*3.2,waterDrift.x*64.);
+    vec3 water=vec3(.002,.024,.042)*(.2+2.2*lamp)+vec3(.015,.1,.115)*net*fine*(.1+2.*lamp);
+    return water*(.3+.7*floorInk)*(1.-.5*band)+vec3(.62,.93,.86)*core*.95;
+  }
+`;
+export function poolReflection(m,drift={x:0,y:0}){
   m.onBeforeCompile=s=>{
+    if(s.uniforms)s.uniforms.waterDrift={value:drift};
     s.vertexShader='varying vec2 swimPoint;\n'+s.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
       #ifdef USE_NORMALMAP
@@ -106,7 +135,7 @@ export function poolReflection(m){
     // Floor markings remain sharp close to a starting block even with
     // the small 128 px wide tile image. Use the animated water normals
     // already sampled for the highlights to ripple the paint.
-    s.fragmentShader='varying vec2 swimPoint;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
+    s.fragmentShader='varying vec2 swimPoint;\n'+poolNight+s.fragmentShader.replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
       vec3 swimEye=inverseTransformDirection(-normalize(vViewPosition),viewMatrix);
       float swimBand;
@@ -132,6 +161,14 @@ export function poolReflection(m){
         float glint=clamp(length(waterNormal)*8.,0.,1.);
         diffuseColor.rgb*=.905+.43*glint;
         diffuseColor.rgb*=mix(vec3(1.),vec3(.11,.084,.26),swimBand);
+      }
+    `).replace('#include <emissivemap_fragment>',`
+      #include <emissivemap_fragment>
+      if(emissive.r>0.){
+        vec2 drift=inverseTransformDirection(normal,viewMatrix).xz;
+        float look=max(0.,dot(normal,normalize(vViewPosition)));
+        vec2 at=swimPoint-vec2(${laneX(0).toFixed(2)},-236.);
+        totalEmissiveRadiance*=poolGlow(at,drift,diffuseColor.rgb/max(.05,diffuseColor.b),swimBand)*(.45+.55*sqrt(look));
       }
     `).replace('#include <lights_fragment_maps>',`
       #include <lights_fragment_maps>
@@ -181,7 +218,9 @@ function competitionPool(W,y){
     for(let j=0;j<lanes;j++)q.fillText(lanes-j,24+48*j,33);
     W.mats.swimNumber=new MeshStandardMaterial({map:W.tx(strip),roughness:.75});
     W.mats.lapWater=poolReflection(new MeshStandardMaterial({map:W.tx(c),normalMap:W.waterMat.normalMap,
-      normalScale:new Vector2(.34,.3),roughness:.12,metalness:.11,envMapIntensity:1.36}));
+      normalScale:new Vector2(.34,.3),roughness:.12,metalness:.11,envMapIntensity:1.36}),W.waterMat.normalMap.offset);
+    W.mats.lapWater.emissive?.set(0xffffff);W.mats.lapWater.emissiveIntensity=0;
+    W.night?.push([W.mats.lapWater,1]);
   }
   const plane=W.buf('lapWater',X,Z);
   plane.quad([X,y,Z],[X,y,Z+d],[X+w,y,Z+d],[X+w,y,Z],

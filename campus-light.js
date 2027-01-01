@@ -33,18 +33,61 @@ export function campusLenses(ground){
   return lamps;
 }
 
-export function bakeCampus(ground,trees,lamps){
+// Columns and walls near a fitting, as the collision segments already
+// used on foot. A ray from the lamp to each corner of a texel meets them
+// and leaves soft wedges between the pools.
+function occluders(walls){
+  const cell=8,grid=new Map();
+  for(const w of walls){
+    const [x,z,X,Z]=w;
+    if(Math.max(x,X)<x0||Math.min(x,X)>x0+width/2||Math.max(z,Z)<z0||Math.min(z,Z)>90)continue;
+    for(let i=Math.floor(Math.min(x,X)/cell);i<=Math.floor(Math.max(x,X)/cell);i++)
+      for(let j=Math.floor(Math.min(z,Z)/cell);j<=Math.floor(Math.max(z,Z)/cell);j++){
+        const k=i*4096+j;
+        grid.has(k)?grid.get(k).push(w):grid.set(k,[w]);
+      }
+  }
+  return (x,z,r)=>{
+    const out=new Set();
+    for(let i=Math.floor((x-r)/cell);i<=Math.floor((x+r)/cell);i++)
+      for(let j=Math.floor((z-r)/cell);j<=Math.floor((z+r)/cell);j++)
+        for(const w of grid.get(i*4096+j)??[]){
+          const a=w[2]-w[0],b=w[3]-w[1],t=Math.max(0,Math.min(1,((x-w[0])*a+(z-w[1])*b)/(a*a+b*b||1)));
+          const d=Math.hypot(w[0]+a*t-x,w[1]+b*t-z);
+          if(d<r&&d>.16)out.add(w);
+        }
+    return [...out];
+  };
+}
+function open(walls,x,z,u,v){
+  for(const [a,b,c,d] of walls){
+    const p=(c-a)*(z-b)-(d-b)*(x-a),q=(c-a)*(v-b)-(d-b)*(u-a);
+    if(p*q>=0)continue;
+    const r=(u-x)*(b-z)-(v-z)*(a-x),s=(u-x)*(d-z)-(v-z)*(c-x);
+    if(r*s<0)return 0;
+  }
+  return 1;
+}
+
+export function bakeCampus(ground,trees,lamps,fittings=[],walls=[]){
+  const nearby=walls.length?occluders(walls):()=>[];
   const data=new Uint8Array(width*height*4);
   // R and G store warm and cool irradiance. B holds source elevation.
   // The fourth channel stores sky loss in the shade of an actual tree.
-  function dab(x,z,r,s,k,y=0){
+  function dab(x,z,r,s,k,y=0,screen=[]){
     const u=(x-x0)*2-.5,v=(z-z0)*2-.5,R=2*r,inv=1/(R*R);
     const a=Math.max(0,Math.ceil(u-R)),b=Math.min(width-1,u+R);
     const e=Math.max(0,Math.ceil(v-R)),f=Math.min(height-1,v+R);
     for(let j=e;j<=f;j++)for(let i=a;i<=b;i++){
       const h=1-((i-u)*(i-u)+(j-v)*(j-v))*inv;
       if(h<=0)continue;
-      const off=(j*width+i)*4,p=off+k,w=s*h*h*255;
+      let w=s*h*h*255;
+      if(screen.length){
+        const X=x0+(i+.5)/2,Z=z0+(j+.5)/2;
+        w*=.16+.21*(open(screen,x,z,X-.13,Z-.13)+open(screen,x,z,X+.13,Z-.13)+
+          open(screen,x,z,X-.13,Z+.13)+open(screen,x,z,X+.13,Z+.13));
+      }
+      const off=(j*width+i)*4,p=off+k;
       if(k!==3&&w>data[p])data[off+2]=Math.round(y*4);
       data[p]+=Math.round(w*(1-data[p]/255));
     }
@@ -57,20 +100,34 @@ export function bakeCampus(ground,trees,lamps){
   }
   for(const {x,z,h} of lamps){
     const y=ground(x,z)+h;
-    dab(x,z,h*1.53,.58,0,y);
-    dab(x,z,h*.7,.39,0,y);
+    const screen=nearby(x,z,h*1.53);
+    dab(x,z,h*1.53,.58,0,y,screen);
+    dab(x,z,h*.7,.39,0,y,screen);
+  }
+  // Recessed and grazing lights have a wider, lower pool and a small
+  // bright heart. Warm unless the fitting itself is a cool one.
+  for(const {x,y,z,reach,level,lift=0,free,cold} of fittings)if(reach){
+    const screen=free?[]:nearby(x,z,reach);
+    dab(x,z,reach,level*.75,cold?1:0,y+lift,screen);
+    dab(x,z,reach*.5,level*.55,cold?1:0,y+lift,screen);
   }
   // Light escaping from the guardhouses, porticos and glazed lobbies.
-  for(const [x,z,r] of [[252,-179,7],[252,-130,7],[255,-154.45,12],
-    [286,-152.45,10],[307.65,-133,13],[307.65,-173,13],[330,-153.28,12],
-    [310,42.5,12],[340,46,12],[304.3,-321,18],[336.9,-307.75,14],[306.75,-289.7,13],[350,-195.2,11]]){
-    dab(x,z,r,.47,0,ground(x,z)+4);
+  for(const [x,z,r,s=.34] of [[252,-179,7],[252,-130,7],[257,-154.45,17,.26],
+    [286,-152.45,10,.1],[307.65,-133,13],[307.65,-173,13],[330,-153.28,12],
+    [310,42.5,12],[340,46,12],[304.3,-321,20,.15],[336.9,-307.75,14,.3],[306.75,-289.7,13,.38],[350,-195.2,11]]){
+    dab(x,z,r,s,0,ground(x,z)+4);
   }
   const y=schoolDeckHeight(ground);
   for(const z of [-557,-508,-456,-420]){
     for(const x of [267,341,380])dab(x,z,x===380?33:59,.55,1,y+6);
   }
-  for(const z of [-261,-235,-207])dab(356,z,24,.46,1,38);
+  for(const z of [-261,-235,-207])dab(356,z,26,.48,1,38);
+  // Filtering must not blend a lit elevation with sea level at the rim
+  // of a pool. Give unlit texels the height of a lamp above their ground.
+  for(let j=0;j<height;j+=16)for(let i=0;i<width;i+=16){
+    const level=Math.max(1,Math.min(255,Math.round((ground(x0+i/2+4,z0+j/2+4)+4)*4)));
+    for(let v=j;v<j+16;v++)for(let k=(v*width+i)*4+2,e=k+64;k<e;k+=4)if(!data[k])data[k]=level;
+  }
   return {data,width,height};
 }
 
@@ -102,13 +159,43 @@ export const campusGrade=`
       shade+=vec3(.27,.064,-.03)*leaf*light;
       c*=mix(vec3(1.),shade,air*campusDay);
     }
-    if(campusNight>0.){
+    if(campusNight>0.&&mask.r+mask.g>.002){
       float h=p.y-mask.b*63.75;
-      float gain=(1.-smoothstep(1.2,6.4,h))*smoothstep(-13.,-6.,h);
-      vec3 spill=mask.r*vec3(1.,.58,.265)+mask.g*vec3(.6,.81,1.);
-      // Retain silhouettes and albedo, roll off near emissive glazing.
-      vec3 bounce=sqrt(max(c,vec3(0.)))*.75+.008;
-      c+=air*campusNight*gain*spill*bounce*(1.-smoothstep(.08,.46,lum));
+      float gain=(1.-smoothstep(2.,8.4,h))*smoothstep(-13.,-6.,h);
+      // Geometric normal from depth, turned towards the walker. The slope
+      // of the map points back to the fitting, so posts and leaves take
+      // light on that side only.
+      vec3 eye=p-streetEye;
+      vec3 n=normalize(cross(dFdx(p),dFdy(p))+vec3(0.,1e-9,0.));
+      if(dot(n,eye)>0.)n=-n;
+      float warm=mask.r+.7*mask.g;
+      vec2 px=vec2(1.2)/vec2(${width/2}.,${height/2}.);
+      const vec2 both=vec2(1.,.7);
+      vec2 slope=vec2(dot(texture2D(campusLight,uv+vec2(px.x,0.)).rg,both),
+        dot(texture2D(campusLight,uv+vec2(0.,px.y)).rg,both))-warm;
+      vec3 toLamp=normalize(vec3(slope.x*19.,clamp(.35-h,-2.6,4.6),slope.y*19.));
+      float facing=.34+.92*max(0.,dot(n,toLamp))+.3*max(0.,-n.y);
+      // At an edge the two neighbours lie on different surfaces.
+      facing=mix(facing,.68,max(smoothstep(.01,.03,length(fwidth(p))/z-.002),smoothstep(45.,95.,z)));
+      vec3 spill=mask.r*vec3(1.,.68,.40)+mask.g*vec3(.24,.32,.4)/(1.+lum*lum*600.);
+      // Divide the blue of the night sky out of the surface before the
+      // lamp colour goes on. Keep the hue, compress only its brightness.
+      vec3 bounce=c*vec3(1.16,1.,.68)*(3.7/sqrt(lum+.006));
+      vec3 add=air*campusNight*gain*facing*spill*bounce*(1.-smoothstep(.15,.68,lum));
+      c+=add/(1.+1.5*dot(add,vec3(.3,.6,.1)));
+      // Glazed tile carries a soft image of the lamps overhead. Trace the
+      // mirrored ray up to their height and read the same map there.
+      if(n.y>.94&&h<-.8&&z<60.){
+        vec3 r=normalize(eye);
+        float grazing=1.+r.y;
+        r.y=-r.y;
+        vec2 q=uv+r.xz*(min(-h/max(r.y,.06),26.)/vec2(${width/2}.,${height/2}.));
+        float s=texture2D(campusLight,q).r;
+        s*=s*s;
+        float turf=smoothstep(.0,.35,(c.g-max(c.r,c.b))/(lum+.004));
+        float glaze=(.05+.62*grazing*grazing*grazing)*(.25+.75*smoothstep(.015,.06,lum))*(1.-turf);
+        c+=2.*air*campusNight*(1.-smoothstep(30.,60.,z))*glaze*s*vec3(1.,.68,.37);
+      }
     }
     return c;
   }

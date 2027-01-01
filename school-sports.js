@@ -1072,7 +1072,7 @@ export function makeSchoolSports(env,data){
   for(const frame of p.goals)goal(env,y,frame);
   for(const [x,z,face] of p.masts)flood(env,x,y,z,face);
   trackPaint(field,env);
-  lightCourt(field,env.night,p.masts,24.5,.92);
+  lightCourt(field,env.night,p.masts,24.5,.64);
   eastDeck(env,y);
   for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,sideline,false]]){
     const courts=p.courts.filter(q=>q.east===east).map(paintedCourt);
@@ -1104,7 +1104,7 @@ export function makeSchoolSports(env,data){
       g.restore();
     });
     courtPaint(floor,courts);
-    if(east)lightCourt(floor,env.night,eastLights.flatMap(z=>[[359,z],[395.5,z]]),7.2,.84);
+    if(east)lightCourt(floor,env.night,eastLights.flatMap(z=>[[359,z],[395.5,z]]),7.2,.6);
     else{
       // Only soft reflected light from the hall and the classroom wall.
       const spill=[...Array.from({length:6},(_,i)=>[336.95,-385.355+5.91*i]),
@@ -1113,6 +1113,6 @@ export function makeSchoolSports(env,data){
     }
     for(const q of courts)courtKit(env,q,east?y:env.ground(q.x,q.z)+.085);
   }
-  lightCourt(jumpPits(env,y,surface),env.night,p.masts,24.5,.92);
+  lightCourt(jumpPits(env,y,surface),env.night,p.masts,24.5,.64);
   return new Set(p.old);
 }

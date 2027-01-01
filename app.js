@@ -448,6 +448,8 @@ import {followCamera,locomotion,stickAxes} from './third-person.js';
 import {createDeck} from './campus-deck.js';
 import {standLook} from './school-track-stand.js';
 import {schoolWeight,campusLenses,bakeCampus,lightCampus} from './campus-light.js';
+import {campusEvening,eveningFittings} from './campus-evening.js';
+import {schoolLenses} from './school-lenses.js';
 import {fallingLeaves} from './campus-breeze.js';
 import {walkCamera} from './walk-camera.js';
 import {streetStop} from './campus-street.js';
@@ -1845,10 +1847,14 @@ types[4]=types[4].filter((t,i)=>{
 const by=types.map(mk);
 types.length=0;
 const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
+let eveningCampus=null;
 if(D.academy){
   const lenses=campusLenses(ground);
-  lightCampus(PO.out,bakeCampus(ground,by[0].a,lenses));
   canopyLamps.push(...lenses);
+  const fittings=eveningFittings(ground,by[0].a,canopyLamps);
+  lightCampus(PO.out,bakeCampus(ground,by[0].a,canopyLamps.filter(l=>l.z<80&&schoolWeight(l.x,l.z)>.5&&l.x>246),
+    fittings.concat(schoolLenses),W.walls));
+  eveningCampus=campusEvening(S,W,fittings,wind,calm);
 }
 const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights,canopyLamps,D.academy?by[0].a:null,compact,weather.wet);
 const halos=lampHalos(S,by[3].a.map(lensPosition),ground);
@@ -4129,8 +4135,9 @@ function tick(dt,elapsed=dt){
   windfall?.(c.x,c.z,wind.value,rain,campus);
   // Pale paving, rather than lawn, lights the soffits around the school.
   hemi.groundColor.set(0x6f7350).lerp(col.set(0x8b857b),campus*.9);
+  eveningCampus?.(c.x,c.z,time,campus,rain);
   PO.out.campusDay.value=campus*(1-rain)*(time===0?1:time===1?.35:0);
-  PO.out.campusNight.value=campus*(time===2?1:time===1?.16:0);
+  PO.out.campusNight.value=campus*(time===2?1:time===1?.2:0);
   if(campus){
     PO.out.con.value+=campus*(time===0?.039:.013);
     PO.out.hz.value+=campus*(time===0?.00049:.00012);
