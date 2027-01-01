@@ -961,7 +961,7 @@ function wingPlant(W,{p,block},lo){
 // A compact export can reverse a surveyed ring. Require matching points
 // and floor count before covering the generic window atlas on that side.
 export function academyBlock(t,D){
-  if(!D?.academy||![765,766,767,5773,5774,5775,5776,5778,5779].includes(t.academy))return false;
+  if(!D?.academy||![765,766,767,5773,5774,5775,5776,5777,5778,5779].includes(t.academy))return false;
   const b=D.buildings[t.academy],n=t.p.length;
   if(!b||b[1]!==t.floors||b[4].length!==2*n)return false;
   const matches=(j,x,z)=>b[4][j*2]===Math.round(x*100)/10&&b[4][j*2+1]===Math.round(z*100)/10;

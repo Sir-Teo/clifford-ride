@@ -1,7 +1,7 @@
 // The rear of Clifford School along 福荫路: clipped ficus and railings in
 // front of a tree belt, 3号门 with its booth and concertina gate, the
 // theatre's windowless drum above the kitchen dock, and the service lane.
-import {CircleGeometry,CylinderGeometry,SphereGeometry} from './lib/three.module.min.js';
+import {CircleGeometry,CylinderGeometry,SphereGeometry,TorusGeometry} from './lib/three.module.min.js';
 import {clippedHedge} from './street-hedge.js';
 import {studyWindows} from './school-windows.js';
 import {skew,northEnd,southEnd,fenceX,kerbX,paveX,bayLift,gate,nursery,terrace,drum,dock,
@@ -176,7 +176,9 @@ function gatehouse(W){
   box('metal',e-.1,y+2.5,(n+pz)/2,1.9,.045,2.3,'#4b7464',0,0,-.07);
   W.put('metal',new CircleGeometry(.225,24).rotateY(Math.PI/2),W.at(px+.284,ground(px,pz)+1.79,pz),'#1f5a9c');
   W.put('metal',new CircleGeometry(.19,24).rotateY(Math.PI/2),W.at(px+.289,ground(px,pz)+1.79,pz),'#f2f4f2');
-  W.sign('3',px+.297,ground(px,pz)+1.79,pz,Math.PI/2,.24,.3,{fg:['#1f5a9c'],fill:.99,weight:900,glow:.03,pixelsPerMetre:200});
+// Two open rings make the figure, so it stays sharp on phones.
+  for(const v of [.062,-.058])W.put('metal',new TorusGeometry(.062,.017,4,11,Math.PI*1.34).rotateZ(-Math.PI*.67).rotateY(Math.PI/2),
+    W.at(px+.292,ground(px,pz)+1.79+v,pz),'#1f5a9c');
   // Paper notices, without invented wording.
   const sheet=(v,h,c)=>box('plain',px+.256,ground(px,pz)+v,pz,.012,h,.3,c);
   sheet(1.09,.4,'#e7c9c6');sheet(.66,.36,'#cfe0cc');
