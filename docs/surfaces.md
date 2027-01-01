@@ -75,6 +75,6 @@ materials:
 - Occlusion narrows the sun and the reflections that reach small hollows.
 - Closer than one scanned texel, grains drawn by formula continue the surface.
 
-[surface-level.js](../surface-level.js) reduces this work before the picture
+[surface-level.js](../surface-level.js) ([render quality](render-quality.md)) reduces this work before the picture
 loses resolution. `?surface=0` uses the earlier 1K pictures. They also take
 over if the files or the GPU are not suitable.
