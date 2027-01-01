@@ -18,7 +18,11 @@ export const namedStarts=()=>districts.flatMap(([,,rows])=>rows.map(([id,en,zh])
 export function allPlaces(roads=[]){
   const spot=(tag,s,dot)=>({hash:'#'+tag+'/'+s.id,en:s.en,zh:s.zh,x:s.x,z:s.z,h:s.h,dot});
   const school=' Clifford School 祈福英语实验学校 祈福英校';
-  const list=namedStarts().map(p=>({...p,dot:1}));
+  // A favourite keeps its short name. Its longer one still finds it.
+  const list=namedStarts().map(p=>{
+    const f=favourites.find(f=>f.hash===p.hash);
+    return {...p,...f,also:f&&p.en+' '+p.zh,dot:1};
+  });
   for(const s of campusStops)list.push({...spot('campus',s,2),also:school});
   for(const s of streetStops)list.push({...spot('xueyuan',s,2),also:' Xueyuan Road 学院路'});
   for(const [id,en,zh,also] of schoolDirectory){
@@ -39,11 +43,12 @@ export function allPlaces(roads=[]){
   for(const p of list)p.key=normalize(p.en+' '+p.zh+' '+(p.also||''));
   return list;
 }
-// One flat list. Before anything is typed the favourites lead. After that,
-// names that begin with the words, then places, then streets, nearest first.
+// One flat list. Before anything is typed the favourites lead. After that come
+// the exact name, names that begin with it, places and streets, nearest first.
 export function findPlaces(list,query,from){
   const q=normalize(query),words=query.split(/\s+/).map(normalize).filter(Boolean);
-  const rank=p=>!q?favourites.some(f=>f.hash===p.hash)?0:p.hash?1:2:[p.en,p.zh].some(n=>normalize(n).startsWith(q))?0:p.hash?1:2;
+  const named=f=>p=>f(normalize(p.en))||f(normalize(p.zh)),exact=named(n=>n===q),begins=named(n=>n.startsWith(q));
+  const rank=p=>q?exact(p)?0:begins(p)?1:p.hash?2:3:favourites.some(f=>f.hash===p.hash)?0:p.hash?2:3;
   return list.filter(p=>words.every(w=>p.key.includes(w))).map(p=>[p,rank(p),Math.hypot(p.x-from.x,p.z-from.z)])
     .sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(r=>r[0]);
 }

@@ -37,6 +37,7 @@ test('search reads both languages, ignores accents and puts the nearest first',(
   assert.equal(hits('library')[0].hash,'#school/stacks');
   assert.ok(hits('绿怡九街').length);
   assert.deepEqual(hits('zzz'),[]);
+  assert.equal(hits('学院路')[0].hash,'#xueyuan');
   assert.equal(hits('lake jetty')[0].hash,'#lakepier');
   const every=hits('');assert.equal(every.length,all.length);
   assert.ok(every.slice(0,6).every(p=>favourites.some(f=>f.hash===p.hash)));
