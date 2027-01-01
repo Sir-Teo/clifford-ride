@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {kindergartenLift,makeKindergarten} from '../school-kindergarten.js';
+import {lowerSchoolWall,kindergartenLink} from '../school-kindergarten-link.js';
 import {rearWalkLift} from '../school-rear-walk.js';
 
 W.setData(data);
@@ -173,5 +174,24 @@ test('the red awards stand fits under the gallery with the doorway, toy display 
     }
     for(let x=346;x<=360;x+=.12)assert.ok(clear(x,-52.24,solids));
     for(let z=-54.4;z< -51.35;z+=.06)assert.ok(clear(344.36+.42*Math.max(0,z+53.49),z,solids),String(z));
+  }
+});
+
+test('rear walkway has continuous jambs and both ground-floor openings below the lintels',()=>{
+  for(const p of [shell,shell.slice().reverse()]){
+    const walls=p.map((a,i)=>[...a,...p[(i+1)%p.length]]);
+    const faces=[];
+    const buf=()=>({quad:(a,b,c,d)=>faces.push([a,b,c,d])});
+    for(const [x,z,X,Z] of walls){
+      if(Math.min(x,X)>347.8||Math.max(x,X)<345.2||z< -79||z> -55)continue;
+      assert.ok(lowerSchoolWall(buf(),[x,z],[X,Z],[0,0,1],32,45,W.ground,[1,1,1]));
+    }
+    const lintels=faces.filter(([a,b])=>Math.min(a[0],b[0])===345.2&&Math.max(a[0],b[0])===347.8);
+    assert.equal(lintels.length,2);
+    for(const [a] of lintels)assert.ok(a[1]-W.ground(a[0],a[2])>3);
+    kindergartenLink({walls,ground:W.ground,buf,lin:W.lin});
+    for(const x of [345.2,347.8])assert.ok(walls.some(([u,v,X,Z])=>x===u&&x===X&&v< -78.7&&Z===-55));
+    for(const [x,z,X,Z] of walls)if(Math.min(z,Z)>=-79&&Math.max(z,Z)<=-55)
+      assert.ok(Math.max(x,X)<=345.2||Math.min(x,X)>=347.8);
   }
 });

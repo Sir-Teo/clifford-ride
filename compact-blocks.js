@@ -7,7 +7,7 @@ import {internationalDoorWall} from './international-plan.js';
 import {gymDoorWall} from './school-apron.js';
 import {upperDoorWall} from './upper-entry.js';
 import {doorsByBlock,southWall} from './school-south-plan.js';
-import {lowerDoorWall} from './academy-plaza.js';
+import {lowerSchoolWall} from './school-kindergarten-link.js';
 import {academyBlock} from './academy-hall.js';
 import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
@@ -396,7 +396,7 @@ export function compactBlocks(tops,env){
         bottom,y,lo,lin('#efece2'),plaster,[.73,.73,1,1],ground))continue;
       if(st===7&&D?.academy&&southWall(doorsByBlock[t.academy],R,p[i],p[(i+1)%p.length],n,
         bottom,y,ground,lin('#efece2'),plaster,[.73,.73,1,1]))continue;
-      const split=t.academy===767?lowerDoorWall:t.academy===5776?upperDoorWall:t.academy===5773?gymDoorWall:null;
+      const split=t.academy===767?lowerSchoolWall:t.academy===5776?upperDoorWall:t.academy===5773?gymDoorWall:null;
       if(st===7&&D?.academy&&split&&split(R,p[i],p[(i+1)%p.length],n,
         bottom,y,ground,lin('#efece2'),plaster,[.73,.73,1,1]))continue;
       if((club&&t.clubLobby&&(i===5||i===17))||(academy&&academyWall(t.academy,p[i],p[(i+1)%p.length]))){

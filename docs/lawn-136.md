@@ -10,4 +10,4 @@ The photo does not establish the precise curve, number of pots behind the trees,
 
 [From the outer tiled path](../index.html#survey/323.75/-131.1/66/-12/70/1.68) the original shrub row partly hid the hydrant and left the tree bed open all the way to the paving. Photo 2 shows a lower trimmed return around the roots. The new hedge follows three short sections inside the existing turf, with the hydrant moved 30 cm clear of the taller foliage. The exact curve and height are estimates. It reuses the hedge material and adds 38 triangles.
 
-See the [closer lawn view](school-lawn-photo.md) for the east classroom frames, tree roots and climbing stems.
+The [rear lawn study](school-lawn-photo.md) revises the photo location after a clarification about the route to kindergarten. This page records the original front lawn interpretation.

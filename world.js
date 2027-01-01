@@ -205,7 +205,7 @@ import {internationalDoorWall} from './international-plan.js';
 import {gymDoorWall} from './school-apron.js';
 import {upperDoorWall} from './upper-entry.js';
 import {doorsByBlock,southWall} from './school-south-plan.js';
-import {lowerDoorWall} from './academy-plaza.js';
+import {lowerSchoolWall} from './school-kindergarten-link.js';
 import {roundDriveKerb} from './hospital-round.js';
 import {hospitalLane} from './hospital-link.js';
 import {hospitalSite} from './hospital-courts.js';
@@ -1936,7 +1936,7 @@ export function makeBuildings(){
         southWall(door,Q,a,b,n,hi,top+par,ground,lin('#efece2'));
         continue;
       }
-      const split=academy===767?lowerDoorWall:academy===5776?upperDoorWall:academy===5773?gymDoorWall:null;
+      const split=academy===767?lowerSchoolWall:academy===5776?upperDoorWall:academy===5773?gymDoorWall:null;
       if(split&&split(Q,a,b,n,lo,hi,ground,stone)){
         split(Q,a,b,n,hi,top+par,ground,lin('#efece2'));
         continue;

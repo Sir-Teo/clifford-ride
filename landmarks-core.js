@@ -68,6 +68,7 @@ import {makeAcademyTheatre} from './academy-theatre.js';
 import {makeAcademyHall,academyBlock} from './academy-hall.js';
 import {academyWest} from './academy-west.js';
 import {academyEntrance} from './academy-entrance.js';
+import {rearLawn} from './rear-lawn.js';
 import {makeAcademyPlaza} from './academy-plaza.js';
 import {makeDormFacades} from './academy-dorms.js';
 import {makeDormCourt} from './dorm-court.js';
@@ -959,7 +960,7 @@ export function compactLandmarks(scene,entryFor){
     }
     academyEntrance(campus,schoolGatehouses);
     schoolGarden(campus);
-    lakeItems.push(...makeAcademyPlaza(campus),...makeDormCourt({...campus,patch:school.patch}));
+    lakeItems.push(...makeAcademyPlaza(campus),...rearLawn(campus),...makeDormCourt({...campus,patch:school.patch}));
     academyWest(campus);
   }
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});

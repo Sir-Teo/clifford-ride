@@ -96,7 +96,9 @@ export function academyWall(id,a,b){
       Math.min(z,Z)>=-254&&Math.max(z,Z)<=-227||Math.min(z,Z)>=-196||
       Math.min(x,X)>333||Math.max(x,X)<=280;
     case 5777:return Math.max(x,X)<=342;
-    case 767:return Math.max(z,Z)<-124||Math.min(x,X)>=343&&Math.max(x,X)<=364.4&&
+    case 767:return Math.max(z,Z)<-124||
+      Math.min(x,X)>=337.7&&Math.max(x,X)<=386&&Math.min(z,Z)>=-125.5&&Math.max(z,Z)<=-78.7||
+      Math.min(x,X)>=343&&Math.max(x,X)<=364.4&&
       Math.min(z,Z)>=-55||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
       Math.max(z,Z)<-70&&Math.min(z,Z)>-96;
     default:return false;
@@ -179,6 +181,9 @@ export function academyLift(x,z,g,base,poolWingBase,west){
     if(z>=-120&&z<=-53)return lowerWestY-g(x,z);
     if(x>=271&&z>=-125&&z< -120)return westWalkLift(x,z,g);
   }
+  if(x>=345.2&&x<=347.8&&z>=-78.77&&z<=-55)return .081;
+  if(x>=338&&x<=343.2&&z>=-128.6&&z<=-78.7||
+     x>343.2&&x<=349&&z>=-83&&z<=-78.7)return .057;
   if(x>=296.9&&x<=317.3&&z>=-253.7&&z<=-227.3)return .08;
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
   // The plaza tiles continue under Administration all the way to the stair.

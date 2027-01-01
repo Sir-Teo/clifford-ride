@@ -4,8 +4,6 @@ import data from '../data/world.json' with {type:'json'};
 import {Ray,Vector3} from '../lib/three.module.min.js';
 import {adminEntry,threshold} from '../school-south-plan.js';
 import * as W from '../world.js';
-import {lawnRoots} from '../academy-lawn-trees.js';
-import {galleryPair} from '../academy-gallery.js';
 import {clippedLawns} from '../academy-lawn.js';
 import {academyWall,academyLift} from '../academy-site.js';
 import {makeAcademyPlaza,academyPlazaBlocked,setPlaza2018} from '../academy-plaza.js';
@@ -476,35 +474,4 @@ test('the plaza loop and four spokes meet the drive at one shared walking node',
   const canopy=trees.filter(t=>t.x>320&&t.k===0);
   assert.equal(canopy.length,6);
   assert.ok(canopy.every(t=>t.crownPose.stretch<1&&t.s>=1.79));
-});
-
-test('east lawn frames enclose the middle panes and clear the upper sills',()=>{
-  const lower=tops.find(t=>t.academy===767),H=(lower.top-lower.lo-.85)/3;
-  const wall=parts.filter(b=>b.x>320&&b.x<338&&b.z< -125.4&&b.z> -127);
-  const headers=wall.filter(b=>b.d===.48&&b.h===1.04);
-  assert.equal(headers.length,4);
-  for(const header of headers){
-    const jambs=wall.filter(b=>b.d===.48&&b.w===.39&&Math.abs(b.x-header.x)<2);
-    assert.equal(jambs.length,2);
-    const sills=wall.filter(b=>b.d===.31&&b.h===.14&&Math.abs(b.x-header.x)<.1)
-      .sort((a,b)=>a.y-b.y);
-    assert.equal(sills.length,3);
-    assert.ok(header.y>sills[1].y+H-1.47);
-    assert.ok(header.y+header.h<sills[2].y);
-    assert.ok(header.z-header.d/2<sills[1].z-sills[1].d/2);
-  }
-});
-
-test('flared roots stay clear of the curved walking line',()=>{
-  const roots=new W.Buf();
-  const group=trees.filter(t=>t.x>320&&t.z> -145&&t.k===0);
-  assert.equal(group.length,3);
-  for(const tree of group)lawnRoots({...W,buf:()=>roots},tree);
-  assert.ok(roots.ni>0&&roots.ni/3<=400);
-  for(let i=0;i<=120;i++){
-    const [[a,b],[c,d]]=galleryPair(1,i/20,true);
-    for(let j=0;j<roots.nv*3;j+=3){
-      assert.ok(Math.hypot(roots.P[j]-(a+c)/2,roots.P[j+2]-(b+d)/2)>2);
-    }
-  }
 });

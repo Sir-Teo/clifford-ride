@@ -12,21 +12,20 @@ for(const compact of [true,false])test('lower school openings match the front ph
   const boxes=[],walls=[],panes=[],noop=()=>{};
   const tops=outlines.filter(t=>[767,5776,5777].includes(t.academy));
   const {top,lo}=tops.find(t=>t.academy===767);
-  makeAcademyPlaza({...W,tops,compact,mats:{academyQuiet:{},academyPane:{}},patch:noop,cyl:noop,sign:noop,
+  makeAcademyPlaza({...W,tops,compact,mats:{academyQuiet:{}},patch:noop,cyl:noop,sign:noop,
     box:(m,x,y,z,w,h,d)=>boxes.push({m,x,y,z,w,h,d}),
     solid:(x,z,w,d)=>walls.push({x,z,w,d}),
     buf:m=>m==='academyTurf'?new W.Buf():({quad(a,b,c,d){
-      if((m==='academyQuiet'||m==='academyPane')&&a[2]<-125.6&&a[2]>-125.9&&
-        a[1]>lo+.67*(top-lo)&&Math.abs(a[0]-b[0])<3.2)panes.push([a,b,c,d]);
+      if(m==='academyQuiet'&&a[2]<-125.6&&a[2]>-125.7&&a[1]>lo+.67*(top-lo)&&
+        Math.abs(a[0]-b[0])<2.9)panes.push([a,b,c,d]);
     }})});
   assert.equal(panes.length,12);
-  // The central pair remains on each side. Beyond it the west repeats
-  // the pairs, while the east has four full-width bays in Photo 1.
+  // Two paired windows in each projecting section and two under the
+  // end canopy on either side of the centre stack.
   for(const side of [-1,1]){
     const row=panes.map(([a,b])=>side*((a[0]+b[0])/2-X)).filter(x=>x>0).sort((a,b)=>a-b);
     assert.equal(row.length,6);
-    for(let j=0;j<(side<0?6:2);j+=2)assert.ok(row[j+1]-row[j]<3.3);
-    if(side>0)for(let j=3;j<6;j++)assert.ok(Math.abs(row[j]-row[j-1]-4.5)<.01);
+    for(let j=0;j<6;j+=2)assert.ok(row[j+1]-row[j]<3.3);
   }
   const front=walls.filter(t=>Math.abs(t.z-Z)<.001).sort((a,b)=>a.x-b.x);
   assert.equal(front.length,4);

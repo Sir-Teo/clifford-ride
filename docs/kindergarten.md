@@ -1,6 +1,6 @@
 # Kindergarten courtyard · 幼儿园中庭
 
-[Start inside the courtyard](../index.html#campus/kindergarten) or walk north from the rear garden along the [tiled passage](rear-walk.md) by the red and buff paving. The same walker can go all the way around the equipment and back outside. The slides and their steps are scenery.
+Walk south along the [gallery behind Elementary](school-lawn-photo.md) and turn under the turquoise band to enter from the north. [Start inside the courtyard](../index.html#campus/kindergarten) or walk north from the rear garden along the [tiled passage](rear-walk.md) by the red and buff paving. The same walker can go all the way around the equipment and back outside. The slides and their steps are scenery.
 
 ## Which kindergarten?
 

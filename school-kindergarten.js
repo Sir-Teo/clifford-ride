@@ -1,6 +1,7 @@
 // Eastern court of the lower school. The aerial resolves the bow, blue
 // surface, circular pad and equipment footprint. See docs/kindergarten.md.
 import {playFrame,westTower as left,eastTower as right,towerZ as z} from './dorm-plan.js';
+import {kindergartenLink} from './school-kindergarten-link.js';
 import {sportsToys,awardsBay} from './school-kindergarten-sports.js';
 const lift=.081,west=343,east=364.4,north=-55,south=-32;
 const white='#f3f1e8',stone='#d7d2c8',teal='#28a2ae',steel='#c1cbca',ink='#344d58';
@@ -101,7 +102,7 @@ function galleries(W,Y){
       box(L/2,-.21,-back/2,L+.09,11.95,back+.119);
       const [a,,b]=P(L/2,0,.17);
       W.solid(a,b,L,.74,yaw);
-    }else if(W.compact){
+    }else if(W.compact&&!front){
       // Compact's long wall repeats the neighbouring street windows.
       // Leave the ground-level opening in the south return clear.
       const bottom=above?3.36:-.095;
@@ -110,6 +111,8 @@ function galleries(W,Y){
     for(let i=0;i<count;i++){
       const u=(i+.5)*pitch,b=bow||above;
       for(let j=above?1:0;j<3;j++){
+        // The first ground-floor window gives way to the lawn passage.
+        if(front&&!i&&!j)continue;
         const y=step*j,d=bow?.198:.115,w=b?pitch*.713:pitch*.552;
         // The curved wall already closes each bay behind its coloured face.
         if(bow&&j===1)panel(u,y-.15,.1565,pitch-.05,3.75,teal);
@@ -332,6 +335,7 @@ function play(W,y){
 export function makeKindergarten(W){
   W.patch(west,north,east,south,20,pad,lift);
   const y=W.ground(353,-40)+lift;
+  kindergartenLink(W);
   galleries(W,y);
   play(W,y-.013);
   sportsToys(W,lift);

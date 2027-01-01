@@ -1,7 +1,6 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
 import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
-import {lawnRoots} from './academy-lawn-trees.js';
 import {RepeatWrapping} from './lib/three.module.min.js';
 import {galleryPair,galleryTiles,galleryFittings,lawnArcade} from './academy-gallery.js';
 import {upperPortal,upperReception} from './upper-entry.js';
@@ -192,7 +191,7 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
 
 // Local u increases to the viewer's right. v projects toward the plaza.
 // Keep the windows normal to each surveyed wall, including the shallow arc.
-function face(W,x,z,nx,nz,y){
+export function face(W,x,z,nx,nz,y){
   const yaw=Math.atan2(nx,nz),point=(u,h,v)=>[x+u*nz+v*nx,y+h,z-u*nx+v*nz];
   function block(u,h,v,w,H,d,c=white,m='plain',tilt=0){
     W.box(m,...point(u,h,v),w,H,d,c,yaw,0,tilt);
@@ -239,7 +238,7 @@ function classrooms(W,id,t){
     if(L<.45)continue;
     const nx=(z-b)/L,nz=(a-x)/L;
     if(upper?nz<.5:nz>0)continue;
-    const wall=face(W,(x+a)/2,(z+b)/2,nx,nz,t.lo),{block,pane}=wall;
+    const {block,pane}=face(W,(x+a)/2,(z+b)/2,nx,nz,t.lo);
     // The compact export retains its shell. Cover the generic apartment
     // windows between the classroom bays, flush against that facade.
     // The lower portico already has a split plaster wall in compactBlocks.
@@ -248,10 +247,6 @@ function classrooms(W,id,t){
     for(let j=0;j<n;j++){
       const u=(j+.5)*pitch-L/2,dist=Math.abs((x+a)/2+u*nz-X);
       if(upper&&dist<4.5)continue;
-      if(!upper&&(x+a)/2+u*nz>X+12.5){
-        lawnWindows(wall,u,pitch,H,j);
-        continue;
-      }
       const rows=upper?floors:floors-1;
       for(let f=0;f<rows;f++){
         if(!f&&dist<4.45)continue;
@@ -289,34 +284,6 @@ function classrooms(W,id,t){
   }
 }
 
-// Photo 1. The raised middle frames stop below the upper sills.
-// Keep all three rows on the surveyed wall, including its slight skew
-// relative to the straight band over the entrance.
-function lawnWindows({block,pane},u,pitch,H,j){
-  const w=pitch*.68;
-  block(u,-.75,.044,pitch,2*H+.75,.11,'#c6d1d3');
-  block(u,2*H,.249,pitch,H,.17,'#ccd6da');
-  block(u,3*H-.08,.74,pitch,.27,1.63);
-  block(u-pitch/2+.084,-.75,.24,.168,3*H+.67,.51);
-  for(let f=0;f<3;f++){
-    const v=f===2?.35:.125,h=f*H+(f===2?.61:.73),height=f===2?H-1.56:H-1.47;
-    pane(u,h,v,w,height);
-    block(u,h+height*.43,v+.05,w,.046,.074,alloy,'metal');
-    // Coloured papers inside individual lights, below the glazing bars.
-    if((f===1&&j!==2)||(!f&&j%2)){
-      const step=w/4;
-      for(const k of [0,1]){
-        const a=u+((j+k)%4-1.5)*step;
-        block(a,h+.07,v+.013,step-.1,f?.28+.045*j:.72,.02,
-          f?(k?'#d2ab59':'#e2dfc6'):'#408d90');
-      }
-    }
-  }
-  for(const side of [-1,1])block(u+side*(w/2+.245),H-.22,.282,.39,H+.58,.48);
-  block(u,2*H-.68,.282,w+.1,1.04,.48);
-  block(u,H-.22,.282,w+.1,.78,.48);
-}
-
 // The CA film at 01:42 and 01:52 shows paired square lights over a
 // short railing, then a recessed bay under a thin projecting canopy.
 function lowerCrown(W,{block,pane,point,x,z},H){
@@ -328,7 +295,6 @@ function lowerCrown(W,{block,pane,point,x,z},H){
     block(3.8*s,0,.79,.34,H+.07,.37);
     pane(1.81*s,.84,.299,3.21,H-1.21);
     for(const [u,hood] of [[8.87,false],[16.28,true],[23.86,false]]){
-      if(s<0&&u>12.5)continue; // Eastern bays share the lawn window grid.
       const x=u*s;
       if(hood){
         block(x,H-.17,1.07,7.74,.256,2.54);
@@ -360,8 +326,6 @@ function administration(W,t){
     for(let j=0;j<4;j++){
       const u=s*(9.25+w*(j+.5));
       for(let f=0;f<floors-1;f++)pane(u,.83+f*H,.14,w-1.06,H-1.38);
-      // Turquoise spandrel on the short return behind the left tree.
-      if(s>0&&j>=2)block(u,H-.62,.166,w-.55,1.31,.18,'#238b8c','metal');
       block(u-w/2+.24,.03,.18,.29,H*(floors-1),.37);
     }
     for(const h of [H,H*floors])block(s*(extent+9.25)/2,h,.46,extent-9.25,.262,1.05);
@@ -864,13 +828,11 @@ function galleries(W){
     else{
       // In the flyover at 00:05–00:07 the crowns overlap behind
       // the gallery and mask the side walls. Keep all six trunk sites.
-      const north=sz<0,cluster=[
+      const north=sz<0;
+      plants.push(
         {x,z,k:0,s:north?2.19:1.92,crown:0,crownPose:{stretch:.86,azimuth:.47}},
         {x:335.35,z:Z+sz*18.39,k:0,s:north?2.03:1.94,crown:1,crownPose:{stretch:.81,azimuth:1.85}},
-        {x:323.72,z:Z+sz*(north?25.42:23.53),k:0,s:north?2.02:1.79,crown:1,crownPose:{stretch:.87,azimuth:3.61}}
-      ];
-      plants.push(...cluster);
-      if(!north)for(const tree of cluster)lawnRoots(W,tree);
+        {x:323.72,z:Z+sz*(north?25.42:23.53),k:0,s:north?2.02:1.79,crown:1,crownPose:{stretch:.87,azimuth:3.61}});
     }
   }
   for(const s of [-1,1]){

@@ -249,6 +249,7 @@ import {rearWalkBlocked,rearWalkLift} from './school-rear-walk.js';
 import {kindergartenLift} from './school-kindergarten.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked,setPlaza2018} from './academy-plaza.js';
+import {rearLawnBlocked} from './academy-lawn-trees.js';
 import {busContact} from './school-buses.js';
 import {yardFleet} from './school-yard-fleet.js';
 import {schoolDirectory} from './school-directory.js';
@@ -938,7 +939,7 @@ const onPrivateGround=t=>
   (D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))||
   (D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))||
   (D.fuyi&&fuyiBlocked(t))||
-  (D.academy&&(academyBlocked(t,D.academy.west)||academyPlazaBlocked(t)||dormCourtBlocked(t)||dormBlocked(t)||rearWalkBlocked(t)))||
+  (D.academy&&(academyBlocked(t,D.academy.west)||academyPlazaBlocked(t)||rearLawnBlocked(t)||dormCourtBlocked(t)||dormBlocked(t)||rearWalkBlocked(t)))||
   (D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
   (D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t))||
   (D.crescent&&crescentBlocked(t))||(D.lakeside&&lakesideBlocked(t))||(D.yihuBend&&offYihuVerge(t))||
