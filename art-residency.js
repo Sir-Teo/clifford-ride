@@ -50,7 +50,7 @@ export function artResidency(renderer,scene){
   let encode=pngWorker(),proof=null,proven=false;
   const entries=new Map(),order=[],checked=new WeakSet(),used=new WeakMap(),point=new T.Vector3();
   let cursor=0,job=null,lens=null,idle=0;
-  let last=null,hurry=0,all=false;
+  let last=null,hurry=0,all=false,eyeX,eyeZ;
   const stats={entries:0,stored:0,jobs:0};
 
   function entry(t){
@@ -319,6 +319,10 @@ export function artResidency(renderer,scene){
   function update(camera){
     if(!proven||!encode||!order.length)return;
     if(hurry)hurry--;
+    // A car at full speed covers over a metre a frame. Keep up with it.
+    const {x,z}=camera.position,step=Math.hypot(x-eyeX,z-eyeZ);
+    eyeX=x;eyeZ=z;
+    if(step>.55)hurry=Math.max(hurry,12);
     if(job){
       for(let n=hurry?3:1;n--&&job;)if(job.next().done)job=null;
       idle=0;

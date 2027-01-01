@@ -2,7 +2,8 @@
 //   RIDE_URL=http://127.0.0.1:8791/ node tests/art-residency.cjs compact
 // At each camera: every picture at full size, then only what this view
 // needs, then the same frame compared pixel by pixel. Afterwards ride 学院路
-// and two more streets at 50 km/h and time the work in each frame.
+// and two more streets at 50 km/h, then at 140, and time the work in each
+// frame. VIEWS=0 rides only.
 const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const mode=process.argv[2]||'compact',times=(process.env.TIMES||'0,1,2').split(',').map(Number);
@@ -25,7 +26,8 @@ const cameras={gate:[262,-154,2,300,-154,5,50],square:[304.5,-300,2.3,304.5,-340
   await page.waitForFunction(()=>!document.querySelector('#load')||document.querySelector('#load.failed'));
   await page.evaluate(async()=>{window.__W=await import('/world.js')});
   let bad=0;
-  for(const time of times)for(const [name,view] of Object.entries(cameras)){
+  const rides=[];
+  if(process.env.VIEWS!=='0')for(const time of times)for(const [name,view] of Object.entries(cameras)){
     const r=await page.evaluate(async([[x,z,h,X,Z,H,f],time])=>{
       const shot=async()=>{ride.render();const i=new Image();i.src=ride.R.domElement.toDataURL();await i.decode();
         const c=new OffscreenCanvas(i.width,i.height),g=c.getContext('2d');g.drawImage(i,0,0);return g.getImageData(0,0,i.width,i.height).data};
@@ -44,13 +46,14 @@ const cameras={gate:[262,-154,2,300,-154,5,50],square:[304.5,-300,2.3,304.5,-340
     console.log(name+'-'+time,`${r.changed} of ${r.of} pixels differ, by ${r.max} at most; ${r.full} MB -> ${r.now} MB`);
     if(r.max>3)bad++;
   }
-  const ride=await page.evaluate(async()=>{
+  for(const speed of [14,39]){
+  const ride=await page.evaluate(async speed=>{
     const A=ride.art,{sharpestLevel,lensOf}=await import('/art-residency.js'),c=ride.cam,work=[],route=[[238,-560],[238,350],[-120,490],[-560,-60]];
     let frames=0,late=0,most=0;
     c.position.set(...[route[0][0],0,route[0][1]]);c.updateMatrixWorld(true);await A.settle(c);
     const before=A.stats.jobs;
     for(let k=1;k<route.length;k++){
-      const [x,z]=route[k-1],[X,Z]=route[k],n=Math.ceil(Math.hypot(X-x,Z-z)/(14/30));
+      const [x,z]=route[k-1],[X,Z]=route[k],n=Math.ceil(Math.hypot(X-x,Z-z)/(speed/30));
       for(let i=0;i<n;i++){
         const start=performance.now(),u=i/n,px=x+(X-x)*u,pz=z+(Z-z)*u;
         c.position.set(px,__W.ground(px,pz)+2.2,pz);c.lookAt(X,c.position.y,Z);c.updateMatrixWorld(true);
@@ -69,11 +72,13 @@ const cameras={gate:[262,-154,2,300,-154,5,50],square:[304.5,-300,2.3,304.5,-340
     }
     work.sort((a,b)=>b-a);
     return {frames,jobs:A.stats.jobs-before,late,most,worst:work.slice(0,6).map(v=>+v.toFixed(1)),median:+work[work.length>>1].toFixed(2)};
-  });
-  console.log('ride',JSON.stringify(ride));
+  },speed);
+  console.log('ride at',speed,'m/s',JSON.stringify(ride));
+  rides.push(ride);
+  }
   await browser.close();
   console.log(errors.slice(0,8).join('\n'));
   assert.equal(errors.length,0);
   assert.equal(bad,0,'a picture changed');
-  assert.ok(ride.late<=ride.frames*.01,'pictures arrived late');
+  for(const r of rides)assert.ok(r.late<=r.frames*.01,'pictures arrived late');
 })().catch(e=>{console.error(e);process.exit(1)});
