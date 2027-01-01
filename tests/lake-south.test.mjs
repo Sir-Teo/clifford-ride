@@ -10,8 +10,9 @@ import {photoNames,gardenNames,northViews,lakeViews,landmarkLook} from '../photo
 
 W.setData(data);
 function draw(compact,details){
-  const rim=new W.Buf(),lamps=[];
-  const site={compact,details,Buf:W.Buf,rim,lamps,buf:(m,x,z)=>{
+  const rim=new W.Buf(),net=new W.Buf(false),lamps=[];
+  const site={compact,details,Buf:W.Buf,rim,net,lamps,buf:(m,x,z)=>{
+    if(m==='white'&&x===355.8)return net;
     if(m==='plain')return rim;
     const mesh=new W.Buf();
     lamps.push({m,x,z,mesh});
@@ -89,6 +90,32 @@ test('the sand-court ride meets a sagging net between two padded posts',()=>{
   }
 });
 
+test('the mesh ends at its bindings and the straps follow both court lines',()=>{
+  const {net:B}=draw(true);
+  const {P,I,ni,nv}=B;
+  assert.equal(ni/3,414);
+  assert.equal(nv,630);
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=Array.from(I.slice(i,i+3),k=>new Vector3().fromArray(P,3*k));
+    assert.ok(b.sub(a).cross(c.sub(a)).x>0);
+  }
+  const straps=new Set(),ends=new Set();
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(i*3,i*3+3),d=Math.abs(z-835.55);
+    if(B.C[4*i]>10000){
+      assert.ok(Math.abs(Math.abs(d-4)-.025)<.0001);
+      straps.add([x,z].join());
+    }
+    if(d>4.81)ends.add(z);
+    assert.ok(d<4.813&&Math.abs(x-355.8)<.0031&&y>W.ground(x,z)+1.3);
+  }
+  assert.equal(straps.size,8);
+  assert.equal(ends.size,2);
+  const full=draw(false).net;
+  assert.deepEqual(P,full.P);
+  assert.deepEqual(I,full.I);
+});
+
 test('all model views have distinct links, an eye above the shore or water and an accessible start',()=>{
   const names=new Set();
   for(const [id,[en,zh,hash]] of Object.entries(lakeViews)){
@@ -147,7 +174,7 @@ test('the three garden lamps have round globes seated on the shafts without hidd
   }
 });
 
-test('the garden uses the existing distance batches for all three lamps',()=>{
+test('the garden lamps and court mesh use the existing distance batches',()=>{
   const fittings=[];
   const {lamps}=draw(true,{batch(m,x,z,Buf,uv){
     assert.equal(uv,false);
@@ -155,6 +182,7 @@ test('the garden uses the existing distance batches for all three lamps',()=>{
     return new Buf(uv);
   }});
   assert.equal(lamps.length,0);
+  assert.deepEqual(fittings.pop(),[355.8,835.55,'white']);
   assert.deepEqual(fittings,[[246.6,821.45],[256.3,818.73],[271,817.42]]
     .flatMap(([x,z])=>[[x,z,'metal'],[x,z,'white']]));
 });

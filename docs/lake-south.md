@@ -13,3 +13,11 @@ In a repeat capture with the earlier garden served through a local browser overr
 [Stand by the first palm](../index.html#survey/245.10/825.85/19/5/54/1.68). The [upper panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800121705021605372109B&from=PC) and [lower panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021605372109B&from=PC) from May 2017 show a warm globe, a slim dark shaft and a wider foot. [Looking across the path](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800121705021605372109B&from=PC) shows more globes against the trees. The nearest head spans about 30 pixels across roughly 250 pixels of visible height. The game estimates a 34 cm globe on a 2.67 m fixture. The three positions, tint and base moulding are approximate.
 
 Shared rings at the neck and a single vertex at the crown replace five capped cylinders per lamp. The three lamps together fell from 780 to 243 vertices and 480 to 408 triangles. The minified module grew by 200 bytes under gzip -9. The collision footprints stayed in place. Desktop Chromium and mobile WebKit both completed the 90.43 m return walk with a maximum step of 2.02 cm and no WebGL errors.
+
+## Sand court net
+
+[Look along the shelter crossing](../index.html#survey/346/835.55/90/-2/62/1.7) or [stand beside the north post](../index.html#survey/354/831/119/8/62/1.7). The [two aerial tiles](lake-recreation.md#sand-court) establish the sand outline and the red apron. They do not identify the sport. The volleyball setup, including the 9.6 m weave and pale straps over the two sidelines, is inferred.
+
+The net keeps its original solid posts, collision line, upper and lower tapes and 10.3 cm sag. The horizontal cords now end at the outer bindings. Narrow double-sided strips replace 199 boxes inside the tapes. With the tape beams included the net falls from 2,676 to 702 triangles and from 5,352 to 1,206 vertices. It uses the same distance limit as the post fittings and adds no texture.
+
+The [court circuit](../tests/lake-sand-walk.cjs) starts under the western shelter approach, rounds both post pads and returns through the bay. Desktop Chrome and mobile WebKit covered 81.98 m with a maximum vertical step of 4.20 cm and no WebGL errors.

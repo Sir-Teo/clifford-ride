@@ -86,7 +86,7 @@ function garden({beam,ground,walls,V,items,solid,rng,buf,lin,details,Buf}){
   }
 }
 
-function volleyball({ground,cyl,beam,V,solid,walls,rng},slab){
+function volleyball({ground,cyl,beam,V,solid,walls,rng,buf,lin,details,Buf},slab){
   const rand=rng(19801);
   slab(333.7,825.25,372,846,(g,w,d)=>{
     g.fillStyle='#a46346';g.fillRect(.25,4.98,8.9,10.91);
@@ -121,17 +121,37 @@ function volleyball({ground,cyl,beam,V,solid,walls,rng},slab){
   }
   // Slight sag between the supports. The net itself blocks cycling.
   walls.push([x,z-5,x,z+5]);
-  const pt=(v,h)=>V(x,top-.103*(1-v*v/25)-h,z+v);
+  const sag=v=>top-.103*(1-v*v/25);
+  const pt=(v,h)=>V(x,sag(v)-h,z+v);
   for(let i=0;i<12;i++){
     const l=i/1.2-5,r=(i+1)/1.2-5;
-    for(let j=0;j<=10;j++){
-      const tape=j===0||j===10;
-      beam(tape?'white':'plain',pt(l,j*.1),pt(r,j*.1),tape?.026:.009,tape?.066:.009,tape?pale:cord);
+    for(const h of [0,1])beam('white',pt(l,h),pt(r,h),.026,.066,pale);
+  }
+  // The existing double-sided trim can carry the weave in one batch.
+  // Separate the two directions slightly to avoid coplanar crossings.
+  const net=details?details.batch('white',x,z,Buf,false):buf('white',x,z);
+  const dark=lin(cord),light=lin(pale);
+  function join(){
+    const i=net.nv-4;
+    net.tri(i,i+1,i+2,i+2,i+1,i+3);
+  }
+  for(let j=1;j<10;j++){
+    for(let i=-6;i<=6;i++){
+      const v=i*.8,y=sag(v)-j*.1;
+      for(const h of [-.0045,.0045])net.v(x,y+h,z+v,1,0,0,0,0,...dark);
+      if(i>-6)join();
     }
   }
-  for(let i=-45;i<=45;i++){
-    const v=i/10;
-    beam('plain',pt(v,0),pt(v,1),.009,.009,cord);
+  // Bind the mesh at both ends. The pale straps line up with the
+  // painted sidelines, four metres either side of the centre.
+  for(let i=-48;i<=48;i++){
+    const v=i/10,tape=Math.abs(i)===40,w=tape?.025:Math.abs(i)===48?.012:.0045;
+    const y=sag(v);
+    for(const side of tape?[-1,1]:[1]){
+      for(const d of [-w,w])for(const h of [-1,0])
+        net.v(x+side*.003,y+h,z+v+d,1,0,0,0,0,...(tape?light:dark));
+      join();
+    }
   }
 }
 
