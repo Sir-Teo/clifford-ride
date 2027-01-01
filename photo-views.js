@@ -169,7 +169,6 @@ export const xueyuanViews={
   '#pairedporch':['9th Street · Paired houses','九街 · 双拼住宅','#ride9'],
   '#diamondrail':['9th Street · Detached house','九街 · 独栋住宅','#ride9']
 };
-export {filmSources} from './school-film-links.js';
 // The dates label the sources. See docs/school-bilibili.md for placement limits.
 export const schoolFilmViews={
   '#flag2018':['CA · Gate 1 flyover','CA · 飞越正门','#campus/portico'],

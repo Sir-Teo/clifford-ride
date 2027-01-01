@@ -78,12 +78,10 @@ async function school(browser,quality){
   assert.ok(Math.abs(door.z-717)<1.21,'entered school portico');
   await page.keyboard.up('w');
 
-  // Enter the other walk from Places, without setting player coordinates.
+  // Enter the other walk from the map, without setting player coordinates.
   await page.keyboard.press('v');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
-  await page.click('#bPlaces');
-  await page.click('#streetMode');
-  await page.click('[data-start="#playride"]');
+  await page.evaluate(()=>ride.go('#playride'));
   await page.evaluate(()=>{for(let i=0;i<6;i++)ride.tick(.05)});
   const play=await stage('playride',0);
   assert.ok(Math.hypot(play.x-699.48,play.z-712.83)<.02&&Math.abs(play.h-1.7574)<.001);
@@ -96,9 +94,7 @@ async function school(browser,quality){
   // Cross the villa garden path, over the apron to the edge of the lane.
   await page.keyboard.press('v');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
-  await page.click('#bPlaces');
-  await page.click('#streetMode');
-  await page.click('[data-start="#hupangap"]');
+  await page.evaluate(()=>ride.go('#hupangap'));
   await page.evaluate(()=>{for(let i=0;i<6;i++)ride.tick(.05)});
   const gap=await stage('crossing',0);
   assert.ok(Math.hypot(gap.x-143,gap.z-607.7)<.01);

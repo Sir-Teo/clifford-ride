@@ -1,6 +1,6 @@
 # D区 homes along 福宁路
 
-From [the downhill bend](../index.html#survey/1170/16.9/99/6/49/2.44), turn into [福华十七街](../index.html#survey/1185.35/-6.9/180/18/67/2.35) or compare the [north](../index.html#survey/1185/34/0/14/66/2.41) and [south](../index.html#survey/1185.4/35/180/16/68/2.33) frontages of 福华十八街. The [building viewer](../dqu.html#1325) uses the same sections.
+From [the downhill bend](../index.html#survey/1170/16.9/99/6/49/2.44), turn into [福华十七街](../index.html#survey/1185.35/-6.9/180/18/67/2.35) or compare the [north](../index.html#survey/1185/34/0/14/66/2.41) and [south](../index.html#survey/1185.4/35/180/16/68/2.33) frontages of 福华十八街.
 
 The visible entrances face the cross streets. From 福宁路, a rider mostly sees four white end walls and two narrow gaps. This group has projecting rectangular balconies at the ends of each frontage. The [paired arches further west](dqu-courts.md) belong to a different group of homes.
 

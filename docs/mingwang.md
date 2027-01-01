@@ -1,6 +1,6 @@
 # 祈福名望天下 · Five towers and the shopping courts
 
-[Ride to 5座](https://teozeng.dev/clifford-ride/#mingwang) · [Two open courts](https://teozeng.dev/clifford-ride/#sunken) · [View from the south](https://teozeng.dev/clifford-ride/#hongfuview) · [Compare plans](https://teozeng.dev/clifford-ride/layout.html#mingwang)
+[Ride to 5座](https://teozeng.dev/clifford-ride/#mingwang) · [Two open courts](https://teozeng.dev/clifford-ride/#sunken) · [View from the south](https://teozeng.dev/clifford-ride/#hongfuview)
 
 From 鸿福路, look for the straight front of 5座 on the west and the angled face of 4座 on the east. Between them, a narrow link crosses the entrance. The broad green roof beside 5座 belongs to the shops below. Farther back, two openings in the plaza lead down to another level.
 

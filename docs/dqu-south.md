@@ -1,6 +1,6 @@
 # D区 along 福华二十街 and 福华二十一街
 
-[View the western section](../dqu.html#S01) · [View the eastern return](../dqu.html#S16)
+
 
 The game’s 300 mapped D区 records leave gaps opposite the southernmost rows. [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) shows three longer roof strips and two short returns in these gaps. Matching the street grid and neighbouring walls suggests **16 additional entrance sections**. The labels S01–S16 identify estimates in the viewer. No apartment counts, postal numbers or individual residents are assigned.
 

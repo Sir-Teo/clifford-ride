@@ -29,7 +29,7 @@ async function run(touch){
         if(R.getContext().getError())throw Error('WebGL');
         return {mode,x:b.x,z:b.z,h:b.h,k:d.active?d.car.k:null,hash:location.hash,
           label:document.getElementById('bDrive').textContent,
-          shortcut:!document.getElementById('walkSchool').hidden,fov:cam.fov};
+          fov:cam.fov};
       });
       console.log(touch?'compact':'full',s);
       return s;
@@ -47,25 +47,23 @@ async function run(touch){
     await p.evaluate(()=>{window.estate=ride.S});
     await p.keyboard.press('v');
     const air=await state();
-    assert.equal(air.mode,'air');assert.equal(air.shortcut,false);
-    await p.keyboard.press('Escape');await p.keyboard.press('Escape');
-    assert.equal((await state()).shortcut,false);
-    await press('bRideHere');
+    assert.equal(air.mode,'air');
+    await p.keyboard.press('Escape');
     const back=await state();
     assert.equal(back.mode,'ride');
     assert.deepEqual([back.x,back.z,back.h],[air.x,air.z,air.h]);
     assert.equal(back.label,'Get in');
     await p.keyboard.press('v');await state();
     await p.evaluate(()=>Object.assign(ride.goal,{x:235,z:-324,d:92}));
-    assert.equal((await state()).shortcut,true);
-    await press('bRideHere');
+    await state();
+    await press('bLand');
     const road=await state();
     assert.ok(Math.hypot(road.x-235,road.z+324)<4);
     assert.match(road.hash,/^#bike\//);
     await p.keyboard.press('v');await state();
     await p.evaluate(()=>Object.assign(ride.goal,{x:-1106,z:354,d:130}));
-    assert.equal((await state()).shortcut,false);
-    await press('bRideHere');
+    await state();
+    await press('bLand');
     const west=await state();
     assert.ok(Math.hypot(west.x+1106,west.z-354)<4);
     assert.match(west.hash,/^#bike\/-110/);

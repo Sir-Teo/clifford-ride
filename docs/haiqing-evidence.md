@@ -34,7 +34,7 @@ These [Fang photographs](https://gz.esf.fang.com/loupan/2811070441/photo/) have 
 
 ## What the model estimates
 
-[Compare the plans](https://teozeng.dev/clifford-ride/layout.html#haiqing) or [ride the eastern drive](https://teozeng.dev/clifford-ride/#haiqing). The reconstruction keeps the existing streets. The local grid uses Esri zoom 19, columns 427169–427175 and rows 227766–227770. Aligning the roundabout with the game shifts the grid about four metres west and one metre south. The visible south walls suggest another 5.5 metres south from roof centre to ground level. Small adjustments of up to three metres keep the building edges clear of the existing roads.
+[Ride the eastern drive](https://teozeng.dev/clifford-ride/#haiqing). The reconstruction keeps the existing streets. The local grid uses Esri zoom 19, columns 427169–427175 and rows 227766–227770. Aligning the roundabout with the game shifts the grid about four metres west and one metre south. The visible south walls suggest another 5.5 metres south from roof centre to ground level. Small adjustments of up to three metres keep the building edges clear of the existing roads.
 
 The four estimated roof widths are 17.6, 22, 23.3 and 28.1 metres. The height model uses 2.95 metres per floor. Each entrance uses the deeper recess and the curved balcony pair sits opposite it. Individual entrance orientations, window arrangements, roof equipment and balcony contents remain estimates. The reference imagery does not resolve every dwelling or its street number.
 

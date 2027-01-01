@@ -1,4 +1,4 @@
-"""Pack the ride or D区 viewer and its credits into one offline HTML file."""
+"""Pack the game and its credits into one offline HTML file."""
 import argparse
 import base64
 import gzip
@@ -24,23 +24,17 @@ def asset_url(src, compress):
     return data_url(MIME[src.suffix], data)
 
 
-def pack(*, district_d=False, compress=True):
-    compress = compress and not district_d
-    if district_d:
-        template, entry = 'dqu.html', 'dqu-viewer.js'
-        sources = [ROOT/'data/world.json']
-        sources.extend(src for src in sorted((ROOT/'tex').glob('*.jpg'))
-                       if not src.name.startswith(('sky_', 'compact-')))
-    else:
-        template, entry = 'index.html', 'app.js'
-        sources = [src for directory in ('data', 'tex', 'models', 'models/folk')
-                   for src in sorted((ROOT/directory).iterdir()) if src.suffix in MIME]
-    if not district_d:
-        sources.extend(sorted((ROOT/'media').glob('ride-*.mp3')))
+def pack(*, compress=True):
+    template, entry = 'index.html', 'app.js'
+    # data/map.json is a fixture for the road tests. The game never reads it.
+    sources = [src for directory in ('data', 'tex', 'models', 'models/folk')
+               for src in sorted((ROOT/directory).iterdir())
+               if src.suffix in MIME and src.name != 'map.json']
+    sources.extend(sorted((ROOT/'media').glob('ride-*.mp3')))
     assets = {'./'+src.relative_to(ROOT).as_posix(): asset_url(src, compress)
               for src in sources}
     modules = {}
-    pending = [entry] if district_d else [entry, 'map-ride.js']
+    pending = [entry]
     while pending:
         name = pending.pop()
         if 'ride/'+name in modules:
@@ -75,13 +69,9 @@ def pack(*, district_d=False, compress=True):
     page = re.sub(r'<link rel="stylesheet"[^>]+>', '', page)
     page = page.replace("location.protocol === 'file:' ? 'file' : error?.rideStage", 'error?.rideStage')
     page = page.replace(f"import('./{entry}')", f"import('ride/{entry}')")
-    if not district_d:
-        page = page.replace("import('./map-ride.js')", "import('ride/map-ride.js')")
     licenses = []
-    credits = [('three.js', 'lib/three-LICENSE.txt')]
-    if not district_d:
-        credits.insert(0, ('Microsoft Rocketbox', 'models/ROCKETBOX-LICENSE.txt'))
-        credits.insert(1, ('MakeHuman · CC0', 'models/folk/MAKEHUMAN-LICENSE.txt'))
+    credits = [('Microsoft Rocketbox', 'models/ROCKETBOX-LICENSE.txt'),
+               ('MakeHuman · CC0', 'models/folk/MAKEHUMAN-LICENSE.txt'), ('three.js', 'lib/three-LICENSE.txt')]
     for title, name in credits:
         licenses.append('<details><summary>'+title+('' if '·' in title else ' · MIT')+'</summary><pre style="white-space:pre-wrap">'+
                         html.escape((ROOT/name).read_text(encoding='utf-8'))+'</pre></details>')
@@ -98,12 +88,11 @@ def pack(*, district_d=False, compress=True):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--district-d', action='store_true', help='package the D区 viewer')
     parser.add_argument('--uncompressed', action='store_true', help='support browsers without DecompressionStream')
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     output = args.output
-    if output.suffix.lower() != '.html' or output.resolve() in (ROOT/'index.html', ROOT/'dqu.html'):
-        parser.error('Choose an HTML file other than the game or viewer source')
-    output.write_text(pack(district_d=args.district_d, compress=not args.uncompressed), encoding='utf-8')
+    if output.suffix.lower() != '.html' or output.resolve() == ROOT/'index.html':
+        parser.error('Choose an HTML file other than the game source')
+    output.write_text(pack(compress=not args.uncompressed), encoding='utf-8')
     print(output, output.stat().st_size, 'bytes')

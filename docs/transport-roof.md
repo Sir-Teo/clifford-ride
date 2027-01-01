@@ -1,6 +1,6 @@
 # 祈福交通中心 · Clifford Traffic Center
 
-[Ride under the covered crossing](https://teozeng.dev/clifford-ride/#terminal) and stop opposite the station doors. The bicycle follows the outer eastbound lane for 69 metres at up to 6.7 km/h. [Compare the two game plans](https://teozeng.dev/clifford-ride/layout.html#terminal) to see where the south crossing used to stop short.
+[Ride under the covered crossing](https://teozeng.dev/clifford-ride/#terminal) and stop opposite the station doors. The bicycle follows the outer eastbound lane for 69 metres at up to 6.7 km/h.
 
 | View | Detail |
 | --- | --- |

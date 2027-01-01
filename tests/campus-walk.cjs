@@ -70,13 +70,12 @@ const walk=2.2,sprint=5.4;
     // curve. The tick cap is only a guard against a blocked route.
     const toZ=(z,pace=walk)=>tick(400,true,z,pace);
     assert.deepEqual(interiors,[],'aerial overview should skip school interiors');
-    await p.click('#walkSchool');
+    await p.evaluate(()=>{ride.go('#walkschool')});
     await p.waitForFunction(()=>ride.fly||ride.mode==='ride');
     assert.equal(interiors.length,1,'load school interiors on demand');
     const start=await tick(14,true);
     assert.ok(Math.abs(start[2]+142.1)<.05);
     assert.equal(new URL(p.url()).hash,'#walkschool');
-    assert.ok(await p.isVisible('#campusButton'));
     assert.equal(await p.locator('#rideSchool,#photoSchool,#placeSchool').count(),0);
     if(process.env.PACKED_MODELS){
       const full=await p.evaluate(()=>ride.quality==='full');
@@ -122,28 +121,23 @@ const walk=2.2,sprint=5.4;
     await p.keyboard.up('Shift');await p.keyboard.up('s');
     assert.equal((await tick(1))[4],0);
     await tick(2);
-    await p.keyboard.press('e');
-    await snap('guide');
-    const places=()=>p.locator('#campusList button').evaluateAll(l=>l.map(b=>b.dataset.site));
-    const stops=await places();
+    const {campusStops}=await import('../campus-grounds.js'),{schoolDirectory}=await import('../school-directory.js');
+    const stops=campusStops.map(s=>s.id);
     assert.ok(stops.includes('lower')&&stops.includes('field')&&stops.length>=30);
     for(const id of stops){
-      await p.click('[data-site="'+id+'"]');
+      await p.evaluate(id=>ride.go('#campus/'+id),id);
       const [x,y,z]=await tick(12,!!out||id==='field');
-      assert.ok(await p.isVisible('#campusButton'),id);
       assert.equal(new URL(p.url()).hash,id==='lower'?'#walkschool':'#campus/'+id);
       await snap('stop-'+id);
       await p.keyboard.down('w');
       const [X,Y,Z]=await tick(6);
       await p.keyboard.up('w');
       assert.ok(Math.hypot(X-x,Z-z)>.35&&Math.abs(Y-y)<.65,[id,x,y,z,X,Y,Z].join());
-      await p.click('#campusButton');
     }
-    await p.click('#indoors');
-    const rooms=await places();
+    const rooms=schoolDirectory.map(r=>r[0]);
     for(const id of ['lab','maker','secondary','robotics','drama','shelves'])assert.ok(rooms.includes(id));
     for(const id of rooms){
-      await p.click('[data-site="'+id+'"]');
+      await p.evaluate(id=>ride.go('#school/'+id),id);
       await tick(9,true);
       assert.equal(await p.evaluate(()=>ride.interior),id==='lower'?undefined:id);
       assert.equal(await p.isVisible('#schoolTour'),false);
@@ -153,7 +147,6 @@ const walk=2.2,sprint=5.4;
       await p.keyboard.down('s');await tick(35);await p.keyboard.up('s');
       assert.notEqual(await p.evaluate(()=>ride.interior),id);
       assert.deepEqual(errors,[]);
-      await p.click('#campusButton');await p.click('#indoors');
     }
     // Approach on foot from each outdoor bookmark. No room menu, new URL,
     // change of renderer or trigger key when crossing either threshold.
@@ -179,17 +172,7 @@ const walk=2.2,sprint=5.4;
         if($('schoolTour')?.open||ride.mode!=='ride'||R!==ride.R)throw Error('Unexpected scene change');
       }
       function start(id,section='grounds'){
-        if(!$('campus').open)$('campusButton').click();
-        $(section).click();
-        const row=document.querySelector('[data-site="'+id+'"]');
-        row.click();
-        // Model a key delivered to the last focused row in the same
-        // task as close(), before the browser dispatches 'close'.
-        if(id==='upper'){
-          row.dispatchEvent(new KeyboardEvent('keydown',{key:'w',bubbles:true}));
-          if(!key.w)throw Error('Closed directory swallowed movement');
-          row.dispatchEvent(new KeyboardEvent('keyup',{key:'w',bubbles:true}));
-        }
+        ride.go((section==='indoors'?'#school/':section==='xueyuan'?'#xueyuan/':section==='showcase'?'#showcase/':'#campus/')+id);
         for(let i=0;i<12;i++)tick(.05);
       }
       function room(name,from){
@@ -555,7 +538,7 @@ const walk=2.2,sprint=5.4;
         across(289.27,z,'well',true);
         if(Math.hypot(b.x-290.3,b.z-z,b.y-base-3.6*i)>.05||Math.sin(b.h)<.98)
           throw Error('Lift landing '+[b.x,b.y,b.z,b.h]);
-        $('openLens').click();tick(.016);
+        dispatchEvent(new KeyboardEvent('keydown',{key:'p'}));tick(.016);
         const lens=ride.cam.position;
         if(Math.hypot(b.x-lens.x,b.z-lens.z)>.1||Math.abs(lens.y-b.y-1.62)>.15)
           throw Error('Lift camera '+lens.toArray());
@@ -782,8 +765,6 @@ const walk=2.2,sprint=5.4;
     },{walk,sprint});
     assert.equal(visits.length,29);
     for(const id of ['lab','science','secondary','dining','ca'])assert.ok(visits.includes(id),id);
-    await p.click('#campusButton');
-    await p.click('#campusClose');
     await p.keyboard.press('v');await tick(4,true);
     assert.equal(await p.evaluate(()=>ride.mode),'air');
     // From the sports hall on 学院路, turn through the north arm of

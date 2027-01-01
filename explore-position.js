@@ -18,28 +18,6 @@ export function parsePosition(hash,box){
 export function viewHash(type,x,z,v){
   return '#'+type+'/'+x.toFixed(3)+'/'+z.toFixed(3)+'/'+v.toFixed(5);
 }
-// Use replace for scene changes so the browser never retains a second
-// live WebGL world in the tab's back-forward cache.
-export function visitScene(hash){
-  const target=new URL(location.href);
-  target.searchParams.set('quality','compact');
-  target.hash=hash;
-  location.replace(target.href);
-}
-export function moveTo(type,x,z,value){
-  const target=new URL(location.href);
-  target.searchParams.set('quality',type==='explore'?'explore':'compact');
-  target.hash=viewHash(type,x,z,value);
-  location.replace(target.href);
-}
-
-// Preserve the point under a cursor or the moving midpoint of two fingers.
-export function transformView(view,from,to,factor,min,box){
-  const s=clamp(view.s*factor,min,14);
-  return {x:clamp(view.x+from[0]/view.s-to[0]/s,box[0],box[1]),
-          z:clamp(view.z+from[1]/view.s-to[1]/s,box[2],box[3]),s};
-}
-
 // On an explicit selection check every eligible segment, including more
 // distant lanes across a park or lake. Only invoked after a gesture ends.
 export function ridePoint(roads,x,z,selected,turnAround=false){

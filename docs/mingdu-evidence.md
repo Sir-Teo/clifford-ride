@@ -1,6 +1,6 @@
 # 祈福名都 · Clifford Landmark
 
-[Ride along 晋福路](https://teozeng.dev/clifford-ride/#mingdu) · [Compare the site plans](https://teozeng.dev/clifford-ride/layout.html#mingdu)
+[Ride along 晋福路](https://teozeng.dev/clifford-ride/#mingdu)
 
 The [route](../mingdu-ride.js) runs east for 242 metres at up to 7.35 km/h. At the last stop, turn left and pass to the right of the fountain. The automatic ride stays on the mapped road. The courtyard and the sloping drive behind the towers are open to manual riding.
 

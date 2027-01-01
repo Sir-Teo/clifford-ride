@@ -8,8 +8,8 @@ async function check(p,quality){
     const {calls,triangles}=ride.R.info.render;
     return {calls,triangles};
   });
-  if(quality==='compact')await p.tap('#bRideHere');
-  else await p.click('#bRideHere');
+  if(quality==='compact')await p.tap('#bLand');
+  else await p.click('#bLand');
   assert.equal(new URL(p.url()).hash,'#bike/523.000/-594.000/0.00000');
   const result=await p.evaluate(()=>{
     const {tick,key,player:b,render,clearFoot,blocked,R}=ride;

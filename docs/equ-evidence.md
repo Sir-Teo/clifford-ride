@@ -1,6 +1,6 @@
 # E区 and 翠湖居
 
-[Ride from 翠湖二十二路 to 翠湖二十六路](https://teozeng.dev/clifford-ride/#equ) · [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#equ)
+[Ride from 翠湖二十二路 to 翠湖二十六路](https://teozeng.dev/clifford-ride/#equ)
 
 The kilometre-long [ride](../equ-ride.js) crosses 学院路 between the terraces and returns west along 翠湖二十三路. After the turn from 湖景径 onto 翠湖二十五路, look right for five buildings set at an angle to the street. The same T-shaped plan appears again along the south side of 翠湖二十六路. From the road you see the bedroom bays. The broad balconies face the lake path.
 

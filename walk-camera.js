@@ -2,42 +2,22 @@
 // No retained drawing buffer, upload, or second full-size render target.
 import {currentBookmark} from './bookmark.js';
 import {Euler} from './lib/three.module.min.js';
-import {roomFilms,setFilmSource} from './school-film-links.js';
 
 const rad=Math.PI/180;
-export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,rain,sky,frame,
+export function walkCamera({$,cam,player,look,key,resetInput,draw,language,frame,
   room,cameraShots,bookmark}){
-  const panel=$('lens'),button=$('openLens'),shutter=$('shutter');
-  const shots=$('roomShots'),rotation=new Euler();
+  const panel=$('lens'),rotation=new Euler();
   let pose;
-  function caption(zh){
-    shots.hidden=!pose?.views?.length;
-    if(shots.hidden)return;
-    const {id,view,views}=pose;
-    $('shotNumber').textContent=view<0?(zh?'当前视角':'Your view'):(view+1)+' / '+views.length;
-    setFilmSource($('shotSource'),roomFilms[id]?.[view+1],zh);
-  }
   function labels(){
     const zh=language()==='zh';
-    for(const [id,en,cn] of [
-      ['openLens','Camera (P)','拍照 (P)'],['lensClose','Back to walking','继续步行'],
-      ['lensIn','Zoom in','放大'],['lensOut','Zoom out','缩小'],
-      ['shutter','Save picture','保存照片'],
-      ['shotPrev','Previous view ([)','上个视角 ([)'],['shotNext','Next view (])','下个视角 (])']
-    ]){
+    for(const [id,en,cn] of [['lensClose','Close camera','关闭相机'],['shutter','Save picture','保存照片']]){
       const el=$(id);el.title=zh?cn:en;
       el.setAttribute('aria-label',el.title);
     }
-    const now=sky();
-    $('lensTime').textContent=now.time;
-    $('lensRain').textContent=now.rain;
-    $('lensRain').setAttribute('aria-pressed',String(now.raining));
-    caption(zh);
   }
   function zoom(factor){
     cam.zoom=Math.min(4,Math.max(.76,cam.zoom*factor));
     cam.updateProjectionMatrix();
-    $('lensZoom').textContent=cam.zoom.toFixed(1)+'×';
   }
   function toggle(){
     resetInput();
@@ -47,8 +27,6 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
       if(pose.mat)pose.mat.visible=pose.visible;
       if(pose.view>=0)bookmark(pose.hash);
       pose=null;
-      shots.hidden=true;
-      setFilmSource($('shotSource'));
     }else{
       const inside=room?.(),id=inside?.id,mat=inside?.marker?.mat;
       // A direct numbered link starts in the camera. Closing it should
@@ -77,13 +55,8 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
     pose.view=index;
     player.h=view[3]*rad;look.y=view[4]*rad;
     zoom(1/cam.zoom);
-    caption(language()==='zh');
     bookmark('#school/'+pose.id+'/'+(index+1));
     return true;
-  }
-  function step(delta){
-    const n=pose?.views?.length;
-    if(n)openShot(pose.view<0?(delta>0?0:n-1):(pose.view+delta+n)%n);
   }
   function place(P,Q,aspect){
     if(!pose||pose.view<0)return false;
@@ -112,17 +85,13 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
     const k=e.key.toLowerCase();
     if(k==='p'){if(!e.repeat)toggle();return true}
     if(!pose)return false;
-    if(k==='tab'||e.target.tagName==='BUTTON'&&(k==='enter'||k===' ')||
-      e.target.tagName==='A'&&k==='enter')return true;
+    if(k==='tab'||e.target.tagName==='BUTTON'&&(k==='enter'||k===' '))return true;
     e.preventDefault();
     if(k.startsWith('arrow'))key[k]=1;
     if(e.repeat)return true;
     if(k==='escape')toggle();
-    if(k==='['||k===']')step(k==='['?-1:1);
     if(k==='home'&&pose?.view>=0)openShot(pose.view);
     if(k==='enter'||k===' ')save();
-    if(k==='t')$('lensTime').click();
-    if(k==='r')$('lensRain').click();
     if(k==='+'||k==='=')zoom(1.25);
     if(k==='-')zoom(.8);
     return true;
@@ -132,13 +101,7 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
     player.h+=((key.arrowright||0)-(key.arrowleft||0))*k;
     look.y=Math.max(-.96,Math.min(1.13,look.y+((key.arrowup||0)-(key.arrowdown||0))*k));
   }
-  button.onclick=$('lensClose').onclick=toggle;
-  $('shotPrev').onclick=()=>step(-1);
-  $('shotNext').onclick=()=>step(1);
-  shutter.onclick=save;
-  $('lensIn').onclick=()=>zoom(1.25);
-  $('lensOut').onclick=()=>zoom(.8);
-  $('lensTime').onclick=()=>{time();labels()};
-  $('lensRain').onclick=()=>{rain();labels()};
-  return {get active(){return !!pose},get aspect(){return pose?.aspect},zoom,labels,handle,aim,openShot,place};
+  $('lensClose').onclick=toggle;
+  $('shutter').onclick=save;
+  return {get active(){return !!pose},get aspect(){return pose?.aspect},zoom,toggle,labels,handle,aim,openShot,place};
 }
