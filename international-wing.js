@@ -5,6 +5,7 @@ import {courtSill,courtDoor} from './school-court-stair.js';
 import {classroomGlass} from './academy-lawn.js';
 import {courtWindows} from './school-court-wing.js';
 import {clippedGlobe} from './xueyuan-planting.js';
+import {eastElevation} from './school-east-elevation.js';
 import {finishInternational,plazaPaving} from './international-plaza.js';
 const white='#f1f2ee',shade='#d4dada',teal='#428990',silver='#b8c4c6',stone='#bdc0b9';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -58,6 +59,7 @@ export function makeTeachingWing(W,t){
   }
   W.sign('',x-3.241,base+5.246,z,-Math.PI/2,1.035,1.035,{draw:crest,glow:.18});
   W.solid(x-.494,z,.196,14.7);
+  eastElevation(W,t);
   // Stair headhouses surround the open court north of the pool.
   for(const x of [344.25,390.75])for(const z of [-330.25,-285.25]){
     W.box('plain',x,t.top-.98,z,11.49,2.92,11.49,shade);

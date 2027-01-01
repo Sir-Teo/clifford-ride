@@ -313,6 +313,7 @@ import {hongfuRoute} from './hongfu-route.js';
 import {northCuts} from './horizon-north.js';
 import {driveCut} from './horizon-drive.js';
 import {southCut} from './horizon-south-drive.js';
+import {fuyinGrade} from './fuyin-grade.js';
 import {garageRing} from './yihu-garage-plan.js';
 import {cutRamps,overCut} from './hongfu-cut.js';
 export let D, box, terr, metroSite, tunnel;
@@ -329,6 +330,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
   if(springGrade(D,terr,box))D={...D,springApproach:true};
   if(D.shan)shanBasin(terr,box,grid);
+  fuyinGrade(D,terr,box);
   D=hujingModel(D,grid);
   D=cquModel(D,grid);
   D=bquModel(D,grid);

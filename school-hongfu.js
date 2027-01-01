@@ -131,7 +131,7 @@ function parkingEntry({box,walls,ground,buf,lin,cv,tx,mats}){
     for(let j=1;j<r.length;j++){
       const c=j<5?.79:j>11?.49:.638;
       const q=[p(a,r[j-1]),p(a,r[j]),p(x,s[j]),p(x,s[j-1])];
-      surface(q,[c,c*.97,c*.95]);
+      surface(q,[c*1.28,c*1.25,c*1.2],'lane');
       if(a===west)edge(q[0],q[1],[-1,0,0]);
       if(x===east)edge(q[2],q[3],[1,0,0]);
       if(j===r.length-1)edge(q[1],q[2],[0,0,1]);

@@ -1,4 +1,5 @@
 // Clifford School, 学院路. Source and placement constraints in docs/school-sports.md.
+import {mouth} from './school-east-plan.js';
 import {westBanks,display,lip,stairFront,depth as rowDepth,tiers,rise as rowRise,base as rowBase} from './school-track-stand.js';
 import {DoubleSide, MeshStandardMaterial, RepeatWrapping, Vector3} from './lib/three.module.min.js';
 import {lightCourt} from './court-lighting.js';
@@ -1037,7 +1038,10 @@ function southeastApproach(env,y){
 const eastLights=[-552,-522,-492,-462,-432];
 function eastDeck(env,y){
   const {box,walls,cyl}=env;
-  box('plain',376.15,y-4.45,-493.25,40.5,4.15,173.5,'#a9a9a2');
+  // The body stops short behind the eastern exit, which needs its depth.
+  box('plain',372.15,y-4.45,-493.25,32.5,4.15,173.5,'#a9a9a2');
+  for(const [a,b] of [[-580,mouth.n],[mouth.s,-406.5]])
+    box('plain',392.4,y-4.45,(a+b)/2,8,4.15,b-a,'#a9a9a2');
   box('white',376.15,y-.3,-493.25,40.5,.265,173.5,'#d6d5cb');
   walls.push([355.9,-580,396.4,-580],[396.4,-580,396.4,-406.5],[396.4,-406.5,355.9,-406.5]);
   southeastApproach(env,y);

@@ -34,7 +34,7 @@ test('the tiled screen runs continuously across the school deck and raised court
 test('the private driveway follows the angled road edge, with a level pedestrian stripe crossing',()=>{
   let count=0;
   for(const [m,a,b,c,d,n] of quads){
-    if(!['pave','white'].includes(m)||n[1]!==1||a[0]<396.55||b[0]>406.1||c[0]>406.1)continue;
+    if(!['lane','white'].includes(m)||n[1]!==1||a[0]<396.55||b[0]>406.1||c[0]>406.1)continue;
     assert.ok((b[2]-a[2])*(c[0]-a[0])>(b[0]-a[0])*(c[2]-a[2]));
     for(const [x,y,z] of [a,b,c,d]){
       const lift=schoolGarageLift(x,z,W.ground);
