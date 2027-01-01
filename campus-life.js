@@ -29,6 +29,20 @@ export function campusPaths(){
   ];
 }
 
+// Students crossing to 晚自修. They keep to the west walk, the checks on
+// 小广场 and the path below the covered arcade. Numbers are invented.
+export function eveningPaths(){
+  return [
+    {...circuit(294.6,-152.45,9,.72,1.24,3),eastWest:true},
+    {...circuit(294.6,-152.45,9,.72,1.24,4.1),eastWest:true},
+    {...circuit(294.6,-152.45,9,1.5,1.12,16),eastWest:true},
+    circuit(301.4,-308.5,24,.8,1.3,2),
+    circuit(301.4,-308.5,24,1.45,1.3,3.6),
+    circuit(307.2,-308.5,24,.9,1.21,20),
+    circuit(274.17,-87.2,64,.65,1.31,98)
+  ].map(path=>({...path,evening:true}));
+}
+
 export function positionOnPath(path,t,out){
   const {x,z,straight,r,half,speed,start}=path;
   const d=(t*speed+start)%(2*half),side=d<half?1:-1;
@@ -45,10 +59,10 @@ export function positionOnPath(path,t,out){
 export function campusWalkers(ground,colour){
   const deck=schoolDeckHeight(ground);
   const tops=['#f8e6bf','#28787b','#4385af','#f2eee9','#bc5747','#37405a'];
-  return campusPaths().concat(schoolPeople(circuit)).map((path,i)=>({
+  return campusPaths().concat(schoolPeople(circuit),eveningPaths()).map((path,i)=>({
     chat:path.speed===0,
     path,deck:deck,i:i+201,w:i%2,s:.92+(i*7%9)*.012,
-    top:colour(tops[i%tops.length]),bot:colour(i%3?'#34425b':'#46454a'),
+    top:colour(path.evening?i%3?'#f1f0ea':'#33415f':tops[i%tops.length]),bot:colour(path.evening||i%3?'#34425b':'#46454a'),
     hair:colour('#2d2321'),el:0
   }));
 }

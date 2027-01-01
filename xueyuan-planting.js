@@ -295,7 +295,7 @@ export function schoolPalms(W){
     W.solid(266.93,(a+b)/2,.9,b-a);
     if(leafy){
       crown(W,266.93,a,b,.785,.963,[.113,.262,.056]);
-      vergeSprays(W,266.93,a+.2,b-.2,.963,.776,-1);
+      for(const side of [-1,1])vergeSprays(W,266.93,a+.2,b-.2,.963,.776,side);
     }else W.box('hedge',266.93,W.ground(266.93,(a+b)/2)-.1,(a+b)/2,.963,.885,b-a,'#65823b');
   }
 }
@@ -361,5 +361,40 @@ export function topiary(W,x,y,z,r,potted=false){
       [c*.915,.404,s*.915],cells[i%2],tint,undefined,[.37,.47,.94,1]);
     B.quad(p(.97,.18,-w),p(.95,.24,w),p(.053,q,.53*w),p(.042,q,-w*.56),
       [.55*c,.835,.55*s],cells[1-i%2],tint,undefined,[.64,.6,1,1]);
+  }
+}
+
+// A clipped globe in a pot. The opaque leaf patch covers a slightly uneven
+// sphere, shaded towards the rim of the pot. Short shoots stand proud of
+// it all round, so the outline breaks up as the walker passes close by.
+export function clippedGlobe(W,x,y,z,r,sy=.83){
+  if(!atlas(W))return W.ball('hedge',x,y,z,r,[.53,.94,.58],sy);
+  const B=W.buf('vergeSprays',x,z),rand=W.rng(Math.round(x*71-z*17));
+  const n=W.compact?11:16,rows=W.compact?6:9,tint=[.139,.292,.058];
+  const wob=Array.from({length:n*(rows+1)},()=>.905+.06*rand());
+  const vertex=(i,j,u,v)=>{
+    const a=tau*i/n,b=Math.PI*(j/rows-.5),k=wob[j*n+i%n]*r,c=Math.cos(b),N=[c*Math.cos(a),Math.sin(b),c*Math.sin(a)];
+    const l=(.26+.74*Math.pow(j/rows,.7))*(.93+1.5*(wob[j*n+i%n]-.935));
+    return B.v(x+k*N[0],y+sy*k*N[1],z+k*N[2],...N,u,v,...tint.map(t=>t*l));
+  };
+  for(let j=0;j<rows;j++)for(let i=0;i<n;i++){
+    // Sample inside the leaf patch, clear of its dark border.
+    const u=.56+.21*rand(),v=.06+.21*rand(),d=.17;
+    const k=vertex(i,j,u,v);
+    vertex(i+1,j,u+d,v);vertex(i+1,j+1,u+d,v+d);vertex(i,j+1,u,v+d);
+    B.tri(k,k+2,k+1);B.tri(k,k+3,k+2);
+  }
+  const shoots=W.compact?40:96;
+  for(let i=0;i<shoots;i++){
+    // Even spacing over the sphere, leaving out the cap inside the pot.
+    const v=-.78+1.74*(i+.5)/shoots,a=i*2.39996+rand()*.5,c=Math.sqrt(1-v*v);
+    const N=[c*Math.cos(a),v,c*Math.sin(a)],T=[-Math.sin(a),0,Math.cos(a)];
+    const U=[-v*Math.cos(a),c,-v*Math.sin(a)];
+    const size=r*(.15+.08*rand()),turn=(rand()-.5)*1.1,ct=Math.cos(turn),st=Math.sin(turn);
+    const at=(p,q,lift)=>N.map((m,k)=>[x,y,z][k]+(k===1?sy:1)*(m*r*(.92+lift)+
+      size*((ct*p-st*q)*-T[k]+(st*p+ct*q)*U[k])));
+    const k=(.8+.4*rand())*(.62+.42*v),young=rand()>.8?1.25:1;
+    B.quad(at(-1,-.8,-.03),at(1,-.8,-.03),at(1,.9,.135),at(-1,.9,.135),N,cells[i%2],
+      [tint[0]*k*young*1.1,tint[1]*k*young,tint[2]*k],undefined,[.52,.52,1.16,1.16]);
   }
 }

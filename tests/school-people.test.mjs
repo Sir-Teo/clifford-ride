@@ -58,7 +58,7 @@ test('low survey retains the shelter group through a transition to walking',()=>
 });
 
 test('opposing International visitors leave the doors and drain clear, even when passing',()=>{
-  const visitors=campusWalkers(W.ground,x=>x).filter(o=>o.path.eastWest);
+  const visitors=campusWalkers(W.ground,x=>x).filter(o=>o.path.eastWest&&!o.path.evening);
   assert.equal(visitors.length,2);
   const [a,b]=visitors.map(o=>o.path);
   assert.ok(a.day&&b.day);

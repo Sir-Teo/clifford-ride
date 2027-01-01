@@ -3,6 +3,7 @@
 import {courtSill,courtDoor} from './school-court-stair.js';
 import {classroomGlass} from './academy-lawn.js';
 import {courtWindows} from './school-court-wing.js';
+import {clippedGlobe} from './xueyuan-planting.js';
 import {finishInternational,plazaPaving} from './international-plaza.js';
 const white='#f1f2ee',shade='#d4dada',teal='#428990',silver='#b8c4c6',stone='#bdc0b9';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -184,7 +185,7 @@ function elevation(W,t,faces){
         const foot=!j&&side>0?.043:0;
         if(foot)W.cyl('plain',X,y,Z,.257,foot,white,10);
         W.cyl('plain',X,y+foot,Z,.225,.493,'#963f37',10,.263);
-        W.ball('hedge',X,y+1.045,Z,.762+j%2*.034,[.53,.94,.58],.83);
+        clippedGlobe(W,X,y+1.045,Z,.762+j%2*.034);
         W.solid(X,Z,.8,.8);
       }
     }
