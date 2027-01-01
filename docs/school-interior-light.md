@@ -24,4 +24,4 @@ Boxes and cylinders that stand on the floor have no underside. That pays for the
 
 The award cases in the ground gallery and their individual cups are [filmed](school-international-hall.md). The turned stems and looped handles fill in details the film does not resolve. The lantern shape in 510 and the rounded stool seats are inferred.
 
-The view adds no texture. The fittings add less geometry than the hidden lamp ends they replaced in each classroom. [Tests](../tests/school-outlook.test.mjs) check the three states, the mirrored lamp positions, wall clearance and walking collisions.
+The view adds no texture. The fittings add less geometry than the hidden lamp ends they replaced in each classroom. [One test](../tests/school-small-fittings.test.mjs) checks that the switches and sockets added in six rooms sit on a wall in clear view. [Others](../tests/school-outlook.test.mjs) check the three states, the mirrored lamp positions, wall clearance and walking collisions.

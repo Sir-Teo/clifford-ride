@@ -44,8 +44,8 @@ function floor(g,w,h){
     g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore();
   };
   for(const x of windows){
-    light(x,-17,6.9,16,'#e7f8ffac');
-    light(x,-17,3.9,8,'#faffff81');
+    light(x,-17,6.9,16,'#e7f8ff38');
+    light(x,-17,3.9,8,'#faffff16');
   }
   for(let i=-20;i<24;i+=5)for(let j=-16;j<=16;j+=5.4)light(i,j,4.8,5.4,'#ffffda2b');
   for(const s of [-1,1]){

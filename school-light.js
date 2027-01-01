@@ -145,8 +145,9 @@ function volume(meshes,compact,boxes,lamps,windows){
   day.needsUpdate=true;
   // Lamps hang within a hand's breadth of one height in most rooms. Their
   // pools on desks and their reflections are read from that level.
-  // Galleries repeat theirs on every storey.
-  const heights=lamps.map(p=>p[1]).sort((a,b)=>a-b),n=heights.length;
+  // Galleries repeat theirs on every storey. A pair of exit signs low in
+  // a sports hall is not a storey.
+  const heights=lamps.map(p=>p[1]).sort((a,b)=>a-b).slice(Math.floor(lamps.length*.08)),n=heights.length;
   const storeys=new Set(heights.map(h=>Math.round((h-heights[0])/3.6))).size;
   const rig=new Vector3(n?storeys>1?heights[0]:heights[n>>1]:-1,storeys>1?3.6:99,
     Math.min(.7,1.33*n/Math.max(1,storeys*d.x*d.z)));
@@ -235,7 +236,9 @@ vec3 bounceLight(vec3 base){
     vec3 r=reflect(-eye,n);
     float grazing=square(1.-abs(dot(eye,n)));
     shine=polish*transom(schoolP,r)*(.31+grazing);
-    lamps=polish*smoothstep(.3,.86,fitting(schoolP,r))*(.1+grazing);
+    // A lamp high over a court spreads into a faint, soft patch.
+    float high=max(0.,lampRig.x-schoolP.y);
+    lamps=polish*smoothstep(.3-.02*min(high,12.),.86+.03*min(high,12.),fitting(schoolP,r))*(.1+grazing)/(1.+.016*high*high);
   }
 #ifdef PHONG
   // Steel and brass mirror the nearest tubes from any side.
