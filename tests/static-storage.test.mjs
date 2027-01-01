@@ -43,12 +43,13 @@ test('only unit atlas coordinates are reduced and no alpha codes are rounded',()
   };
   const g=one(0),{uv,color}=g.attributes;
   assert(g.index.array instanceof Uint16Array);
-  assert(uv.array instanceof Uint8Array);
+  assert(uv.array instanceof Uint16Array);
   assert.equal(uv.getY(3),1);
   assert.equal(color.itemSize,3);
-  assert.equal(color.array.byteLength,12);
+  assert.equal(color.data.stride,4);
+  assert.equal(color.data.array.byteLength,16);
   for(const [i,t] of rgb.entries())
-    assert(Math.abs(Math.sqrt(t*32768/65535)-color.array[i]/255)<.0021);
+    assert(Math.abs(Math.sqrt(t*32768/65535)-color.data.array[i]/255)<.0021);
   const atlas=one(.31459,62123).attributes;
   assert(atlas.uv.array instanceof Uint16Array);
   assert(Math.abs(atlas.uv.getX(0)-.31459)<.000008);
@@ -56,8 +57,8 @@ test('only unit atlas coordinates are reduced and no alpha codes are rounded',()
   assert.equal(atlas.color.array[3],62123);
   assert(one(0,0).attributes.color.array instanceof Uint16Array);
   for(const x of [-.2,1.3,820.1])assert(one(x).attributes.uv.array instanceof Float32Array);
-  color.onUploadCallback();
-  assert.equal(color.array.byteLength,0);
+  color.data.onUploadCallback();
+  assert.equal(color.data.array.byteLength,0);
   assert.equal(color.count,4);
 });
 

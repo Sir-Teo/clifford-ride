@@ -42,6 +42,7 @@ function meter(dry){
   };
   const skip=new Set(dry?['texStorage2D','texStorage3D','texImage2D','generateMipmap','renderbufferStorage','renderbufferStorageMultisample','bufferData','texSubImage2D']:[]);
   if(dry)for(const n of ['texSubImage3D','bufferSubData','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','clear','blitFramebuffer'])proto[n]=()=>{};
+  if(dry)proto.checkFramebufferStatus=()=>G.FRAMEBUFFER_COMPLETE;
   const wrap=(n,f)=>{const old=proto[n];proto[n]=function(...a){const r=skip.has(n)?undefined:old.apply(this,a);f.call(this,a,r);return r}};
   const live={};
   const bound=(gl,target)=>{

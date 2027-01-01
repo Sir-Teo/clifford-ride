@@ -170,7 +170,7 @@ import {endVerge,endOpening,westernLane,westernMouth} from './kangyi-ends.js';
 import {endRoof,endPlanting} from './diewu-ends.js';
 import {planDiewuDoors} from './diewu-doors.js';
 import {walkupPlan,walkupTrim,balconyKey,walkupPanels,walkupIron,dryingRack} from './diewu-elevation.js';
-import {staticRange} from './static-range.js';
+import {staticRange,fineBins} from './static-range.js';
 import * as T from './lib/three.module.min.js';
 import {facesSchoolRoad,terraceArch} from './fittings.js';
 import {junctions} from './data/junctions.js';
@@ -489,6 +489,7 @@ const GRAIN=(()=>{const r=rng(5),a=new Float32Array(65536);for(let i=0;i<65536;i
 function noise(g,w,h,amt,r,step=1){const d=g.getImageData(0,0,w,h),a=d.data,W4=w*4;for(let y=0;y<h;y+=step){const o=r()*65536|0,Y=Math.min(h,y+step);for(let yy=y;yy<Y;yy++){let i=yy*W4;for(let x=0;x<w;x++,i+=4){const n=GRAIN[(o+(step===1?x:x/step|0))&65535]*amt;a[i]+=n;a[i+1]+=n;a[i+2]+=n}}}g.putImageData(d,0,0)}
 // photographed surfaces (CC0, Poly Haven), kept as canvases so they can be evened out and given relief
 export const IM={};
+import {tileUV,splitWide} from './pack-geometry.js';
 import {loadImage} from './loading.js';
 export async function loadTextures(small,compact=false) {
   const n=compact?256:small?512:1024;
@@ -2284,8 +2285,11 @@ let lightStorage=false,tightStorage=false;
 // Only the basic opaque finishes have a three-channel compact tint.
 // Repeated instances of these materials use a separate transform and
 // real-valued colour. Their shared unit cube must stay untouched.
-const shortTint=m=>lightStorage&&m.vertexColors&&
-  (m===mats.plain||m===mats.metal||m===mats.white||m===mats.hedge||m===mats.pave);
+const tinted=['plain','metal','white','hedge','pave','bquTile','hujingTile','dquFoliage','gardenLeaf','gardenSpray','vergeSprays'];
+const shortTint=m=>m.vertexColors&&tinted.some(k=>mats[k]===m);
+// Finishes drawn with a repeating texture and no shader of their own that
+// reads absolute coordinates. Paving reserves u>4092 for its walk profiles.
+const tiled=['plain','pave','hedge','bquTile','hujingTile'];
 const packBatch=(g,m,work)=>{
   weldStatic(g,m===mats.kerb||m===mats.pave,work);
   // wornPaint reads position.xz for grain and the material for its
@@ -2296,6 +2300,7 @@ const packBatch=(g,m,work)=>{
     return;
   }
   compactAttributes(g,shortTint(m));
+  if(tiled.some(k=>mats[k]===m))tileUV(g,work,m===mats.pave?4092:undefined);
 };
 function dbl(m){
   if(m.dbl||!m.vertexColors)return;
@@ -2378,11 +2383,14 @@ export function flush(scene){
       if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
     pack(m.geometry,material);
-    m.castShadow=!unshadowed.has(b.m)&&(!material.transparent||material.shadowSide!=null);
-    m.receiveShadow=true;
-    staticRange(m,b.m,work,lightStorage);
-    m.matrixAutoUpdate=false;
-    scene.add(m);
+    for(const g of material.transparent?[m.geometry]:splitWide(m.geometry,fineBins,work)){
+      const part=g===m.geometry?m:new T.Mesh(g,material);
+      part.castShadow=!unshadowed.has(b.m)&&(!material.transparent||material.shadowSide!=null);
+      part.receiveShadow=true;
+      staticRange(part,b.m,work,lightStorage);
+      part.matrixAutoUpdate=false;
+      scene.add(part);
+    }
   }
   cells.clear();
   details?.flush(scene,mats,prepareBatch,pack,work);

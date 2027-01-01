@@ -921,7 +921,7 @@ function setRain(on){
   if(on)audio();
 }
 // ---------- world
-await step(62);W.makeMaterials({compact,tight:graphics.mobileSafari});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;const terrainGroup=terrainTiles(terrain);
+await step(62);W.makeMaterials({compact,tight:true});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;const terrainGroup=terrainTiles(terrain);
 S.add(terrainGroup);registerRidge(S,terrainGroup,terrain.geometry);
 lowlandPlane(S,SU);
 const districts=outerDistricts(S,SU);
