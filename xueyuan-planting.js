@@ -58,6 +58,8 @@ function atlas(W){
   return true;
 }
 
+export const leafy=atlas;
+
 const cells=[[.004,.506],[.504,.506],[.004,.004],[.529,.03]].map(([u,v],i)=>{
   const j=i===3?.462:.49;
   return [[u,v],[u+j,v],[u+j,v+j],[u,v+j]];
@@ -124,7 +126,7 @@ export function parkingBorder(W,x,a,b){
 
 // The gateway has a low yellow-green course with a taller red band
 // behind. Divide the tops into short courses to follow changing grade.
-function crown(W,x,a,b,h,w,c){
+export function crown(W,x,a,b,h,w,c){
   const n=Math.ceil((b-a)/.53),B=W.buf('vergeSprays',x,(a+b)/2);
   const profile=z=>{
     const f=Math.min(1,(z-a)/.39,(b-z)/.39);
@@ -397,4 +399,49 @@ export function clippedGlobe(W,x,y,z,r,sy=.83){
     B.quad(at(-1,-.8,-.03),at(1,-.8,-.03),at(1,.9,.135),at(-1,.9,.135),N,cells[i%2],
       [tint[0]*k*young*1.1,tint[1]*k*young,tint[2]*k],undefined,[.52,.52,1.16,1.16]);
   }
+}
+
+// One clump of a climbing vine. A dark, uneven core of the small leaves,
+// pointed shoots lying over it at every angle and a few runners hanging
+// past the beam. rnd keeps each caller's own sequence.
+export function vineClump(W,x,y,z,rx,h,rz,rnd){
+  if(!atlas(W))return false;
+  const B=W.buf('vergeSprays',x,z),n=5,turn=rnd()*tau;
+  const tone=.8+.34*rnd(),warm=rnd();
+  const tint=[(.15+.07*warm)*tone,(.335+.05*warm)*tone,.066*tone];
+  const scale=Array.from({length:n},()=>.84+.3*rnd());
+  const rings=[[.42,-.07],[.99,.24],[.9,.76],[.24,1]];
+  const core=(i,j)=>{
+    const a=turn+i*tau/n,r=rings[j][0]*scale[i%n];
+    return [x+rx*r*Math.cos(a),y+h*rings[j][1],z+rz*r*Math.sin(a)];
+  };
+  for(let i=0;i<n;i++)for(let j=0;j<3;j++){
+    const a=turn+(i+.5)*tau/n,m=[-.7,.12,.8][j],d=Math.sqrt(1-m*m);
+    const u=.56+.15*rnd(),v=.06+.16*rnd(),w=.19;
+    B.quad(core(i,j),core(i+1,j),core(i+1,j+1),core(i,j+1),[d*Math.cos(a),m,d*Math.sin(a)],
+      [[u,v],[u+w,v],[u+w,v+w],[u,v+w]],tint,undefined,
+      [[.3,.3,.52,.52],[.52,.52,.72,.72],[.72,.72,.85,.85]][j]);
+  }
+  const shoots=W.compact?9:17,r=Math.max(.2,Math.min(.38,(rx+rz)*.33));
+  for(let i=0;i<shoots;i++){
+    // Spread over the clump from below the beam to its crown.
+    const v=-.72+1.66*(i+.5)/shoots,a=turn+i*2.39996+rnd()*.6,c=Math.sqrt(1-v*v);
+    const N=[c*Math.cos(a),v,c*Math.sin(a)],side=[-Math.sin(a),0,Math.cos(a)];
+    const lift=[-v*Math.cos(a),c,-v*Math.sin(a)];
+    // Shoots at the sides droop, those on top lean along the run.
+    const spin=(v<.3?Math.PI:0)+(rnd()-.5)*(v<.3?1.3:3.4),p=Math.cos(spin),q=Math.sin(spin);
+    const size=r*(.62+.4*rnd()),f=.84+.1*rnd();
+    const centre=[x+rx*f*N[0],y+h*(.5+.48*f*N[1]),z+rz*f*N[2]];
+    const at=(s,t,out)=>centre.map((m,k)=>m+size*((p*s-q*t)*side[k]+(q*s+p*t)*lift[k])+out*N[k]);
+    const k=(.8+.42*rnd())*(.78+.3*v),young=rnd()>.76?1.3:1;
+    const col=[tint[0]*k*young*1.12,tint[1]*k*young,tint[2]*k];
+    const o=.03+.05*rnd();
+    B.quad(at(-.86,-1,-.02),at(.86,-1,-.02),at(.86,1,o+.09),at(-.86,1,o+.09),N,
+      cells[i%2],col,undefined,[.5,.54,1.12,1.06]);
+    // The atlas is drawn from one side. Show the paler back of the
+    // shoots that stand away from the core.
+    if(v<-.1)B.quad(at(.86,-1,-.03),at(-.86,-1,-.03),at(-.86,1,o+.08),at(.86,1,o+.08),
+      N.map(v=>-v),cells[i%2],col.map(v=>v*.7),undefined,[.4,.44,.9,.86]);
+  }
+  return true;
 }

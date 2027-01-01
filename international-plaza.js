@@ -85,16 +85,47 @@ export function finishInternational(W,t){
 // up to SECONDARY. Align the courses on every part of the apron.
 const tile=.125;
 function checks(g,w,d){
-  g.fillStyle='#cfc6b8';g.fillRect(0,0,w,d);
+  g.fillStyle='#cfc6b8';g.fillRect(0,0,w+1,d+1);
   g.fillStyle='#b47d78';
   for(let z=-.1875;z<d;z+=3)g.fillRect(0,z,w,.375);
   for(let x=1.25;x<w;x+=2.5)g.fillRect(x,0,.375,d);
+}
+// A flat stone edging closes the cut tiles against the two lawns. The
+// film shows the curve, but the grass hides the edging, so it is inferred.
+export function lawnEdging(W){
+  const B=W.buf?.('plain',306.75,-296);
+  if(!B)return;
+  const run=[];
+  for(let i=0;i<=8;i++)run.push(-284-9*i/8);
+  for(let i=1;i<=22;i++)run.push(-293-13.2*i/22);
+  for(const s of [-1,1]){
+    const line=run.map(z=>{
+      // Square to the curve, and never past the lawn on the far side.
+      const t=Math.max(0,-z-293),slope=-.236*t,l=Math.hypot(1,slope);
+      return {x:306.75+s*approachWidth(Math.max(-308.9,z)),z,n:[s/l,-slope/l]};
+    });
+    const at=(q,o,h)=>{
+      const x=q.x+o*q.n[0],z=q.z+o*q.n[1];
+      return [x,W.ground(x,z)+h,z];
+    };
+    for(let i=0;i<line.length-1;i++){
+      const a=line[i],b=line[i+1],shade=W.lin(i%2?'#c9c3b4':'#d2ccbd');
+      const strip=(u,hu,v,hv,n,tone=1)=>{
+        const q=[at(a,u,hu),at(b,u,hu),at(b,v,hv),at(a,v,hv)];
+        if(s>0)q.reverse();
+        B.quad(...q,n,[[0,0],[1,0],[1,.2],[0,.2]],shade.map(c=>c*tone));
+      };
+      strip(-.13,.072,.13,.072,[0,1,0]);
+      strip(.13,.072,.13,-.12,[a.n[0],0,a.n[1]],.72);
+      strip(-.13,.03,-.13,.072,[-a.n[0],0,-a.n[1]],.8);
+    }
+  }
 }
 export function southPaving(W){
   const apron=W.patch(281,-309,331,-284,20,(g,w,d)=>{
     checks(g,w,d);
     for(let j=0;j<125;j++){
-      const z=j/5,r=approachWidth(z-309);
+      const z=j/5,r=approachWidth(z-309)-.07;
       g.clearRect(0,z,25.75-r,.24);
       g.clearRect(25.75+r,z,Math.max(0,24.25-r),.24);
     }
@@ -103,9 +134,10 @@ export function southPaving(W){
       g.fillRect(22.07,24.7-.33*j,7.36,.3+.33*j);
     }
   },.045);
-  walkingJoints(apron,50,25,tile,tile);
+  walkingJoints(apron,50,25,tile,tile,false,{whole:true,cut:true});
+  lawnEdging(W);
   const east=W.patch(331,-309,338.5,-289.5,20,checks,.045);
-  walkingJoints(east,7.5,19.5,tile,tile);
+  walkingJoints(east,7.5,19.5,tile,tile,false,{whole:true,cut:true});
 }
 export function plazaPaving(W){
   courtPaths(W);
@@ -119,5 +151,5 @@ export function plazaPaving(W){
     g.fillStyle='#666865';
     for(let x=0;x<w;x+=.151)g.fillRect(x,6.58,.052,.284);
   },.045,.9,true,undefined,true);
-  walkingJoints(apron,57.5,18,tile,tile);
+  walkingJoints(apron,57.5,18,tile,tile,false,{whole:true,cut:true,drain:[6.5,6.944]});
 }

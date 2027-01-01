@@ -1,8 +1,9 @@
-import {westBanks,display,lip,stairFront,depth as rowDepth,tiers,rise as rowRise,base as rowBase} from './school-track-stand.js';
 // Clifford School, 学院路. Source and placement constraints in docs/school-sports.md.
+import {westBanks,display,lip,stairFront,depth as rowDepth,tiers,rise as rowRise,base as rowBase} from './school-track-stand.js';
 import {DoubleSide, MeshStandardMaterial, RepeatWrapping, Vector3} from './lib/three.module.min.js';
 import {lightCourt} from './court-lighting.js';
 import {schoolDeckHeight} from './school-garage.js';
+import {groundFinish} from './school-ground.js';
 import {creeper} from './academy-lawn.js';
 import {vergeSprays} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
@@ -68,6 +69,7 @@ export function trackPaint(surface,env){
     if(j>0)g.clearRect(23+48*j,0,1.75,64);
   }
   const numbers=env.tx(c),m=surface.material;
+  const sheet=surface.geometry?.parameters?.height??1;
   const base=m.onBeforeCompile,key=m.customProgramCacheKey();
   m.addEventListener('dispose',()=>numbers.dispose());
   m.onBeforeCompile=(s,renderer)=>{
@@ -86,6 +88,15 @@ export function trackPaint(surface,env){
       }
     `+s.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
+      // Where the turf ends behind the north goal the sheet would smear
+      // red into green. Take each side's tone from half a metre away.
+      float matM=trackPoint.y+55.75,rimM=matM<0.?-1.:1.;
+      if(abs(matM)<.5&&46.5-length(vec2(trackPoint.x,max(abs(trackPoint.y)-40.,0.)))>${(8*laneWidth+.33).toFixed(3)}){
+        diffuseColor.rgb=diffuse*textureGrad(map,vMapUv+vec2(0.,(rimM*.5-matM)*${(-1/sheet).toFixed(7)}),dFdx(vMapUv),dFdy(vMapUv)).rgb;
+        // A thin shadow where the pile drops to the rubber.
+        float seamM=fwidth(matM);
+        diffuseColor.rgb*=1.-.4*clamp(1.-abs(matM)/max(.012,seamM),0.,1.)*min(1.,.024/seamM);
+      }
       const float laneM=${laneWidth.toFixed(10)};
       float bandM=46.5-length(vec2(trackPoint.x,max(abs(trackPoint.y)-40.,0.)));
       // The stencil crosses lane boundaries. Keep its texture footprint
@@ -199,7 +210,7 @@ export function pitch(g,w,d){
   }
   // Short grass beyond the north turn. The opposite two corners show
   // pale paving in the drone's overhead approach to the gym.
-  g.fillStyle='#555b36';g.fillRect(0,0,w,d);
+  g.fillStyle='#555b36';g.fillRect(0,0,w+1,d+1);
   returnWalks(g);
   g.fillStyle='#c9bdab';g.fillRect(0,d/2,w,d/2);
   g.fillStyle='#84756040';
@@ -269,11 +280,15 @@ export function courtPaint(surface,courts){
   const m=surface?.material;
   if(!m)return;
   const base=m.onBeforeCompile,key=m.customProgramCacheKey();
+  // The sheet has four texels a metre. Beside a court edge take its tone
+  // from 30 cm further in or out, so the two paints meet under the line.
+  const {width:W,height:H}=surface.geometry?.parameters??{width:1,height:1};
   const centres=courts.map(({x,z,w,d,kind,half})=>{
     const game=kind==='tennis'?3:kind==='volleyball'?2:half?1:0;
     const q=[x,z,w/2,d/2].map(n=>n.toFixed(3)).join(',');
     return `{vec4 q=vec4(${q});
-      if(all(lessThan(abs(playPoint-q.xy),q.zw+.09))){bounds=q;game=${game};}}`;
+      if(all(lessThan(abs(playPoint-q.xy),q.zw+.09))){bounds=q;game=${game};}
+      if(all(lessThan(abs(playPoint-q.xy),q.zw+.3)))rim=q;}`;
   }).join('\n');
   m.onBeforeCompile=(s,renderer)=>{
     base.call(m,s,renderer);
@@ -288,7 +303,13 @@ export function courtPaint(surface,courts){
       #include <map_fragment>
       vec4 bounds=vec4(0.);
       int game=-1;
+      vec4 rim=vec4(0.);
       ${centres}
+      if(rim.z>0.){
+        vec2 o=playPoint-rim.xy,a=abs(o),over=a-rim.zw;
+        vec2 to=max(over.x,over.y)<0.?min(a,rim.zw-.3):over.x>over.y?vec2(rim.z+.3,a.y):vec2(a.x,rim.w+.3);
+        diffuseColor.rgb=diffuse*textureGrad(map,vMapUv+(to-a)*sign(o)*vec2(${(1/W).toFixed(7)},${(-1/H).toFixed(7)}),dFdx(vMapUv),dFdy(vMapUv)).rgb;
+      }
       vec2 spread=clamp(fwidth(playPoint),vec2(.0001),vec2(.65));
       if(game>=0){
         vec2 uv=playPoint-bounds.xy,p=abs(uv),gap=bounds.zw-p;
@@ -870,7 +891,10 @@ function jumpPits(env,y,surface){
       if(p.y>${(d/2).toFixed(3)} && jumpPoint.y<${finish.toFixed(3)}){
         float dist=abs(p.x)-${(L/2).toFixed(3)};
         float surface=1.-smoothstep(.046-stepM*.5,.046+stepM*.5,dist);
-        diffuseColor.rgb=mix(vec3(.177,.186,.064),vec3(.295,.055,.042),surface);
+        vec2 chip=floor(jumpPoint*106.);
+        float rubber=fract(52.982*fract(dot(chip,vec2(.06711,.00584))));
+        diffuseColor.rgb=mix(vec3(.177,.186,.064),vec3(.295,.055,.042),surface)*
+          (1.+.42*(rubber-.5)*(1.-smoothstep(.006,.05,stepM)));
         ${lanes===2?'dist=min(abs(dist),abs(p.x));':''}
         float line=clamp((.026+.5*stepM-abs(dist))/stepM,0.,min(1.,.052/stepM));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.771,.67),line);
@@ -1077,7 +1101,8 @@ export function makeSchoolSports(env,data){
   for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,sideline,false]]){
     const courts=p.courts.filter(q=>q.east===east).map(paintedCourt);
     const floor=surface(x,z,X,Z,east,(g,w,d)=>{
-      g.fillStyle=east?'#587664':'#a15e52';g.fillRect(0,0,w,d);
+      // Past the last metre, or a part texel lets the soil through.
+      g.fillStyle=east?'#587664':'#a15e52';g.fillRect(0,0,w+1,d+1);
       g.save();g.translate(-x,-z);
       if(east){
         g.fillStyle='#c9bdab';
@@ -1104,6 +1129,7 @@ export function makeSchoolSports(env,data){
       g.restore();
     });
     courtPaint(floor,courts);
+    groundFinish(floor,'acrylic');
     if(east)lightCourt(floor,env.night,eastLights.flatMap(z=>[[359,z],[395.5,z]]),7.2,.6);
     else{
       // Only soft reflected light from the hall and the classroom wall.

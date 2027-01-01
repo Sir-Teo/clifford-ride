@@ -6,6 +6,7 @@ import {westArcade} from './academy-arcade.js';
 import {upperClassrooms} from './academy-hall.js';
 import {westReturns} from './academy-west-facade.js';
 import {lowerWestY,upperWestY,westWalkLift} from './academy-site.js';
+import {groundFinish} from './school-ground.js';
 import {busWalk} from './school-bus-walk.js';
 
 const ivory='#edece7',pale='#ddddda',teal='#6abeb5',shadow='#a6aaa7';
@@ -130,7 +131,7 @@ function lanes(g,w,d,W,X,Z){
     const p=(u,v)=>[X+x+u,upperWestY+.008,Z+z+v];
     batch.quad(p(0,0),p(0,b),p(a,b),p(a,0),[0,1,0],uv,W.lin(tone));
   };
-  g.fillStyle='#8b8980';g.fillRect(0,0,w,d);
+  g.fillStyle='#8b8980';g.fillRect(0,0,w+1,d+1);
   g.fillStyle='#79796f';g.fillRect(0,0,2.26,d);g.fillRect(6.18,0,3.92,d);
   g.fillStyle='#655f56';g.fillRect(w-.81,0,.81,d);
   // Long joints and uneven wear in the concrete under the eastern row.
@@ -172,7 +173,7 @@ function lanes(g,w,d,W,X,Z){
 function football(g,w,d){
   // The supplied photo shows red paving under the low hoops. The apron
   // outside the 2025 pitch markings is an estimated join between uses.
-  g.fillStyle='#ad5744';g.fillRect(0,0,w,d);
+  g.fillStyle='#ad5744';g.fillRect(0,0,w+1,d+1);
   g.strokeStyle='#d4ded4';g.lineWidth=.098;
   const mid=w/2,h=pitchHalf;
   for(const z of pitchCentres){
@@ -197,12 +198,15 @@ function grounds(W){
   for(const north of [true,false]){
     const [x,z,X,Z,y]=north?[257.5,-286,272.5,-202,upperWestY]:[256,-120,271,-53,lowerWestY];
     const mid=(z+Z)*.5,D=Z-z,w=X-x;
-    const density=north?(W.compact?6:8):(W.compact?7:13);
-    const {material}=W.patch(x,z,X,Z,density,(g,width,depth)=>{
+    // The finish resolves paint and grain, so the sheet can stay small.
+    const density=north?6:4;
+    const surface=W.patch(x,z,X,Z,density,(g,width,depth)=>{
       if(north)lanes(g,width,depth,W,x,z);
       else football(g,width,depth);
       W.speck(g,width,depth,north?2550:8300,north?.102:.07);
     },.06,.9,false,y);
+    const {material}=surface;
+    groundFinish(surface,north?'asphalt':'turf');
     // The patch sits above the terrain here. Its usual slope offset can
     // cover thin paint at a shallow viewing angle, even several metres away.
     if(north&&material)material.polygonOffset=false;

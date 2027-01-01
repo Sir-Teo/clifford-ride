@@ -1,5 +1,6 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
+import {clippedGlobe} from './xueyuan-planting.js';
 import {studyWindows} from './school-windows.js';
 import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
 import {RepeatWrapping} from './lib/three.module.min.js';
@@ -486,10 +487,8 @@ function administrationStair(W,F,depth,count){
     const [x,y,z]=point(planterOffset*s,0,-planterInset);
     W.cyl('plain',x,y-.031,z,.333,.38,'#635849',12,.458);
     W.cyl('plain',x,y+.266,z,.477,.086,'#887664',12);
-    // Use just the rounded foliage clusters here, without hanging vines.
-    const shrub={buf:W.buf},rnd=W.rng(5777+s);
-    creeper(shrub,x,y+.315,z,.581,.808,.537,rnd);
-    creeper(shrub,x-.091,y+.589,z+.038,.465,.64,.448,rnd);
+    // Clipped round, like the pots outside 国际楼.
+    clippedGlobe(W,x,y+.79,z,.57,.87);
     W.solid(x,z,.949,.949);
   }
 }
