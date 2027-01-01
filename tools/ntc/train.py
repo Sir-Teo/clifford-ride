@@ -98,7 +98,7 @@ def quant(x):return torch.round(x.clamp(0,1)*15)/15
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('src');p.add_argument('name');p.add_argument('out');p.add_argument('--size',type=int,default=4096)
-    p.add_argument('--minutes',type=float,default=8);p.add_argument('--settle',type=float,default=4);p.add_argument('--rounds',type=int,default=8);p.add_argument('--metres',type=float,default=2);p.add_argument('--relief',type=float,default=.01)
+    p.add_argument('--minutes',type=float,default=8);p.add_argument('--least',type=int,default=900);p.add_argument('--settle',type=float,default=4);p.add_argument('--rounds',type=int,default=8);p.add_argument('--metres',type=float,default=2);p.add_argument('--relief',type=float,default=.01)
     a=p.parse_args();torch.manual_seed(7);torch.set_num_threads(2);torch.set_flush_denormal(True)
     x=load(a.src,a.name,a.size).float();mean=x[:3].mean((1,2)).tolist();rough=float(x[6].mean());open_=float(x[7].mean());mips=[]
     while True:
@@ -121,7 +121,7 @@ def main():
         # encoder needs more, so a patch is cut five cells wider all round.
         Z,rim,B=16*k,5*k,128//k**2;t0=time.time();step=0;span=a.minutes*60*(.35,.65)[kind]
         while True:
-            f=(time.time()-t0)/span
+            f=min((time.time()-t0)/span,step/a.least)     # a busy machine takes longer
             if f>=1:break
             lr=min(1,step/50)*(3e-3*(1-f)**1.3+3e-5)
             for g in opt.param_groups:g['lr']=lr
