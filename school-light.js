@@ -8,7 +8,7 @@ const glass=new Set(['daylight','frost','milkGlass','glazing','day','sky']);
 const polished=['ash','floor','diningFloor','dormTiles','linoleum','labTiles','tiles','court','surface','gymFloor','gymPaint'];
 // The camera opens up after sunset for the grounds. Rooms hold their own
 // level, so paper, tiles and desks keep their edges at any hour.
-const levels=[.90,.82,.62],print=[1,.84,.73];
+const levels=[.90,.82,.65],print=[1,.84,.73];
 const limit=x=>Math.min(1,Math.max(0,x));
 
 // Two tent filters at different scales. The depth of clear air above each
