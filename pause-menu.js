@@ -142,7 +142,7 @@ export function pauseMenu({$,map,people,lang,calm,budget,state,act,waypoint,plac
     const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;
     e.preventDefault();const i=(state().time+d+3)%3;act.time(i);update();times[i].focus();
   });
-  cards=residentCards(q('.pzPeople'),people,{lang,chosen:state().resident,choose:id=>act.resident(id)});
+  cards=residentCards(q('.pzPeople'),people,{lang,chosen:state().resident,choose:id=>{act.resident(id);caption()}});
   const photos=q('.pzPhotos');
   function update(){
     const s=state(),zh=lang()==='zh';
