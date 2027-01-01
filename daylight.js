@@ -8,9 +8,10 @@ export function fitSunShadow(shadow,radius,far){
   c.near=1;
   c.far=far;
   c.updateProjectionMatrix();
-  // Preserve the contact setting on the bike and near the villas. In
-  // the wider views scale both offsets with the width of a shadow texel.
+  // Preserve the contact setting on the bike and near the villas. The
+  // small maps need more, or level ground shades itself in long streaks.
+  // In the wider views both offsets follow the width of a shadow texel.
   const near=radius<=125,texel=2*radius/shadow.mapSize.x;
-  shadow.normalBias=near?.045:1.15*texel;
+  shadow.normalBias=near?(texel>.065?1.3*texel:.045):1.15*texel;
   shadow.bias=near?-.0004:-.52*texel/(c.far-c.near);
 }

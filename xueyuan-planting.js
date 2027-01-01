@@ -369,10 +369,12 @@ export function topiary(W,x,y,z,r,potted=false){
 // A clipped globe in a pot. The opaque leaf patch covers a slightly uneven
 // sphere, shaded towards the rim of the pot. Short shoots stand proud of
 // it all round, so the outline breaks up as the walker passes close by.
-export function clippedGlobe(W,x,y,z,r,sy=.83){
+// `plan` sets the panels, courses, shoots and leaf size: fewer and longer
+// shoots make the loose crown of a young tree or a shrub behind a path.
+export function clippedGlobe(W,x,y,z,r,sy=.83,plan){
   if(!atlas(W))return W.ball('hedge',x,y,z,r,[.53,.94,.58],sy);
   const B=W.buf('vergeSprays',x,z),rand=W.rng(Math.round(x*71-z*17));
-  const n=W.compact?11:16,rows=W.compact?6:9,tint=[.225,.49,.1];
+  const n=plan?.panels??(W.compact?11:16),rows=plan?.courses??(W.compact?6:9),tint=plan?.tint??[.225,.49,.1];
   const wob=Array.from({length:n*(rows+1)},()=>.905+.06*rand());
   const vertex=(i,j,u,v)=>{
     const a=tau*i/n,b=Math.PI*(j/rows-.5),k=wob[j*n+i%n]*r,c=Math.cos(b),N=[c*Math.cos(a),Math.sin(b),c*Math.sin(a)];
@@ -386,13 +388,13 @@ export function clippedGlobe(W,x,y,z,r,sy=.83){
     vertex(i+1,j,u+d,v);vertex(i+1,j+1,u+d,v+d);vertex(i,j+1,u,v+d);
     B.tri(k,k+2,k+1);B.tri(k,k+3,k+2);
   }
-  const shoots=W.compact?40:96;
+  const shoots=plan?.shoots??(W.compact?40:96),leaf=plan?.leaf??1;
   for(let i=0;i<shoots;i++){
     // Even spacing over the sphere, leaving out the cap inside the pot.
     const v=-.78+1.74*(i+.5)/shoots,a=i*2.39996+rand()*.5,c=Math.sqrt(1-v*v);
     const N=[c*Math.cos(a),v,c*Math.sin(a)],T=[-Math.sin(a),0,Math.cos(a)];
     const U=[-v*Math.cos(a),c,-v*Math.sin(a)];
-    const size=r*(.15+.08*rand()),turn=(rand()-.5)*1.1,ct=Math.cos(turn),st=Math.sin(turn);
+    const size=leaf*r*(.15+.08*rand()),turn=(rand()-.5)*1.1,ct=Math.cos(turn),st=Math.sin(turn);
     const at=(p,q,lift)=>N.map((m,k)=>[x,y,z][k]+(k===1?sy:1)*(m*r*(.92+lift)+
       size*((ct*p-st*q)*-T[k]+(st*p+ct*q)*U[k])));
     const k=(.8+.4*rand())*(.62+.42*v),young=rand()>.8?1.25:1;
