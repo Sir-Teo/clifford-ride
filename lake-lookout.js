@@ -47,15 +47,15 @@ function landing({buf,lin,ground,walls,beam,box,V}){
     const count=Math.ceil(d/1.7);
     // The crag below the high side is nearly six metres deep. Break
     // the face into staggered courses and darken the joints and toe.
-    let drop=.2;
+    const low=q=>[q.x,Math.min(q.y-.3,ground(q.x,q.z)-.87),q.z];
+    let A=from,foot=low(A),drop=A.y-foot[1];
     for(let i=0;i<count;i++){
-      const at=j=>from.clone().lerp(to,j/count);
-      const A=at(i),B=at(i+1);
-      const low=q=>[q.x,Math.min(q.y-.3,ground(q.x,q.z)-.87),q.z];
-      drop=Math.max(drop,A.y-low(A)[1],B.y-low(B)[1]);
-      stone.quad(A.toArray(),B.toArray(),low(B),low(A),n,uv,lin('#514637'),undefined,[.84,.84,.31,.31]);
+      const B=from.clone().lerp(to,(i+1)/count),end=low(B);
+      drop=Math.max(drop,B.y-end[1]);
+      stone.quad(A.toArray(),B.toArray(),end,foot,n,uv,lin('#514637'),undefined,[.84,.84,.31,.31]);
       box('white',A.x,A.y,A.z,.135,.91,.135,'#ede0c6',turn);
       box('plain',A.x,A.y+.88,A.z,.17,.08,.17,'#b19b7b',turn);
+      A=B;foot=end;
     }
     const block=(u,h)=>{
       const q=from.clone().lerp(to,u/d);
@@ -95,12 +95,17 @@ function landing({buf,lin,ground,walls,beam,box,V}){
     if(i===edge.length-1)side(q[2],q[1]);
   }
   const [x,z]=lookoutPoint(join,-1);
-  box('white',x,grade(-1),z,.135,.94,.135,'#ede0c6',turn);
+  box('white',x,grade(-1),z,.135,.91,.135,'#ede0c6',turn);
+  box('plain',x,grade(-1)+.88,z,.17,.08,.17,'#b19b7b',turn);
   // Two concentric stone borders are flush with the fall of the terrace.
-  for(let i=0;i<32;i++){
-    const at=(j,r)=>p(r*Math.cos(step*j/4),r*Math.sin(step*j/4),.012);
-    for(const [r,R,col] of [[.68,.81,'#a37451'],[2.25,2.31,'#936953'],[2.31,2.46,'#cead86']])
-      stone.quad(at(i,r),at(i+1,r),at(i+1,R),at(i,R),up,uv,lin(col));
+  for(const [r,R,col] of [[.68,.81,'#a37451'],[2.25,2.31,'#936953'],[2.31,2.46,'#cead86']]){
+    const first=stone.nv,tint=lin(col);
+    for(let i=0;i<32;i++){
+      const u=Math.cos(step*i/4),v=Math.sin(step*i/4);
+      for(const d of [r,R])stone.v(...p(d*u,d*v,.012),...up,d*u,d*v,...tint);
+      const a=first+2*i,b=i===31?first:a+2;
+      stone.tri(a,b,b+1,a,b+1,a+1);
+    }
   }
 }
 
@@ -115,6 +120,30 @@ function shelter(site,lamps){
   const skin=buf('plain',X,Z),uv=[[0,0],[1,0],[1,1],[0,1]];
   const tile=['#b05136','#b95739','#c26242','#ab4b32'].map(lin);
   const ivory=buf('white',X,Z),plaster=lin(cream),sand=lin(base);
+  const glass=site.mats?.lakeDownlight?buf('lakeDownlight',X,Z):ivory;
+  // The upper edge sits inside the beam. The lens and bevel share a
+  // perimeter with no internal lids blocking the recessed light.
+  function downlight({x,y,z}){
+    function band(mesh,r,h,R,H,col){
+      const first=mesh.nv,tint=lin(col),slope=(R-r)/(h-H),k=1/Math.hypot(1,slope);
+      for(let j=0;j<10;j++){
+        const u=Math.cos(j*Math.PI/5),v=Math.sin(j*Math.PI/5);
+        mesh.v(x+r*u,y+h,z+r*v,k*u,k*slope,k*v,0,0,...tint);
+        mesh.v(x+R*u,y+H,z+R*v,k*u,k*slope,k*v,0,1,...tint);
+        const a=first+j*2,b=j===9?first:a+2;
+        mesh.tri(a,b,b+1,a,b+1,a+1);
+      }
+    }
+    band(skin,.126,.023,.142,-.018,'#73583d');
+    band(skin,.142,-.018,.109,-.029,'#ac885b');
+    band(glass,.109,-.029,.089,-.048,'#ffecd3');
+    const first=glass.nv,tint=lin('#fff2da');
+    for(let j=0;j<10;j++){
+      const a=j*Math.PI/5;
+      glass.v(x+.089*Math.cos(a),y-.048,z+.089*Math.sin(a),0,-1,0,0,0,...tint);
+      if(j>1)glass.tri(first,first+j-1,first+j);
+    }
+  }
   // The foot is set into the paving and the head meets the soffit.
   // Join matching rings without closing each piece inside the shaft.
   function column(x,y,z){
@@ -150,8 +179,7 @@ function shelter(site,lamps){
     beam('plain',point(i,2.74),point(i+1,2.74),.34,.256,wood);
     const lamp=point(i+.5,2.53,-.144);
     lamps.push(lamp.toArray());
-    cyl('metal',lamp.x,lamp.y-.025,lamp.z,.132,.051,'#73583d',12);
-    cyl(site.mats?.lakeDownlight?'lakeDownlight':'white',lamp.x,lamp.y-.044,lamp.z,.11,.023,'#ffecd3',12);
+    downlight(lamp);
     beam('plain',point(i,.16),point(i,3.52),.123,.16,wood);
     const a=(i+1)*step-turn,nx=Math.cos(a),nz=Math.sin(a);
     // Mitre the fascia at each hip. The last strip meets the tile lip.

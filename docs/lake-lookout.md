@@ -45,3 +45,9 @@ The eight sides now meet at mitred corners. Each column runs from below the slop
 The previous five separate beams on each corner left horizontal joints and exposed their undersides above the sloping tiles. Each cap now folds over both slopes, with a continuous crest from the finial to the eave. The two edges extend below the tile laps. Only the outer end needs a closing face. The [geometry check](../tests/lake-lookout.test.mjs) counts matching vertices at every join in both profiles.
 
 All eight caps use 256 triangles and 512 vertices, down from 480 triangles and 960 vertices. The minified, gzipped module grew by 150 bytes. The linked view drew 224 fewer triangles in both browsers with calls unchanged at 839 in desktop Chromium and 362 in mobile WebKit. Both walked 38.86 m from path 713 and back with a maximum step of 9.4 mm and no WebGL errors.
+
+## Looking up from the centre
+
+[Look toward the eastern bay](../index.html#survey/550.2/697.8/53/28/58/5.21). The 2017 and 2019 aerial views above locate the red roof and the narrow return along the water. They do not show the fittings below the roof. The eight shallow lamps, brass-coloured rims and pale lenses are inferred. Each bezel meets its lens along a shared edge. The final post at the path opening now has the same cap as the rest of the railing.
+
+The lamps use 544 triangles in place of 768. The three stone inlay bands share their radial edges, reducing their vertex count from 384 to 192 without changing the number of segments. The [terrace walk](../tests/lake-lookout-walk.cjs) follows the mapped path into the pavilion and around the corner, returning along the same line. Desktop Chrome and mobile WebKit covered 34.94 m with a maximum step of 9.44 mm.

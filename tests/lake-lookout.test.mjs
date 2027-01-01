@@ -30,21 +30,37 @@ test('the lookout terrace clears the sloping bank and returns to the paved heigh
 });
 
 for(const compact of [true,false])test((compact?'compact':'full')+' retains the eight bays, lights and floor at the east bend',()=>{
-  const cells={},lights=[],columns=[],walls=[];
+  const cells={},columns=[],walls=[],caps=[],posts=[];
   const buf=m=>cells[m]??=new W.Buf();
   const mats={lakeStone:{},lakeIvory:{},lakePave:{},lakeDownlight:{}};
   buf('lakePave').v(562,19,795,0,1,0,0,0,1,1,1);
   buf('lakePave').C[3]=1203;
   lakeLookout({compact,buf,lin:W.lin,ground:W.ground,walls,mats,V:(...t)=>new Vector3(...t),
-    beam(){},box(){},solid:(x,z)=>columns.push([x,z]),
-    cyl:(m,x,y,z)=>{if(m==='lakeDownlight')lights.push([x,y,z])}});
+    beam(){},box:(m,x,y,z)=>{(m==='lakeIvory'?posts:caps).push([x,z])},
+    solid:(x,z)=>columns.push([x,z]),cyl(){}});
   const walk=map.walks.find(r=>r.title?.[0]==='东岸观景亭');
   for(const [x,z] of columns)for(let i=1;i<walk.p.length;i++)
     assert.ok(seg(x,z,walk.p[i-1],walk.p[i])[0]>walk.w/2+.32);
   assert.equal(columns.length,8);
-  assert.equal(lights.length,8);
+  assert.deepEqual(caps,posts);
+  const glass=cells.lakeDownlight,trim=cells.lakeStone;
+  assert.equal(glass.ni/3,8*28);
+  const brass=W.lin('#ac885b').map(v=>Math.floor(v*32768)),bevel=[];
+  for(let i=0;i<trim.nv;i++){
+    if(brass.every((v,j)=>trim.C[4*i+j]===v))bevel.push(3*i);
+  }
+  assert.equal(bevel.length,8*20);
+  for(let i=0;i<8;i++){
+    for(let j=0;j<10;j++){
+      const a=bevel[i*20+1+2*j],b=3*(i*30+2*j),d=3*(i*30+20+j);
+      assert.deepEqual(trim.P.slice(a,a+3),glass.P.slice(b,b+3));
+      assert.deepEqual(glass.P.slice(b+3,b+6),glass.P.slice(d,d+3));
+      const [x,y,z]=glass.P.slice(d,d+3);
+      assert.ok(y-lookoutFloor(x,z)>2.86);
+      assert.equal(glass.N[d/3*4+1],-127);
+    }
+  }
   for(const [x,z] of columns)assert.ok(Math.abs(Math.hypot(x-550.2,z-697.8)-2.74)<.001);
-  for(const [x,y,z] of lights)assert.ok(y-lookoutFloor(x,z)>2.86);
   assert.ok(walls.length>10);
   for(const batch of Object.values(cells))
     assert.ok(batch.P.subarray(0,3*batch.nv).every(Number.isFinite));
@@ -52,7 +68,7 @@ for(const compact of [true,false])test((compact?'compact':'full')+' retains the 
   assert.equal(flags.nv,1+9*6);
   assert.equal(flags.ni,8*5*6);
   // Back faces reverse the lighting even when both sides are drawn.
-  for(const batch of [flags,cells.lakeStone,cells.lakeIvory]){
+  for(const batch of [flags,cells.lakeStone,cells.lakeIvory,glass]){
     const at=i=>new Vector3().fromArray(batch.P,3*batch.I[i]);
     for(let i=0;i<batch.ni;i+=3){
       const a=at(i),b=at(i+1),c=at(i+2);
