@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {fountainCourt,fountainPaving} from '../lake-fountain.js';
@@ -135,4 +136,27 @@ test('the single-post notice faces the road clear of the entrance and mapped tre
   assert.ok(Math.abs(y-W.ground(x,b)-1.47)<.001);
   assert.ok(!fountainPaving(x,b,1.25));
   for(const [u,v,k] of data.items)if(k<2)assert.ok(Math.hypot(u/10-x,v/10-b)>.8);
+});
+
+test('low stones stay inside the coping and the masonry faces its lighting normals',()=>{
+  for(const compact of [true,false]){
+    const {batches:{plain:b},water,fittings}=draw(compact);
+    assert.equal(fittings.length,4);
+    assert.equal(b.ni/3,80*13*2+3*19);
+    const point=i=>new Vector3().fromArray(b.P,3*i);
+    for(let i=0;i<b.ni;i+=3){
+      const [a,c,d]=b.I.subarray(i,i+3),p=point(a);
+      const n=new Vector3().fromArray(b.N,4*a);
+      assert.ok(point(c).sub(p).cross(point(d).sub(p)).dot(n)>0,'face at '+p.toArray());
+    }
+    const level=water[0][1];
+    for(let i=b.nv-42;i<b.nv;i+=2){
+      const bottom=point(i),top=point(i+1);
+      assert.ok(bottom.y<level&&top.y>level+.14&&top.y<level+.4);
+      for(const {x,z} of [bottom,top]){
+        assert.ok(x>268.5&&z>398.3&&radius(x,z)>7&&radius(x,z)<8.89);
+        assert.ok(!fountainPaving(x,z,.2));
+      }
+    }
+  }
 });

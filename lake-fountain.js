@@ -25,23 +25,27 @@ function basin({buf,mats,ground,lin,cyl,walls},level){
     const [u,v]=at(tau*j/n,r),c=waterTint[i];
     pool.v(u,h,v,0,1,0,u/2.94,v/2.94,c,c,c);
   }
+  const edge=a=>profile.map(([r,y])=>ring(a,r,h+y)),first=edge(0);
+  let left=first;
   for(let j=0;j<n;j++){
     const a=tau*j/n,b=tau*(j+1)/n,m=(a+b)/2;
+    const right=j+1===n?first:edge(b);
     walls.push([...at(a,9.29),...at(b,9.29)]);
     const shade=1-.081*((j*23)%13)/13;
     for(let i=1;i<profile.length;i++){
       const [r,y]=profile[i-1],[R,Y,index]=profile[i],l=Math.hypot(R-r,Y-y);
       const normal=[(Y-y)*Math.cos(m)/l,(r-R)/l,(Y-y)*Math.sin(m)/l];
-      const q=[ring(a,r,h+y),ring(b,r,h+y),ring(b,R,h+Y),ring(a,R,h+Y)];
+      const q=[left[i-1],left[i],right[i],right[i-1]];
       const uv=q.map(([u,v,w])=>[(u+v)*.63,(w-v)*.67]);
       stone.quad(...q,normal,uv,trim[index],undefined,[shade,shade,shade,shade]);
     }
+    left=right;
     // Fine joints in the retaining courses and the coping above.
     const joint=(r,y,R,Y,normal)=>{
       const q=[ring(a-.001,r,h+y),ring(a+.001,r,h+y),ring(a+.001,R,h+Y),ring(a-.001,R,h+Y)];
       stone.quad(...q,normal,q.map(([u,v,w])=>[u-v,w+v]),trim[0]);
     };
-    joint(9.242,-1.48,9.242,-.115,[Math.cos(a),0,Math.sin(a)]);
+    joint(9.242,-.115,9.242,-1.48,[Math.cos(a),0,Math.sin(a)]);
     joint(8.944,.176,9.268,.176,up);
     // Darker at the skirt of the centre fitting and inside the coping.
     for(let i=1;i<radii.length;i++){
@@ -55,10 +59,23 @@ function basin({buf,mats,ground,lin,cyl,walls},level){
   cyl('metal',x,h+.06,z,.71,.085,'#586d67',32,.68);
   cyl('metal',x,h+.145,z,.34,.112,'#827864',20,.275);
   cyl('metal',x,h+.257,z,.248,.021,'#354342',20);
-  for(let j=0;j<10;j++){
-    const [a,b]=at(tau*j/10,.53);
-    cyl('metal',a,h+.144,b,.075,.051,'#8e7e60',8,.059);
-    cyl('metal',a,h+.195,b,.041,.006,'#273534',8);
+  // Low, overlapping stones break the blue edge in both road views.
+  // Keep their inferred footprints inside the rim, away from the walk.
+  for(const [u,v,r,H,c] of [[6.74,4.18,.96,.32,1],[6.31,4.92,.74,.22,2],[7.35,3.65,.64,.19,0]]){
+    const base=stone.nv;
+    for(let i=0;i<7;i++){
+      const a=i*tau/7+u,s=Math.sin(a),t=Math.cos(a),R=r*(1+.1*Math.sin(i*4));
+      for(const j of [0,1]){
+        const d=j?R*.62:R,y=j?H*(1+.19*s):-.13;
+        const [red,g,b]=trim[c],shade=j?1:.49;
+        stone.v(x+u+d*s,h+y,z+v+d*t*.78,s*(j?.6:1),j?.8:0,t*(j?.6:1),0,0,red*shade,g*shade,b*shade);
+      }
+    }
+    for(let i=0;i<7;i++){
+      const a=base+2*i,b=base+2*((i+1)%7);
+      stone.tri(a,b,b+1,a,b+1,a+1);
+      if(i>0&&i<6)stone.tri(base+1,a+1,b+1);
+    }
   }
 }
 
