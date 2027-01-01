@@ -21,7 +21,10 @@ export function depthShadow(renderer,light){
   const complete=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
   renderer.state.bindFramebuffer(gl.FRAMEBUFFER,null);
   if(!complete){target.dispose();depth.dispose();return}
-  colour.dispose();
+  // dispose() ignores textures which belong to a render target.
+  gl.deleteTexture(renderer.properties.get(colour).__webglTexture);
+  renderer.properties.remove(colour);
+  renderer.info.memory.textures--;
   target.texture=depth;
   target.texture.name='sunShadow';
   shadow.map=target;
