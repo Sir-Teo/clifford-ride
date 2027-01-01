@@ -62,14 +62,16 @@ class Encoder(torch.nn.Module):
     def __init__(s,t,k,wide=32):
         super().__init__();C=torch.nn.Conv2d;s.k=k
         s.p=C(8,CH,k,k);s.q=C(8,CH,2*k,2*k);s.a=C(8,wide,k,k);s.b=C(wide,wide,3);s.hi=C(wide,CH,1);s.lo=C(wide,CH,2,2)
+        # Without a fixed spread the latents grow to beat the rounding and end
+        # up stuck at their two limits.
+        s.nh,s.nl=(torch.nn.BatchNorm2d(CH,affine=False,momentum=.03) for _ in range(2))
         with torch.no_grad():
             s.p.weight.copy_(basis(t,k,CH).view(CH,8,k,k));s.q.weight.copy_(basis(t,2*k,CH).view(CH,8,2*k,2*k))
-            s.p.bias.fill_(.5);s.q.bias.fill_(.5)
             for l in(s.hi,s.lo):l.weight.mul_(.05);l.bias.zero_()
     def forward(s,x):
         # x has one cell of rim. The grids come out without it.
         k=s.k;y=F.leaky_relu(s.a(x),.1);z=F.leaky_relu(s.b(y),.1)+y[:,:,1:-1,1:-1];x=x[:,:,k:-k,k:-k]
-        return s.p(x)+s.hi(z),s.q(x)+s.lo(z)
+        return s.nh(s.p(x)+s.hi(z))/4.4+.5,s.nl(s.q(x)+s.lo(z))/4.4+.5
 soft=lambda v:v.clamp(0,1)+.02*(v-v.detach())   # a way back for values past the end
 
 def axis(k,size=PAGE):
@@ -125,13 +127,14 @@ def main():
             for g in opt.param_groups:g['lr']=lr
             m=rng.choice(levels,B,p=p);cut=lambda v:int(rng.integers(mips[v].shape[-1]//(2*k)))*2*k
             x=torch.stack([patch(mips[v],cut(v)-rim,cut(v)-rim,Z+2*rim) for v in m])
-            h,_=coder(x[:,:,k:-k,k:-k]);_,l=coder(x[:,:,2*k:-2*k,2*k:-2*k]);h,l=soft(h[:,:,2:-2,2:-2]),soft(l)
+            h,l=coder(x);h,l=soft(h[:,:,3:-3,3:-3]),soft(l[:,:,1:-1,1:-1])
             if f<.1:hq,lq=h,l
             elif f<.3:hq,lq=h+(torch.rand_like(h)-.5)/15,l+(torch.rand_like(l)-.5)/15
             else:hq,lq=h+(quant(h)-h).detach(),l+(quant(l)-l).detach()
             y=net(features(hq,lq,torch.tensor(m,dtype=torch.float32),k,Z))
             loss=((y-x[:,:,rim:-rim,rim:-rim])**2).mean();opt.zero_grad();loss.backward();opt.step();step+=1
             if step%400==0:print(f'kind {kind} {step} {time.time()-t0:.0f}s loss {loss.item():.4f}',flush=True)
+        coder.eval()
         with torch.no_grad():                      # every page in one pass, in strips
             for v in levels:
                 t=mips[v];s=t.shape[-1];hs=[];ls=[]
