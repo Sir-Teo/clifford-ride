@@ -138,7 +138,12 @@ function southFittings({box,ground,buf,lin},top){
 // Rednote lawn photograph, looking toward the three-storey block.
 // Keep the middle of the walk open between the two rows of posts.
 export function lawnArcade(W,top,creeper){
-  const rnd=W.rng(136);
+  const rnd=W.rng(136),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const bark=W.lin('#67553e'),wire=W.lin('#524d47'),green=[.76,.93,.68];
+  const runner=(j,h)=>{
+    const [x,z]=position(1,j,-.19,true);
+    return [x,top+h,z];
+  };
   for(let i=0;i<6;i++){
     const [[a,b]]=galleryPair(1,i,true),[[c,d]]=galleryPair(1,i+1,true);
     const [x,z]=position(1,i+.5,2.66,true),y=W.ground(x,z)+.224;
@@ -147,18 +152,49 @@ export function lawnArcade(W,top,creeper){
     W.solid(x,z,.42,.42);
     creeper(W,x,y+.339,z,.311,.637+rnd()*.19,.31,rnd);
     const u=(a+c)/2,v=(b+d)/2,r=Math.atan2(b-d,c-a);
-    if(i%2===1){
-      W.box('white',u,top+.054,v,.254,.259,.419,'#e8e3d9',r);
-      W.box('metal',u,top+.105,v,.146,.129,.432,'#77756c',r);
+    const nx=Math.sin(r),nz=Math.cos(r),normal=[nx,0,nz];
+    const B=W.buf('white',u,v),leaves=W.mats?.academyVine&&W.buf('academyVine',u,v);
+    // One fine line dips just below the beam. A second, woody runner
+    // follows the coping, with short leafy drops over the lawn face.
+    const edge=(t,h,depth)=>[a+(c-a)*t+depth*nx,top+h,b+(d-b)*t+depth*nz];
+    const cable=(t,h)=>edge(t,.045-.43*t*(1-t)+h,.178);
+    for(let j=0;j<4;j++){
+      const l=j/4,k=(j+1)/4;
+      B.quad(cable(l,0),cable(k,0),cable(k,.019),cable(l,.019),normal,uv,wire);
     }
-    // The beam itself is visible between isolated trailing stems.
-    if(!W.mats?.academyVine)continue;
-    const B=W.buf('academyVine',u,v);
-    for(const t of [.15,.29,.74]){
-      const p=a+(c-a)*t,q=b+(d-b)*t,h=top+.43,H=h-.49-rnd()*.66;
-      const leaf=(w,Y)=>[p+w*Math.cos(r)+.206*Math.sin(r),Y,q-w*Math.sin(r)+.206*Math.cos(r)];
-      B.quad(leaf(-.125,H),leaf(.147,H),leaf(.125,h),leaf(-.147,h),
-        [Math.sin(r),0,Math.cos(r)],[[0,0],[1,0],[1,1],[0,1]],[.76,.93,.68]);
+    B.quad(runner(i,.338),runner(i+1,.338),runner(i+1,.38),runner(i,.38),normal,uv,bark);
+    if(i%2===1){
+      W.box('white',u,top+.145,v,.254,.319,.461,'#e8e3d9',r);
+      W.box('metal',u,top+.219,v,.146,.129,.474,'#77756c',r);
+      // Grow a narrow spiral from the tiled foot, staying just outside
+      // the 231 mm radius shaft. Reverse the winding at the middle pier.
+      const y0=W.ground(a,b)+.224,turn=i===3?-1:1;
+      const stem=(j,w)=>{
+        if(j===10){
+          const [x,h,z]=runner(i,.36);
+          return [x+.24*w*nz,h,z-.24*w*nx];
+        }
+        const angle=r+turn*(j-10)*.56+w;
+        return [a+.243*Math.sin(angle),y0+(top+.36-y0)*j/10,b+.243*Math.cos(angle)];
+      };
+      for(let j=0;j<10;j++){
+        const angle=r+turn*(j-9.5)*.56;
+        B.quad(stem(j,-.065),stem(j,.065),stem(j+1,.065),stem(j+1,-.065),
+          [Math.sin(angle),0,Math.cos(angle)],uv,bark);
+      }
+      if(leaves)for(const j of [3,8]){
+        const [x,h,z]=stem(j,0),dx=(x-a)/.243,dz=(z-b)/.243;
+        const tip=(w,y)=>[x+dz*w,h+y,z-dx*w];
+        leaves.quad(tip(-.11,-.39),tip(.13,-.39),tip(.09,.15),tip(-.11,.15),
+          [dx,0,dz],uv,green);
+      }
+    }
+    if(!leaves)continue;
+    for(const t of i%2?[.14,.64,.83]:[.15,.29,.74]){
+      const H=.46+rnd()*.68,h=.36+.27*H;
+      const leaf=(w,h)=>edge(t+w,h,.206);
+      leaves.quad(leaf(-.044,h-H),leaf(.05,h-H),leaf(.044,h),leaf(-.05,h),
+        normal,uv,green);
     }
   }
   hydrant(W,325.72,-133.39,.116);
