@@ -4139,7 +4139,9 @@ function tick(dt,elapsed=dt){
   const campus=D.academy?nearGround*schoolWeight(c.x,c.z):0;
   windfall?.(c.x,c.z,wind.value,rain,campus);
   // Pale paving, rather than lawn, lights the soffits around the school.
-  hemi.groundColor.set(0x6f7350).lerp(col.set(0x8b857b),campus*.9);
+  // The sky probe already carries the green of lawns, so lean to violet.
+  // Less of it at night, and in compact, where plain walls skip the probe.
+  hemi.groundColor.set(0x6f7350).lerp(col.set(compact||time===2?0x90878c:0x968ba2),Math.min(1,campus*1.25));
   eveningCampus?.(c.x,c.z,time,campus,rain);
   PO.out.campusDay.value=campus*(1-rain)*(time===0?1:time===1?.35:0);
   PO.out.campusNight.value=campus*(time===2?1:time===1?.2:0);

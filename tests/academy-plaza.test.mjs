@@ -17,7 +17,7 @@ const tops=[767,5776,5777].map(academy=>{
 });
 const cells={},parts=[],signs=[],solids=[],patches=[];
 const finite=(...v)=>assert.ok(v.every(Number.isFinite),v.join(','));
-const env={...W,tops,buf:m=>cells[m]??=new W.Buf(),
+const env={...W,tops,ball:()=>{},buf:m=>cells[m]??=new W.Buf(),
   box(m,x,y,z,w,h,d,c,ry=0,rx=0,rz=0){
     finite(x,y,z,w,h,d,ry,rx,rz);assert.ok(w>0&&h>0&&d>0);
     parts.push({m,x,y,z,w,h,d,ry,rx});
@@ -379,13 +379,15 @@ test('both profiles keep the same three portals and the raised beds clear of the
     assert.equal(makeAcademyPlaza(site).length,9);
     assert.deepEqual(names.filter(s=>/[A-Z]/.test(s)),['ELEMENTARY','ELEMENTARY','ADMINISTRATION']);
     assert.deepEqual(walls,solids);
-    assert.equal(size.length,4);
+    // Four sheets of its own, plus the leaf atlas the avenue made first.
+    assert.equal(size.length,5);
+    assert.ok(mats.vergeSprays?.map);
     assert.equal(batches.academyGrate.ni/3,816);
     // Shared porch tile, 58 capped shafts, four raised runs and the
     // taller pair running into the Administration lintel.
     assert.equal(batches.northTile.ni/3,384+58*18*9+2*428+2*344+2*18*6);
-    if(compact)assert.ok(size.every(n=>n<=96*96));
-    for(const m of ['academyPane','academyQuiet','academyVine','academyTurf','hedge']){
+    if(compact)assert.ok(size.filter(n=>n!==512*512).every(n=>n<=96*96));
+    for(const m of ['academyPane','academyQuiet','vergeSprays','academyTurf','hedge']){
       const B=batches[m];
       assert.ok(B.nv>30);
       assert.ok(B.P.subarray(0,B.nv*3).every(Number.isFinite));
@@ -402,12 +404,15 @@ test('both profiles keep the same three portals and the raised beds clear of the
         assert.ok(lift===.116&&Math.abs(y-W.ground(x,z)-lift)<.029);
       }else assert.ok(y>W.ground(x,z)+.2);
       // Photo 1 places one clipped shrub inside the north entrance.
-      if(B===batches.hedge&&Math.hypot(x-305.34,z+186.004)<.46){
-        assert.ok(dx>1.89&&y>33.71&&y<34.55);
-        crown++;
-      }else if(Math.hypot(dx,dz)>3.1)assert.ok(Math.min(dx,dz)>3.24);
+      if(Math.hypot(dx,dz)>3.1)assert.ok(Math.min(dx,dz)>3.24);
     }
-    assert.equal(crown,120);
+    for(let i=0,B=batches.vergeSprays;i<B.nv;i++){
+      const [x,y,z]=B.P.subarray(i*3,i*3+3);
+      if(y>36||Math.hypot(x-305.34,z+186.004)>.75)continue;
+      assert.ok(Math.abs(x-307.65)>1.6&&y>33.5&&y<34.75);
+      crown++;
+    }
+    assert.ok(crown>200);
   }
 });
 

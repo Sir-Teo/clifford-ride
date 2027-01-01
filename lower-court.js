@@ -1,11 +1,12 @@
 // Bright open walkways on three levels around the Lower Elementary yard.
 // The curved classrooms project north from the south wall of footprint 767.
+import {groundFinish} from './school-ground.js';
 import {studyWindows} from './school-windows.js';
 const chalk='#efefea',teal='#3eabb4',shade='#c3c4bf',metal='#bcc7cb';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
 function paving(g,w,d){
-  g.fillStyle='#bbb1a0';g.fillRect(0,0,w,d);
+  g.fillStyle='#bbb1a0';g.fillRect(0,0,w+1,d+1);
   g.fillStyle='#bda297';
   for(let i=0;i<10;i++)for(let j=0;j<12;j++)if((i+j)%3===0)g.fillRect(i*2.08,j*2,2.08,2);
   // Small warm-grey paving squares laid in larger salmon-coloured fields.
@@ -32,7 +33,7 @@ export function makeLowerCourt(W,t){
   W=studyWindows(W,.2);
   const fh=(t.top-1-t.lo)/t.floors;
   const arc=t.p.filter(([x,z])=>x>=294.8&&x<=315.6&&z>=-74.5&&z<=-71.4);
-  W.patch(294.8,-95.4,315.6,-71.4,W.compact?10:26,paving,.081);
+  groundFinish(W.patch(294.8,-95.4,315.6,-71.4,W.compact?10:26,paving,.081),'acrylic',{sharp:true});
   function side([x,z],[X,Z],curve=false){
     const width=Math.hypot(X-x,Z-z),nx=(z-Z)/width,nz=(X-x)/width;
     const yaw=Math.atan2(nx,nz),midX=(x+X)/2,midZ=(z+Z)/2;

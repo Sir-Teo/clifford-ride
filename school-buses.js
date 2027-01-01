@@ -3,6 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import {upperWestY} from './academy-site.js';
 import {Buf,lin} from './mesh-buffer.js';
+import {busPaint,GLASS,METAL,RUBBER} from './school-bus-finish.js';
 
 import {busBays,graduationBay,halfWidth,halfLength} from './academy-west-plan.js';
 export {busBays};
@@ -75,12 +76,15 @@ const axles=[-4.52,3.05];
 function schoolBus(){
   const yellow=0xffc032,gold=0xffda67,amber=0xdc891b,rubber=0x24252a,
     ink=0x171d23,glass=0x354d5a,sky=0x617986,alloy=0xb8bdb9,steel=0x54595b;
+  // The finish of each face follows from its colour.
+  const finish=c=>65535*(c===glass||c===sky||c===0x455e69?GLASS:
+    c===alloy||c===steel?METAL:c===rubber||c===ink?RUBBER:1);
   const body=new Buf(false),wheel=new Buf(false),shade=new Buf(false);
   const uv=[[],[],[],[]],n=new T.Vector3(),v=new T.Vector3(),origin=new T.Vector3();
   function face(c,a,b,d,e,flip=false,fade,buf=body){
     n.fromArray(b).sub(origin.fromArray(a)).cross(v.fromArray(d).sub(origin)).normalize();
     if(flip)n.negate();
-    buf.quad(a,b,d,e,n.toArray(),uv,lin(c),undefined,fade);
+    buf.quad(a,b,d,e,n.toArray(),uv,lin(c),finish(c),fade);
   }
   function plane(p,flip=false){
     return (x,y,X,Y,c,t=0,fade)=>face(c,p(x,y,t),p(X,y,t),
@@ -204,7 +208,11 @@ function schoolBus(){
   }
   for(const [r,x,c] of [[.22,.014,steel],[.115,.017,alloy],[.5,-.275,ink]]){
     const a=wheel.nv;
-    for(let i=0;i<12;i++)wheel.v(...pt(i,r,x),Math.sign(x),0,0,0,0,...lin(c===steel&&i%2?ink:c));
+    for(let i=0;i<12;i++){
+      const tone=c===steel&&i%2?ink:c;
+      const k=wheel.v(...pt(i,r,x),Math.sign(x),0,0,0,0,...lin(tone));
+      wheel.C[k*4+3]=finish(tone);
+    }
     for(let i=1;i<11;i++)wheel.tri(a,a+i,a+i+1);
   }
   // Fade to transparent at the edges without a texture.
@@ -220,6 +228,6 @@ function schoolBus(){
     shade.tri(a,a+4,b+4,b+4,b,a);
   }
   return {body:body.geo(false),wheel:wheel.geo(false),shade:shade.geo(false),
-    paint:new T.MeshLambertMaterial({vertexColors:true,color:new T.Color(2,2,2)}),
-    shadow:new T.MeshBasicMaterial({color:0x10191d,vertexColors:true,transparent:true,depthWrite:false})};
+    paint:busPaint(),
+    shadow:new T.MeshBasicMaterial({color:0x030405,vertexColors:true,transparent:true,depthWrite:false})};
 }

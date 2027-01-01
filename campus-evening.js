@@ -85,7 +85,9 @@ export function eveningFittings(ground,trees=[],canopies=[]){
 // is a single quad lying in the kerb or the ceiling.
 function lensGeometry(list){
   const P=[],N=[],C=[];
-  const put=(p,n,c)=>{P.push(...p);N.push(...n);C.push(...c)};
+  // The last channel dims the glass when the lamp is off. Strips in the
+  // stone are smoked, so they do not read as white dashes by day.
+  const put=(p,n,c,glass=1)=>{P.push(...p);N.push(...n);C.push(...c,glass)};
   for(const f of list){
     if(f.hide||!f.form)continue;
     const n=f.normal,up=Math.abs(n[1])>.5;
@@ -94,7 +96,8 @@ function lensGeometry(list){
     const at=(a,b,d)=>[f.x+u[0]*a+v[0]*b+n[0]*d,f.y+u[1]*a+v[1]*b+n[1]*d,f.z+u[2]*a+v[2]*b+n[2]*d];
     if(f.form==='strip'){
       const q=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
-      for(const [a,b] of q)put(at(a*f.half,b*f.tall,.004),n,f.tint);
+      if(!up)for(const [a,b] of q)put(at(a*(f.half+.014),b*(f.tall+.011),.002),n,[.1,.1,.1]);
+      for(const [a,b] of q)put(at(a*f.half,b*f.tall,.005),n,f.tint,up?1:.16);
       continue;
     }
     for(let i=0;i<8;i++){
@@ -108,7 +111,7 @@ function lensGeometry(list){
   const g=new BufferGeometry();
   g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));
   g.setAttribute('normal',new BufferAttribute(new Int8Array(N.map(v=>Math.round(v*127))),3,true));
-  g.setAttribute('color',new BufferAttribute(new Uint8Array(C.map(v=>Math.round(v*255))),3,true));
+  g.setAttribute('color',new BufferAttribute(new Uint8Array(C.map(v=>Math.round(v*255))),4,true));
   g.computeBoundingSphere();
   return g;
 }
@@ -141,7 +144,9 @@ export function campusEvening(scene,W,fittings,clock,calm=false){
   };
   const lens=new MeshStandardMaterial({vertexColors:true,roughness:.42,side:2,emissive:0xffffff,emissiveIntensity:0});
   lens.onBeforeCompile=s=>{
-    s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor*vColor;');
+    s.fragmentShader=s.fragmentShader
+      .replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.a;')
+      .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor.rgb*vColor.rgb;');
   };
   lens.customProgramCacheKey=()=>'school-lens';
   night.push([lens,4.6,.05]);

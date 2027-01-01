@@ -174,13 +174,14 @@ export const campusGrade=`
       vec2 slope=vec2(dot(texture2D(campusLight,uv+vec2(px.x,0.)).rg,both),
         dot(texture2D(campusLight,uv+vec2(0.,px.y)).rg,both))-warm;
       vec3 toLamp=normalize(vec3(slope.x*19.,clamp(.35-h,-2.6,4.6),slope.y*19.));
-      float facing=.34+.92*max(0.,dot(n,toLamp))+.3*max(0.,-n.y);
+      float facing=.34+.92*max(0.,dot(n,toLamp))+.16*max(0.,-n.y);
       // At an edge the two neighbours lie on different surfaces.
-      facing=mix(facing,.68,max(smoothstep(.01,.03,length(fwidth(p))/z-.002),smoothstep(45.,95.,z)));
+      facing=mix(facing,.46,max(smoothstep(.01,.03,length(fwidth(p))/z-.002),smoothstep(45.,95.,z)));
       vec3 spill=mask.r*vec3(1.,.68,.40)+mask.g*vec3(.24,.32,.4)/(1.+lum*lum*600.);
       // Divide the blue of the night sky out of the surface before the
       // lamp colour goes on. Keep the hue, compress only its brightness.
-      vec3 bounce=c*vec3(1.16,1.,.68)*(3.7/sqrt(lum+.006));
+      // Ceilings see the pale floor, not the lamp.
+      vec3 bounce=c*mix(vec3(1.16,1.,.68),vec3(1.09,1.,.9),smoothstep(.3,.9,-n.y))*(3.7/sqrt(lum+.006));
       vec3 add=air*campusNight*gain*facing*spill*bounce*(1.-smoothstep(.15,.68,lum));
       c+=add/(1.+1.5*dot(add,vec3(.3,.6,.1)));
       // Glazed tile carries a soft image of the lamps overhead. Trace the
@@ -189,9 +190,14 @@ export const campusGrade=`
         vec3 r=normalize(eye);
         float grazing=1.+r.y;
         r.y=-r.y;
-        vec2 q=uv+r.xz*(min(-h/max(r.y,.06),26.)/vec2(${width/2}.,${height/2}.));
-        float s=texture2D(campusLight,q).r;
-        s*=s*s;
+        vec2 q=r.xz*(min(-h/max(r.y,.06),26.)/vec2(${width/2}.,${height/2}.));
+        // Worn tile spreads a lamp along the line of sight. One sample
+        // would squeeze the whole pool into a thin bar across the square.
+        float s=0.;
+        for(int i=0;i<4;i++){
+          float a=texture2D(campusLight,uv+q*(.5+.3*float(i))).r;
+          s+=.25*a*a*a;
+        }
         float turf=smoothstep(.0,.35,(c.g-max(c.r,c.b))/(lum+.004));
         float glaze=(.05+.62*grazing*grazing*grazing)*(.25+.75*smoothstep(.015,.06,lum))*(1.-turf);
         c+=2.*air*campusNight*(1.-smoothstep(30.,60.,z))*glaze*s*vec3(1.,.68,.37);
