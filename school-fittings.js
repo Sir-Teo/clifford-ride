@@ -148,6 +148,7 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     block(h-.14,.95+win,z,.27,.11,bay,trim);
   }
   // Suspended twin tubes in individual troughs and exposed tie rods.
+  // The end plates hide the open ends of each trough and tube.
   for(const x of [-width*.284,0,width*.284]){
     for(let j=0;j<count;j++){
       const z=(j+.5)*depth/count;
@@ -155,10 +156,10 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
         box('metal',x,height-.29,z+.47*s,.012,.29,.012,steel);
         block(x,height-.024,z+.47*s,.071,.024,.061,trim);
         box('metal',x,height-.37,z+.598*s,.165,.071,.029,steel);
-        block(x+s*.079,height-.354,z,.012,.063,1.218,pearl);
+        block(x+s*.079,height-.354,z,.012,.063,1.218,pearl,0,0,0,true);
       }
-      block(x,height-.34,z,.163,.054,1.22,trim);
-      for(const dx of [-.044,.044])box('glow',x+dx,height-.364,z,.044,.034,1.18,'#ffffff');
+      block(x,height-.34,z,.163,.054,1.22,trim,0,0,0,true);
+      for(const dx of [-.044,.044])box('glow',x+dx,height-.364,z,.044,.034,1.18,'#ffffff',0,0,0,true);
     }
   }
   // Corridor door with a slim observation pane, dark rubber gasket and

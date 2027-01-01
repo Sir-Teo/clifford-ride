@@ -55,7 +55,7 @@ for(const compact of [true,false])test('the first gallery matches the exterior a
     const leftmost=Math.min(...papers.flatMap(p=>p.at(-1).map(uv=>uv[0])));
     assert.equal(new Set(projects.map(p=>p.at(-1)[0][0])).size,8);
     for(const p of projects)assert.ok(p.at(-1).every(([u])=>u<leftmost));
-    const fixed=boxes.filter(([m,x,y,z])=>m==='hallPanes'&&Math.abs(z)>1);
+    const fixed=boxes.filter(([m,x,y,z])=>m==='outlook'&&Math.abs(z)>1);
     assert.equal(fixed.length,4);
     for(const [,x,y,z] of fixed){
       for(const rail of facade.filter(b=>near(b.u,Math.sign(z)*2.04)&&b.w>2&&b.y>.2&&b.y<2))

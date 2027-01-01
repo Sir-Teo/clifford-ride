@@ -1,6 +1,7 @@
 // Recreation Center Gymnasium. The school gallery faces the performance
 // platform. Sister-school event photos show the opposite end. See
 // docs/school-arena.md for the different gymnasia and estimated dimensions.
+import {firePoint} from './school-details.js';
 import {courtKit,courtLines,goal} from './school-gym.js';
 
 import {seats,audienceShadows} from './school-assembly.js';
@@ -361,6 +362,8 @@ function walls(W){
   for(const z of [1.96,11.48]){
     W.panel('score',-17.959,2.42,z,.59,.37,Math.PI/2,'#ffffff',[[0,0],[1/6,0],[1/6,.247],[0,.247]]);
   }
+  // Inferred. Cylinders and alarm beside the double doors.
+  firePoint(W,17.9,-8.4,[-1,0]);
   stacks.forEach((z,i)=>seat(W,z,i));
 }
 

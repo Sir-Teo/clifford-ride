@@ -1,5 +1,6 @@
 // The international program documents four laboratories, without a
 // floor plan or inventory. This is one illustrative optics practical.
+import {roomFittings} from './school-details.js';
 import {roomShell,ink,pearl,steel,trim,pi} from './school-fittings.js';
 export const labViews=[
   [0,1.6,9.78,0,-8,62],
@@ -102,6 +103,7 @@ function microscope(W,x,z){
 
 export function makeLab(W){
   const {block:b,shadow}=roomShell(W,9.6,11,3.76,{doorway:{z:3.46,width:1.66,height:2.46}});
+  roomFittings(W,9.6,11,3.76,{z:3.46,width:1.66});
   illustrations(W);
   b(0,1.06,.065,5.34,2.08,.115,trim);
   W.panel('optics',0,1.13,.132,5.12,1.92);

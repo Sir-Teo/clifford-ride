@@ -121,7 +121,7 @@ function graphics(g,food){
 export function makeShowcase(W,d){
   const {block:b,shadow}=roomShell(W,width,depth,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
   const {panel,art,plane}=W,food=d.id==='recipes';
-  lessonDoor(W);
+  lessonDoor(W,depth);
   art('display',1024,1024,g=>graphics(g,food),true);
   // Wide sliding marker board, garland and house magnets. The demo
   // display sits forward of both leaves, with cards below the tray.

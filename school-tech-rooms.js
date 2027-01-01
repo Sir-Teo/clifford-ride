@@ -639,7 +639,7 @@ function arm(W,b,x,z){
 
 export function makeTechRoom(W,id){
   const {block:b,shadow}=roomShell(W,width,depth,height,{doorway:{z:doorZ,width:1.3,height:2.4}});
-  lessonDoor(W);
+  lessonDoor(W,depth);
   if(id==='computing')return computerRoom(W,b,shadow);
   const bio=id==='heart';
   labWalls(W,b,shadow,bio);

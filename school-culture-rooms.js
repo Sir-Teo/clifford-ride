@@ -1,6 +1,7 @@
 // The 2026 Showcase schedule identifies these three activities. The easels,
 // writing equipment and presentation board use earlier school photographs.
 // See docs/school-culture-rooms.md for the inferred details.
+import {turned} from './school-details.js';
 import {roomShell,ink,pearl,steel,pi,trim,paint} from './school-fittings.js';
 import {width,depth,doorZ} from './international-plan.js';
 import {lessonDoor} from './school-lessons.js';
@@ -332,7 +333,7 @@ function cafeRoom(W,b,shadow){
 
   // Cotton checks wrap the sides of the joined school desks. Plates of
   // petits fours and the chalked menu are an interpretation of the café.
-  W.art('cloth',256,128,g=>{
+  W.art('gingham',256,128,g=>{
     g.fillStyle=paper;g.fillRect(0,0,256,128);
     g.fillStyle='#28448f';g.globalAlpha=.54;
     for(let i=0;i<16;i++)g.fillRect(i*16,0,8,128);
@@ -352,10 +353,10 @@ function cafeRoom(W,b,shadow){
   for(const s of [-1,1]){
     const x=s*1.837,z=7.866,w=2.392;
     table(W,b,shadow,x,z,w,1.074,steel);
-    plane('cloth',x,top,z,w,1.092);
+    plane('gingham',x,top,z,w,1.092);
     for(const k of [-1,1]){
-      panel('cloth',x,top-.554,z+k*.546,w,.554,k>0?0:pi,paper,[[0,0],[1,0],[1,.48],[0,.48]]);
-      panel('cloth',x+k*w/2,top-.554,z,1.092,.554,k*pi/2,paper,[[0,0],[.46,0],[.46,.48],[0,.48]]);
+      panel('gingham',x,top-.554,z+k*.546,w,.554,k>0?0:pi,paper,[[0,0],[1,0],[1,.48],[0,.48]]);
+      panel('gingham',x+k*w/2,top-.554,z,1.092,.554,k*pi/2,paper,[[0,0],[.46,0],[.46,.48],[0,.48]]);
     }
     // Menu holder, sample cards, metal tray with rolled lip.
     const u=x+s*.84;
@@ -646,10 +647,14 @@ function cultureRoom(W,b,shadow){
   for(const s of [-1,1])for(const j of [-1,1]){
     const x=s*2.033+j*.743,z=6.887;
     cyl('plain',x,2.766,z,.013,.524,dark,7,.013,0);
-    cyl('plain',x,2.311,z,.152,.102,red,12,.218,0);
-    cyl('plain',x,2.412,z,.218,.232,'#f27045',12,.218,0);
-    cyl('plain',x,2.642,z,.218,.104,red,12,.151,0);
-    for(let i=0;i<6;i++)cyl('plain',x,2.427+i*.04,z,.219,.013,red,12,.219,0);
+    // Paper swells between the cane hoops, brightest around the lamp.
+    const paperRings=[],glow=[];
+    for(let i=0;i<=8;i++){
+      const u=i/4-1;
+      paperRings.push([.152+.078*Math.sqrt(1-u*u*.94)-(i%2?.005:0),i*.0544]);
+      glow.push(i%2?red:i>1&&i<7?'#f6784a':'#dc4b37');
+    }
+    turned(W,'plain',x,2.311,z,paperRings,glow,16);
     for(const h of [2.292,2.745])cyl('metal',x,h,z,.153,.026,gold,12);
     cyl('plain',x,2.129,z,.044,.181,gold,7,.016);
   }
@@ -658,7 +663,7 @@ function cultureRoom(W,b,shadow){
 const rooms={cafe:cafeRoom,peace:peaceRoom,culture:cultureRoom};
 export function makeCultureRoom(W,id){
   const {block,shadow}=roomShell(W,width,depth,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
-  lessonDoor(W);
+  lessonDoor(W,depth);
   W.art('display',1024,1024,g=>sheet(g,id));
   classroom(W,block,shadow,id);
   rooms[id](W,block,shadow);

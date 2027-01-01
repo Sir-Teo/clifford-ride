@@ -5,8 +5,8 @@ export function highFoyer(W){
   for(const z of [-1.15,-5.04,-8.9]){
     // Dark glazing on the classroom side. Retain the existing mullion and
     // transom, with an extra horizontal bar running through the tall lights.
-    panel('hallPanes',-2.224,1.243,z,1.396,1.624,Math.PI/2,'#54727c');
-    panel('hallPanes',-2.22,1.245,z,1.39,.562,Math.PI/2,'#3d555e');
+    panel('glow',-2.224,1.243,z,1.396,1.624,Math.PI/2,'#54727c');
+    panel('glow',-2.22,1.245,z,1.39,.562,Math.PI/2,'#3d555e');
     box('plain',-2.211,1.802,z,.079,.043,1.419,'#e5e4db');
     for(const s of [-1,1]){
       box('plain',-2.207,1.244,z+s*.693,.079,1.622,.041,'#dbdacf');

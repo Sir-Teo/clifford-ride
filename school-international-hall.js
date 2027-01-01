@@ -1,5 +1,6 @@
 // CIS Showcase 00:19–21, 00:25–42 and 00:58–01:07. The display contents
 // are original illustrations without individual portraits or signatures.
+import {trophy,curtain,firePoint,detector} from './school-details.js';
 import {courtStair} from './school-court-stair.js';
 import {gallerySlabs,stairwell} from './school-stairs.js';
 import {frontX,frontZ,classX,hallEnd,westEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
@@ -128,7 +129,7 @@ function hallArt(g,rooms){
 }
 
 function trophies(W,z){
-  const {box,cyl}=W;
+  const {box}=W;
   const b=(...a)=>box('plain',...a);
   // Recessed plinth, lockable base cupboards, brass stems and varied
   // cup profiles reflected in the warm, pale backs of three shelves.
@@ -151,12 +152,13 @@ function trophies(W,z){
   for(let j=0;j<3;j++)for(let i=0;i<(j===2?4:8);i++){
     const u=z+(j===2?(i-1.5)*.95:(i-3.5)*.475),y=.712+j*.64;
     const h=(j===2?.181:.117)+.033*((i*5+j*11)%4),metal=(i+j)%3?'#daaa42':'#c2ced0';
-    b(.47,y,u,.175,.063,.192,'#493429');
+    // Base without its hidden back and underside.
+    const wood=W.lin('#493429'),q=(...a)=>W.buf('plain').quad(...a,undefined,wood);
+    const X=.5575,Y=y+.063,x=.3825,l=u-.096,r=u+.096;
+    q([X,y,r],[X,y,l],[X,Y,l],[X,Y,r],[1,0,0]);q([x,Y,r],[X,Y,r],[X,Y,l],[x,Y,l],[0,1,0]);
+    q([x,y,r],[X,y,r],[X,Y,r],[x,Y,r],[0,0,1]);q([X,y,l],[x,y,l],[x,Y,l],[X,Y,l],[0,0,-1]);
     W.panel('plain',.56,y+.009,u,.134,.043,pi/2,gold);
-    cyl('metal',.47,y+.063,u,.067,h,metal,8,.019,0);
-    cyl('metal',.47,y+h+.056,u,.046,.169,metal,10,.128,1);
-    cyl('metal',.47,y+h+.223,u,.132,.021,metal,10);
-    for(const s of [-1,1])b(.47,y+h+.083,u+s*.102,.022,.145,.024,metal,0,s*.51);
+    trophy(W,.47,y+.063,u,h+.181,.088+.014*((i+j)%3),metal);
   }
   for(let i=0;i<4;i++){
     box('glow',.617,2.549,z+(i-1.5)*.95,.077,.017,.88,'#fff2cc');
@@ -234,7 +236,6 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
   const rooms=floors[storey],upper=storey>0,upward=storey<lastFloor;
   const {box,art,panel,plane}=W,b=(...a)=>box('plain',...a);
   const n=westEnd(storey),s=hallEnd[1],len=s-n;
-  W.mats.hallPanes=W.mats.glow.clone();
   art('exhibit',1024,1024,g=>hallArt(g,rooms),true);
   gallerySlabs(W,side,storey);
   if(upward)stairwell(W,storey);
@@ -279,7 +280,7 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
       for(let i=0;i<2;i++){
         const z=k*(1.53+i*1.02),u=k*(i?1:-1);
         b(.151,0,z,.086,2.819,1.019,steel);
-        box('hallPanes',.202,.081,z,.027,2.686,.917,'#d2e6e9');
+        box('outlook',.202,.081,z,.027,2.686,.917,'#d2e6e9');
         for(const h of [.55,1.077,1.604,2.23])b(.231,h,z,.071,.062,.948,pearl);
         b(.226,0,z+.476*u,.068,2.816,.068,steel);
         box('metal',.232,.87,z-.456*u,.063,.177,.052,steel);
@@ -290,7 +291,7 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
     panel('exhibit',-.275,1.171,-1.53,.402,.402,-pi/2,pearl,crop(965,719,58,58));
     panel('exhibit',-.869,1.19,-.996,.244,.363,0,pearl,crop(965,785,58,85));
     b(.18,2.23,0,.13,.097,2.155,steel);
-    box('hallPanes',.162,2.331,0,.048,.435,2.044,'#daeef2');
+    box('outlook',.162,2.331,0,.048,.435,2.044,'#daeef2');
     b(.211,2.33,0,.04,.48,.042,trim);
     b(.293,2.565,0,.123,.319,1.386,ink);
     panel('exhibit',.36,2.583,0,1.33,.274,pi/2,pearl,crop(0,297,506,103));
@@ -388,16 +389,18 @@ function upperGallery(W,storey){
   // The narrower flight window and landing glass belong to the stairs.
   for(const z of [-11.07,-1.43,8.53,14.2]){
     p(.151,.7,z,.087,2.14,3.978,steel);
-    W.box('hallPanes',.205,.76,z,.034,2.026,3.86,'#c2e2ef');
+    W.box('outlook',.205,.76,z,.034,2.026,3.86,'#ffffff');
     for(let i=-2;i<=2;i++)p(.235,.725,z+i*.974,.093,2.081,.053,trim);
     for(const y of [.71,2.11,2.77])p(.231,y,z,.093,.054,3.93,pearl);
     p(.249,.663,z,.254,.079,4.07,'#ddd1b7');
     for(const k of [-1,1]){
       p(.224,0,z+k*2.096,.218,3.284,.25,pearl);
-      for(let j=0;j<5;j++)
-        p(.314+j%2*.05,.773,z+k*(1.582+.082*j),.118,2.134,.098,['#3b698f','#537fb2'][j%2],.39*k);
+      curtain(W,.33,.773,z+k*1.748,.43,2.134);
     }
   }
+  // Inferred. Cylinders stand below the boards between windows.
+  for(const z of [-6.3,11.36])firePoint(W,.124,z,[1,0],{alarm:false});
+  for(const z of [-7.4,3.55,12.6])detector(W,1.62,3.3,z);
   W.art('poetry',1024,1024,g=>{
     landingGuide(g,storey);
     for(let i=0;i<4;i++){
