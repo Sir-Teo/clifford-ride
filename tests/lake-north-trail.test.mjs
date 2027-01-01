@@ -100,3 +100,29 @@ test('the bicycle marker faces north, clear of the palm and lower walk',()=>{
     assert.ok(b>z&&!northPaving(a,b,3));
   }
 });
+
+test('the north shade has a closed ridge cap and one continuous soffit between both gables',()=>{
+  const plain=new W.Buf(),tile=new W.Buf(),walls=[];
+  let extra=0;
+  trailShade({...W,walls,buf:m=>m==='tile'?tile:plain,V:(...v)=>new Vector3(...v),
+    box:()=>extra+=12,beam:()=>extra+=12},floor);
+  assert.equal(extra+(plain.ni+tile.ni)/3,444);
+  const {P,I,ni}=plain,x=348.96,z=395.92,y=floor(x,z)+2.29;
+  const seam=new Map(),ridge=new Map();
+  function edge(map,a,b){
+    const key=[a.join(),b.join()].sort().join('/');
+    map.set(key,(map.get(key)||0)+1);
+  }
+  for(let i=0;i<ni;i+=3){
+    const tri=Array.from(I.slice(i,i+3),k=>P.slice(k*3,k*3+3));
+    const cap=tri.every(([u])=>Math.abs(u-x)>2.24);
+    for(let j=0;j<3;j++){
+      const a=tri[j],b=tri[(j+1)%3];
+      if(cap)edge(ridge,a,b);
+      if([a,b].every(p=>Math.abs(p[1]-y+.13)<.0001))edge(seam,a,b);
+    }
+  }
+  assert.equal(ridge.size,36);
+  assert.equal(seam.size,5);
+  for(const count of [...ridge.values(),...seam.values()])assert.equal(count,2);
+});

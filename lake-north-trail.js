@@ -56,11 +56,12 @@ export function northLink({buf,lin,ground},floor){
 export const tileShade=[348.96,395.92,2.18,1.04];
 // Two round posts below a narrow terracotta gable. Modelled as open
 // furniture, with continuous paving between the posts and past the shade.
-export function trailShade({buf,lin,box,walls,beam,V},floor){
+export function trailShade({buf,lin,walls,beam,V},floor){
   const [x,z,a,b]=tileShade,y=floor(x,z)+2.29;
   const cream='#efe6ce',terra='#b65839',sill='#b9aa8f';
   const tile=buf('tile',x,z),gable=buf('plain',x,z),h=.74;
   const point=(u,v,d=0)=>[x+u,y+d,z+v];
+  const uv=[[0,0],[1,0],[1,1],[0,1]],lip=lin('#8a4630'),pale=lin(cream);
   for(const s of [-1,1]){
     const X=x+1.31*s,Y=floor(X,z);
     // The lowest and highest rings are inside the slab and soffit.
@@ -92,7 +93,6 @@ export function trailShade({buf,lin,box,walls,beam,V},floor){
         [[0,1],[0,0],[1,0],[1,1]],lin('#863523'));
     }
     // Each raised seam needs only the exposed faces and its eave end.
-    box('plain',x,y-.054,z+s*b,a*2,.065,.078,'#8a4630');
     for(let i=0;i<14;i++){
       const u=(i-6.5)*a/7,c=lin(i%3?terra:'#993f27'),j=gable.nv;
       for(const t of [0,1])for(const d of [-1,0,1]){
@@ -101,14 +101,44 @@ export function trailShade({buf,lin,box,walls,beam,V},floor){
       }
       gable.tri(j,j+3,j+4,j,j+4,j+1,j+1,j+4,j+5,j+1,j+5,j+2,j+3,j+5,j+4);
     }
-    box('plain',x,y-.128,z+s*(b-.045),a*2,.136,.092,cream);
+    // Fold the last course under the projecting noses, then return
+    // to the pale fascia. Both gables meet the same soffit edge.
+    const edge=(u,v,d)=>point(u,s*(b+v),d);
+    for(const [l,t,r,B,n,c] of [[0,0,.044,-.03,normal,lip],
+      [.044,-.03,.044,-.055,[0,0,s],lip],[.044,-.055,0,-.055,[0,-1,0],lip],
+      [0,-.055,0,-.13,[0,0,s],pale]]){
+      gable.quad(edge(-s*a,l,t),edge(-s*a,r,B),edge(s*a,r,B),edge(s*a,l,t),n,uv,c);
+    }
+    for(const d of [-1,1])gable.quad(edge(d*a,0,0),edge(d*a,.044,-.03),
+      edge(d*a,.044,-.055),edge(d*a,0,-.055),[d,0,0],uv,lip);
+    gable.quad(point(s*a,s*b,0),point(s*a,s*b,-.13),point(s*a,-s*b,-.13),
+      point(s*a,-s*b,0),[s,0,0],uv,pale);
     const j=gable.nv;
     for(const v of [point(s*a,-s*b),q,m])gable.v(...v,s,0,0,0,0,...lin(cream));
     gable.tri(j,j+1,j+2);
     for(const v of [-b,b])beam('plain',V(...point(s*a,v)),V(...q),.112,.11,cream);
   }
-  box('plain',x,y-.13,z,2*a-.04,.12,2*b-.14,'#d4c4a4');
-  box('plain',x,y+h-.065,z,2*a+.04,.14,.145,terra);
+  gable.quad(point(-a,-b,-.13),point(a,-b,-.13),point(a,b,-.13),
+    point(-a,b,-.13),[0,-1,0],uv,lin('#d4c4a4'));
+  // A single rounded cap spans the two pale bargeboards.
+  const start=gable.nv,red=lin(terra);
+  const angle=i=>i*2*Math.PI/9-Math.PI/6;
+  const cap=(s,i)=>{
+    const t=angle(i);
+    return point(s*(a+.065),.122*Math.cos(t),h-.03+.122*Math.sin(t));
+  };
+  for(let i=0;i<=6;i++){
+    const t=angle(i),v=Math.cos(t),d=Math.sin(t);
+    for(const s of [-1,1]){
+      const p=cap(s,i);
+      gable.v(...p,0,d,v,0,0,...red);
+      gable.v(...p,s,0,0,0,0,...red);
+    }
+    const j=start+4*i;
+    if(i)gable.tri(j-4,j-2,j+2,j-4,j+2,j);
+    if(i>1)gable.tri(start+1,j-3,j+1,start+3,j+3,j-1);
+  }
+  gable.quad(cap(-1,6),cap(1,6),cap(1,0),cap(-1,0),[0,-1,0],uv,red);
 }
 
 // Two pale fields on a dark frame above the lake walk. The bicycle
