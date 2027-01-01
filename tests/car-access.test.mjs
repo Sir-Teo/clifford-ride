@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
+import {readCars} from '../car-pack.js';
 import {spatialHash,roadIndex} from '../navigation.js';
 import {carAccess,closestCar,seatPath,indexCar,parkedContact} from '../car-access.js';
 import {driver} from '../player-drive.js';
@@ -184,22 +185,28 @@ test('parked switches reuse unmodified buffers and batch distant bodies across m
   assert.deepEqual(S.children.map(m=>m.count),[0,1,0]);
 });
 
-test('compact returned cars recover just the plate faces and share their indices across pages',()=>{
-  const full=new T.BoxGeometry(),low=full.clone();
-  const kind=new T.BufferAttribute(new Float32Array(24),1);
-  for(let i=0;i<8;i++)kind.setX(i,4);
-  full.setAttribute('kind',kind);
-  low.setIndex(new T.BufferAttribute(full.index.array.slice(12),1));
-  const CARS={cars:[[full,low]],still:new T.MeshBasicMaterial()};
-  const {S,access}=context({CARS,compact:true});
-  for(let i=0;i<17;i++)access.leave({x:i*5,y:0,z:0,h:0,pitch:0,bank:0},
-    {k:0,plate:i,color:new T.Color()},2);
-  access.update(0,0,false);
-  const [a,b]=S.children;
-  assert.equal(a.geometry.index,b.geometry.index);
-  assert.equal(a.geometry.attributes.position,low.attributes.position);
-  assert.equal(low.index.count,24);
-  assert.deepEqual([...a.geometry.index.array],[...low.index.array,...full.index.array.slice(0,12)]);
+test('cars left behind keep the close body and its windows across pages, compact too',()=>{
+  const full=new T.BoxGeometry(),levels=[full,full.clone()];
+  levels.glass=full.clone();
+  const CARS={cars:[levels],still:new T.MeshBasicMaterial(),near:new T.MeshBasicMaterial(),glass:new T.MeshBasicMaterial()};
+  for(const compact of [true,false]){
+    const {S,access}=context({CARS,compact});
+    for(let i=0;i<17;i++)access.leave({x:i*5,y:0,z:0,h:0,pitch:0,bank:0},
+      {k:0,plate:i,color:new T.Color()},2);
+    access.update(0,0,false);
+    const [a,b]=S.children;
+    assert.equal(a.geometry.index,full.index);
+    assert.equal(b.geometry.index,full.index);
+    assert.equal(a.geometry.attributes.position,full.attributes.position);
+    for(const m of [a,b]){
+      const [glass]=m.children;
+      assert.equal(glass.geometry.index,levels.glass.index);
+      assert.equal(glass.instanceMatrix,m.instanceMatrix);
+      assert.equal(glass.count,m.count);
+      assert.ok(m.castShadow&&!glass.castShadow);
+    }
+    assert.equal(a.count+b.count,17);
+  }
 });
 
 test('a direct tap can select the second car and never resolves to a different car on a miss',()=>{
@@ -215,16 +222,8 @@ test('a direct tap can select the second car and never resolves to a different c
 });
 
 test('the fitted sheet stops a tap through to the next SUV but leaves the bare body selectable',()=>{
-  const bytes=Buffer.from(pack.data,'base64'),still=new T.MeshStandardMaterial();
-  // Decode just the real high-detail positions and indices for picking.
-  const cars=pack.head.cars.slice(0,3).map(({geo:g})=>{
-    const p=new T.BufferAttribute(new Float32Array(3*g.n),3);
-    for(let i=0;i<g.n;i++)for(let j=0;j<3;j++)
-      p.array[i*3+j]=g.mn[j]+g.s[j]*bytes.readUInt16LE(g.p[0]+8*i+2*j)/65535;
-    const [offset,count]=g.lod[0];
-    const index=new Uint16Array(bytes.buffer,bytes.byteOffset+offset,count);
-    return [new T.BufferGeometry().setAttribute('position',p).setIndex(new T.BufferAttribute(index,1))];
-  });
+  const still=new T.MeshStandardMaterial();
+  const cars=readCars(pack).slice(0,3).map(c=>c.levels);
   const cover=fittedCovers({Buf,mats:{white:still}});
   for(const details of [{parkModel:0,silverCover:true},{parkModel:2,silverCover:'orange'},
       {parkModel:2,silverCover:'lime'},{parkModel:2,sunshade:true}]){

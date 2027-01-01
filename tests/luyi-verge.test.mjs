@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
+import {readCars} from '../car-pack.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import pack from '../models/cars.json' with {type:'json'};
@@ -97,16 +98,7 @@ for(const compact of [false,true])test('the packed tyre contacts follow all thre
   if(compact)assert.ok(lane.ni/3<400);
   const scene=new T.Scene(),mats={lane:new T.MeshBasicMaterial()};
   scene.add(new T.Mesh(lane.geo(),mats.lane));
-  const bytes=Buffer.from(pack.data,'base64');
-  const models=pack.head.cars.map(({geo:g})=>{
-    const p=new T.BufferAttribute(new Float32Array(g.n*3),3);
-    const kind=new T.BufferAttribute(new Uint8Array(g.n),1);
-    for(let i=0;i<g.n;i++){
-      for(let k=0;k<3;k++)p.array[i*3+k]=g.mn[k]+g.s[k]*bytes.readUInt16LE(g.p[0]+8*i+2*k)/65535;
-      kind.setX(i,bytes[g.nn[0]+4*i+3]);
-    }
-    return [new T.BufferGeometry().setAttribute('position',p).setAttribute('kind',kind)];
-  });
+  const models=readCars(pack).map(c=>c.levels);
   const m=new Float32Array(cars.length*16);
   cars.forEach(({x,z,s},i)=>new T.Matrix4().makeRotationY(s).setPosition(x,0,z).toArray(m,16*i));
   poseParkedCars({a:cars,m},models,scene,mats,W.ground);

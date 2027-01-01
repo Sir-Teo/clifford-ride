@@ -65,8 +65,8 @@ See [city research, map updates and checks](city-methods.md) for the New York an
 
 ## Models by other people
 
-- Cars: "Generic passenger car pack" by comrade1280, CC BY 4.0, https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5 .
-  Changed: eight of the cars used, turned and scaled, repainted, plates added, simplified versions made.
+The cars are [drawn for the game](vehicles.md).
+
 - Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (jake.martinez), CC BY 4.0, https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b .
   Scaled, simplified and repainted. Removed an emblem and added mirrors, fictional plates, running and brake lights and rebuilt moving wheels.
 - People: Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, licence text in `models/ROCKETBOX-LICENSE.txt`. Changed: simplified, textures resized and merged, movements baked, seated poses fitted to the scooter.

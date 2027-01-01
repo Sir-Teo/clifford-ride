@@ -2,24 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../lib/three.module.min.js';
+import {readCars} from '../car-pack.js';
 import {prepareRollingWheels} from '../wheels.js';
 
 const pack=JSON.parse(readFileSync(new URL('../models/cars.json',import.meta.url)));
-const bytes=Buffer.from(pack.data,'base64');
 const paint=new T.MeshStandardMaterial();
-const cars=pack.head.cars.map(({geo:g,name})=>{
-  const position=new T.BufferAttribute(new Float32Array(g.n*3),3);
-  const kind=new T.BufferAttribute(new Float32Array(g.n),1);
-  for(let i=0;i<g.n;i++){
-    for(let k=0;k<3;k++){
-      position.array[i*3+k]=g.mn[k]+g.s[k]*bytes.readUInt16LE(g.p[0]+8*i+2*k)/65535;
-    }
-    kind.setX(i,bytes[g.nn[0]+4*i+3]);
-  }
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',position);
-  geometry.setAttribute('kind',kind);
-  const mesh=new T.InstancedMesh(geometry,paint,2);
+const cars=readCars(pack).map(({name,levels:[g]})=>{
+  const mesh=new T.InstancedMesh(g,paint,2);
   mesh.name=name;
   return mesh;
 });

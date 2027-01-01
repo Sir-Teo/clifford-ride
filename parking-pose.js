@@ -1,8 +1,8 @@
 import {wheelLayout} from './wheels.js';
+import {parkedMix as mix} from './car-mix.js';
 
 // Use the same make for measuring the footprint and selecting the two
 // detailed meshes. The distant silhouette inherits that exact transform.
-const mix=[0,1,2,4,0,3,1,5,2,1,6,4,0,5,2,7,1,3];
 export const parkedModel=(item,i)=>item?.parkModel??mix[(i*7+(i>>4))%mix.length];
 
 // The two packed LODs share positions. Wheel vertices carry material tag 3.
@@ -16,7 +16,7 @@ export function footprint(geometry){
 // Before the first render the packed street batches still have CPU arrays.
 // Index the contact points, then visit each street triangle once. This also
 // catches raised parking pads and gaps in the kerb under marked bays.
-export function parkingHeights(X,Z,scene,mats,ground,maxRise=.5){
+export function parkingHeights(X,Z,scene,mats,ground,maxRise=.52){
   const n=X.length,Y=new Float64Array(n),next=new Int32Array(n);
   if(!n)return Y;
   const size=6;
