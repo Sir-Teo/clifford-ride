@@ -1,4 +1,5 @@
 import {depthShadow,sealEnvironment} from './shadow-depth.js';
+import {artResidency} from './art-residency.js';
 import {packScene} from './pack-position.js';
 import {drawDormWalk} from './dorm-map.js';
 import {drawWestYards} from './academy-west-map.js';
@@ -2311,7 +2312,8 @@ const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
 const readPeople=peopleSource(compact);
-const avatar=createWalker(W,()=>readyToDress,readPeople);
+const avatar=createWalker(W,()=>readyToDress,readPeople,({mesh,mat})=>art.figure({material:mat,geometry:mesh},
+  ()=>Math.hypot(cam.position.x-avatar.root.position.x,cam.position.z-avatar.root.position.z)-.5));
 S.add(avatar.root);
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
@@ -3963,6 +3965,7 @@ function frame(){
   PO.out.filterGlints.value=compact&&resolution.filter;
   tick(Math.min(.05,raw),raw);
   renderWorld();
+  art.update(cam);
 }
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
 function renderWorld(){
@@ -4206,7 +4209,12 @@ const initialTime=new URLSearchParams(location.search).get('time')==='night'||
   (mall&&location.hash==='#eastbridge')?2:0;
 size();words();setTime(initialTime);snap();
 W.releaseUnworn(S);
-packScene(S);
+const art=artResidency(R,S);
+for(const m of vbus){
+  const at=m.instanceMatrix.array;
+  art.figure(m,()=>{let d=Infinity;for(let i=12;i<at.length;i+=16)if(at[i-12]||at[i-10])d=Math.min(d,Math.hypot(at[i]-cam.position.x,at[i+2]-cam.position.z));return d-18},[m],compact?2:3);
+}
+art.collect();packScene(S);
 performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!D.academy&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){
     await ensureSchool();
@@ -4250,11 +4258,11 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
         graphics.clear();
       }
       // Keep the first usable view independent of the optional avatar pack.
-      if(!compact)loadPeople(S,touch,24,!!CARS.trim,readPeople).then(p=>life.dress(p)).catch(e=>console.warn('Using the plain figures',e));
+      if(!compact)loadPeople(S,touch,24,!!CARS.trim,readPeople).then(p=>{life.dress(p);for(const w of p.who)art.figure(w.lod[0].m,()=>life.closest(w))}).catch(e=>console.warn('Using the plain figures',e));
     },750);
   },30);
 };
-window.ride={driving,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={driving,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
