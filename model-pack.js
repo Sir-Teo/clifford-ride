@@ -1,4 +1,5 @@
 import {fetchAsset} from './loading.js';
+import {walkerModel} from './texture-copies.js';
 
 export const packedModels=typeof PACKED_SURVEY!=='undefined'&&PACKED_SURVEY&&typeof DecompressionStream==='function';
 export function loadModel(name){
@@ -50,8 +51,28 @@ export function peopleSource(compact=false){
     if(b.byteLength!==h.sizes[0])throw Error('Incomplete avatar pack');
     return {h,b,size:b.byteLength};
   }
-  return ()=>pending??=read().catch(error=>{
+  const base=()=>pending??=read().catch(error=>{
     pending=null;
     throw error;
   });
+  // Seven people are in the second pack. The crowd reads it in full mode,
+  // so a resident from it shares the same buffer.
+  let second;
+  base.extra=()=>second??=(packedModels?loadModel('people-extra'):
+    fetchAsset('./models/people-extra.bin',r=>r.arrayBuffer()).then(b=>({b,size:b.byteLength}))
+  ).catch(error=>{
+    second=null;
+    throw error;
+  });
+  // One person's mesh and clips. The compact release has a small file each.
+  base.resident=async name=>{
+    if(packedModels&&compact&&name!==walkerModel)return loadModel('walker-'+name);
+    const {h,b}=await base(),w=h.who.find(p=>p.name===name);
+    if(!w?.part)return {h,b};
+    const extra=await base.extra();
+    if(extra.size!==h.sizes[1])throw Error('Incomplete avatar pack');
+    if(compact)second=null; // No crowd will ask for it.
+    return {h,b:extra.b};
+  };
+  return base;
 }
