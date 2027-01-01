@@ -2,6 +2,7 @@ import {depthShadow,sealEnvironment} from './shadow-depth.js';
 import {artResidency} from './art-residency.js';
 import {packScene} from './pack-position.js';
 import {drawDormWalk} from './dorm-map.js';
+import {drawBack} from './academy-back-map.js';
 import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance,drawFieldWalk} from './academy-entrance-map.js';
 import {drawPool} from './school-pool-map.js';
@@ -3707,6 +3708,7 @@ function paintSheet(g,px,pz,zoom){
     g.fillStyle='#4f9a8b';
     for(const roof of academyTops)g.fill(miniOutline(roof),'evenodd');
     if(near(324,-448,76,135))(miniSports??=sportsMap(D))?.draw(g,.95);
+    if(near(396,-148,10,143))drawBack(g,.95);
     if(near(314,10,49,61))drawDormWalk(g,.95);
     if(near(365,-235,26,36))drawPool(g,.95);
     if(near(345,-230,17,192))drawFieldWalk(g,zoom);

@@ -102,3 +102,14 @@ test('the whole rear elevation stays light',()=>{
   assert.ok(tris<34000,String(tris));
   assert.ok(b.signs.length<=3);
 });
+
+test('map taps behind the school land on the lane, outside every wall',async()=>{
+  const {campusMapStart}=await import('../campus-map-start.js');
+  const ids=new Set();
+  for(const [x,z] of [[396,-250],[396,-180],[398,-150],[396,-100],[395,-65],[395,-30]]){
+    const p=campusMapStart(x,z);ids.add(p.id);
+    assert.equal(backLift(p.x,p.z),.05);
+    for(const w of b.walls)assert.ok(gap(p.x,p.z,w)>.6);
+  }
+  assert.deepEqual([...ids].sort(),['gate3','rearcourt','rearlane']);
+});
