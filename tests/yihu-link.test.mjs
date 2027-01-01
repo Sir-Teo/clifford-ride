@@ -7,7 +7,7 @@ import {lakesideMap,teachingWing,lakesideBlocked,gatePoint} from '../lakeside-si
 import {speedHumps,humpField} from '../speed-humps.js';
 import {laneMarks} from '../road-markings.js';
 import {obstructedParking} from '../parking-clearance.js';
-import {gardenWalk,gardenLength,linkLift,linkPlan,linkGrade,linkCut,drive,lower,upper,kiosk} from '../yihu-link-plan.js';
+import {gardenWalk,gardenLength,linkLift,linkPlan,linkGrade,linkCut,drive,driveEdge,noticeEdge,lower,upper,kiosk} from '../yihu-link-plan.js';
 import {yihuLink} from '../yihu-link.js';
 
 W.setData(raw);W.prepRoads();
@@ -103,7 +103,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
   const discs=[[698.91,742.02,-1.463],[646.038,730.362,2.08],[...upper.point(140.168,-3.438),.528]];
   const mirrors=discs.slice(0,2).map(([x,z])=>({x,z,b:new W.Buf(false)}));
   let signFaces=0;
-  const walls=[],solids=[];
+  const walls=[],solids=[],surfaces={lane:new W.Buf(),yihuBond:new W.Buf(),kerb:new W.Buf()};
   const part=(m,x,y,z)=>{assert.ok(Number.isFinite(y));inside(x,z)};
   const site={...W,walls,sign(...a){part(...a);boards++},cyl:part,ball:part,V:(...p)=>p,beam(){},
     solid:(x,z,w,d,a=0)=>{
@@ -119,7 +119,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       }
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
         inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
-    },buf:(m,x,z)=>mirrors.find(q=>m==='metal'&&q.x===x&&q.z===z)?.b??({quad(a,b,c,d,n,uv,col){
+    },buf:(m,x,z)=>surfaces[m]??mirrors.find(q=>m==='metal'&&q.x===x&&q.z===z)?.b??({quad(a,b,c,d,n,uv,col){
       // Check each face of the open door against the 31 mm half-depth.
       if(m==='plain'&&Math.hypot(a[0]-kiosk[0],a[2]-kiosk[1])<1.8&&Math.abs(n[0])>.9&&Math.abs(n[2])>.3){
         const offsets=[a,b,c,d].map(([x,,z])=>(x-kiosk[0]-.417)*n[0]+(z-kiosk[1]-.76)*n[2]);
@@ -175,6 +175,20 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       assert.ok(n.reduce((sum,x,i)=>sum+x*norm[i],0)>0,m+' '+a.join());
     }})};
   const items=yihuLink(site,compact);
+  for(const [m,{P,U,I,N,nv,ni}] of Object.entries(surfaces)){
+    assert.ok(nv>0&&(m==='kerb'||nv<ni*.4));
+    for(let i=0;i<nv;i++){
+      part(null,...P.subarray(3*i,3*i+3));
+      assert.ok(Number.isFinite(U[i*2]+U[i*2+1]));
+    }
+    for(let i=0;i<ni;i+=3){
+      const a=I[i]*3,b=I[i+1]*3,c=I[i+2]*3;
+      const u=[0,1,2].map(k=>P[b+k]-P[a+k]),v=[0,1,2].map(k=>P[c+k]-P[a+k]);
+      const dot=u.reduce((sum,_,k)=>sum+N[4*I[i]+k]*
+        (u[(k+1)%3]*v[(k+2)%3]-u[(k+2)%3]*v[(k+1)%3]),0);
+      assert.ok(dot>0,m+' '+P.subarray(a,a+3));
+    }
+  }
   assert.equal(signFaces,46);
   // Mirrors now have indexed curved faces. Check every vertex, including
   // the back, against the pole and check the crown projects past the glass.
@@ -220,6 +234,16 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       for(const [a,b,w,d] of solids)assert.ok(Math.hypot(a-x,b-z)>Math.max(w,d)/2+1.2);
       for(const [a,b,A,B] of walls)assert.ok(segmentDistance(x,z,[a,b],[A,B])>1.2);
     }
+  }
+});
+
+test('the concrete walk joins the brick crossing and clears the notice posts and first parked car',()=>{
+  const [x,z]=drive.point(9.071,6.372);
+  for(let s=2.61;s<10.08;s+=.07)for(const f of [.02,.5,.98]){
+    const d=driveEdge(s)*(1-f)+noticeEdge(s)*f,[u,v]=drive.point(s,d);
+    clear(u,v);
+    assert.equal(linkLift(u,v),.217);
+    assert.ok((v-z)*Math.cos(.583)-(u-x)*Math.sin(.583)>.18);
   }
 });
 

@@ -3,7 +3,7 @@
 import {driveMirror} from './yihu-mirror.js';
 import {driveFittings} from './yihu-posts.js';
 import {yihuGarage} from './yihu-garage.js';
-import {drive,gardenWalk,gardenLength,lower,upper,driveLots,upperLots,driveEdge,kiosk,fork,apron,mouth} from './yihu-link-plan.js';
+import {drive,gardenWalk,gardenLength,lower,upper,driveLots,upperLots,driveEdge,noticeEdge,kiosk,fork,apron,mouth} from './yihu-link-plan.js';
 import {digit} from './yihu-one-garden.js';
 import {globe,schoolSign} from './lakeside-verge.js';
 
@@ -13,9 +13,35 @@ const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 
 function pavement({ground,buf},compact){
   const step=compact?.86:.578;
-  function lines(P,Q,n,m,h,colour){
+  const kerb=buf('kerb',629,729);
+  function face(a,b){
+    const foot=([x,y,z])=>[x,y-.27,z],u=b[0]-a[0],v=b[2]-a[2],l=Math.hypot(u,v);
+    kerb.quad(a,b,foot(b),foot(a),[v/l,0,-u/l],uv,slab);
+  }
+  function lines(P,Q,n,m,h,colour,closeEnd){
     const [x,z]=P(.5),B=buf(m,x,z),[X,Z]=Q(.5);
     const cols=Math.ceil(Math.hypot(x-X,z-Z)/step);
+    // The long surfaces share their rows. Keep narrow paint panels on
+    // the normal trim path so they can still fade at a distance.
+    if(m!=='plain'){
+      const brick=m==='yihuBond',stride=cols+1;
+      for(let i=0;i<=n;i++){
+        const a=P(i/n),b=Q(i/n);
+        let previous;
+        for(let j=0;j<=cols;j++){
+          const [u,v]=lerp(a,b,j/cols),y=ground(u,v)+h;
+          const k=B.v(u,y,v,0,1,0,brick?(u+v)/4.66:u*.49,brick?(v-u)/4.66:v*.49,...colour);
+          if(i&&j)B.tri(k-stride-1,k-1,k,k-stride-1,k,k-stride);
+          // Close the 36 mm drop from the brickwork to the asphalt.
+          if(closeEnd&&i===n){
+            const p=[u,y,v];
+            if(previous)face(p,previous);
+            previous=p;
+          }
+        }
+      }
+      return;
+    }
     const row=t=>{
       const a=P(t),b=Q(t);
       return Array.from({length:cols+1},(_,j)=>{
@@ -28,7 +54,7 @@ function pavement({ground,buf},compact){
       const next=row(i/n);
       for(let j=1;j<=cols;j++){
         const p=[last[j-1],next[j-1],next[j],last[j]];
-        B.quad(...p,up,p.map(([x,,z])=>m==='yihuBond'?[(x+z)/4.66,(z-x)/4.66]:[x*.49,z*.49]),colour);
+        B.quad(...p,up,p.map(([x,,z])=>[x*.49,z*.49]),colour);
       }
       last=next;
     }
@@ -40,7 +66,7 @@ function pavement({ground,buf},compact){
         const s=a+(b-a)*t;
         return frame.point(s,typeof d==='number'?d:d(s));
       };
-      lines(side(l),side(r),Math.ceil((b-a)/step),m,h,colour);
+      lines(side(l),side(r),Math.ceil((b-a)/step),m,h,colour,m==='yihuBond'&&frame===drive&&b===end);
     }
   }
   const right=s=>-driveEdge(s),left=driveEdge;
@@ -54,6 +80,24 @@ function pavement({ground,buf},compact){
   }
   // Keep the mouth flush with the parking apron, clear of the palm.
   const concrete=[.556,.533,.491];
+  // The notice walk curves off the brick crossing. Close both exposed
+  // edges and the return where it meets the first parking bay.
+  let prev,last;
+  for(const s of [2.6,3.6,4.6,5.6,6.6,7.7,drive.spans[1].s,10.08]){
+    const k=kerb.nv;
+    const row=[left(s),noticeEdge(s)].map(d=>{
+      const [x,z]=drive.point(s,d),p=[x,ground(x,z)+.217,z];
+      kerb.v(...p,...up,x*.49,z*.49,...concrete);
+      return p;
+    });
+    if(prev){
+      kerb.tri(last,k,k+1,last,k+1,last+1);
+      face(row[0],prev[0]);face(prev[1],row[1]);
+    }
+    prev=row;
+    last=k;
+  }
+  face(prev[1],prev[0]);
   const edge=(d,v)=>t=>lerp(drive.point(43.92,d),gardenWalk.point(1.5,v),t);
   lines(edge(-7.593,-1.29),edge(-5.008,1.29),2,'lane',.128,concrete);
   strip(gardenWalk,1.5,gardenLength,-1.29,1.29,.128,'lane',concrete);

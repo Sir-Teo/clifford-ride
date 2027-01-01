@@ -23,6 +23,8 @@ export const driveLots=[
 export const upperLots=[[122.58,129.26,-5.876],[129.26,132.28,-6.99],[139.89,168.87,5.636]];
 export const kiosk=upper.point(130.736,-5.533);
 export const driveEdge=s=>3.017+Math.max(0,13-s)*.194;
+// The concrete strip widens into the lake road footway at its west end.
+export const noticeEdge=s=>driveEdge(s)+1.42+.32*Math.max(0,(6.6-s)/4)**2;
 export const fork=[point(66,-3.017),upper.point(127.29,2.624),upper.point(138.85,2.624),point(66,3.017)];
 export const mouth=[17.04,25.96];
 export const apron=[garagePoint(-3.32,0),garagePoint(3.32,0),point(mouth[1],-2.944),point(mouth[0],-2.944)];
@@ -50,6 +52,10 @@ export function linkClear({x,z,k}){
 }
 export function linkLift(x,z){
   if(!nearby(x,z))return 0;
+  if(x>623&&x<633&&z>726&&z<731){
+    const q=station(x,z,3.5,6.9);
+    if(q&&q[0]>=2.6&&q[0]<=10.08&&q[1]>=driveEdge(q[0])&&q[1]<=noticeEdge(q[0]))return .217;
+  }
   if(x>664&&x<676&&z>745&&gardenWalk.station(x,z,-1.29,1.29))return .128;
   const west=x<629&&lower.station(x,z,-4.56,4.56);
   if(west&&west[0]>=-8.67&&west[0]<=5.92)return .191;
