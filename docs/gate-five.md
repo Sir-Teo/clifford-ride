@@ -4,7 +4,7 @@ From the west pavement of 学院路, follow the hedge south from booth 28 to the
 
 The reconstruction uses Baidu street photographs taken on 3 May 2017 and a closer view of Gate 5 from 20 February 2024. The game builds the scenery from geometry, materials and generated foliage. The photos remain at the source.
 
-[Look east from 学院路](https://teozeng.dev/clifford-ride/#gatefivefront) and choose **Walk nearby** for the [pedestrian gate](https://teozeng.dev/clifford-ride/#campus/wicket). Use **P** for a close view of the ⑤ and grille. See the [source guide](wechat-sources.md) for the distinction between the estate account and news centre.
+[Look east from 学院路](https://teozeng.dev/clifford-ride/#gatefivefront) and choose **Land here** for the [pedestrian gate](https://teozeng.dev/clifford-ride/#campus/wicket). Use **P** for a close view of the ⑤ and grille. See the [source guide](wechat-sources.md) for the distinction between the estate account and news centre.
 
 ## Gate 5 in February 2024
 

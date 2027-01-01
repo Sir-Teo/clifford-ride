@@ -1,6 +1,6 @@
 # Yuxian School and Clifford Elite Kindergarten, Funing Road
 
-[Ride from 福华二十街 to the school gate](https://teozeng.dev/clifford-ride/#yuxian) · [Compare the sites](https://teozeng.dev/clifford-ride/layout.html#yuxian) · [South D housing](dqu-south.md)
+[Ride from 福华二十街 to the school gate](https://teozeng.dev/clifford-ride/#yuxian) · [South D housing](dqu-south.md)
 
 ## 广州市番禺区毓贤学校
 

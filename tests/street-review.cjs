@@ -25,8 +25,7 @@ async function review(browser,quality){
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
   await page.goto(url.href);
-  // A plain visit opens on the map. Go on to the view from the air.
-  await page.click('#startMap .qfAir');
+  await page.click('#startMap .qfStart');
   await page.waitForSelector('#startMap',{state:'detached',timeout:180000});
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load')||
     document.querySelector('#load.failed'),null,{timeout:180000});
@@ -34,24 +33,17 @@ async function review(browser,quality){
   assert.equal(await page.evaluate(()=>ride.quality),quality);
   const tick=n=>page.evaluate(n=>{for(let i=0;i<n;i++)ride.tick(.05)},n);
   const shorts=[];
-  await page.setViewportSize({width:375,height:760});
-  await page.click('#bPlaces');
-  await page.click('#streetMode');
-  assert.equal(await page.locator('#placeList button').count(),20);
   const starts=districts.flatMap(([, ,rows])=>rows.map(([key])=>key));
-  assert.deepEqual(await page.locator('#streetList button').evaluateAll(rows=>
-    rows.map(b=>b.dataset.start.slice(1))),starts);
-  if(dir)await page.screenshot({path:join(dir,quality+'-picker.png')});
-  await page.click('#areaMode');
-  await page.click('#closePlaces');
-  await page.setViewportSize({width:820,height:466});
+  const redirects={3:'maingate',4:'lakewalk',11:'metrob',12:'club',17:'mingduentry',19:'parkride'};
   for(const id of [...starts,...Array.from({length:20},(_,i)=>i)]){
     const street=typeof id==='string',name=street?id:'pin'+id;
-    await page.click('#bPlaces');
-    if(street){
-      await page.click('#streetMode');
-      await page.click('[data-start="#'+id+'"]');
-    }else await page.locator('#placeList button').nth(id).click();
+    const target=street?id:redirects[id];
+    await page.evaluate(async([id,target])=>{
+      if(target)return ride.go('#'+target);
+      const W=await import('./world.js'),{mapPlaces}=await import('./navigation.js');
+      const {x,z}=mapPlaces(W.D,W.roads)[id];
+      ride.land(x,z);
+    },[id,target]);
     await tick(6);
     const {frame,x,z,h,mode,error,calls}=await page.evaluate(save=>{
       const {R,bike}=ride;
@@ -62,8 +54,7 @@ async function review(browser,quality){
     assert.equal(mode,'ride',name);
     assert.deepEqual(errors,[]);
     assert.ok([x,z,h].every(Number.isFinite)&&!error&&calls>0,name);
-    const target=street?id:({3:'maingate',4:'lakewalk',11:'metrob',12:'club',17:'mingduentry',19:'parkride'})[id];
-    assert.equal(new URL(page.url()).hash,target?'#'+target:'',name);
+    if(target)assert.equal(new URL(page.url()).hash,'#'+target,name);
     if(target){
       const p=rideStart('#'+target);
       assert.ok(Math.hypot(p.x-x,p.z-z)<5&&Math.abs(h-p.h)<.001,name);

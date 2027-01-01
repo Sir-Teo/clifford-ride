@@ -42,10 +42,6 @@ const {webkit}=require('playwright');
       assert.equal(err,0);
     }
     await render();
-    for(const hash of ['#portico','#terrace','#garden']){
-      await page.selectOption('#gardenFacing',hash);
-      await render();
-    }
     await page.evaluate(()=>{for(let i=0;i<10;i++)dispatchEvent(new Event('resize'))});
     await page.waitForTimeout(230);
     assert.equal(await page.evaluate(()=>window.allocations),0);
@@ -55,13 +51,7 @@ const {webkit}=require('playwright');
       await render();
     }
     assert.equal(await page.evaluate(()=>window.allocations),3);
-    await page.tap('#bExplore');
-    await page.waitForSelector('#mapPhoto');
-    assert.equal(await page.textContent('#locName'),'Balcony · 学院路');
-    await page.tap('#mapCycle');
-    await page.waitForSelector('#bikeAim');
-    await page.tap('#mapCycle');
     assert.deepEqual(errors,[]);
-    console.log('Desktop-mode iPad profile, camera changes, rotation, split view and map ride passed');
+    console.log('Desktop-mode iPad profile, rotation and split view passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -75,11 +75,10 @@ async function run(browser){
   await page.goto(url.href,{waitUntil:'domcontentloaded'});
   await loaded();
   await frame('gate');
-  await page.selectOption('#gardenFacing','#garden');
   await page.setViewportSize({width:844,height:390});
   await page.waitForFunction(()=>ride.cam.aspect>1);
   await frame('balcony');
-  await page.locator('#gardenRide').tap();
+  await page.locator('#bLand').tap();
   const a=await frame('lane',3);
   assert.equal(a.mode,'ride');
   assert.equal(await page.locator('#journey,#bCruise,#guidedRides,#tip,#bLake,#bPlanner').count(),0);

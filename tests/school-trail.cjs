@@ -111,24 +111,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
     assert.ok((await p.innerText('#street')).includes('510'));
     assert.ok(!await p.isVisible('#trail'));
 
-    await p.keyboard.press('e');
-    await p.click('#showcase');
-    await p.click('#campusWalk');
-    assert.equal(await p.getAttribute('#campusWalk','aria-pressed'),'true');
-    await p.click('[data-site="105"]');
-    await booth(105);
-    // Cancel away from the starting point to detect any unnoticed reset.
-    await p.keyboard.down('w');await settle();await p.keyboard.up('w');
-    const before=await settle();
-    assert.ok(before[2]>-395&&await p.isVisible('#trail'));
-    await p.click('#campusButton');
-    await p.click('#endTrail');
-    if(await p.isVisible('#campus'))await p.click('#campusClose');
-    const after=await settle();
-    assert.ok(after.every((v,i)=>Math.abs(v-before[i])<.01));
-    assert.ok(!await p.isVisible('#trail'));
-    assert.ok(!new URL(p.url()).hash.startsWith('#walkto/'));
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,'Booth 28 to 510, four flights, retarget to 105 and cancel passed');
+    console.log(apple?'WebKit':quality,'Booth 28 to 510, four flights passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

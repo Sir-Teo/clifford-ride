@@ -1,6 +1,6 @@
 # The two D区 streets east of 福临路
 
-Ride into [福华十七街](../index.html#survey/857.7/-4.42/90/9/67/1.73) or [福华十八街](../index.html#survey/857.9/36.4/90/6/65/1.85). Look up at [the arches on 十八街](../index.html#survey/885/35/180/17/67/1.9), or inspect [one section in the building viewer](../dqu.html#1399).
+Ride into [福华十七街](../index.html#survey/857.7/-4.42/90/9/67/1.73) or [福华十八街](../index.html#survey/857.9/36.4/90/6/65/1.85). Look up at [the arches on 十八街](../index.html#survey/885/35/180/17/67/1.9).
 
 ## What the photographs show
 

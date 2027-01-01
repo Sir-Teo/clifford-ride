@@ -82,9 +82,7 @@ async function cross(browser,quality){
   // head-on. The walker must stay on the accessible side in the rain.
   await page.keyboard.press('v');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
-  await page.click('#bPlaces');
-  await page.click('#streetMode');
-  await page.click('[data-start="#southcourt"]');
+  await page.evaluate(()=>ride.go('#southcourt'));
   await page.evaluate(()=>{for(let i=0;i<6;i++)ride.tick(.05)});
   for(const [z0,stop] of [[835.55,355.8-clearance],[837.42,261.28+8.74+clearance]]){
     if(stop<300)await page.evaluate(()=>{

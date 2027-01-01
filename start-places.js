@@ -1,36 +1,51 @@
-// The named starts, sorted by neighbourhood for the opening and the pause
-// map. ride-starts.js keeps the positions and both names.
+// The places the two maps know: a few favourites for the opening, then every
+// named start, school spot, room and street for the menu's one search box.
 import {districts,rideStart} from './ride-starts.js';
+import {campusStops} from './campus-grounds.js';
+import {streetStops} from './campus-street.js';
+import {showcaseStops} from './international-plan.js';
+import {schoolDirectory} from './school-directory.js';
+import {doorFor} from './school-entries.js';
+import {normalize,streetName} from './explore-places.js';
 
-const groups=[
-  ['school','Clifford School','祈福英语实验学校','academy schoolcourt yardride northgarage xueyuan xueyuannorth'],
-  ['luyi','Lüyi and Qianse Garden','绿怡花园 · 千色园','parkride brickride ride18 turn18 ride9'],
-  ['zones','Zones A to E','A至E区','aqu fuxiang10 bqu fulin11 cqu fuhua22 equ'],
-  ['lake','Clifford Lake','祈福湖','lakewalk northbank westbank southcourt sailwalk lakeplaza lakepier'],
-  ['yihu','Yihuwan and Hupan','倚湖湾 · 湖畔豪庭','yihu yihugardens lakeside kindergate playride haojing haojingsouth hupangap'],
-  ['hujing','Lake View and Kangyi','湖景居 · 康怡居','hujing hujing12 hu18 hujingrise hujing1 lakebend station firecourt kangyi kywalk'],
-  ['tianhu','Tianhu and Funing Road','天湖居 · 福宁路','tianhu tianhuroad elite serenity yuxian yuxiangate yuxianfield coveredwalk'],
-  ['haiqing','Haiqing, Kornville and Xiaofeng','海晴居 · 康怡雅园 · 晓峰园','haiqing fanentry palmbank kornville tileclimb upperclimb xiaofeng peakdrive peakreturn'],
-  ['hills','Spring Garden and the west hills','山泉居 · 迎风阁 · 月明轩','shanquan seventh springbridge yueming moonentry moonwalk breeze breezeentry rainbowdrive crescent clubdrive yuzhengride gymroad carelane yuxiu yuxiuclimb yuxiuentry'],
-  ['mingdu','Mingdu','祈福名都','mingdu mingduentry estates estatesdrive'],
-  ['mall','Wonderland and the clubs','缤纷世界 · 会所','wonderland hongfubridge mingwang club culture tenniscourt hoopcourt hongfutunnel fuhuaride'],
-  ['north','Main gate and the north','正门 · 北区','maingate hospital hospitalcrossing fuyi huoli huoliwalk terminal office metrob jinshan busyard shelters yard depotlane']
-];
-export function placeGroups(){
-  const names=new Map();
-  for(const [,,rows] of districts)for(const [id,en,zh] of rows)names.set(id,{en,zh});
-  return groups.map(([id,en,zh,ids])=>({id,en,zh,places:ids.split(' ').map(key=>{
-    const hash='#'+key;
-    return {hash,...names.get(key),...rideStart(hash)};
-  })}));
+export const favourites=[
+  ['#schoolcourt','Clifford School','祈福英校'],['#xueyuan','Xueyuan Road','学院路'],['#parkride','Qianse Garden','千色园'],
+  ['#lakewalk','Clifford Lake','祈福湖'],['#wonderland','Wonderland','缤纷世界'],['#maingate','Main gate','正门']
+].map(([hash,en,zh])=>({hash,en,zh,...rideStart(hash)}));
+export const namedStarts=()=>districts.flatMap(([,,rows])=>rows.map(([id,en,zh])=>({hash:'#'+id,en,zh,...rideStart('#'+id)})));
+// Everywhere the search box can send someone. `dot` marks those the map shows:
+// named starts always, school spots once they stand apart. Rooms share a door.
+export function allPlaces(roads=[]){
+  const spot=(tag,s,dot)=>({hash:'#'+tag+'/'+s.id,en:s.en,zh:s.zh,x:s.x,z:s.z,h:s.h,dot});
+  const school=' Clifford School 祈福英语实验学校 祈福英校';
+  const list=namedStarts().map(p=>({...p,dot:1}));
+  for(const s of campusStops)list.push({...spot('campus',s,2),also:school});
+  for(const s of streetStops)list.push({...spot('xueyuan',s,2),also:' Xueyuan Road 学院路'});
+  for(const [id,en,zh,also] of schoolDirectory){
+    const d=id==='lower'?campusStops[0]:doorFor(id);
+    list.push({hash:'#school/'+id,en,zh,x:d.x,z:d.z,also:also+school});
+  }
+  for(const s of showcaseStops)list.push({...spot('showcase',s),en:s.id+' · '+s.en,zh:s.id+' · '+s.zh,also:' Open Day 开放日 International 国际楼'+school});
+  const longest=new Map();
+  for(const r of roads)if(r.n&&r.c>=3&&r.c<=8&&!(longest.get(r.n)?.len>=r.len))longest.set(r.n,r);
+  const known=new Map(list.map(p=>[p.en,p]));
+  for(const [zh,r] of longest){
+    const en=streetName(zh),same=known.get(en);
+    if(same){same.also=(same.also||'')+' '+zh;continue}
+    // The vertex nearest the middle is always on the street itself.
+    const i=Math.max(0,r.L.findIndex(v=>v>=r.len/2)),[x,z]=r.p[i];
+    known.set(en,list[list.push({en,zh,x,z})-1]);
+  }
+  for(const p of list)p.key=normalize(p.en+' '+p.zh+' '+(p.also||''));
+  return list;
 }
-const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s·.]/g,'');
-// Search both languages at once. A neighbourhood's name finds all of it.
-export function findPlaces(groups,query){
-  const q=plain(query);
-  if(!q)return groups;
-  return groups.map(g=>plain(g.en+g.zh).includes(q)?g:
-    {...g,places:g.places.filter(p=>plain(p.en+p.zh).includes(q))}).filter(g=>g.places.length);
+// One flat list. Before anything is typed the favourites lead. After that,
+// names that begin with the words, then places, then streets, nearest first.
+export function findPlaces(list,query,from){
+  const q=normalize(query),words=query.split(/\s+/).map(normalize).filter(Boolean);
+  const rank=p=>!q?favourites.some(f=>f.hash===p.hash)?0:p.hash?1:2:[p.en,p.zh].some(n=>normalize(n).startsWith(q))?0:p.hash?1:2;
+  return list.filter(p=>words.every(w=>p.key.includes(w))).map(p=>[p,rank(p),Math.hypot(p.x-from.x,p.z-from.z)])
+    .sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(r=>r[0]);
 }
 
 // The last choice survives a visit. Anything unreadable counts as none.

@@ -82,7 +82,7 @@ async function audit(phone){
       if(ride.R.getContext().getError())throw Error('WebGL');
       return [ride.mode,x,y,z,!ride.canDrive];
     });
-    await press('bRideHere');await tick();
+    await press('bLand');await tick();
     await p.evaluate(()=>{
       const {key,player:b,tick}=ride;
       if(Math.hypot(b.x-262.7,b.z+462)>.02)throw Error('Track landing '+[b.x,b.z]);
@@ -95,7 +95,7 @@ async function audit(phone){
       if(!upper)await p.evaluate(()=>ride.placePlayer({x:254.12,z:-535,h:Math.PI/2,precise:true}));
       const before=await tick();
       await p.keyboard.press('v');assert.equal((await tick())[0],'air');
-      await press('bRideHere');
+      await press('bLand');
       const after=await tick();
       console.log(upper?'stands':'garage',before,after);
       assert.deepEqual(after.slice(0,2),before.slice(0,2));

@@ -1,6 +1,6 @@
 # C区 · The arches along 福华街
 
-[Ride the 779 m route](https://teozeng.dev/clifford-ride/#cqu) · [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#cqu)
+[Ride the 779 m route](https://teozeng.dev/clifford-ride/#cqu)
 
 On 福华十一街, look right for the arched third-floor balconies. The bike turns right onto 福华路, then right again onto 福华二十二街. Look left here. Glazing fills many of the arches and the rectangular terraces sit above them.
 

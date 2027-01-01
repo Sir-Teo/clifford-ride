@@ -55,4 +55,4 @@ The [earlier tracking shot at 03:28–03:31](https://www.bilibili.com/video/BV1w
 
 ### Switching the north gable
 
-The regular walk uses 小学 and ELEMENTARY. The six 2018 CA views use 中学 and SECONDARY. Each changing label now has one surface with a choice of two materials. Previously, the distance check could make both surfaces visible after a camera move. The [film transition test](../tests/campus-photos.cjs) checks the English surface and material after each move, including the return from the historical views. The [plaza tests](../tests/academy-plaza.test.mjs) also check the Chinese pair and the sign while hidden.
+The regular walk uses 小学 and ELEMENTARY. The six 2018 CA views use 中学 and SECONDARY. Each changing label now has one surface with a choice of two materials. Previously, the distance check could make both surfaces visible after a camera move. The [plaza tests](../tests/academy-plaza.test.mjs) also check the Chinese pair and the sign while hidden.

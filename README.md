@@ -8,21 +8,21 @@ Explore Clifford Estates in Panyu, Guangzhou on foot or by car. The game opens o
 
 ## Start riding
 
-Tap a spot on the map or choose a named place, pick a resident and press **Set off**. Next time, **Continue** brings back the same choice. **Aerial view** opens the estate from above.
+Tap the map where you want to start and press **Start**. **Start** alone begins at the school, or where you began last time. The faces above it choose who you are.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Walk and look | WASD to move, drag or arrow keys to look | Left stick to move, drag on the right to look |
-| Run and jump | Hold Shift, press Space | Hold Run or tap it to keep running, tap Jump |
-| Enter a nearby car | Click the car or face it and press F | Tap the car or use Get in |
+| Run and jump | Hold Shift, press Space | Hold the double arrow or tap it to keep running, tap the arrow to jump |
+| Enter a nearby car | Click the car or face it and press F | Tap the car or Get in |
 | Drive | W to accelerate, S to brake or reverse, A/D to steer, Space for the handbrake, H for the horn | Steer on the left, pedals on the right |
-| Park and step out | F | Exit car |
-| Map and menu | M or Escape | Menu button |
-| Aerial view | V | Menu, then Aerial view |
+| Park and step out | F | Get out |
+| Map and menu | M or Escape | Tap the small map or the menu button |
+| See from above | V | Map, then See from above |
 
 You can take over a passing passenger car. It keeps its speed. See the [vehicle guide](docs/car-entry.md) for the full list.
 
-The 3D game needs WebGL 2. Try [compact graphics](https://teozeng.dev/clifford-ride/?quality=compact) on slower devices or use the [2D route planner](https://teozeng.dev/clifford-ride/?quality=map).
+The 3D game needs WebGL 2. Try [compact graphics](https://teozeng.dev/clifford-ride/?quality=compact) on slower devices.
 
 ## Explore the estate
 

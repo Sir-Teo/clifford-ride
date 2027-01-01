@@ -137,7 +137,7 @@ async function test() {
     await el('tab-set').tap();
     await el('bLang').tap();
     await el('resume').tap();
-    await el('bMap').tap();
+    await el('bPause').tap();
     await step();
     await page.keyboard.press('t');
     assert.equal(await page.evaluate(()=>ride.mode),'ride');
@@ -201,7 +201,6 @@ async function test() {
     assert.equal(await page.evaluate(()=>window.contexts[0].panners),4);
     assert.equal(await page.locator('dialog[open],[role=dialog]:visible,#find,#book').count(),0);
     await el('bPause').tap();
-    assert.equal(await el('tools').isVisible(),false);
     assert.equal(await el('resume').isVisible(),true);
     await soundState('suspended');
     await el('resume').tap();

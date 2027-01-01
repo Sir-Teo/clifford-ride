@@ -1,6 +1,6 @@
 # The walk-ups at 蝶舞轩 and 康怡居
 
-Select **Kangyi homes** in **Places**. Follow the streets north to 蝶舞七街, cross the row with the butterfly fountains and look up towards 蝶舞十街. The blank ends with butterflies, triangular pediments and shallow tiled caps mark the northern rows. The game keeps the map's single zone name for both groups.
+Open [the first street](../index.html#kangyi). Follow the streets north to 蝶舞七街, cross the row with the butterfly fountains and look up towards 蝶舞十街. The blank ends with butterflies, triangular pediments and shallow tiled caps mark the northern rows. The game keeps the map's single zone name for both groups.
 
 ## How the site determines the façades
 

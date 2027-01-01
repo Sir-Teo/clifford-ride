@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {moveAir,gestureAir,northYaw,centreAir} from '../air-map.js';
+import {moveAir,gestureAir,centreAir} from '../air-map.js';
 
 const portrait={w:390,h:844,k:2*Math.tan(31*Math.PI/180)/844};
 const map=()=>({x:45,z:-72,yaw:.84,p:1.03,d:350});
@@ -39,12 +39,7 @@ test('the first two-finger event rotates and zooms around the changing midpoint'
   gestureAir(v,a,b,b,portrait,bounds);
   close(v.d,350);
 });
-test('north reset goes the short way and the map never leaves the estate',()=>{
-  for(const yaw of [8,-17,2.9,-3.2,-.1,0,3.25]){
-    const reset=northYaw(yaw);
-    close(Math.cos(reset),1);
-    assert.ok(Math.abs(reset-yaw)<=Math.PI);
-  }
+test('the view from above never leaves the estate',()=>{
   const v=map();
   centreAir(v,-9000,9021,bounds);assert.deepEqual([v.x,v.z],[-2000,2000]);
   v.p=.45;

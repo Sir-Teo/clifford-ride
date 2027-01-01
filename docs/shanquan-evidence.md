@@ -1,6 +1,6 @@
 # 山泉居 · Spring Garden
 
-[Compare the street plans](https://teozeng.dev/clifford-ride/layout.html#shanquan) or [ride through 山泉居](https://teozeng.dev/clifford-ride/#shanquan).
+[Ride through 山泉居](https://teozeng.dev/clifford-ride/#shanquan).
 
 **44 apartment blocks** stand west of the athletics track. The original [layout](../tools/layout.py) represented 40. The revised count agrees with [Fang](https://www.fang.com/xiaoqu/gz-2811284310/), [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599346.html) and [Xingfuli](https://m.xflapp.com/xiaoqu/gz-6587274990830223629.html). The number of homes remains uncertain. Lianjia and [Fang’s neighbourhood guide](https://m.fang.com/xiaoqu/strategy/gz/2811284310.html) list 1,056 homes, while Fang’s main page lists 1,204.
 

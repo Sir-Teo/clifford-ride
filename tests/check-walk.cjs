@@ -23,7 +23,7 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,boo
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     if(!start){
       assert.equal(await p.evaluate(()=>ride.mode),'air');
-      await p.click('#bRideHere');
+      await p.click('#bLand');
     }
     const result=await p.evaluate(({start,path,limit,direct})=>{
       const {player:b,key,tick,R,S}=ride;

@@ -8,9 +8,9 @@ Four sides replace a box and an overlay on each of 38 ribs. The existing caps co
 
 ## Walking at the north entrance
 
-In the [north entrance view](../index.html#schoolgate), choose **Walk nearby**. The [north garage start](../index.html#northgarage) sits at the western end of the short white bars and looks southeast toward the two reader islands. Continue east to 福荫路 or west to the footbridge. The separate [tunnel start](../index.html#hongfutunnel) still serves the tunnel views.
+In the [north entrance view](../index.html#schoolgate), choose **Land here**. The [north garage start](../index.html#northgarage) sits at the western end of the short white bars and looks southeast toward the two reader islands. Continue east to 福荫路 or west to the footbridge. The separate [tunnel start](../index.html#hongfutunnel) still serves the tunnel views.
 
-The [2019 street view](https://map.baidu.com/@12616964.33,2611992.04,19z#panoid=09004800121911041000018378V&panotype=street&heading=165&pitch=-7&l=19&tn=B_NORMAL_MAP) and the [garage study](school-garage.md#the-wall-and-private-entrance-on-鸿福路) locate the driveway. The [school campus guide](https://cliffordschool.org/zh/about-us/our-campus/) describes the covered arrival facilities. The crossing endpoints and viewing angle follow the model. The walking map shows the crossing and arms, with no route through the barriers. The [browser check](../tests/north-garage-map.cjs) compares the photograph, street list and walking map.
+The [2019 street view](https://map.baidu.com/@12616964.33,2611992.04,19z#panoid=09004800121911041000018378V&panotype=street&heading=165&pitch=-7&l=19&tn=B_NORMAL_MAP) and the [garage study](school-garage.md#the-wall-and-private-entrance-on-鸿福路) locate the driveway. The [school campus guide](https://cliffordschool.org/zh/about-us/our-campus/) describes the covered arrival facilities. The crossing endpoints and viewing angle follow the model. The walking map shows the crossing and arms, with no route through the barriers.
 
 ### Walking around the bridge stairs
 
