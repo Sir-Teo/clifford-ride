@@ -118,6 +118,6 @@ export function plazaPaving(W){
     g.fillStyle='#262c30';g.fillRect(0,6.58,w,.284);
     g.fillStyle='#666865';
     for(let x=0;x<w;x+=.151)g.fillRect(x,6.58,.052,.284);
-  },.045);
+  },.045,.9,true,undefined,true);
   walkingJoints(apron,57.5,18,tile,tile);
 }

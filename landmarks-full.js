@@ -301,12 +301,12 @@ function cliffordSchool(site,sports){
   // The centre of the surveyed roof follows the CA skyline in academy-plaza.
   {const h=top(350,-157);if(!academy){box('white',362,h-.4,-189.6,33,.5,8.6,'#f1ece0');box('white',354,h-.1,-156,13,1.5,14,'#d8cfbe');box('white',334.5,ground(334,-157)+4.2,-157,9.5,.5,15,WH);for(const z of[-163.5,-150.5]){cyl('white',330.6,ground(331,z)-.3,z,.26,4.6,WH,12);solid(330.6,z,.6,.6)}}for(const[x,z]of[[350,-175],[351,-138],[374,-160]]){if(academy&&x===374)continue;box('plain',x,h-.5,z,9,2.6,6,'#9b958b');box('plain',x,h+2.1,z,9.6,.2,6.6,'#aaa498')}}
   // forecourt, pool deck, dark covered court, coach shelter
-  const slab=(x0,z0,x1,z1,c,k=.05)=>patch(x0,z0,x1,z1,8,(g,w,d)=>{g.fillStyle=c;g.fillRect(0,0,w,d);g.strokeStyle='rgba(80,65,45,.22)';g.lineWidth=.05;for(let i=0;i<w;i+=1.5){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}for(let i=0;i<d;i+=1.5){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}speck(g,w,d,w*d*3|0,k)},.045);
+  const slab=(x0,z0,x1,z1,c,k=.05,fitted)=>patch(x0,z0,x1,z1,8,(g,w,d)=>{g.fillStyle=c;g.fillRect(0,0,w,d);g.strokeStyle='rgba(80,65,45,.22)';g.lineWidth=.05;for(let i=0;i<w;i+=1.5){g.beginPath();g.moveTo(i,0);g.lineTo(i,d);g.stroke()}for(let i=0;i<d;i+=1.5){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}speck(g,w,d,w*d*3|0,k)},.045,.9,true,undefined,fitted);
   if(!academy){
     slab(281,-326,331,-309,'#d3c5a6');
     slab(341.5,-268.5,389,-200.5,'#dccfae');
   }
-  slab(271,-405,398,-398.5,'#cbbd9d');
+  slab(271,-405,398,-398.5,'#cbbd9d',.05,true);
   // School footage shows open sky here. The mapped approach and bay
   // markings beside the volleyball courts are in academy-hall.js.
   if(!academy){

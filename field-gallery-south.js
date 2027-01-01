@@ -7,6 +7,9 @@ const paving=[
   [335.7,-191.55,337.2,-190],[335.7,-190,340.4,-188.35],[335.7,-188.35,339,-161.18],
   [335.7,-145.38,339,-128.6],[335.7,-128.6,338,-125.85]
 ];
+// Raised paving in front of the Administration stair, as painted in
+// academy-plaza. Its full depth is between these two corners.
+export const porch={l:335.7,r:339,z:-153.28,half:7.98};
 export function southGalleryLift(x,z){
   if(x<335.7||x>340.4||z< -191.55||z> -125.85)return 0;
   return paving.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d)?.057:0;
@@ -25,6 +28,16 @@ export function fieldGallerySouth(W){
       };
       const row=[p(a,i),p(a,i+1),p(c,i+1),p(c,i)];
       B.quad(...row,[0,1,0],row.map(([x,,z])=>[x/1.92,z/1.92]),floor,undefined,[.94,.94,.67,.67]);
+    }
+  }
+  // Close the small step up to the porch at both ends. The raised
+  // pavers stop 8 cm past the corridor, over its first course.
+  const edge=W.buf('plain',339,-153.28),tone=W.lin('#a9a49a');
+  for(const s of [-1,1]){
+    const z=porch.z+s*(porch.half-.02),q=(x,h)=>[x,ground(x,z)+h,z];
+    for(let x=porch.l;x<porch.r-.01;x+=1.1){
+      const p=[q(x,-.02),q(x+1.1,-.02),q(x+1.1,.115),q(x,.115)];
+      edge.quad(...s<0?[p[1],p[0],p[3],p[2]]:p,[0,0,s],[[0,0],[1,0],[1,1],[0,1]],tone);
     }
   }
   const roof=(a,b,c,d,y)=>{

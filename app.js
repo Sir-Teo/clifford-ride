@@ -242,7 +242,7 @@ import {setOfficeReflection,conventionPost} from './office-convention.js';
 import {officeBlocked,officeLook} from './office-site.js';
 import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
-import {academyBlocked,academyLift,upperWestY} from './academy-site.js';
+import {academyBlocked,academyLift,fieldPathLift,upperWestY} from './academy-site.js';
 import {standCamera,standPitch} from './school-pool-stand.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {rearWalkBlocked,rearWalkLift} from './school-rear-walk.js';
@@ -1508,6 +1508,7 @@ const surf=(x,z)=>{
       if(D.academy&&x>200&&x<460&&z> -620){
         bump(schoolGarageLift(x,z,ground));
         bump(academyLift(x,z,ground,recreationBase,poolWingBase,D.academy.west));
+        if(!compact)bump(fieldPathLift(x,z));
         bump(dormLift(x,z,ground));bump(dormCourtLift(x,z));bump(rearWalkLift(x,z));bump(kindergartenLift(x,z));
       }
       if(D.vehicleYard&&x>30&&x<240&&z> -960&&z< -810)bump(vehicleYardLift(x,z,W.ground));

@@ -137,6 +137,11 @@ export function academyBlocked({x,z,k},west){
   const approach=approachWidth(z);
   if(approach&&Math.abs(x-306.75)<approach+.58)return true;
   if(x>=334.7&&x<=341.2&&z>=-390.15&&z<=-327)return true;
+  // The field turn, the parking strip beside it and the last turn
+  // behind Administration are all paved past the straight runs above.
+  if(x>=334.5&&x<=355.5&&z>=-394.45&&z<=-390.15)return true;
+  if(x>=354.5&&x<=394.2&&z>=-398.3&&z<=-388)return true;
+  if(x>=337.7&&x<=343.4&&z>=-128.8&&z<=-125.3)return true;
   if(x>=331&&x<=338.5&&z>=-326&&z<=-289.5)return true;
   if(west&&x>=255.4&&x<280&&z>=-120.5&&z<=-48.7)return true;
   return (x>345&&x<379&&z> -199.3&&z< -183.9)||
@@ -153,6 +158,10 @@ export function westWalkLift(x,z,g){
   const v=(z+125)/5;
   return .059*(1-v)+(lowerWestY-g(x,z))*v;
 }
+// The walk along the south edge of the athletics deck. Only the full
+// graphics draw it. The ramp at the field gate keeps its own profile.
+export const fieldPathLift=(x,z)=>
+  z<=-398.5&&(x>=271&&x<fieldGate.l&&z>=fieldGate.z||x>fieldGate.r&&x<=398&&z>=(x>355.8?-405:fieldGate.z))?.045:0;
 export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>=251.5&&x<=265&&z>=-396&&z<=-351.5){
     const ramp=rampLevel(x,z,g,base);
