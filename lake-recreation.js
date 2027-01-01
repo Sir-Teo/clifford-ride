@@ -20,7 +20,7 @@ import {segmentDistance} from './navigation.js';
 const ivory='#f5ecd8',stone='#ad9778',wood='#885532';
 // The small service hut is across the street, facing the basketball fence.
 // The two blocks with a passage between them stand south of the court.
-function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
+export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   const y=ground(x,z),p=(u,v,h,W,D,H,c,m='plain')=>box(m,x+u,y+h,z+v,W,H,D,c);
   const cream='#e9dfc0',dark='#544e40';
   solid(x,z,w,d,yaw);
@@ -35,7 +35,21 @@ function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
     hip(x,y+2.46,z,w+.86,d+.96,.99,yaw);
     return;
   }
-  p(0,0,-.65,w,d,3.355,cream);
+  // Inset the leaves behind the east wall. The threshold clears even
+  // the high end of the graded approach at the last southern door.
+  const B=buf('plain',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const a=w/2,b=d/2,r=a-.103,low=.27,high=2.29;
+  const P=(u,v,h)=>[x+u,y+h,z+v];
+  const panel=(u,v,U,V,l,h,c)=>{
+    const len=Math.hypot(U-u,V-v);
+    B.quad(P(u,v,l),P(U,V,l),P(U,V,h),P(u,v,h),[(v-V)/len,0,(U-u)/len],uv,lin(c));
+  };
+  panel(-a,-b,-a,b,-.65,2.705,cream);
+  panel(-a,b,a,b,-.65,2.705,cream);
+  panel(a,-b,-a,-b,-.65,2.705,cream);
+  panel(a,b,a,-b,-.65,low,cream);
+  panel(a,b,a,-b,high,2.705,cream);
+  let prev=-b;
   // Two ridges, overhanging red tiles and a cream fascia.
   for(const s of [-1,1]){
     box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#d7a789',0,0,-s*.35);
@@ -47,11 +61,19 @@ function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
     b.tri(q(-s*w/2,2.705),q(s*w/2,2.705),q(0,3.71));
   }
   for(const v of [-2.12,0,2.12]){
-    p(2.761,v,.09,.055,1.16,2.2,'#8f8469');
-    p(2.803,v,.143,.05,1.04,2.073,z>520&&v===0?'#473f34':'#d7caab');
-    p(2.85,v+.31,1.09,.084,.192,.063,dark);
+    const l=v-.54,t=v+.54,paired=z<520&&v===0;
+    panel(a,l,a,prev,low,high,cream);
+    panel(r,l,a,l,low,high,cream);
+    panel(a,t,r,t,low,high,cream);
+    B.quad(P(a,l,low),P(r,l,low),P(r,t,low),P(a,t,low),[0,1,0],uv,lin(stone));
+    B.quad(P(a,t,high),P(r,t,high),P(r,l,high),P(a,l,high),[0,-1,0],uv,lin(stone));
+    panel(r,t,r,l,low,high,z>520&&v===0?'#473f34':'#d7caab');
+    if(paired)panel(r+.004,.009,r+.004,-.009,low,high,dark);
+    p(r+.036,v+(paired?0:.31),1.09,.084,paired?.245:.046,paired?.043:.192,dark);
+    prev=t;
     p(2.864,v-.81,1.83,.24,.149,.275,'#484538');
   }
+  panel(a,b,a,prev,low,high,cream);
   if(z>520){
     const base=ground(535.23,523.71);
     for(const Z of [523.45,523.97])box('metal',535.2,base-.05,Z,.046,.96,.046,dark);
