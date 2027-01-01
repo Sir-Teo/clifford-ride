@@ -8,7 +8,7 @@ import {X,Z,piers,mast,entryPalms,schoolGatehouses,galleryPair} from './academy-
 import {walkX,firstBay,pitch,bays,lampY} from './academy-arcade.js';
 import {entranceX,entranceZ} from './international-axis.js';
 import {beds} from './dorm-plan.js';
-import {apron,gymDoorZ} from './school-apron.js';
+import {porchLevel,gymDoorZ} from './school-apron.js';
 
 const TAU=Math.PI*2,down=[0,-1,0],warm=[1,.79,.5],soft=[1,.7,.38],cool=[.86,.95,1];
 // Each entry may have a pool on the light map (reach, level), a visible
@@ -81,7 +81,7 @@ export function eveningFittings(ground,trees=[],canopies=[]){
   for(const z of [-268,-254,-241,-226,-212])
     disc(278.95,ground(277,z)+3.35,z,.13,{reach:20,level:.5,free:true},[-1,0,0]);
   // The two square panels already modelled in the 体艺综合楼 porch.
-  for(const s of [-1,1])strip(263.986,apron(ground)+2.712,gymDoorZ+s*5.26,.15,down,{reach:8.6,level:.62},warm,.39);
+  for(const s of [-1,1])strip(263.986,porchLevel(ground)+2.712,gymDoorZ+s*5.26,.15,down,{reach:8.6,level:.62},warm,.39);
   // Spots at the saplings on the pink path and the two trees of the oval.
   for(const x of [267.58,270.78,275.64])spot(x-.42,-12.5,{reach:4.6,level:.5,lift:1.9});
   for(const {tree:[x,z],s} of beds)spot(x-.9,z-s*.7,{reach:7.2,level:.44,lift:6});

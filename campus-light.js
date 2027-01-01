@@ -17,14 +17,14 @@ export function schoolWeight(x,z){
 
 export function campusLenses(ground){
   const lamps=[];
-  const add=(x,z,y)=>lamps.push({x,z,h:y-ground(x,z)});
+  const add=(x,z,y,level=1)=>lamps.push({x,z,h:y-ground(x,z),level});
   // One dome hangs at the centre of each crossbeam.
   for(let i=0;i<=bays;i++)add(walkX,firstBay+i*pitch+.145,lampY);
   for(const z of linkLights)add(linkX,z,ground(linkX,z)+linkLift(z)+2.86);
   for(const z of [-29.28,-24.33,-19.38])add(362.45,z,36.95);
   const gate=ground(251.5,-154.45)+.39;
   for(const sign of [-1,1])for(const d of [3.4,10,16.92]){
-    add(249.91,-154.45+sign*d,gate+5);
+    add(249.91,-154.45+sign*d,gate+5,.62);
   }
   for(const [z,offsets] of [[-132.36,[1.7,5.12]],[-174.15,[-1.7,-6.6,-11.5]]]){
     for(const d of offsets)add(307.65,z+d,ground(307.65,z)+4.09);
@@ -98,11 +98,11 @@ export function bakeCampus(ground,trees,lamps,fittings=[],walls=[]){
     dab(x,z,4.15*scale,.56,3);
     dab(x,z,1.26*scale,.83,3);
   }
-  for(const {x,z,h} of lamps){
+  for(const {x,z,h,level=1} of lamps){
     const y=ground(x,z)+h;
     const screen=nearby(x,z,h*1.53);
-    dab(x,z,h*1.53,.58,0,y,screen);
-    dab(x,z,h*.7,.39,0,y,screen);
+    dab(x,z,h*1.53,.58*level,0,y,screen);
+    dab(x,z,h*.7,.39*level,0,y,screen);
   }
   // Recessed and grazing lights have a wider, lower pool and a small
   // bright heart. Warm unless the fitting itself is a cool one.

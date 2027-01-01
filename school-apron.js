@@ -10,7 +10,9 @@ const toe=-380.7,landing=-384.39,end=gymDoorZ-6.321;
 const riser=.14,step=.329,topTread=262.46;
 const uv=[[0,0],[0,1],[1,1],[1,0]];
 const clamp=t=>Math.min(1,Math.max(0,t));
-export const apron=g=>g(265,gymDoorZ+6.7)+.099;
+const apron=g=>g(265,gymDoorZ+6.7)+.099;
+// Floor of the porch, nine risers above the yard.
+export const porchLevel=g=>apron(g)+9*riser;
 const mix=(a,b,t)=>a+(b-a)*t;
 const gate=-315,concrete='#edf2ff';
 // The shaded lane opens out behind the short fence return at Gate 5.
@@ -226,7 +228,7 @@ export function recreationApron(W){
   vergeSprays(W,261.8,-365.16,-354.7,1.444,.684,-1,[.214,.096,.091]);
   switchback(W,y);
   treads(W,y);
-  return y+9*riser;
+  return porchLevel(W.ground);
 }
 
 // The Open Day map puts 小广场 on this axis between the two blocks.
