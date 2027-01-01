@@ -1,5 +1,5 @@
 // Southwest lake entrance from 环湖西路. The two edges first follow the
-// ring, then splay to meet the west walk. See docs/lake-recreation.md.
+// ring, then splay to meet the west walk. See docs/lake-ring-walk.md.
 // Easting, north edge, south edge, in game metres.
 // Road 621's east edge runs from x242.166 to 242.158 across
 // the entrance. Overlap it slightly to avoid one tick on the high kerb.
@@ -30,7 +30,7 @@ export function ringRamp(x,z){
 }
 
 export function paveRingWalk({buf,lin,ground},floor){
-  const brick=lin('#dda58f'),stone=lin('#999488'),edge=lin('#b88976');
+  const brick=lin('#dda58f'),stone=lin('#999488'),band=lin('#987f75'),edge=lin('#b88976');
   // Keep the facing just above the surveyed through paths at both forks.
   const row=([x,n,s])=>{
     const at=z=>[x,floor(x,z)+.009,z],l=at(n+.16),r=at(s-.16),mid=(n+s)/2;
@@ -38,28 +38,47 @@ export function paveRingWalk({buf,lin,ground},floor){
     const split=x===247||x===256?[x,(l[1]+r[1])/2,mid]:x>247&&x<256?at(mid):null;
     return [at(n),l,split,r,at(s)];
   };
-  let a=row(edges[0]);
+  const kerb=buf('kerb',lip,826),pave=buf('pave',lip,826);
+  // The cross strip separates the straight entry from brickwork turned
+  // towards the palms. Share vertices along each continuous surface.
+  function section(points,grey){
+    const trim=[],field=[];
+    for(const [j,p] of points.entries()){
+      if(!p)continue;
+      const [x,,z]=p;
+      if(grey||j!==2)trim[j]=kerb.v(...p,0,1,0,x*.79,z*.64,...(grey?band:edge));
+      if(!grey&&j>0&&j<4&&!(j===2&&x===247)){
+        const [u,v]=x>=247.32?[.97*x-.24*z,.24*x+.97*z]:[x,z];
+        field[j]=pave.v(...p,0,1,0,u*.79,v*.64,...brick);
+      }
+    }
+    return {trim,field};
+  }
+  const low=([u,,v])=>[u,ground(u,v)-.04,v];
+  let a=row(edges[0]),prev=section(a,false);
+  const foot=[low(a[0]),low(a[4])];
   for(let i=1;i<edges.length;i++){
     // The short descent after the pavement crest curves much faster
     // than the broad eastern fork. Keep both edges of the cross strip.
     const count=i===2?6:i>=8?1:Math.ceil((edges[i][0]-edges[i-1][0])/2.5);
     for(let k=1;k<=count;k++){
       const b=row(cross(i,k/count));
-      const [x,,z]=a[0];
-      // The narrow brown border follows both verges. Keep the grey
-      // strip across the ramp and split the brick over the uneven grade.
+      const grey=i===3;
+      if(k===1&&(grey||i===4))prev=section(a,grey);
+      const next=section(b,grey);
       for(let j=0;j<4;){
-        const end=j===1&&(!a[2]||!b[2])?3:j+1,trim=j===0||j===3;
-        const points=[a[j],a[end],b[end],b[j]];
+        const end=j===1&&(!a[2]||!b[2])?3:j+1;
+        const side=grey||j===0||j===3,key=side?'trim':'field';
+        const A=prev[key],B=next[key];
+        (side?kerb:pave).tri(A[j],A[end],B[end],A[j],B[end],B[j]);
         j=end;
-        buf(trim||i===3?'kerb':'pave',x,z).quad(...points,[0,1,0],
-          points.map(([u,,v])=>[u*.79,v*.64]),i===3?stone:trim?edge:brick);
       }
+      prev=next;
       for(const j of [0,4]){
         const p=j?a[j]:b[j],q=j?b[j]:a[j];
-        const low=([u,,v])=>[u,ground(u,v)-.04,v];
+        const start=foot[j/4],end=foot[j/4]=low(b[j]);
         const dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz);
-        buf('kerb',x,z).quad(p,low(p),low(q),q,[-dz/d,0,dx/d],
+        kerb.quad(p,j?start:end,j?end:start,q,[-dz/d,0,dx/d],
           [[0,0],[0,.2],[d,.2],[d,0]],stone);
       }
       a=b;

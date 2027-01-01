@@ -59,24 +59,40 @@ test('the west ramp overlaps the sloping road edge and follows the curved crest'
   }
 });
 
-test('the two kerb returns face outwards and the grey strip crosses both brick margins',()=>{
-  let facing=0,border=0,strip=0,samples=0;
-  paveRingWalk({ground:W.ground,lin:c=>c,buf:()=>({quad(a,b,c,d,n,uv,col){
-    if(n[1]){
-      if(col==='#b88976')border++;
-      if(col==='#999488'){
-        assert.equal(a[0],247);
-        assert.equal(d[0],247.32);
-        strip++;
-      }
-      return;
+test('the kerbs face outward and the brick courses turn at the transverse strip',()=>{
+  let facing=0,border=0,strip=0,samples=0,feet=0;
+  const kerb=new W.Buf(),pave=new W.Buf();
+  paveRingWalk({ground:(x,z)=>{feet++;return W.ground(x,z)},lin:W.lin,buf:m=>m==='kerb'?kerb:pave},
+    (x,z)=>{samples++;return floor(x,z)});
+  assert.equal(kerb.nv+pave.nv,315);
+  assert.equal(samples,92);
+  assert.equal(feet,44);
+  const near=(a,b)=>Math.abs(a-b)<.001;
+  const point=i=>kerb.P.subarray(i*3,i*3+3);
+  for(let i=0;i<kerb.ni;i+=6){
+    const [j,k,l]=kerb.I.subarray(i,i+3);
+    const [a,b,c,d]=[j,k,l,kerb.I[i+5]].map(point);
+    if(kerb.N[4*j+1]){
+      const across=near(a[0],247)&&near(d[0],247.32);
+      const tint=W.lin(across?'#987f75':'#b88976');
+      for(const m of [j,k,l,kerb.I[i+5]])for(let t=0;t<3;t++)
+        assert.ok(near(kerb.C[4*m+t]/32768,tint[t]));
+      if(across)strip++;
+      else border++;
+      continue;
     }
     const x=(a[0]+d[0])/2,z=(a[2]+d[2])/2;
-    assert.ok(ringWalk(x-.02*n[0],z-.02*n[2]));
-    assert.ok(!ringWalk(x+.02*n[0],z+.02*n[2]));
-    assert.ok((b[1]-a[1])*((c[2]-a[2])*n[0]-(c[0]-a[0])*n[2])>0);
+    const X=kerb.N[j*4]/127,Z=kerb.N[j*4+2]/127;
+    assert.ok(ringWalk(x-.02*X,z-.02*Z));
+    assert.ok(!ringWalk(x+.02*X,z+.02*Z));
+    assert.ok((b[1]-a[1])*((c[2]-a[2])*X-(c[0]-a[0])*Z)>0);
     facing++;
-  }})},(x,z)=>{samples++;return floor(x,z)});
+  }
   assert.deepEqual([facing,border,strip],[42,40,4]);
-  assert.ok(samples<=92);
+  for(let i=0;i<pave.ni;i+=6){
+    const a=pave.I[i],b=pave.I[i+1];
+    const dz=pave.P[3*b+2]-pave.P[3*a+2];
+    const du=pave.U[2*b]-pave.U[2*a];
+    assert.ok(near(du/dz,pave.P[3*a]<=247?0:-.24*.79));
+  }
 });
