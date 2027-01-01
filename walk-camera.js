@@ -5,7 +5,7 @@ import {Euler} from './lib/three.module.min.js';
 import {roomFilms,setFilmSource} from './school-film-links.js';
 
 const rad=Math.PI/180;
-export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,rain,frame,
+export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,rain,sky,frame,
   room,cameraShots,bookmark}){
   const panel=$('lens'),button=$('openLens'),shutter=$('shutter');
   const shots=$('roomShots'),rotation=new Euler();
@@ -28,9 +28,10 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
       const el=$(id);el.title=zh?cn:en;
       el.setAttribute('aria-label',el.title);
     }
-    $('lensTime').textContent=$('bTime').textContent;
-    $('lensRain').textContent=$('bRain').textContent;
-    $('lensRain').setAttribute('aria-pressed',$('bRain').getAttribute('aria-pressed'));
+    const now=sky();
+    $('lensTime').textContent=now.time;
+    $('lensRain').textContent=now.rain;
+    $('lensRain').setAttribute('aria-pressed',String(now.raining));
     caption(zh);
   }
   function zoom(factor){

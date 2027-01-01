@@ -2,11 +2,7 @@ import {districts} from './ride-starts.js';
 
 // Keep all places accessible even when map labels collide or fall off screen.
 export function mapControls($, pins, choose) {
-  const strip=$('places'), more=$('bMore'), tools=$('tools');
-  function expand(on) {
-    more.setAttribute('aria-expanded',String(on));
-    tools.classList.toggle('expanded',on);
-  }
+  const strip=$('places'), tools=$('tools');
   const streets=$('streetList'),places=$('placeList');
   function setStreets(on){
     streets.hidden=!on;
@@ -40,7 +36,6 @@ export function mapControls($, pins, choose) {
     places.append(p.row);
   }
   $('bPlaces').onclick=()=>{
-    expand(false);
     setStreets(false);
     strip.hidden=false;
     tools.classList.add('choosing');
@@ -62,23 +57,15 @@ export function mapControls($, pins, choose) {
   addEventListener('pointerdown',e=>{
     if(!strip.hidden&&!strip.contains(e.target))closePlaces();
   },true);
-  more.onclick=()=>expand(!tools.classList.contains('expanded'));
-  $('secondary').addEventListener('click',e=>{
-    if(e.target.tagName==='BUTTON')expand(false);
-  });
-  addEventListener('pointerdown',e=>{if(!tools.contains(e.target))expand(false)});
-  addEventListener('focusin',e=>{if(!tools.contains(e.target))expand(false)});
   let current='';
   return {
     closePlaces,
     update(lang,air) {
       closePlaces();
       $('bPlaces').hidden=!air;
-      expand(false);
       if(current===lang)return;
       current=lang;
       const zh=lang==='zh';
-      more.setAttribute('aria-label',zh?'更多选项':'More options');
       $('bPlaces').textContent=zh?'地点':'Places';
       $('pHeading').textContent=zh?'选择出发点':'Choose a starting point';
       $('closePlaces').setAttribute('aria-label',zh?'关闭':'Close');
@@ -105,11 +92,6 @@ export function mapControls($, pins, choose) {
     handleKey(event) {
       if(!strip.hidden){
         if(event.key==='Escape')$('closePlaces').click();
-        return true;
-      }
-      if(event.key==='Escape' && tools.classList.contains('expanded')) {
-        expand(false);
-        more.focus();
         return true;
       }
       return false;
