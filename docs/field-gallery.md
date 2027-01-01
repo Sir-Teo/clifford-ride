@@ -15,3 +15,9 @@ The route description confirms one continuous corridor from the field to kinderg
 [Start at the field ramp](../index.html#survey/352.5/-406/180/1/70/1.68), [look down the pool walk](../index.html#survey/339.2/-265/180/1/64/1.68) or [approach Administration](../index.html#survey/337.25/-180/180/1/66/1.68). The [round-trip test](../tests/field-gallery.cjs) uses the bends shown on the campus map. It starts on the field deck, continues into the kindergarten court and returns to the starting point, about 769.5 m in the game. The [clearance check](../tests/field-gallery.test.mjs) also samples the existing crossings to the pool, theatre and lawn.
 
 The new sections reuse the tiled paving and existing materials. The three gallery builders add 4,178 triangles before distance culling. The change adds about 5.3 kB of compressed JavaScript and no image downloads.
+
+## Floor and edges
+
+The paving of [小广场](../index.html#survey/328/-318.5/270/-20/65/1.68) and the walk [below the athletics deck](../index.html#survey/342/-401/270/-10/65/1.68) now bend on the 2 m lines of the terrain. Before this a strip of lawn about 1.5 m wide came through the tiles beside the International Building, and walkers sank 4 to 7 cm into the pale walk. A low riser closes the 6 cm step at each end of the Administration porch. Turf stops at the edge of the field turn, the parking strip beside it and the turn behind Administration. The riser and its stone colour are inferred. None of the sources show these joints up close.
+
+The changes add 626 triangles and no downloads beyond the code. The [floor test](../tests/field-gallery-floor.test.mjs) measures both surfaces against the ground and checks the riser and the turf limits.

@@ -477,10 +477,28 @@ export const paved=(x,z)=>{
   }
   return false;
 };
+// Fitted paving puts its vertices on the 2 m lines of the terrain grid,
+// so that a change of grade between them can't come through the surface.
+const gradeLines=(a,b)=>{
+  const lines=[a];
+  for(let v=2*Math.floor(a/2)+2;v<b;v+=2)lines.push(v);
+  return [...lines,b];
+};
 // Level terraces have their own absolute height. Avoid sampling terrain
 // beneath them and keep the bounds and UVs tied to the finished surface.
-export function patchGeometry(x0,z0,x1,z1,yo,level){
+export function patchGeometry(x0,z0,x1,z1,yo,level,fitted){
   const w=x1-x0,d=z1-z0,flat=level!==undefined;
+  if(fitted){
+    const X=gradeLines(x0,x1),Z=gradeLines(z0,z1);
+    const G=new T.PlaneGeometry(w,d,X.length-1,Z.length-1).rotateX(-PI/2),{position:p,uv}=G.attributes;
+    for(let i=0;i<p.count;i++){
+      const x=X[i%X.length],z=Z[i/X.length|0];
+      p.setXYZ(i,x,ground(x,z)+yo,z);
+      uv.setXY(i,(x-x0)/w,(z1-z)/d);
+    }
+    G.computeBoundingBox();G.computeBoundingSphere();
+    return G;
+  }
   const G=new T.PlaneGeometry(w,d,flat?1:Math.ceil(w/3),flat?1:Math.ceil(d/3)).rotateX(-PI/2);
   const p=G.attributes.position;
   for(let i=0;i<p.count;i++){
@@ -490,7 +508,7 @@ export function patchGeometry(x0,z0,x1,z1,yo,level){
   G.computeBoundingBox();G.computeBoundingSphere();
   return G;
 }
-function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level){
+function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level,fitted){
   const w=x1-x0,d=z1-z0,[c,g]=cv(Math.round(w*px),Math.round(d*px));
   g.scale(px,px);
   draw(g,w,d);
@@ -500,7 +518,7 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level){
     addPaved({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data});
     k.width=k.height=1;
   }
-  const G=patchGeometry(x0,z0,x1,z1,yo,level);
+  const G=patchGeometry(x0,z0,x1,z1,yo,level,fitted);
   for(const attr of Object.values(G.attributes))attr.onUpload(dropUploadedArray);
   if(G.index)G.index.onUpload(dropUploadedArray);
   const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
