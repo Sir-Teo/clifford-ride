@@ -115,10 +115,14 @@ export async function surfaceCache(renderer,files,{side=15,get=fetch,parallel=6,
     whole.set(url,Promise.resolve(b));
     return b.slice(at,at+size);
   }
-  const layers=await Promise.all(files.map(async url=>{
-    const b=await bytes(url,0,16384),head=readHeader(b);
-    return {url,head,weights:weightRow(b,head),groups:new Map()};
-  }));
+  // A surface which fails to arrive leaves its material as it was.
+  const layers=(await Promise.all(files.map(async url=>{
+    try{
+      const b=await bytes(url,0,16384),head=readHeader(b);
+      return {url,head,weights:weightRow(b,head),groups:new Map()};
+    }catch(e){console.warn('Missing surface',e);return null}
+  }))).filter(Boolean);
+  if(!layers.length)throw Error('No surfaces');
   const px=side*SLOT;
   const sheet=new T.WebGLRenderTarget(px,px,{count:2,depthBuffer:false,generateMipmaps:false,
     minFilter:T.LinearFilter,magFilter:T.LinearFilter});
@@ -250,13 +254,18 @@ export async function surfaceCache(renderer,files,{side=15,get=fetch,parallel=6,
   }
   function claim(){
     let best=null;
-    for(const s of slots){if(s.key<0)return s;if(s.used<frame-8&&(!best||s.used<best.used))best=s}
+    for(const s of slots){if(s.key<0)return s;if(s.used<frame&&(!best||s.used<best.used))best=s}
     return best;
   }
   // `wanted` maps page keys to the number of pixels which asked.
-  let list=[];
+  let list=[],soft=1;
   function want(wanted){
     frame++;
+    // More pages in view than slots: ask a little softer everywhere until
+    // they fit. Without this some patches would stay blurred.
+    const full=wanted.size/slots.length;
+    if(full>.92)soft=Math.min(4,soft*Math.min(1.5,Math.sqrt(full/.8)));
+    else if(full<.6&&soft>1)soft=Math.max(1,soft*.94);
     stats.wanted=wanted.size;
     list=[];
     for(const [key,count] of wanted){
@@ -299,6 +308,7 @@ export async function surfaceCache(renderer,files,{side=15,get=fetch,parallel=6,
   }
   return {layers,sheet,pages,tail,stats,want,update,keyOf,side,
     get pending(){return list.length},
+    get soft(){return soft},
     settled:async()=>{while(list.length){await Promise.all(list.slice(0,24).flatMap(q=>neighbours(layers[q.l],q.m,q.x,q.y).map(([e])=>e.ready)));if(!update(64))break}},
     dispose(){sheet.dispose();pages.dispose();net.dispose();hi.dispose();lo.dispose();material.dispose();for(const t of tail)t.dispose()}};
 }

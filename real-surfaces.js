@@ -34,7 +34,10 @@ export async function loadRealSurfaces(renderer,{compact=false,base='./tex/scan/
     useCache(cache);
     scan.scanSteps.value.set(compact?4:8,compact?2:4);
     const feedback=pageFeedback(renderer,cache,{every:compact?4:3});
-    return {cache,feedback,
+    let last=null;
+    return {cache,feedback,scan,
+      seen(...view){last=view;feedback.update(...view)},
+      settle:()=>feedback.settle(...last),
       install(scene,mats){
         const by=new Map(),maps=new Map(),done=new Set();
         for(const k in styles)if(mats[k]){by.set(mats[k],styles[k]);if(mats[k].map&&k!=='terrain')maps.set(mats[k].map,styles[k])}

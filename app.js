@@ -4334,7 +4334,7 @@ for(const m of vbus){
   art.figure(m,()=>{let d=Infinity;for(let i=12;i<at.length;i+=16)if(at[i-12]||at[i-10])d=Math.min(d,Math.hypot(at[i]-cam.position.x,at[i+2]-cam.position.z));return d-18},[m],compact?2:3);
 }
 scans?.install(S,W.mats);art.collect();packScene(S);
-if(scans)PO.seen=scans.feedback.update;
+if(scans)PO.seen=scans.seen;
 performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!D.academy&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){
     await ensureSchool();

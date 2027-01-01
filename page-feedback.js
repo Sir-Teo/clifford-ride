@@ -45,10 +45,10 @@ export function pageFeedback(renderer,cache,{every=3,scale=8}={}){
     renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=false;renderer.info.autoReset=false;
     renderer.setClearColor(0,0);renderer.autoClear=true;
     scan.scanDepth.value=main.depthTexture;
-    scan.scanAsk.value.set(1,1/scale,1/w,1/h);
+    scan.scanAsk.value.set(1,cache.soft/scale,1/w,1/h);
     renderer.setRenderTarget(target);
     try{renderer.render(scene,eye)}finally{
-      scan.scanAsk.value.set(0,1,0,0);scan.scanDepth.value=empty;
+      scan.scanAsk.value.set(0,cache.soft,0,0);scan.scanDepth.value=empty;
       scene.background=background;scene.matrixWorldAutoUpdate=world;
       renderer.shadowMap.autoUpdate=shadows;renderer.shadowMap.needsUpdate=stale;renderer.info.autoReset=info;
       renderer.setClearColor(clear,alpha);renderer.autoClear=auto;renderer.setRenderTarget(old);
@@ -66,18 +66,22 @@ export function pageFeedback(renderer,cache,{every=3,scale=8}={}){
       busy=true;
       const b=take(),w=target.width,h=target.height;
       renderer.readRenderTargetPixelsAsync(target,0,0,w,h,b).then(()=>{
-        if(b===data)cache.want(readPages(b,cache.keyOf,wanted));
+        if(b===data){cache.want(readPages(b,cache.keyOf,wanted));scan.scanAsk.value.y=cache.soft}
       },()=>{}).finally(()=>{busy=false});
     },
     // For fixed cameras: every page this view needs, now.
     async settle(scene,camera,main,rounds=6){
-      const all=new Map();
+      let all,before;
+      do{
+      before=cache.soft;all=new Map();
       for(let i=0;i<rounds;i++){
         draw(scene,camera,main);
         renderer.readRenderTargetPixels(target,0,0,target.width,target.height,take());
         for(const [k,n] of readPages(data,cache.keyOf,new Map()))all.set(k,(all.get(k)||0)+n);
       }
       cache.want(all);
+      }while(cache.soft>before);
+      scan.scanAsk.value.y=cache.soft;
       await cache.settled();
       return all.size;
     },

@@ -211,6 +211,8 @@ export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null
     // A clone may call the patched hook of the material it came from.
     if(s.fragmentShader.includes('#define SCAN_LAYER'))return;
     Object.assign(s.uniforms,scan);
+    // Without the guessed normal map its coordinates are gone as well.
+    if(!detail)s.vertexShader=s.vertexShader.replace(/^\s*vNormalMapUv\s*\+?=.*;\s*$/gm,'');
     const before=s.fragmentShader;
     s.fragmentShader=text+noiseGLSL+before
       .replace('void main() {',library(cache)+'\nvoid main() {')
