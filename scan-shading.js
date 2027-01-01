@@ -153,7 +153,9 @@ const library=cache=>`
     scanTap(at,dx,dy,level,lod);
     vec2 slope=(scanShape.xy*2.-1.)*vec2(1.,-1.);
     scanNormal=vec3(slope*R,sqrt(max(.04,1.-dot(slope,slope))));
-    scanCrease=scanShape.w;
+    // The colours were balanced with an average hollow in them. Only what is
+    // deeper than that loses light.
+    scanCrease=min(1.,scanShape.w/SCAN_OPEN);
     // Past the last scanned texel, carry on with grains drawn by formula.
     float fine=clamp(-lod-.4,0.,2.)*.5;
     if(fine>0.){
@@ -209,7 +211,7 @@ export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null
   if(layer<0)return material;
   const {head}=cache.layers[layer],mean=head.mean.map(v=>v**.5);
   const defines={SCAN_LAYER:layer,SCAN_PAGES:head.size/PAGE,SCAN_SIZE:f(head.size),SCAN_LEVELS:head.levels,SCAN_TILING:tiling,
-    SCAN_CELLS:f(cells),SCAN_RELIEF:f(relief??head.relief),SCAN_CREASE:f(crease),SCAN_UV:uv,SCAN_MASK:mask,SCAN_ROUGH:f(head.rough??.8),
+    SCAN_CELLS:f(cells),SCAN_RELIEF:f(relief??head.relief),SCAN_CREASE:f(crease),SCAN_UV:uv,SCAN_MASK:mask,SCAN_ROUGH:f(head.rough??.8),SCAN_OPEN:f(head.open??1),
     SCAN_MEAN:`vec3(${mean.map(v=>v.toFixed(4))})`,SCAN_LOOK:`vec3(${[look[0]/255,look[1],look[2]].map(v=>v.toFixed(4))})`};
   if(joints)defines.SCAN_JOINTS=`vec2(${joints.map(f)})`;
   const text=Object.entries(defines).map(([k,v])=>`#define ${k} ${v}\n`).join('');

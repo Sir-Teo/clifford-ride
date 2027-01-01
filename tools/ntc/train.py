@@ -98,7 +98,7 @@ def main():
     p=argparse.ArgumentParser();p.add_argument('src');p.add_argument('name');p.add_argument('out');p.add_argument('--size',type=int,default=4096)
     p.add_argument('--minutes',type=float,default=8);p.add_argument('--settle',type=float,default=4);p.add_argument('--rounds',type=int,default=8);p.add_argument('--metres',type=float,default=2);p.add_argument('--relief',type=float,default=.01)
     a=p.parse_args();torch.manual_seed(7);torch.set_num_threads(2);torch.set_flush_denormal(True)
-    x=load(a.src,a.name,a.size).float();mean=x[:3].mean((1,2)).tolist();rough=float(x[6].mean());mips=[]
+    x=load(a.src,a.name,a.size).float();mean=x[:3].mean((1,2)).tolist();rough=float(x[6].mean());open_=float(x[7].mean());mips=[]
     while True:
         mips.append(enc(x))
         if x.shape[-1]==PAGE:break
@@ -180,7 +180,7 @@ def main():
             net.c.weight.mul_(dev[:,None]);net.c.bias.mul_(dev).add_(mid)      # the ride gets stored units
             weights+=b''.join(p.detach().numpy().astype('<f2').tobytes() for l in(net.a,net.b,net.c) for p in(l.weight,l.bias))
     head=json.dumps({'name':a.name,'size':a.size,'levels':len(mips),'coarse':coarse,'metres':a.metres,'relief':a.relief,
-        'mean':[round(v,5) for v in mean],'rough':round(rough,4),'psnr':report,'weights':len(weights)}).encode();head+=b' '*(-len(head)%4)
+        'mean':[round(v,5) for v in mean],'rough':round(rough,4),'open':round(open_,4),'psnr':report,'weights':len(weights)}).encode();head+=b' '*(-len(head)%4)
     with open(a.out,'wb') as f:f.write(b'NTC2'+struct.pack('<I',len(head))+head+weights+blob)
     for m in report:print(m,json.dumps(report[m]))
     print(f'done {len(blob)/2**20:.2f} MB')
