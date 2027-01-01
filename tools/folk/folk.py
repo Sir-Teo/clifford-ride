@@ -1,5 +1,5 @@
 # folk.py : every figure on the shared skeleton of its sex, zones and face movement, pictures. -> out/<id>.json/.raw for lod.mjs
-import sys,os,json;import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys,os,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image,ImageDraw
 from scipy.ndimage import binary_dilation,gaussian_filter

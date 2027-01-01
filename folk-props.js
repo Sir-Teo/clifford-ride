@@ -1,7 +1,8 @@
-// What people carry: umbrella, telephone, shopping bag, newspaper, and a
-// pushchair that rolls ahead. Each kind is one instanced mesh per build.
+// What people carry: umbrella, telephone, shopping bag, newspaper, a
+// pushchair that rolls ahead and a small dog on a lead. Each kind is one instanced mesh per build.
 import * as T from './lib/three.module.min.js';
 import {merge} from './models.js';
+import {fetchAsset,loadImage} from './loading.js';
 const HAND=13,half=x=>T.DataUtils.fromHalfFloat(x);
 const box=(x,y,z)=>new T.BoxGeometry(x,y,z);
 
@@ -39,6 +40,36 @@ function pram(){
   return merge(g).translate(0,0,.8);
 }
 
+// A beagle from Microsoft Rocketbox. It trots on the walker's own phase:
+// diagonal legs together, each swinging about its shoulder or hip.
+const trot=`attribute vec4 leg;attribute vec2 iPace;uniform float folkTime;
+void trot(inout vec3 p){
+  if(leg.z>1.5){p.x+=leg.w*(p.y-leg.x+.1)*.35*sin(folkTime*(8.+iPace.y*3.)+iPace.x);return;}
+  float u=(iPace.x*2.+leg.z)*6.2832,s=sin(u)*iPace.y,lift=max(0.,cos(u))*iPace.y,a=s*.5*leg.w,d=clamp((leg.x-p.y)/.3,0.,1.)*leg.w;
+  vec2 q=vec2(p.y-leg.x,p.z-leg.y);float c=cos(a),n=sin(a);
+  if(leg.w>.01)p.yz=vec2(leg.x+q.x*c+q.y*n,leg.y+q.y*c-q.x*n)+vec2(lift*.035*d+(1.-c)*.3*d,-lift*.03*d*d);
+  p.y+=.008*iPace.y*sin(u*2.)*(1.-leg.w);
+}
+`;
+async function dog(time){
+  const [b,image]=await Promise.all([fetchAsset('./models/folk/dog.bin',async r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),loadImage('./models/folk/dog.webp')]);
+  const [n,count]=new Uint32Array(b,0,2),q=new Int16Array(b,8,n*12),L=8;
+  // The lead hangs from the walker's right hand to the collar.
+  const from=[0,.4,.165],to=[.2,.93,-.27];
+  const P=[],N=[],U=[],G=[],I=Array.from(new Uint16Array(b,8+n*24,count));
+  for(let i=0;i<n;i++){const v=k=>q[i*12+k]/8000;P.push(v(0),v(1),v(2));N.push(v(3),v(4),v(5));U.push(v(6),v(7));G.push(v(8),v(9),v(10),v(11))}
+  for(let i=0;i<=L;i++){const t=i/L,s=.1*Math.sin(Math.PI*t);for(const e of [-.005,.005]){P.push(from[0]+(to[0]-from[0])*t+e,from[1]+(to[1]-from[1])*t-s,from[2]+(to[2]-from[2])*t);N.push(0,1,0);U.push(.02,.02);G.push(0,0,0,0)}
+    if(i){const k=n+i*2;I.push(k-2,k-1,k,k-1,k+1,k)}}
+  const g=new T.BufferGeometry();
+  for(const [k,a,c] of [['position',P,3],['normal',N,3],['uv',U,2],['leg',G,4]])g.setAttribute(k,new T.Float32BufferAttribute(a,c));
+  g.setIndex(I);g.translate(-.42,0,.55);
+  const a=g.attributes.leg;for(let i=0;i<n;i++)a.setY(i,a.getY(i)+.55);
+  const map=new T.Texture(image);map.flipY=false;map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;map.needsUpdate=true;
+  const m=new T.MeshStandardMaterial({map,roughness:.85,side:T.DoubleSide}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+  for(const x of [m,d]){x.onBeforeCompile=s=>{s.uniforms.folkTime=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+trot).replace('#include <begin_vertex>','vec3 transformed=vec3(position);trot(transformed);')};x.customProgramCacheKey=()=>'folk-dog'}
+  return {g,m,d};
+}
+
 // Where the right hand is in the middle of a clip, and where its prop sits.
 function grip({head,motion,width},f,clip,build){
   const set=head.sets[f?'f':'m'],[start,n]=set.clips[clip],row=start+(n>>1),J=set.joints;
@@ -55,7 +86,7 @@ const kinds={
   paper:[paper,'read',({hand,left,reach,other,face})=>{const p=hand.addScaledVector(reach,.1).lerp(left.addScaledVector(other,.1),.5);return facing(p.add(new T.Vector3(0,.06,.02)),face,new T.Vector3(0,1,0))}]
 };
 export function makeProps(o){
-  const {S,bones,propPaint,shadowPaint,cap}=o,made=new Map(),colour=new T.Color();
+  const {S,bones,propPaint,shadowPaint,cap,time}=o,made=new Map(),colour=new T.Color();
   const mats=[null,null];
   function mesh(kind,f){
     const key=kind+(f?1:0);
@@ -75,15 +106,34 @@ export function makeProps(o){
       material=mats[+f]??=propPaint(bones,f);
     }
     m=new T.InstancedMesh(g,material,cap);
-    m.name='Carried '+kind;m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);
-    if(kind!=='pram')m.customDepthMaterial=shadowPaint[+f];
+    m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);
+    made.set(key,place(m,kind==='pram'?undefined:shadowPaint[+f],'Carried '+kind));
+    return m;
+  }
+  function place(m,depth,name){
+    m.name=name;m.customDepthMaterial=depth;
     m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;m.count=0;
-    S.add(m);made.set(key,m);
+    S.add(m);
     return m;
   }
   return {
     meshes:made,
-    begin(show=true){for(const m of made.values()){m.count=0;m.visible=show}},
+    // The dog is fetched the first time somebody walks one.
+    lead(matrix,pace,moving){
+      const m=made.get('dog');
+      if(!m){
+        made.set('dog','coming');
+        dog(time).then(({g,m:paint,d})=>{
+          const a=new T.InstancedBufferAttribute(new Float32Array(cap*2),2);a.setUsage(T.DynamicDrawUsage);g.setAttribute('iPace',a);
+          made.set('dog',place(new T.InstancedMesh(g,paint,cap),d,'Dog on a lead'));
+        }).catch(error=>console.warn('No dog',error));
+      }
+      if(!m?.isMesh||m.count>=cap)return;
+      const n=m.count++;
+      m.instanceMatrix.array.set(matrix,16*n);
+      m.geometry.attributes.iPace.setXY(n,pace%1,moving);
+    },
+    begin(show=true){for(const m of made.values())if(m.isMesh){m.count=0;m.visible=show}},
     add(kind,f,matrix,frame,tint){
       const m=mesh(kind,kind==='pram'?false:f),n=m.count;
       if(n>=cap)return;
@@ -92,6 +142,11 @@ export function makeProps(o){
       m.setColorAt(n,colour.fromArray(tint));
       m.count=n+1;
     },
-    end(upload){for(const m of made.values())if(m.count){upload(m.instanceMatrix,m.count);upload(m.instanceColor,m.count);if(m.geometry.attributes.iF)upload(m.geometry.attributes.iF,m.count)}}
+    end(upload){for(const m of made.values())if(m.count){
+      upload(m.instanceMatrix,m.count);
+      if(m.instanceColor)upload(m.instanceColor,m.count);
+      const a=m.geometry.attributes.iF??m.geometry.attributes.iPace;
+      if(a)upload(a,m.count);
+    }}
   };
 }

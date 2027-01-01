@@ -1,4 +1,4 @@
-import sys;import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fk import *
 import json,gzip
 from scipy.signal import savgol_filter
@@ -123,7 +123,9 @@ def build(x):
     s.hold('stand','read',L=(.2,1.2,.33),R=(-.2,1.2,.33),head=.32);s.take('photo','take_picture');s.take('stretch','idle_stretch_arms_01');s.take('shake','idle_shake_arms_01');s.take('clap','claphands_01',0,7)
     s.synth('dance',8,96,square);s.synth('taichi',12,72,taichi);s.synth('swing',6,48,swing)
     s.arms('sit','phone','sittext',sides='R',head=.8,sway=0);s.arms('sit','talk','sittalk',head=.5,sway=0)
+    s.hold('stand','dog',R=(-.2,.95,.26))
     for b,p in(('walk',''),('slow','slow')):
+        s.hold(b,p+'walkdog',R=(-.2,.95,.26),follow=.3)
         s.hold(b,p+'walkumbrella',R=(-.17,1.17,.27));s.arms(b,'bag',p+'walkbag',sway=.55,still=True);s.hold(b,p+'walkpram',L=(.17,1.0,.36),R=(-.17,1.0,.36),tl=-1.2,tr=1.2,follow=.25)
     s.arms('walk','phone','walktext',head=.7,sway=.04,still=True);s.arms('walk','call','walkcall',sides='R',sway=.05,still=True)
     D=np.concatenate(s.D);r=np.concatenate(s.R);M,P=fk(D,r,s.J);return s,D,r,M,P

@@ -247,8 +247,8 @@ export async function loadFolk(S,few,cap=24,scan=true){
     return {...w,kid:!!w.pupil,clips:fit?{...set.clips,ride:[ride,0,0]}:set.clips,gaits:w.gaits??set.gaits,step:(w.gaits??set.gaits).walk.step,lod,near:null,wanted:-1e9,fit,vertices:w.near};
   });
   // The closest level: about ten thousand triangles and the large pictures.
-  // At most `keep` figures hold theirs; the one unseen longest gives way.
-  const keep=4,span=few?0:6;
+  // At most `keep` figures hold theirs. The one unseen longest gives way.
+  const keep=3,span=few?0:6;
   async function approach(w){
     w.near='coming';
     try{
@@ -268,7 +268,7 @@ export async function loadFolk(S,few,cap=24,scan=true){
     if(l.own){l.m.material.map.dispose();l.m.material.normalMap.dispose()}
     l.m.material.dispose();l.m.dispose();
   }
-  const props=makeProps({S,head,motion,bones,width:WIDTH,propPaint,shadowPaint:depth,cap:few?8:16});
+  const props=makeProps({S,head,motion,bones,width:WIDTH,propPaint,shadowPaint:depth,cap:few?8:16,time});
   const api={who,clips:head.sets.m.clips,time,props,adults:who.filter(w=>!w.pupil),
     // The level to draw a figure at, for a squared distance in metres.
     level(w,d2,far){

@@ -289,7 +289,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     t.setXYZW(n,wear.top[0],wear.top[1],wear.top[2],wear.top[3]);
     b.setXYZW(n,wear.low[0],wear.low[1],wear.low[2],wear.low[3]);
     l.m.count=n+1;
-    if(o.prop&&d2<2500)folk.props.add(o.prop,w.f,matrix,f,wear.carry);
+    if(o.prop==='dog')folk.props.lead(matrix,o.gone||0,o.stepping?1:0);
+    else if(o.prop&&d2<2500)folk.props.add(o.prop,w.f,matrix,f,wear.carry);
     return true;
   }
   // The grounds share draw calls, animated models and shadow casters

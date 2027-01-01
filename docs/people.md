@@ -17,19 +17,19 @@ Whoever was driving a car in traffic gets out on the other side, looks back and 
 The people on the pavements are [fifteen other figures](../folk.js). They are invented too.
 
 * Eight adults aged 24 to 74 were assembled from MakeHuman's CC0 bodies, skins, hair and clothes, with faces shaped for southern China. The [credits](../models/folk/MAKEHUMAN-LICENSE.txt) name the makers. Ages, builds, statures and clothes are assumptions.
-* Five adults and two pupils are Rocketbox avatars. The pupils wear a plain white and navy tracksuit without a badge. The colours are assumed, as the school's published pictures were not copied.
+* Five adults, two pupils and the beagle are Rocketbox models. The pupils wear a plain white and navy tracksuit without a badge. The colours are assumed, as the school's published pictures were not copied.
 
-All figures stand on one of two shared 22-joint skeletons. One picture of bone matrices serves everybody. It holds 41 recorded or composed clips for each build: four walks, standing, talking, listening, telephoning, sitting and more. Walking with a bag, umbrella, telephone or pushchair combines recorded legs with arms placed for the object. 太极 and 广场舞 are written by hand from the general look of both and follow no particular teacher or group.
+All figures stand on one of two shared 22-joint skeletons. One picture of bone matrices serves everybody. It holds 42 recorded or composed clips for each build: four walks, standing, talking, listening, telephoning, sitting and more. Walking with a bag, umbrella, telephone, pushchair or dog combines recorded legs with arms placed for the object. 太极 and 广场舞 are written by hand from the general look of both and follow no particular teacher or group.
 
 | Level | Shown | Triangles | Loaded |
 |---|---|---|---|
-| near | closer than 6 m | 6,700 to 11,600 | when somebody is within 10 m, four figures at most |
+| near | closer than 6 m | 6,700 to 11,600 | when somebody is within 10 m, three figures at most |
 | middle | 6 to 18 m | 3,000 to 4,900 | after the first picture |
 | far | beyond | 800 to 1,200 | with the middle level |
 
 The near level adds large pictures, pores, a cloth weave and light across the strands of hair. At every level skin scatters a little light, eyes are wet and move, lids blink and a talking mouth opens. Each walk has a step table measured from that figure's own shoes, so a planted sole stays put. `node --test tests/folk.test.mjs` prints the remaining slip.
 
-[What people do](../folk-acts.js) is one word per person, such as `umbrella` or `dance`. Without one they follow habits. Three quarters open an umbrella in rain and 15 % of women in strong sun. Three in ten carry shopping in the morning. These shares are assumptions.
+[What people do](../folk-acts.js) is one word per person, such as `umbrella` or `dance`. Without one they follow habits. Three quarters open an umbrella in rain and 15 % of women in strong sun. Three in ten carry shopping in the morning and one in twenty-five walks a dog. These shares are assumptions.
 
 Compact quality keeps the plain figures. A browser without `DecompressionStream` does too.
 

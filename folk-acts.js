@@ -17,6 +17,7 @@ export const activities={
   carry:{still:['bag'],move:'walkbag',prop:'bag'},
   umbrella:{still:['umbrella'],move:'walkumbrella',prop:'umbrella'},
   pram:{still:['pram'],move:'walkpram',prop:'pram'},
+  dog:{still:['dog'],move:'walkdog',prop:'dog'},
   read:{still:['read'],prop:'paper'},
   drink:{still:['drink','stand']},
   photo:{still:['photo','stand'],prop:'phone'},
@@ -62,8 +63,9 @@ export function wardrobe(o,w){
 
 // What people do when nobody has told them. Shares follow live/SHARES.json:
 // a telephone in the hand 20 %, shopping 30 % in the morning, a pushchair or
-// toddler 6 %, umbrellas 75 % in rain and 15 % of women in strong sun.
-export const habits={phone:.2,carry:.3,pram:.06,rain:.75,sun:.15};
+// toddler 6 %, umbrellas 75 % in rain and 15 % of women in strong sun. Dogs on a lead, 4 %,
+// are our own guess.
+export const habits={phone:.2,carry:.3,pram:.06,dog:.04,rain:.75,sun:.15};
 export function habit(o,w,sky,moving){
   const r=hash((o.i??0)*1.7+11),adult=!w.pupil;
   if(o.rider)return null;
@@ -73,6 +75,7 @@ export function habit(o,w,sky,moving){
     if(!adult)return null;
     if(r<habits.pram&&w.age>24)return 'pram';
     if(r<habits.pram+habits.carry*(sky.morning?1:.5))return 'carry';
+    if(r<habits.pram+habits.carry*(sky.morning?1:.5)+habits.dog)return 'dog';
     if(r>1-habits.phone*.55)return 'phone';
     return r>.84&&r<.87?'call':null;
   }

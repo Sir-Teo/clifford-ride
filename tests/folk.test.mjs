@@ -57,7 +57,7 @@ test('a lost picture costs one person, a lost group keeps the plain crowd',async
   assert.equal(empty.children.length,0);
 });
 
-test('the closest level arrives on demand, and only four are held',async()=>{
+test('the closest level arrives on demand, and only three are held',async()=>{
   const near=await crowd();
   for(const w of near.folk.who.slice(0,7)){
     near.folk.time.value++;
@@ -71,7 +71,7 @@ test('the closest level arrives on demand, and only four are held',async()=>{
     assert.ok(count/3>6000&&count/3<12500,w.id+' '+count/3);
   }
   near.restore();
-  assert.equal(near.folk.who.filter(w=>w.near).length,4);
+  assert.equal(near.folk.who.filter(w=>w.near).length,3);
 });
 
 test('every activity has its clips in both builds and takes up no more rows than it says',()=>{
@@ -124,6 +124,21 @@ test('riders keep their hands on the grips, each in a row of their own',()=>{
     for(const s of [0,1])assert.ok(sum[s].divideScalar(n[s]).distanceTo(new T.Vector3(s?-.274:.274,1.094,.226))<.004,w.id);
   }
   assert.equal(rows.size,9);
+});
+
+test('the dog and the carried things stay small, and load on first use',()=>{
+  const {props}=folk;
+  assert.equal(props.meshes.size,0);
+  props.begin();
+  const one=new T.Matrix4().elements;
+  for(const f of [false,true])for(const kind of ['umbrella','phone','bag','paper','pram'])props.add(kind,f,one,[40,41,.5,0],[1,0,0]);
+  assert.equal(props.meshes.size,9); // One pushchair serves both builds.
+  for(const m of props.meshes.values()){
+    assert.ok(m.geometry.attributes.position.count/3<1100,m.name);
+    assert.ok(m.geometry.attributes.position.array.every(Number.isFinite),m.name);
+  }
+  props.end(()=>{});
+  assert.ok(readFileSync(new URL('../models/folk/dog.bin',import.meta.url)).length<24000);
 });
 
 test('a change of activity fades from the pose they were in',()=>{
