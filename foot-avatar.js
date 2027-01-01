@@ -242,7 +242,7 @@ function shadow(){
   return mesh;
 }
 
-export function createWalker(W,ready=()=>true,readPeople=peopleSource()){
+export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=()=>{}){
   const root=new T.Group(),rig=new T.Group(),body=proxy(),bag=satchel(),shade=shadow();
   root.name="Walker";
   const bones=Array.from({length:count},()=>new T.Bone());
@@ -284,6 +284,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource()){
         if(closed){free(next.mesh,next.mat);return}
         free(body.geometry,body.material);
         model=next;body.geometry=next.mesh;body.material=next.mat;
+        dressed(next);
       }).catch(e=>console.warn('Using the built-in walker',e));
     }
     pose(model,phase,t,moving,running,walk,run);

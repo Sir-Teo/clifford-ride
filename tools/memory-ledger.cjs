@@ -107,7 +107,7 @@ function meter(dry){
       if(o.isInstancedMesh){one('instanceMatrix',o.instanceMatrix);one('instanceColor',o.instanceColor)}});
     function one(k,a){
       if(a?.isInterleavedBufferAttribute){k='interleaved '+k;a=a.data}
-      if(!a||G2.has(a))return;G2.add(a);
+      if(!a?.array||G2.has(a))return;G2.add(a);
       const B=a.array.BYTES_PER_ELEMENT,n=a.count*(a.itemSize||a.stride)*B,key=`${k} ${a.array.constructor.name.replace('Array','')}x${a.itemSize||a.stride}`;
       geo[key]=(geo[key]||0)+n;held[key]=(held[key]||0)+a.array.byteLength;
     }
@@ -150,7 +150,7 @@ function processes(root){
   const all={};
   async function report(name){
     const before=processes(server.process().pid);
-    const r=await page.evaluate(async()=>{gc();await new Promise(r=>setTimeout(r,300));gc();return {...__mem.report(),heap:performance.memory.usedJSHeapSize}});
+    const r=await page.evaluate(async()=>{gc();await new Promise(r=>setTimeout(r,300));gc();return {...__mem.report(),heap:performance.memory.usedJSHeapSize,stored:ride.art?.stats.stored||0}});
     const cdp=await page.context().newCDPSession(page);
     const h=await cdp.send('Runtime.getHeapUsage');await cdp.detach();
     r.proc=processes(server.process().pid);r.procPeak=before;r.backing=h.backingStorageSize;r.heap=h.usedSize;
@@ -160,6 +160,7 @@ function processes(root){
     console.log(MB(r.gpu),'GPU total now,',MB(r.peak).trim(),'peak');
     console.log(MB(r.canvasTotal),'canvas pixels ever made');
     console.log(MB(r.heap),'JS heap,',MB(r.backing).trim(),'array backing stores (V8, after GC)');
+    if(r.stored)console.log(MB(r.stored),'pictures stored as PNG');
     for(const [k,v] of Object.entries(r.proc))console.log(v.rss.toFixed(0).padStart(6),k,'RSS,',v.peak.toFixed(0),'high-water');
     console.log('geometry by attribute:');
     for(const [k,v] of Object.entries(r.geo).sort((a,b)=>b[1]-a[1]).slice(0,14))console.log(MB(v),k,'| on CPU',MB(r.held[k]).trim());
@@ -171,16 +172,16 @@ function processes(root){
     }
     all[name]=r;
   }
-  await page.evaluate(()=>{for(let i=0;i<4;i++)ride.tick(.05);ride.render()});
+  await page.evaluate(()=>{for(let i=0;i<4;i++)ride.tick(.05);ride.render();return ride.art?.settle(ride.cam)});
   await report('startup');
   if(process.env.TOUR){
     for(const h of ['flag2018','ride18','pool','lake','parkride'])await page.evaluate(async h=>{
       location.hash=h;await new Promise(r=>setTimeout(r,600));
-      for(let i=0;i<8;i++)ride.tick(.05);ride.render();await new Promise(r=>setTimeout(r,200));ride.tick(.05);ride.render();
+      for(let i=0;i<8;i++)ride.tick(.05);ride.render();await new Promise(r=>setTimeout(r,200));ride.tick(.05);ride.render();await ride.art?.settle(ride.cam);
     },h);
     await page.evaluate(async()=>{
-      for(const [x,z,h] of [[262,-154,0],[304,-300,0],[240,-420,1.57],[303,-140,3]]){ride.hop(x,z,h);for(let i=0;i<6;i++)ride.tick(.05);ride.render();await new Promise(r=>setTimeout(r,100))}
-      ride.setTime(2);ride.setRain(true);for(let i=0;i<6;i++)ride.tick(.05);ride.render();
+      for(const [x,z,h] of [[262,-154,0],[304,-300,0],[240,-420,1.57],[303,-140,3]]){ride.hop(x,z,h);for(let i=0;i<6;i++)ride.tick(.05);ride.render();await new Promise(r=>setTimeout(r,100));await ride.art?.settle(ride.cam)}
+      ride.setTime(2);ride.setRain(true);for(let i=0;i<6;i++)ride.tick(.05);ride.render();await ride.art?.settle(ride.cam);
     });
     await report('tour');
   }

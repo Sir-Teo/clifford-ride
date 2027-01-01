@@ -211,6 +211,7 @@ export function enableStaticSpans(renderer){
 
 function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
   const {geometry}=mesh;
+  geometry.userData.parts=parts;
   const cuts=parts&&parts.at(-1).end-parts[0].start>gap?[]:null;
   // Reuse the groups even as the camera moves between disjoint spans.
   const pool=[];

@@ -104,3 +104,20 @@ test('stock vehicle paint shares a key without merging moving lamps or custom cu
   assert.notEqual(paint(),paint(true));
   assert.notEqual(paint(),paint(false,true));
 });
+
+test('a gate sheet no building wears gives up its pixels, and a worn one keeps them',async()=>{
+  const T=await import('../lib/three.module.min.js'),W=await import('../world.js');
+  const canvas=()=>({width:64,height:64,getContext(){}});
+  const relief=()=>new T.DataTexture(new Uint8Array(8),2,2,T.RGFormat);
+  const before={...W.mats};
+  W.mats.fence=new T.MeshStandardMaterial({map:new T.CanvasTexture(canvas()),normalMap:relief()});
+  W.mats.old=new T.MeshStandardMaterial({map:new T.CanvasTexture(canvas()),normalMap:relief()});
+  const scene=new T.Scene();
+  scene.add(new T.Mesh(new T.BoxGeometry(),W.mats.old));
+  W.releaseUnworn(scene);
+  assert.equal(W.mats.fence.map.image.width,1);
+  assert.equal(W.mats.fence.normalMap.image.data,null);
+  assert.equal(W.mats.old.map.image.width,64);
+  assert.ok(W.mats.old.normalMap.image.data);
+  for(const k of ['fence','old'])if(before[k])W.mats[k]=before[k];else delete W.mats[k];
+});
