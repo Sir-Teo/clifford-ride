@@ -30,7 +30,7 @@ export function closeDetails(tight=false){
   const unit=new T.BoxGeometry();
   unit.setAttribute('color',new T.BufferAttribute(new Float32Array(24*3).fill(1),3));
   function tile(name,x,z){
-    const id=name+'|'+Math.floor(x/250)+'|'+Math.floor(z/250);
+    const id=name+'|'+Math.floor(x/125)+'|'+Math.floor(z/125);
     let t=tiles.get(id);
     if(!t){
       t={name,count:0};

@@ -178,7 +178,6 @@ function indexWalls(state,eye){
   }
 }
 
-const _lastProj=new WeakMap();
 export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.frame){
   const state=scenes.get(scene);
   if(!state||!camera.isPerspectiveCamera||scene.overrideMaterial||!renderer?.info)return;
