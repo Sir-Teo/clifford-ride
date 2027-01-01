@@ -1,0 +1,7 @@
+# Boats at the 祈福湖 landing
+
+From [the first crosswalk](../index.html#survey/544.59/778.146/225/-17/60/5.7), walk southwest towards the short landing. Esri Wayback editions [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227776/427190) and [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227776/427190) show pale craft concentrated along this arm. [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227776/427190) shows mostly empty slips. The three pedal boats, individual berths, colours and fittings are interpretations. See [the pier dimensions](lake-recreation.md#the-boat-landing).
+
+The [model](../lake-marina.js) now faces each pale rim upward, the shell outward and the recessed well inward. The two fenders per boat meet the rubber strip. Each line runs from the rim to a pontoon cleat with a triangular section and no buried joint faces. The six lines drop from 288 triangles to 144 in the existing fleet material. The standalone source adds 191 bytes gzipped.
+
+The [checks](../tests/lake-boats.test.mjs) cover both hull orientations, fender contact and cleat endpoints. Desktop Chromium and mobile WebKit completed the 43.8 m walk to the short landing and back with zero lateral drift and a maximum step of 3.38 cm.

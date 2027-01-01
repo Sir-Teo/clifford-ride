@@ -23,7 +23,7 @@ export function berths(rng){
   return boats;
 }
 
-function vessel({buf,lin,box,beam,V,cyl},level,{point,side,colour,seat}){
+export function vessel({buf,lin,box,cyl},level,{point,side,colour,seat}){
   const yaw=side>0?-Math.PI*.75:Math.PI*.25;
   const [x,z]=point(0,0),mesh=buf('lakeFleet',x,z);
   const P=(u,v,h)=>{const [a,b]=point(u,v);return [a,level+h,b]};
@@ -33,19 +33,20 @@ function vessel({buf,lin,box,beam,V,cyl},level,{point,side,colour,seat}){
   };
   const uv=[[0,0],[1,0],[1,1],[0,1]];
   const wall=(a,b,c,d,col)=>{
-    const u=b[0]-a[0],v=b[2]-a[2],h=c[1]-b[1],y=v*(c[0]-b[0])-u*(c[2]-b[2]);
-    const L=Math.hypot(-v*h,y,u*h);
-    mesh.quad(a,b,c,d,[-v*h/L,y/L,u*h/L],uv,lin(col));
+    const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],U=c[0]-a[0],V=c[1]-a[1],W=c[2]-a[2];
+    const A=v*W-w*V,B=w*U-u*W,C=u*V-v*U,L=Math.hypot(A,B,C);
+    mesh.quad(a,b,c,d,[A/L,B/L,C/L],uv,col);
   };
   // Each hull actually cuts the water plane. The rub strake, lip and
   // recessed footwell are continuous around the tapered bow.
   const rings=[[.76,-.24],[.986,.215],[1,.29],[.982,.376],[.75,.376],[.67,.184]];
+  const bands=[colour,rubber,ivory,ivory,'#a3afa9'].map(lin);
   for(let i=0;i<hull.length;i++){
     const A=hull[i],B=hull[(i+1)%hull.length];
     const edge=([u,v],[r,h])=>P(u*r,v*r,h);
     for(let j=1;j<rings.length;j++){
       const a=rings[j-1],b=rings[j];
-      wall(edge(B,a),edge(A,a),edge(A,b),edge(B,b),[colour,rubber,ivory,ivory,'#a3afa9'][j-1]);
+      wall(edge(A,a),edge(B,a),edge(B,b),edge(A,b),bands[j-1]);
     }
   }
   // Tie bow and stern to separate cleats on the nearest pontoon.
@@ -54,9 +55,21 @@ function vessel({buf,lin,box,beam,V,cyl},level,{point,side,colour,seat}){
     const [a,b]=point(u,v);
     cyl('metal',a,level+.49,b,.037,.095,'#6b706b',8);
     piece(u,v,.578,.066,.239,.039,'#828984','metal');
-    const rope=f=>V(...P(-side*(.704+.636*f),end*(.87+.34*f),.38+.174*f-.32*f*(1-f)));
-    for(let i=0;i<4;i++)beam('plain',rope(i/4),rope((i+1)/4),.022,.022,'#d9c49a');
-    piece(-.963*side,.68*end,.102,.172,.246,.285,rubber);
+    // A continuous line with a triangular section, capped by the rim and cleat.
+    const hemp=lin('#d9c49a');
+    let last;
+    for(let i=0;i<=4;i++){
+      const f=i/4,h=.371+.183*f-.32*f*(1-f);
+      const p=(r,b)=>P(-side*(.704+.636*f)+end*.47*r,end*(.87+.34*f)+side*.882*r,h+b);
+      const row=[p(0,.013),p(.011,-.007),p(-.011,-.007)];
+      if(last)for(let j=0;j<3;j++){
+        const k=(j+1)%3;
+        wall(last[j],last[k],row[k],row[j],hemp);
+      }
+      last=row;
+    }
+    // Touch the rub strip instead of floating in the gap beside the hull.
+    piece(-.88*side,.68*end,.102,.172,.246,.285,rubber);
   }
   const floor=mesh.nv;
   for(const [u,v] of hull)mesh.v(...P(u*.67,v*.67,.184),0,1,0,u,v,...lin('#768386'));
