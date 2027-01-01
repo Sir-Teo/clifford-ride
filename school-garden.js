@@ -368,7 +368,7 @@ function architecture(W,{q,fern},r){
     const s=t=>(pi/2-t)*3.52,u=(a+b)/2,half=s(u)>5.53?1:0,left=half*5.53;
     const l=s(b)-left,r=s(a)-left,w=5.53/3,y=3.02-1.879;
     return W.classroomPane([bay(b,h),bay(a,h),bay(a,h+1.879),bay(b,h+1.879)],[Math.cos(u),0,Math.sin(u)],
-      {width:5.53,l:Math.floor((l+r)/2/w)*w,w,seed:917+half*613+k*271+((half+k)%2?4096:0),
+      {width:5.53,l:Math.floor((l+r)/2/w)*w,w,seed:917+half*613+k*271+(!k||(half+k)%2?4096:0),
         uv:[[l,y],[r,y],[r,3.02],[l,3.02]]});
   };
   // Consecutive roof wedges share the centre and arc vertices.

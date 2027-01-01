@@ -10,7 +10,7 @@ const toe=-380.7,landing=-384.39,end=gymDoorZ-6.321;
 const riser=.14,step=.329,topTread=262.46;
 const uv=[[0,0],[0,1],[1,1],[1,0]];
 const clamp=t=>Math.min(1,Math.max(0,t));
-const apron=g=>g(265,gymDoorZ+6.7)+.099;
+export const apron=g=>g(265,gymDoorZ+6.7)+.099;
 const mix=(a,b,t)=>a+(b-a)*t;
 const gate=-315,concrete='#edf2ff';
 // The shaded lane opens out behind the short fence return at Gate 5.

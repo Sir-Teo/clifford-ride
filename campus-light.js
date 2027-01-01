@@ -112,7 +112,7 @@ export function bakeCampus(ground,trees,lamps,fittings=[],walls=[]){
     dab(x,z,reach*.5,level*.55,cold?1:0,y+lift,screen);
   }
   // Light escaping from the guardhouses, porticos and glazed lobbies.
-  for(const [x,z,r,s=.34] of [[252,-179,7],[252,-130,7],[257,-154.45,17,.26],
+  for(const [x,z,r,s=.34] of [[252,-179,7],[252,-130,7],[257,-154.45,17,.12],
     [286,-152.45,10,.1],[307.65,-133,13],[307.65,-173,13],[330,-153.28,12],
     [310,42.5,12],[340,46,12],[304.3,-321,20,.15],[336.9,-307.75,14,.3],[306.75,-289.7,13,.38],[350,-195.2,11]]){
     dab(x,z,r,s,0,ground(x,z)+4);
