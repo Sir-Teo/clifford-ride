@@ -45,3 +45,11 @@ The [route test](../tests/estate-lake.cjs) measured a maximum step of 2.25 cm on
 [Look down at the bend toward the first parking bay](../index.html#survey/509.7/862.2/27/-28/42/1.56). Both May 2017 views in “The plate and eastern corner” show a thin dark rim beneath the grey dome, extending past the narrow top of the body. The 7 cm projection, 3.5 cm rim thickness and curve of the dome are estimates. The images leave the fixture's use unclear.
 
 The open-bottom shell replaces three capped cylinders in the existing metal batch. It uses 88 triangles and 73 vertices, down from 96 and 156. The standalone module grew by 313 bytes with level 9 gzip. The collision footprint stays 44 cm square. Desktop Chromium and compact touch WebKit both completed the 42.69 m walk out to the first bay and back with a largest step of 3.11 cm and no WebGL errors.
+
+## Street edge opposite road 623
+
+[Face the forecourt from the junction](../index.html#survey/505.12/869.3/340/-14/70/1.67). A dark kerb follows the pink paving in the [western panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021600051659B&from=PC). The [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021600081579B&from=PC) shows the edge turning toward the clipped hedge. The [upper view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021600051659B&from=PC) shows the ironwork meeting a square pier. All three views are from 2 May 2017.
+
+The model now closes the exposed edge above the existing road kerb, following the slope at every paving joint. Each angled return faces out from its own segment. The 16.8 m frontage and existing rise remain estimates. Five fence uprights which overlapped the piers have been removed. Bar spacing away from the piers, walk heights and collision lines stay the same.
+
+The [forecourt test](../tests/lake-forecourt.test.mjs) checks the outer faces and all nine joins along the street. The forecourt drops from 1,672 to 1,648 triangles including the direction sign. Reusing edge heights reduces terrain lookups from 230 to 180. No new materials are needed. The standalone module adds 243 bytes under Node gzip at level 9.

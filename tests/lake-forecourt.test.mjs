@@ -23,7 +23,7 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
     box(...q){triangles+=12;boxes.push(q)},
     at:(...q)=>q,put(m,g,p){triangles+=g.index.count/3;lamps.push(p)}});
   for(const b of Object.values(buffers))triangles+=b.ni/3;
-  assert.ok(triangles+2*signs.length<=1672,String(triangles));
+  assert.ok(triangles+2*signs.length<=1648,String(triangles));
   assert.equal(signs.length,1);
   const [,u,H,v,a,w1,h1]=signs[0];
   const plate=boxes.find(b=>b[1]===u&&b[4]===w1);
@@ -86,8 +86,31 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
     const [x,y,z]=[0,1,2].map(k=>(mesh.P[a*3+k]+mesh.P[b*3+k]+mesh.P[c*3+k])/3);
     if(z<852)assert.ok(Math.abs(y-lakeFloor(x,z,W.ground,18.31))<.012,[x,y,z]);
   }
-  assert.equal(mesh.nv,9*11+8*8);
-  assert.equal(mesh.ni,8*10*6);
+  // Eight new street panels close the edge, offset by five uprights
+  // removed at the pier faces. Check every kerb normal and both seams.
+  assert.equal(mesh.nv,9*11+8*8+8*4);
+  assert.equal(mesh.ni,(8*10+8)*6);
+  const front=new Set();
+  for(let i=0;i<mesh.nv;i++){
+    const [x,y,z]=mesh.P.subarray(i*3,i*3+3);
+    if(Math.abs(z-865.1)<.0001&&mesh.N[i*4+1]===127)front.add(x+','+y);
+  }
+  assert.equal(front.size,9);
+  let faces=0;
+  for(let i=0;i<mesh.ni;i+=6){
+    const [a,b,c]=mesh.I.subarray(i,i+3);
+    if(mesh.N[4*a+1])continue;
+    const [x,y,z]=mesh.P.subarray(a*3,a*3+3),[X,Y,Z]=mesh.P.subarray(b*3,b*3+3);
+    const [nx,,nz]=mesh.N.subarray(4*a,4*a+3);
+    const u=(x+X)/2,v=(z+Z)/2;
+    assert.ok(southFan(u-.0001*nx,v-.0001*nz)&&!southFan(u+.0001*nx,v+.0001*nz));
+    assert.ok((Z-z)*nx-(X-x)*nz>0&&mesh.P[c*3+1]<Y);
+    if(nz===127){
+      assert.ok(front.has(x+','+y)&&front.has(X+','+Y));
+      faces++;
+    }
+  }
+  assert.equal(faces,8);
   assert.ok(!lakePaving(502,838));
   assert.equal(W.roads[623].p[0][0],501.3);
 });

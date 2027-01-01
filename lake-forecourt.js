@@ -77,17 +77,25 @@ export function lakeForecourt(site){
   const mesh=buf(live?'lakePave':'pave',501,858),start=mesh.nv;
   const brick=lin('#d8b7ab'),edge=lin('#b9978d'),side=lin('#aa9486');
   const point=(x,z)=>[x,ground(x,z)+fanLift(z)+.01,z];
-  const low=([x,,z])=>[x,ground(x,z)-.06,z];
+  const low=([x,y,z])=>[x,y-fanLift(z)-.07,z];
+  // Face the kerb outwards, including the angled returns. The street
+  // edge shares every station with the sloping brick surface above it.
+  function kerb(a,b){
+    const dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz);
+    mesh.quad(a,b,low(b),low(a),[dz/length,0,-dx/length],
+      [[0,0],[length,0],[length,.3],[0,.3]],side);
+  }
   // Share the six central panels and their baked light samples.
   // Separate the two edge strips to retain the darker border.
   let prev,L,R;
   for(const [z,l,r] of rows){
     const A=point(l,z),B=point(r,z),row=mesh.nv;
     const vertex=([x,y,z],tint)=>mesh.v(x,y,z,0,1,0,(x+z)*.53,(z-x)*.53,...tint);
+    const strip=Array.from({length:7},(_,j)=>point(l+.16+(r-l-.32)*j/6,z));
     vertex(A,edge);
-    vertex(point(l+.16,z),edge);
-    for(let j=0;j<=6;j++)vertex(point(l+.16+(r-l-.32)*j/6,z),brick);
-    vertex(point(r-.16,z),edge);
+    vertex(strip[0],edge);
+    for(const p of strip)vertex(p,brick);
+    vertex(strip[6],edge);
     vertex(B,edge);
     if(prev!=null){
       for(let j=0;j<10;j++){
@@ -95,9 +103,12 @@ export function lakeForecourt(site){
         const a=prev+j,b=row+j;
         mesh.tri(a,b,b+1,a,b+1,a+1);
       }
-      const uv=[[0,0],[1,0],[1,.3],[0,.3]];
-      mesh.quad(A,L,low(L),low(A),[-1,0,0],uv,side);
-      mesh.quad(R,B,low(B),low(R),[1,0,0],uv,side);
+      kerb(A,L);
+      kerb(R,B);
+      if(z===rows.at(-1)[0]){
+        const front=[A,...strip,B];
+        for(let j=front.length-1;j>0;j--)kerb(front[j],front[j-1]);
+      }
     }
     prev=row;L=A;R=B;
   }
@@ -116,7 +127,9 @@ export function lakeForecourt(site){
     box('plain',x,y-.36,z,3.48,1.63,.29,'#e6c993');
     box('plain',x,y+1.27,z,3.48,.13,.39,'#a57d55');
     // The uprights end inside the coping and upper rail.
-    for(let n=0;n<11;n++){
+    // The last bar on either side was centred on the pier edge.
+    // Only the west end has no pier.
+    for(let n=j?1:0;n<10;n++){
       const X=x+(n-5)*.306;
       for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
         const pt=(s,h)=>[X+.022*(u-s*v),y+h,z+.022*(v+s*u)];
