@@ -142,8 +142,12 @@ export function lightCampus(out,baked){
 export const campusGrade=`
   uniform sampler2D campusLight;
   uniform float campusDay,campusNight;
+  uniform vec2 campusIndoors;
   vec3 schoolLight(vec3 c,vec3 p,float z){
     if(campusDay+campusNight<=0.||z>180.)return c;
+    // Walking in raises the bounced light for the whole scene. Take it
+    // back off the night grounds seen through the doors of 国际楼.
+    c*=mix(vec3(1.),vec3(.30,.36,.52),campusIndoors.x*smoothstep(.1,.7,p.z-campusIndoors.y));
     vec2 uv=(p.xz-vec2(${x0}.,${z0}.))/vec2(${width/2}.,${height/2}.);
     if(any(lessThanEqual(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return c;
     vec4 mask=texture2D(campusLight,uv);
