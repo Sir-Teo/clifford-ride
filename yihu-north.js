@@ -189,8 +189,34 @@ function portablePosts(W){
   }
 }
 
+// The two roadside views show flared bodies and a raised panel set
+// inside each lid. Close the joints with one shell above the wheels.
+function bin(W,x,y,z,a,dark){
+  const B=W.buf('metal',x,z),c=Math.cos(a),s=Math.sin(a);
+  const panel=W.lin(dark?'#35383c':'#295696');
+  const ring=(w,d,h)=>[[-w,d],[w,d],[w,-d],[-w,-d]].map(([u,v])=>
+    [x+u*c+v*s,y+h,z-u*s+v*c]);
+  let base=ring(.21,.228,.008);
+  const course=(top,col)=>{
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,[X,Y,Z]=base[i];
+      const dx=base[j][0]-X,dz=base[j][2]-Z,dy=top[i][1]-Y;
+      const h=dz*(top[i][0]-X)-dx*(top[i][2]-Z),l=Math.hypot(dx*dy,h,dz*dy);
+      B.quad(base[i],base[j],top[j],top[i],[-dz*dy/l,h/l,dx*dy/l],uv,col);
+    }
+    base=top;
+  };
+  course(ring(.238,.2575,.797),W.lin(dark?'#212832':'#244786'));
+  course(ring(.268,.286,.857),panel);
+  course(ring(.2165,.207,.901),panel);
+  B.quad(...base,up,uv,panel);
+  for(const sign of [-1,1])W.box('metal',x+sign*.222*c-.178*s,y-.005,
+    z-sign*.222*s-.178*c,.068,.151,.158,iron,a);
+  W.solid(x,z,.539,.572,a);
+}
+
 function details(W,items){
-  const {box,cyl,solid,ground}=W;
+  const {cyl,solid,ground}=W;
   for(const [s,d] of [[6.64,6.154],[13.847,6.724],[31.784,6.922],[37.212,6.366],
     [69.92,5.87],[89.411,5.987],[120.28,5.317],[15.092,-5.414],[62.19,-5.641],
     [70.589,-5.675],[91.492,-6.615],[197.84,5.564],[211.985,-5.926]])globe(W,...at(s,d));
@@ -204,13 +230,7 @@ function details(W,items){
   for(const [s,d,dark] of [[60.29,4.11],[60.95,4.16],[61.61,4.11],[62.32,4.12,true],
     [60.88,3.39],[61.55,3.37],[62.18,3.41]]){
     const [x,z]=at(s,-d),y=ground(x,z)+.12,a=s>61.88?1.98:1.802;
-    const lid=dark?'#35383c':'#295696';
-    box('metal',x,y+.008,z,.476,.789,.515,dark?'#212832':'#244786',a);
-    box('metal',x,y+.793,z,.536,.065,.572,lid,a);
-    box('metal',x,y+.857,z,.433,.044,.414,lid,a);
-    for(const sign of [-1,1])box('metal',x+sign*.236*Math.cos(a)-.178*Math.sin(a),y-.005,
-      z-sign*.236*Math.sin(a)-.178*Math.cos(a),.068,.151,.158,iron,a);
-    solid(x,z,.539,.572,a);
+    bin(W,x,y,z,a,dark);
   }
   trike(W,at(26.627,5.747),1.443,'#548786');
   trike(W,at(55.41,8.859),2.994,'#225646');

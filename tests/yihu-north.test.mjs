@@ -173,9 +173,9 @@ for(const compact of [true,false])test('visors, planted islands, covered carts a
 test('seven grass courts carry the tyres between red strips, with the west end open',()=>{
   const cells=new W.Buf(),mats={},bins=[],edges=new Map();
   const strips=new Set();
-  yihuNorth({...W,mats,walls:[],tops:[],cyl(){},solid(){},ball(){},
-    box(m,x,y,z,w,h,d,c){
-      if(w===.476&&d===.515)bins.push([x,z,c]);
+  yihuNorth({...W,mats,walls:[],tops:[],cyl(){},box(){},ball(){},
+    solid(x,z,w,d){
+      if(w===.539&&d===.572)bins.push([x,z]);
     },
     buf:m=>({quad(a,b,c,d,n,uv,col){
       if(m!=='shanPaver')return;
@@ -195,7 +195,6 @@ test('seven grass courts carry the tyres between red strips, with the west end o
   assert.ok(cells.ni/3<3200);
   assert.equal([...edges.values()].filter(v=>v===1).length,4*mews.length);
   assert.equal(bins.length,7);
-  assert.equal(bins.filter(t=>t[2]==='#212832').length,1);
   for(const [x,z] of bins)assert.equal(northLift(x,z),.12);
   const X=[],Z=[],scene=new Scene();
   scene.add(new Mesh(cells.geo(),mats.shanPaver));
@@ -252,4 +251,36 @@ test('only the middle pair of portable posts at 15 carry a chain beside the kerb
     assert.ok(s>108&&s<112&&d>3&&d<3.13);
     assert.ok(h-ground(u,v)>.59);
   }
+});
+
+test('the seven bins flare into inset lids and stand on the drive opposite 13',()=>{
+  const groups=new Map(),bins=[];
+  yihuNorth({...W,mats:{},walls:[],tops:[],box(){},ball(){},cyl(){},
+    solid(x,z,w,d,a){if(w===.539&&d===.572)bins.push([x,z,a]);},
+    buf:(m,x,z)=>({quad(...args){
+      if(m!=='metal')return;
+      const key=[x,z].join();
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(args);
+    }})},true);
+  assert.equal(bins.length,7);
+  let black=0;
+  for(const [x,z,a] of bins){
+    const panels=groups.get([x,z].join());
+    assert.equal(panels.length,13);
+    if(panels[0][6].join()===W.lin('#212832').join())black++;
+    else assert.deepEqual(panels[0][6],W.lin('#244786'));
+    for(let k=0;k<4;k++){
+      assert.deepEqual(panels[k][3],panels[k+4][0]);
+      assert.deepEqual(panels[k+4][3],panels[k+8][0]);
+      assert.deepEqual(panels[k+8][3],panels[12][k]);
+      assert.ok(panels[k+4][4][1]<0&&panels[k+8][4][1]>0);
+    }
+    for(const q of panels)for(const [X,Y,Z] of q.slice(0,4)){
+      assert.ok(Math.abs((X-x)*Math.cos(a)-(Z-z)*Math.sin(a))<.2695);
+      assert.ok(Math.abs((X-x)*Math.sin(a)+(Z-z)*Math.cos(a))<.28601);
+      assert.ok(Y>ground(x,z)+.12&&Y<ground(x,z)+1.022);
+    }
+  }
+  assert.equal(black,1);
 });
