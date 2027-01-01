@@ -77,7 +77,8 @@ export function sailGate(site,floor){
   // The visible wheel sits at the hedge end in the head-on view.
   for(const [i,z] of [862.439,863.237].entries()){
     const x=388.19,y=floor(x,z),blue=i?'#345b92':'#214a88';
-    const b=site.buf('plain',x,z),paint=lin(blue),lip=lin('#152f56'),tyre=lin('#2d3135');
+    const b=site.buf(site.mats.lakeStone?'lakeStone':'plain',x,z);
+    const paint=lin(blue),lip=lin('#152f56'),tyre=lin('#2d3135');
     const ring=(w,d,h)=>[[-w,d],[w,d],[w,-d],[-w,-d]].map(([u,v])=>[x+u,y+h,z+v]);
     const foot=ring(.23,.214,.021),body=ring(.27,.281,.821);
     const rim=ring(.314,.331,.874),lid=ring(.241,.246,.925);

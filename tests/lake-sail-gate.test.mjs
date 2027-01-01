@@ -42,7 +42,7 @@ test('each tapered bin has a raised lid and two grounded wheels beside the grate
   sailGate({ground:floor,mats:{lakeStone:{}},box(){},cyl(){},solid(){},
     buf(m,x,z){
       const b=new Buf();
-      if(m==='plain'&&x>388)bins.push({b,x,z});
+      if(m==='lakeStone'&&x>388)bins.push({b,x,z});
       return b;
     }},floor);
   assert.equal(bins.length,2);

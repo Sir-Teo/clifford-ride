@@ -74,12 +74,12 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
   const a=build(false),b=build(true);
   assert.deepEqual(a.solids,b.solids);
   assert.deepEqual(a.posts,b.posts);
-  assert.deepEqual(Object.keys(b.meshes).sort(),['hedge','kerb','lakeDownlight','lakeStone','metal','pave','plain']);
+  assert.deepEqual(Object.keys(b.meshes).sort(),['hedge','kerb','lakeDownlight','lakeStone','metal','pave']);
   let triangles=0;
   for(const [key,mesh] of Object.entries(b.meshes)){
     // Keep the previous deck budget separate from the lamp shells
     // that replaced cylinders. Count all gate primitives below.
-    if(key!=='metal'&&key!=='lakeDownlight'&&key!=='plain')triangles+=mesh.ni/3;
+    if(key!=='metal'&&key!=='lakeDownlight')triangles+=mesh.ni/3;
     assert.equal(a.meshes[key].ni,mesh.ni);
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
@@ -95,14 +95,14 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
         assert.ok(Math.abs(y-W.ground(x,z)-rise-.011)<.0001);
         continue;
       }
-      if(key==='plain'||key==='lakeStone'&&i>=b.floorEnd)continue; // Bins, rail and retaining wall.
+      if(key==='lakeStone'&&(i>=b.floorEnd||x>387.8&&x<388.55&&z>862))continue; // Bins, rail and retaining wall.
       if(mesh.N[4*i+1]<124)continue;
       const h=sailFloor(x,z,W.ground,level);
       assert.ok(y>W.ground(x,z)+.074,'terrain intrusion at '+[x,z]);
       assert.ok(Math.abs(y-h)<.01,'floor mismatch at '+[x,z]);
     }
   }
-  assert.ok(triangles-28*26-54*10<2400); // Exclude posts and rails previously drawn as boxes.
+  assert.ok(triangles-28*26-54*10-136<2400); // Exclude posts, rails and bins previously drawn as boxes.
 });
 
 test('the 28 posts share watertight courses and a single cap on each square shaft',()=>{
@@ -200,7 +200,7 @@ test('the three caged lights have open internal seams and the slotted grate stay
   const {lakeDownlight:glass,metal}=meshes;
   assert.equal(glass.ni/3,3*32);
   assert.equal(metal.ni/3,3*(32+8)+20);
-  const tyre=W.lin('#2d3135'),wheels=[],{plain}=meshes;
+  const tyre=W.lin('#2d3135'),wheels=[],{lakeStone:plain}=meshes;
   for(let i=0;i<plain.nv;i++){
     if(tyre.every((v,j)=>Math.abs(plain.C[i*4+j]-v*32768)<1))wheels.push(plain.P[i*3]);
   }
