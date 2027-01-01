@@ -23,7 +23,7 @@ export function pageFeedback(renderer,cache,{every=3,scale=8}={}){
   const eye=new T.PerspectiveCamera(),clear=new T.Color(),empty=scan.scanDepth.value,wanted=new Map();
   eye.matrixAutoUpdate=eye.matrixWorldAutoUpdate=false;
   eye.layers.set(FEEDBACK);
-  let frame=0,busy=false,data=null,turn=0;
+  let frame=0,data=null,turn=0;
   const spot=[[-.25,-.25],[.25,.25],[-.25,.25],[.25,-.25],[0,0]];
   function mark(scene){
     // Lights join too. Leaving them out would change every program.
@@ -55,25 +55,47 @@ export function pageFeedback(renderer,cache,{every=3,scale=8}={}){
     }
   }
   const take=()=>{data??=new Uint8Array(target.width*target.height*4);return data};
+  // One buffer for good, asked once a frame. The library's own reader makes
+  // a new one each time and leaves it bound while it waits, which breaks
+  // every other pixel read in between.
+  const gl=renderer.getContext();
+  let store=null,stored=0,fence=null;
+  function request(){
+    const old=renderer.getRenderTarget(),bytes=take().length;
+    store??=gl.createBuffer();
+    renderer.setRenderTarget(target);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER,store);
+    if(stored!==bytes)gl.bufferData(gl.PIXEL_PACK_BUFFER,stored=bytes,gl.STREAM_READ);
+    gl.readPixels(0,0,target.width,target.height,gl.RGBA,gl.UNSIGNED_BYTE,0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+    renderer.setRenderTarget(old);
+    fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+  }
+  function collect(){
+    if(!fence||gl.getSyncParameter(fence,gl.SYNC_STATUS)!==gl.SIGNALED)return;
+    gl.deleteSync(fence);fence=null;
+    if(data?.length!==stored)return;             // the window changed size
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER,store);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,data);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+    cache.want(readPages(data,cache.keyOf,wanted));
+    scan.scanAsk.value.y=cache.soft;
+  }
   return {target,mark,wanted,
     // Once a frame, straight after the main render.
     update(scene,camera,main){
+      collect();
       cache.update();
-      if(busy||++frame%every)return;
+      if(fence||++frame%every)return;
       // Rooms and figures arrive while riding.
       if(frame%(every*40)===0)mark(scene);
       draw(scene,camera,main);
-      busy=true;
-      const b=take(),w=target.width,h=target.height;
-      renderer.readRenderTargetPixelsAsync(target,0,0,w,h,b).then(()=>{
-        if(b===data){cache.want(readPages(b,cache.keyOf,wanted));scan.scanAsk.value.y=cache.soft}
-      },()=>{}).finally(()=>{busy=false});
+      request();
     },
     // For fixed cameras: every page this view needs, now.
     async settle(scene,camera,main,rounds=6){
       let all,before;
       do{
       before=cache.soft;all=new Map();
+      if(fence){gl.deleteSync(fence);fence=null}
       for(let i=0;i<rounds;i++){
         draw(scene,camera,main);
         renderer.readRenderTargetPixels(target,0,0,target.width,target.height,take());
@@ -85,5 +107,5 @@ export function pageFeedback(renderer,cache,{every=3,scale=8}={}){
       await cache.settled();
       return all.size;
     },
-    dispose(){target.dispose()}};
+    dispose(){target.dispose();if(fence)gl.deleteSync(fence);gl.deleteBuffer(store)}};
 }
