@@ -5,8 +5,9 @@
 import {Color,DataTexture,MeshBasicMaterial} from './lib/three.module.min.js';
 import {roomBehind,classroomView} from './school-windows.js';
 
+// After dark the gallery lamps still reach the cloth.
 const tones={
-  day:[[.4,.45,.5],[.34,.25,.19],[.006,.01,.018]],
+  day:[[.4,.45,.5],[.34,.25,.19],[.1,.098,.092]],
   sky:[[.46,.58,.68],[.66,.37,.2],[.012,.02,.038]]
 };
 export function yardWindows(W,name='rooms',study=.45){

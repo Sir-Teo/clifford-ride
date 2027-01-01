@@ -73,7 +73,7 @@ export function makePassage({box,panel,plane,art,compact,mats}){
     }
     for(const [i,s] of ['中庭   •   Courtyard    ↑','教室   •   Classroom    ↑','阅读月   •   Reading Month'].entries())
       label(s,256+512*i,912,i===2?31:38,ivory);
-  },true);
+  });
   const uv=(i,sign=false)=>{
     const x=i%3/3,y=sign?0:1-(1+Math.floor(i/3))*.375,H=sign?.166:.375;
     return [[x,y],[x+1/3,y],[x+1/3,y+H],[x,y+H]];

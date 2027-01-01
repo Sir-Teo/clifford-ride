@@ -77,7 +77,8 @@ for(const compact of [true,false])test('Cafeteria door, window aisle and serving
       assert.ok(x<=-5.55&&Math.abs(z-1)<=.4);
     }
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<14650);
+    // Includes the switches, sockets and other small wall fittings.
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<14800);
     const pixels=meshes.reduce((n,m)=>{
       const img=m.material.map?.image;
       return n+(img?img.width*img.height:0);

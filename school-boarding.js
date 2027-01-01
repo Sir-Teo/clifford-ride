@@ -1,5 +1,6 @@
 // Unoccupied display room based on Clifford dorm photographs published in 2019–21.
 // The east jambs meet the west dormitory portico. See docs/boarding.md for evidence and limits.
+import {switches} from './school-room-fittings.js';
 import {RepeatWrapping} from './lib/three.module.min.js';
 
 export const boardingViews=[
@@ -467,4 +468,5 @@ export function makeBoarding(W){
   finishes(W,()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296));
   shell(W);
   for(const s of sides)row(W,s);
+  switches(W,2.699,1.17,-pi/2,2,1.36);
 }

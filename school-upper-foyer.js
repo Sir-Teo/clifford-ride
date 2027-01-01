@@ -113,6 +113,27 @@ function report(W,shape,s,z,k){
   }
 }
 
+// Yellow diamond beside the writing display in the April 2021 photo. The
+// crop leaves LISH, NLY and ONE. Strokes keep the words sharp up close.
+function englishOnly(W,x,y,z){
+  const b=W.buf('plain'),dark=W.lin('#25251f');
+  const quad=(d,c,...p)=>b.quad(...p.map(([u,v])=>[x-d,y+v,z+u]),[-1,0,0],[[0,0],[1,0],[1,1],[0,1]],c);
+  for(const [d,r,c] of [[0,.262,dark],[.002,.25,W.lin('#f2cf2f')],[.003,.232,dark],[.004,.226,W.lin('#f2cf2f')]])
+    quad(d,c,[0,-r],[r,0],[0,r],[-r,0]);
+  // Each pair of digits is a point on a 3 by 3 grid, lowest row first.
+  const glyph={E:'0006 0626 0313 0020',N:'0006 0620 2026',G:'2606 0600 0020 2023 2313',L:'0600 0020',
+    I:'1016',S:'2606 0603 0323 2320 2000',H:'0006 2026 0323',O:'0006 0626 2620 2000',Y:'0613 2613 1310',Z:'0626 2600 0020'};
+  for(const [row,word] of ['ENGLISH','ONLY','ZONE'].entries()){
+    const size=.0092,step=.0295,v=.046-row*.073;
+    for(let i=0;i<word.length;i++)for(const s of glyph[word[i]].split(' ')){
+      const at=k=>[(i-(word.length-1)/2)*step+(s[k]-1)*size,v+s[k+1]*size];
+      const [a,c]=[at(0),at(2)],l=Math.hypot(c[0]-a[0],c[1]-a[1]),t=.0032;
+      const e=(c[0]-a[0])/l*t,f=(c[1]-a[1])/l*t;
+      quad(.005,dark,[a[0]-e+f,a[1]-f-e],[c[0]+e+f,c[1]+f-e],[c[0]+e-f,c[1]+f+e],[a[0]-e-f,a[1]-f+e]);
+    }
+  }
+}
+
 export function upperFoyer(W){
   const cream='#e8e5ce',rail='#8e968d',shape=new DodecahedronGeometry(1);
   shape.rotateX(-Math.atan(.618034));shape.computeBoundingBox();
@@ -137,6 +158,7 @@ export function upperFoyer(W){
     }
   }
   shape.dispose();
+  englishOnly(W,2.336,2.5,-3.13);
   // Paired red cylinders hang clear of the floor below a small plate.
   const red='#c32e2c',gold='#f5b841';
   W.box('plain',2.195,.728,-4.58,.037,.194,.541,red);

@@ -1,6 +1,7 @@
 // Clifford International School lists two art rooms and a maker space.
 // This pair of illustrative rooms borrows motifs from the school's Showcase,
 // not a surveyed layout. See docs/school-studios.md for the source limits.
+import {sockets,switches} from './school-room-fittings.js';
 import {modelShow} from './school-showcase.js';
 import {artwork,washCounter,easelWall,drawingTable,teachingDisplay} from './school-art-room.js';
 import {roomShell,pi,ink,pearl,steel,trim,paint} from './school-fittings.js';
@@ -360,6 +361,9 @@ function studio(W,maker){
 }
 
 export function makeArt(W){
+  // Plates by the door, at inferred heights.
+  switches(W,-5.1,2.51,Math.PI/2,2);
+  sockets(W,-5.1,2.51,Math.PI/2,2);
   artwork(W);
   const {b,shadow,rod,cyl,plane,panel,pin}=studio(W,false);
   easelWall(W,pin);

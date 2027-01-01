@@ -67,9 +67,12 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
       if(rotation)a.applyEuler(rotation);
       p.push([a.x+x,a.y+y+h/2,a.z+z]);
     }
+    // A wall is paler towards the ceiling. The piece over a doorway picks
+    // up the tone its neighbours have at that height.
+    const low=y>1.9?.8+.2*y/(y+h):.8;
     for(const [[i,j,k,l],n] of openEnds?sides:faces){
       const normal=rotation?V(...n).applyEuler(rotation).toArray():n;
-      const shade=m!=='glow'&&n[1]===0&&h>.24?[.8,.8,1,1]:undefined;
+      const shade=m!=='glow'&&n[1]===0&&h>.24?[low,low,1,1]:undefined;
       b.quad(p[i],p[j],p[k],p[l],normal,uv,col,undefined,shade);
     }
   }

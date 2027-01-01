@@ -1,5 +1,6 @@
 // Clifford Elementary's Music Room. The camera looks across the rug
 // toward the blue cabinet and the teaching desk. See docs/school-music.md.
+import {sockets,switches} from './school-room-fittings.js';
 import {ensemble,instruments} from './school-ensemble.js';
 import {roomShell,bookSpine,ink,steel,pearl,trim,paint,pi} from './school-fittings.js';
 
@@ -428,6 +429,9 @@ function soundWall({art,panel,box},b){
 }
 
 export function makeMusic(W){
+  // Plates by the door, at inferred heights.
+  switches(W,-4.125,2.56,Math.PI/2,2);
+  sockets(W,-4.125,2.56,Math.PI/2,1);
   const {block:b,shadow}=roomShell(W,8.25,7.61,3.34,{doorway:{z:1.46,width:1.66,height:2.46}});
   carpet(W,b);
   curtains(W,b);

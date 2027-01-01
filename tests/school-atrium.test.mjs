@@ -35,7 +35,7 @@ for(const compact of [true,false])test('lower courtyard, passage, stair return a
     assert.ok(meshes.length<=11&&triangles<19000&&pixels<=(compact?1740000:3051000));
     // Photo 4 shares the existing poster atlas. Both the lateral gym
     // crossing and the approach between the displays remain usable.
-    const sheet=meshes.find(m=>m.material.map?.image.labels.includes('30TH ANNIVERSARY'));
+    const sheet=meshes.find(m=>m.material.map?.image.labels?.includes('30TH ANNIVERSARY'));
     assert.ok(sheet&&sheet.material.map.image.labels.includes('师恩留芳'));
     const f=room.floors[0];
     for(let x=-7.1;x<=6.75;x+=.1)for(const z of [-1,0,1])assert.ok(f.safe(x,z));

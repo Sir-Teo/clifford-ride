@@ -1,3 +1,4 @@
+import {exitSign,grille,speaker} from './school-room-fittings.js';
 import {roomShell,bookcase,bookSpine,workBoard,pi,ink,trim,pearl,steel,paint} from './school-fittings.js';
 export const libraryViews=[
   [1.46,1.41,12.7,340,-6,57],[-1.96,1.25,8.54,279,8,61],
@@ -30,6 +31,41 @@ export function libraryExit(x,z){
     }
     return [x,7.67];
   }
+}
+
+// A class in white shirts stands in a row below two lines of lettering.
+// The words are too small to read, so short strokes stand in for them.
+function hanging(g){
+  g.save();g.translate(768,0);
+  const sky=g.createLinearGradient(0,0,0,320);
+  sky.addColorStop(0,'#c6d4d8');sky.addColorStop(.5,'#8fa9ab');sky.addColorStop(1,'#4d6058');
+  g.fillStyle=sky;g.fillRect(0,0,256,320);
+  g.fillStyle='#35534a';
+  for(const [x,y,s] of [[28,74,1],[222,62,1.2],[193,96,.8]]){
+    g.fillRect(x-2,y,4,96);
+    for(let k=0;k<9;k++){
+      g.save();g.translate(x,y);g.rotate(k*.7);g.beginPath();g.ellipse(17*s,0,19*s,4,0,0,2*pi);g.fill();g.restore();
+    }
+  }
+  g.fillStyle='#6d8589';g.beginPath();g.moveTo(0,168);
+  for(let k=0;k<9;k++)g.lineTo(k*32,150-14*Math.sin(k*2.1));
+  g.lineTo(256,200);g.lineTo(0,200);g.fill();
+  g.fillStyle='#8e3a3c';
+  for(let k=0;k<9;k++)for(const [u,v,w,h] of [[0,0,15,3],[2,7,11,3],[6,0,3,19],[0,15,15,3],[k%3*4,3,3,13]])
+    g.fillRect(39+k*20+u,22+v,w,h);
+  g.fillStyle='#39464c';for(let k=0;k<11;k++)g.fillRect(28+k*18,54,11+k*3%5,7);
+  for(let row=0;row<2;row++)for(let k=0;k<10;k++){
+    const x=20+k*24-row*5,y=168+row*27+2*Math.sin(k*3+row);
+    g.fillStyle='#f0efe9';g.fillRect(x-9,y+10,19,40);
+    g.fillStyle='#27324a';g.fillRect(x-8,y+46,17,46);
+    g.fillRect(x-1,y+13,3,19);
+    g.fillStyle='#dcb393';g.beginPath();g.ellipse(x,y+2,6.5,8,0,0,2*pi);g.fill();
+    g.fillStyle='#28231f';g.beginPath();g.ellipse(x,y-2,7.4,6.5,0,pi,2*pi);g.fill();
+    if(k%2)g.fillRect(x-7.5,y-3,3,13);
+  }
+  g.fillStyle='#4b5148';g.fillRect(0,292,256,28);
+  g.fillStyle='#e9ebe7';g.fillRect(0,0,256,6);g.fillRect(0,314,256,6);
+  g.restore();
 }
 
 // Three hopscotch lanes share a woven blue field in the wide view.
@@ -74,8 +110,9 @@ function displays({art,plane,panel,compact}){
     for(let i=0;i<3;i++)g.fillRect(546,194+i*82,222,68);
   });
   plane('carpet',.43,.011,9.29,5.7,3.94);
-  art('banner',compact?576:768,compact?240:320,(g,w,h)=>{
-    g.scale(w/768,h/320);
+  art('banner',compact?640:1024,compact?200:320,(g,w,h)=>{
+    g.scale(w/1024,h/320);
+    hanging(g);
     const sky=g.createLinearGradient(0,0,768,319);
     sky.addColorStop(0,'#28695e');sky.addColorStop(.66,'#69b3c9');sky.addColorStop(1,'#a3c6a2');
     g.fillStyle=sky;g.fillRect(0,0,768,320);
@@ -95,7 +132,11 @@ function displays({art,plane,panel,compact}){
       g.font='bold '+n+'px sans-serif';g.strokeText(t,x,y);g.fillText(t,x,y);
     }
   });
-  panel('banner',-5.963,1.818,9.968,3.035,1.345,pi/2);
+  const part=(a,b)=>[[a/1024,0],[b/1024,0],[b/1024,1],[a/1024,1]];
+  panel('banner',-5.963,1.818,9.968,3.035,1.345,pi/2,pearl,part(0,767));
+  // The tall hanging fills the next bay between the piers, above the
+  // stacks. Its picture is a stand-in for the class seen in both views.
+  panel('banner',-5.985,2.06,3.43,1.72,2.3,pi/2,pearl,part(770,1023));
   art('bookClub',768,128,(g,w,h)=>{
     g.fillStyle='#87b876';g.fillRect(0,0,w,h);
     g.strokeStyle='#b9ddab';g.lineWidth=13;
@@ -171,8 +212,13 @@ export function makeLibrary(W){
     b(x,.088,13.699,3.116,.531,.46,trim);
     b(x,.619,13.699,3.146,.055,.48,'#b69270');
     shadow(x,13.66,3.1,.57);
-    workBoard(W,x,1.83,.029,3.14,1.48);
+    // Three air grilles high on the wall behind the stacks in the wide
+    // view. One bright display shows below them, between the shelves.
+    if(!x)workBoard(W,x,1.83,.029,3.14,1.48);
+    grille(W,x*.36,3.52,.002,0);
   }
+  speaker(W,2.5,3.36,.002,0);
+  exitSign(W,-5.998,2.64,7.51,pi/2);
   for(const z of [1.6,5.26,11.7,13.65]){
     for(const x of [-5.71,5.71])b(x,0,z,.536,5.36,.41,pearl);
     b(0,4.891,z,12,.459,.41,pearl);
@@ -193,9 +239,9 @@ export function makeLibrary(W){
         box:(m,u,y,v,w,h,d,c)=>{
         box(m,x+s*(.174+v),y,2.72+u,d,h,w,c);
       }};
-      bookcase(side,0,0,3.35,1.72,5,6);
+      bookcase(side,0,0,3.35,1.72,5,6,false,'#b9bbb5');
     }
-    b(x,0,4.414,.73,1.76,.056,'#ccc6b7');
+    b(x,0,4.414,.73,1.76,.056,'#bcbdb6');
   }
   // Two round hanging decorations face the rug at different heights.
   // The scalloped border and short tails are inferred from the wide shot.

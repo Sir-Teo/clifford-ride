@@ -1,5 +1,6 @@
 // Upper Elementary Library. Gallery photograph and inferred areas are
 // described in docs/school-stacks.md. Dimensions are in local metres.
+import {sockets,switches,exitSign} from './school-room-fittings.js';
 import {roomShell,ink,steel,pearl,pi,paint} from './school-fittings.js';
 
 export const stackViews=[
@@ -297,6 +298,10 @@ function readingArea(W,block,shadow){
 }
 
 export function makeStacks(W){
+  // Plates by the door, at inferred heights.
+  switches(W,-5.4,4.72,Math.PI/2,4);
+  sockets(W,-5.4,4.72,Math.PI/2,2);
+  exitSign(W,-5.4,2.62,3.56,Math.PI/2);
   let seed=208;
   const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const {block,shadow}=roomShell(W,10.8,10.56,3.34,{doorway:{z:3.56,width:1.76,height:2.46}});
