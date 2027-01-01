@@ -33,7 +33,7 @@ def pack(*, district_d=False, compress=True):
                        if not src.name.startswith(('sky_', 'compact-')))
     else:
         template, entry = 'index.html', 'app.js'
-        sources = [src for directory in ('data', 'tex', 'models')
+        sources = [src for directory in ('data', 'tex', 'models', 'models/folk')
                    for src in sorted((ROOT/directory).iterdir()) if src.suffix in MIME]
     if not district_d:
         sources.extend(sorted((ROOT/'media').glob('ride-*.mp3')))
@@ -81,8 +81,9 @@ def pack(*, district_d=False, compress=True):
     credits = [('three.js', 'lib/three-LICENSE.txt')]
     if not district_d:
         credits.insert(0, ('Microsoft Rocketbox', 'models/ROCKETBOX-LICENSE.txt'))
+        credits.insert(1, ('MakeHuman · CC0', 'models/folk/MAKEHUMAN-LICENSE.txt'))
     for title, name in credits:
-        licenses.append('<details><summary>'+title+' · MIT</summary><pre style="white-space:pre-wrap">'+
+        licenses.append('<details><summary>'+title+('' if '·' in title else ' · MIT')+'</summary><pre style="white-space:pre-wrap">'+
                         html.escape((ROOT/name).read_text(encoding='utf-8'))+'</pre></details>')
     if page.count('<!--LICENSE-->') != 1:
         raise ValueError('Missing license placeholder in '+template)

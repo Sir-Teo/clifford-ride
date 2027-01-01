@@ -1,0 +1,21 @@
+Eight of the adults in this folder were assembled from MakeHuman material
+that its makers released under CC0 1.0 Universal (public domain dedication).
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Body, shapes, skins, eyes, brows, lashes and the system clothes, hair and
+shoes: MakeHuman team, "explicitly released as CC0 in september 2020".
+https://github.com/makehumancommunity/mpfb2
+https://static.makehumancommunity.org/assets/assetpacks.html
+
+Community clothes, hair, shoes and glasses, each marked CC0 in its own file:
+  MRT (toigo): harem pants, wool pants, cloth shoes, ballet flats,
+    fisherman sweater, curled under bob
+  Namuhekam: male polo shirt
+  spamrakuen: glasses 02 and 04, glasses frames 01
+
+Changes: invented faces and builds, recoloured and re-lit pictures with the
+maker's emblem painted out, a shared 22-joint skeleton, new levels of detail.
+Nobody here is a portrait of a real person.
+
+The two pupils, five further adults and the recorded motion come from
+Microsoft Rocketbox (MIT). See ../ROCKETBOX-LICENSE.txt.

@@ -78,17 +78,17 @@ async function assets(page) {
   // An empty document on the same origin lets us exercise the real modules.
   await page.route(url, r => r.fulfill({contentType:'text/html',body:'<html></html>'}));
   await page.goto(url);
-  let extraRequests = 0;
+  let nearRequests = 0;
   page.on('request',r => {
-    if (r.url().endsWith('/people-extra.bin')) extraRequests++;
+    if (/folk\/.*_near/.test(r.url())) nearRequests++;
   });
-  for (const mode of ['mobile','desktop','missing-extra']) {
-    if (mode === 'missing-extra') await page.route('**/people-extra.bin', r => r.abort());
+  for (const mode of ['mobile','desktop','missing-picture']) {
+    if (mode === 'missing-picture') await page.route('**/folk/granny_yun.webp', r => r.abort());
     const data = await page.evaluate(async few => {
-      const {loadPeople} = await import('./assets.js');
+      const {loadFolk} = await import('./folk.js');
       const {Scene} = await import('./lib/three.module.min.js');
       const scene = new Scene();
-      const {who} = await loadPeople(scene, few);
+      const {who} = await loadFolk(scene, few);
       return {
         count: who.length,
         meshes: scene.children.length,
@@ -96,9 +96,11 @@ async function assets(page) {
           m.material.map.image.width && m.material.normalMap.image.height))
       };
     },mode === 'mobile');
-    const count = mode === 'desktop' ? 13 : 6;
+    // Every other figure and both pupils on small screens. A lost picture
+    // costs one person. The large pictures wait until somebody is close.
+    const count = {mobile:9,desktop:15,'missing-picture':14}[mode];
     assert.deepEqual(data, {count,meshes:2*count,ready:true});
-    if (mode === 'mobile') assert.equal(extraRequests,0);
+    assert.equal(nearRequests,0);
   }
 
   for (const blocked of [false,true]) {

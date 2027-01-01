@@ -39,7 +39,7 @@ import {rng} from './world.js';
 import {zebraLimit,pedestrianCrossings} from './pedestrian-crossings.js';
 import {inJunction} from './fuhua-junction.js';
 import {atRefuge,fuhuaWalk} from './fuhua-walk.js';
-import {walkProfile,walkFrame} from './walk.js';
+import {activities,actFrame,gaitOf,regard,wardrobe} from './folk-acts.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
 import {scooterWheels} from './scooter-wheels.js';
@@ -213,7 +213,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   for(let i=0;i<gates.length;i++)addGrid(GATE_GRID,gates[i][0],gates[i][1],gates[i]);
   // Gate residents animate but their feet stay on the same static paving.
   // Cache only the nearby transforms, renewing them with the local set.
-  const gateMatrices=[];
+  const gateMatrices=[],neighbours=new Map();
   // Scooter candidates share the placement pool with pedestrians, but
   // only scooters can travel between the two reservoir barriers.
   // Split streets are entered at fitted kerbs, never at a vehicle node.
@@ -258,49 +258,50 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     o.r=null;
   };
   // swaps the plain figures for the detailed ones: everyone gets a person of the same build
+  const recast=(o,w)=>{
+    o.who=w;o.gait=gaitOf(w,'walk');o.wear=null;
+    // Statures are ordinary ones for the age, give or take three per cent.
+    o.S=w.stature/w.height*(.97+((o.i??0)*37%11)*.006);
+    if(w.age>62&&o.sp&&!o.rider&&!o.slowed){o.sp*=.8;o.slowed=true}
+  };
   const dress=P=>{
     folk=P;
+    const ride=[false,true].map(f=>P.who.filter(w=>w.f===f&&w.fit));
     for(const w of P.who)for(const l of w.lod)movingRange(l.m,3);
     const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];
     for(const o of all.concat(locals)){
-      const L=o.s<.8&&A[2].length?A[2]:A[o.w];
-      o.who=L[(L.k=(L.k||0)+1)%L.length];
-      o.gait=walkProfile(o.who.step,P.clips.walk[1]);
-      o.S=o.s<.8?.82+o.s*.2:.955*(.96+(o.i*37%11)*.007);
+      let L=o.s<.8&&A[2].length?A[2]:A[o.w];
+      if(o.rider)L=ride[o.w].length?ride[o.w]:L;
+      recast(o,L[(L.k=(L.k||0)+1)%L.length]);
     }
     for(const k of kinds)k.m.visible=false;
   };
-  const _fr=[0,0,0,0];
-  function runClip(C,c,u){
-    const clip=C[c],s=clip[0],n=clip[1];
-    u=(u%1+1)%1*n;
-    const i=Math.floor(u);
-    _fr[0]=s+i;_fr[1]=s+i+1;_fr[2]=u-i;_fr[3]=0;
-    return _fr;
+  // One figure of the detailed crowd: its level, pose, look and clothes.
+  const sky={rain:0,sun:0,morning:false,beat:0};
+  function drawFolk(o,w,matrix,d2,lead,dx,dz){
+    const l=folk.level(w,d2,touch),n=l.m.count;
+    if(n>=l.iF.count)return false;
+    l.m.instanceMatrix.array.set(matrix,16*n);
+    const wear=o.wear?.who===w?o.wear:wardrobe(o,w),[g,t,b]=l.extra,f=o.frame;
+    const gaze=o.rider?0:regard(o,dx,dz,time.value,o.chat);
+    l.iF.setXYZW(n,f[0],f[1],f[2],o.rider?0:lead+gaze);
+    g.setXYZW(n,wear.seed,o.voice,o.rider?0:o.tilt,wear.tone);
+    t.setXYZW(n,wear.top[0],wear.top[1],wear.top[2],wear.top[3]);
+    b.setXYZW(n,wear.low[0],wear.low[1],wear.low[2],wear.low[3]);
+    l.m.count=n+1;
+    if(o.prop&&d2<2500)folk.props.add(o.prop,w.f,matrix,f,wear.carry);
+    return true;
   }
-  const frame=(o,am)=>{
-    const C=folk.clips;
-    if(o.rider){_fr[0]=_fr[1]=C.ride[0];_fr[2]=_fr[3]=0;return _fr}
-    if(o.chat||am<.12){
-      const c=o.chat?'talk':o.i%3?'idle':'phone';
-      return runClip(C,c,time.value/folk.dur[c]+o.i*.37);
-    }
-    return o.gait?walkFrame(o.gait,o.gone,C.walk[0]):runClip(C,'walk',o.gone);
-  };
   // The grounds share draw calls, animated models and shadow casters
   // with the existing crowd, without entering the road traffic pool.
+  // Detail follows the lens, which can be metres from the player.
+  const eye=(a,b,x,z)=>camera?distanceSq(a-camera.position.x,b-camera.position.z)+(camera.position.y-p0.y-1.5)**2:distanceSq(a-x,b-z);
   function drawPerson(o,cnt,size,x,z,d2){
       const K=kinds[o.w],c=cnt[o.w]++;
       if(folk){
-        const d=d2??distanceSq(o.x-x,o.z-z),l=o.who.lod[d<(touch?81:400)?0:1],n=l.m.count;
-        if(n>=l.iF.count)return;
-        const f=frame(o,o.am),sole=f[3]||0;
-        p0.y-=sole*size;
-        l.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(size)).elements,16*n);
-        l.iF.setXYZ(n,f[0],f[1],f[2]);
-        if(l.iF.itemSize>3)l.iF.setW(n,o.rider?0:o.look||0);
-        l.m.count=n+1;
-        return true;
+        const f=o.frame=actFrame(o,o.who,time.value,o.am,sky);
+        p0.y-=f[3]*size-(activities[o.act]?.sit&&o.seat!=null?o.seat-.47:0);
+        return drawFolk(o,o.who,mx.compose(p0,q0,s0.setScalar(size)).elements,eye(p0.x,p0.z,x,z),o.look||0,x-p0.x,z-p0.z);
       }
       K.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(o.s)).elements,16*c);
       K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,o.top[0],o.top[1],o.top[2]);K.iBot.setXYZ(c,o.bot[0],o.bot[1],o.bot[2]);K.iHair.setXYZ(c,o.hair[0],o.hair[1],o.hair[2])
@@ -337,7 +338,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     return Math.sqrt(d)-.5;
   }
   const cnt=[0,0];
-  return{people:all,estate,campus,closest,dress,zebras,notice,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
+  return{people:all,estate,campus,closest,dress,recast,sky,folk:()=>folk,zebras,notice,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the
     // traffic simulation to the camera or spawning road users there.
     let show=!!on;
@@ -349,7 +350,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       for(const o of candidates)if(nearby(o.path,x,z)){show=true;break}
     }
     for(const k of kinds)k.m.visible=show&&!folk;
-    if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=show;l.m.count=0}
+    if(folk){for(const l of folk.levels()){l.m.visible=show;l.m.count=0}folk.props.begin(show)}
     for(const mesh of fleet)mesh.visible=!!on;
     if(!on){
       // A paused route has no previous passing side on re-entry.
@@ -363,6 +364,11 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!show)return;
     }
     time.value+=dt;
+    if(folk){
+      folk.time.value=time.value%3600;
+      sky.rain=water;sky.sun=night?0:Math.max(0,Math.min(1,(sunDirection?.y??.5)*1.35));
+      sky.beat=(water>.3?1:0)+(sky.sun>.75?2:0);
+    }
     if(on)tick++;
     notice.track(x,z,on?dt:0);
     if(view){
@@ -688,27 +694,28 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     if(on&&folk)for(let j=0;j<gs.length;j++){
       const g=gs[j],d2=distanceSq(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
       if(d2<.6**2||(n<30&&!touch||touch&&n<20)&&e%3)continue;
-      const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length];
-      const l=w.lod[d2<(touch?9:20)**2?0:1],k=l.m.count;
-      if(k>=l.iF.count)continue;
+      const L=folk.adults,w=L[(g[4]*7+(g[4]>>3))%L.length];
       if(!gateMatrices[j]){
         p0.set(g[0],surf(g[0],g[1]),g[1]);
         q0.setFromAxisAngle(UP,g[2]);
-        gateMatrices[j]=new Float32Array(mx.compose(p0,q0,s0.setScalar(.935+(g[4]%5)*.01)).elements);
+        gateMatrices[j]=new Float32Array(mx.compose(p0,q0,s0.setScalar(w.stature/w.height*(.98+(g[4]%5)*.01))).elements);
       }
       if(view){
         bounds.center.set(g[0],gateMatrices[j][13]+1,g[1]);
         if(!view.intersectsSphere(bounds))continue;
       }
-      const [start,m]=folk.clips[g[3]],u=((time.value/folk.dur[g[3]]+g[4]*.37)%1)*m,f=Math.floor(u);
-      l.m.instanceMatrix.array.set(gateMatrices[j],16*k);
-      l.iF.setXYZ(k,start+f,start+f+1,u-f);
-      if(l.iF.itemSize>3)l.iF.setW(k,0);
-      l.m.count=k+1;
+      const o=neighbours.get(g)??neighbours.set(g,{i:g[4],chat:g[3]==='talk',h:g[2],act:g[3]==='phone'?'phone':null}).get(g);
+      o.frame=actFrame(o,w,time.value,0,sky);
+      p0.set(g[0],gateMatrices[j][13],g[1]);
+      drawFolk(o,w,gateMatrices[j],eye(g[0],g[1],x,z),0,x-g[0],z-g[1]);
     }
-    if(folk)for(const w of folk.who)for(const l of w.lod){
-      uploadPeople(l.m.instanceMatrix,l.m.count);
-      uploadPeople(l.iF,l.m.count);
+    if(folk){
+      for(const l of folk.levels())if(l.m.count){
+        uploadPeople(l.m.instanceMatrix,l.m.count);
+        uploadPeople(l.iF,l.m.count);
+        for(const a of l.extra)uploadPeople(a,l.m.count);
+      }
+      folk.props.end(uploadPeople);
     }
     kinds.forEach((k,i)=>{
       const n=k.m.count=folk?0:cnt[i];

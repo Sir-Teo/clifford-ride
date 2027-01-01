@@ -512,7 +512,8 @@ import {compactSite,compactLandmarks,freezeStatic,updateSigns,canopyLamps,lakeIt
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
-import {loadCars,loadPeople} from './assets.js';
+import {loadCars} from './assets.js';
+import {loadFolk} from './folk.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
@@ -4528,7 +4529,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
         graphics.clear();
       }
       // Keep the first usable view independent of the optional avatar pack.
-      if(!compact)loadPeople(S,touch,24,!!CARS.trim,readPeople).then(p=>{life.dress(p);for(const w of p.who)art.figure(w.lod[0].m,()=>life.closest(w))}).catch(e=>console.warn('Using the plain figures',e));
+      if(!compact)loadFolk(S,touch,24,!!CARS.trim).then(p=>{p.coverage=!!graphics.samples;life.dress(p);for(const w of p.who)art.figure(w.lod[0].m,()=>life.closest(w))}).catch(e=>console.warn('Using the plain figures',e));
     },750);
   },30);
 };
