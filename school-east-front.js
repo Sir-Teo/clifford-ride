@@ -96,8 +96,8 @@ export function schoolEastFront(env,deck){
     box('metal',back+.565,y+.17,z,.012,.58,.82,'#8d8a7d');
   }
   // Cable tray, drain stacks and wet stains on the plaster.
-  box('metal',back+.35,root-.24,-551,.42,.08,49,'#8d9392');
-  box('metal',back+.35,root-.24,-466,.42,.08,117,'#8d9392');
+  box('metal',back+.35,root-.24,-557,.42,.08,41,'#8d9392');
+  box('metal',back+.35,root-.24,-464.5,.42,.08,120,'#8d9392');
   for(const z of pillars.slice(6)){
     const x=pillarX-.48;
     box('metal',x,g(x,z),z+.2,.1,root-g(x,z)+.4,.1,'#dddbd3');
@@ -132,7 +132,7 @@ export function schoolEastFront(env,deck){
   for(const [i,[x,z]] of laneTrees.entries())
     env.items?.push({x,z,k:0,crown:1,s:.47+.05*Math.sin(i*2.7),stretch:1.5+.2*Math.cos(i*3.1),azimuth:i*2.3,c:[.8,.98,.68],lift:-.05});
   walls.push([back+.05,-579.6,back+.05,lane.s],[back,lane.s,wallX,lane.s]);
-  for(const z of [-571,-551,-531,-512,-487,-462,-437,-412])
+  for(const z of [-571,-551,-512,-487,-462,-437,-412])
     {
     // A batten hung from the soffit, over the lawn and the paved bay.
     const h=3.24,y=ground(398.7,z)+h;
@@ -160,8 +160,9 @@ function vehicleMouth({box,buf,ground,lin,walls,night,mats,cv,tx},deck,{lip,root
       [[.2,.515],[.49,.515],[.49,.985],[.2,.985]],[1,1,1]);
   }
   // Ramp, side walls and a dark back. Only its first metres are visible.
-  const P=buf('pave',back,mid),y=g(back+.2,mid);
-  P.quad([back-7,y-1.5,n],[back-7,y-1.5,s],[back+.2,y,s],[back+.2,y,n],[0,1,0],[[0,0],[0,3],[2,3],[2,0]],lin('#6e6c68'),undefined,[.25,.25,.8,.8]);
+  const P=buf('lane',back,mid),y=g(back+.2,mid);
+  const end=Math.max(ground(back-7,n),ground(back-7,s),ground(back-3,mid),y-.6)+.05;
+  P.quad([back-7,end,n],[back-7,end,s],[back+.2,y,s],[back+.2,y,n],[0,1,0],[[0,0],[0,3],[2,3],[2,0]],lin('#6e6c68'),undefined,[.25,.25,.8,.8]);
   for(const [z,d] of [[n,1],[s,-1]]){
     const q=[[back-7,low-1.5,z],[back+.1,low-1.5,z],[back+.1,root,z],[back-7,root,z]];
     buf('plain',back,z).quad(...(d>0?q:q.reverse()),[0,0,d],uv,lin('#8c8f8c'),undefined,d>0?[.2,.8,.7,.2]:[.2,.7,.8,.2]);
@@ -191,11 +192,11 @@ function lanes({box,buf,ground,lin}){
   // Grey paving follows the lawn to the south end of the yard.
   for(let x=lane.path;x<gap.r-.01;x+=1.85){
     const q=(x,z)=>[x,ground(x,z)+.14,z],X=x+1.85,t=.3;
-    buf('pave',x,gap.n).quad(q(x,gap.n),q(x,gap.s),q(X,gap.s),q(X,gap.n),[0,1,0],[[x*.5,gap.n*t],[x*.5,gap.s*t],[X*.5,gap.s*t],[X*.5,gap.n*t]],lin('#aeada6'));
+    buf('lane',x,gap.n).quad(q(x,gap.n),q(x,gap.s),q(X,gap.s),q(X,gap.n),[0,1,0],[[x*.5,gap.n*t],[x*.5,gap.s*t],[X*.5,gap.s*t],[X*.5,gap.n*t]],lin('#c2bfb6'));
   }
   for(let z=mouth.s+.3;z<lane.s;z+=6){
     const b=Math.min(lane.s,z+6),l=kerb+.1,r=lane.path,at=(x,z)=>[x,ground(x,z)+.14,z];
-    buf('pave',l,z).quad(at(l,z),at(l,b),at(r,b),at(r,z),[0,1,0],[[l*.5,z*.5],[l*.5,b*.5],[r*.5,b*.5],[r*.5,z*.5]],lin('#b9b8b1'));
+    buf('lane',l,z).quad(at(l,z),at(l,b),at(r,b),at(r,z),[0,1,0],[[l*.5,z*.5],[l*.5,b*.5],[r*.5,b*.5],[r*.5,z*.5]],lin('#c9c6bd'));
     if(z<gap.s&&b>gap.n)continue;
     const e=(x,z,h)=>[x,ground(r,z)+h,z];
     buf('plain',r,z).quad(e(r+.1,b,-.1),e(r+.1,z,-.1),e(r+.1,z,.17),e(r+.1,b,.17),[1,0,0],uv,lin('#aeaca4'));

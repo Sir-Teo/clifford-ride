@@ -1,5 +1,6 @@
 // Athletics deck above the garage. Reuse the 3D survey and practice
 // court cutbacks without loading the sports meshes in the street atlas.
+import {lane,mouth,kerb,gap,railings,backGate,wall,wallX} from './school-east-plan.js';
 import {sportsLayout,paintedCourt,laneWidth,sideline,hallPost,postZ,tileBands,crossBands,binX,binZ} from './school-sports-layout.js';
 
 function oval(path,d){
@@ -25,7 +26,13 @@ export function sportsMap(data){
   walk.rect(334.73,-390.15,4.8,48.81);
   walk.rect(334.6,sideline,4.15,-327-sideline);
   walk.rect(338.75,sideline,62.01,-336.53-sideline);
+  // Barrier lanes and the footpath under the east edge of the deck.
+  walk.rect(lane.l,-588.5,lane.r-lane.l,mouth.s+.3+588.5);
+  walk.rect(kerb+.1,mouth.s+.3,lane.path-kerb-.1,lane.s-mouth.s-.3);
+  walk.rect(lane.path,gap.n,gap.r-lane.path,gap.s-gap.n);
   grass.rect(342.4,-338.217,50,1.47);
+  grass.rect(405.45,railings.n+.4,1.1,backGate.n-railings.n-.7);
+  grass.rect(405.45,backGate.s+.3,1.1,-349.3-backGate.s);
   for(let i=0;i<8;i++)grass.rect(339.435,(postZ(i)+postZ(i+1))/2-2.092,1.11,4.184);
   const games=courts.map(paintedCourt);
   for(const {x,z,w,d} of games)pads.rect(x-w/2,z-d/2,w,d);
@@ -39,6 +46,8 @@ export function sportsMap(data){
     for(const x of binX)posts.rect(x-.555,binZ-.236,1.11,.472);
     posts.rect(400.65,-338.54,2.32,3.2);
     posts.rect(404.8,-388.195,.4,62.79);
+    posts.rect(wallX-.13,wall.n,.26,wall.s-wall.n);
+    posts.rect(railings.x-.1,railings.n,.2,railings.s-railings.n);
     for(const z of tileBands)bands.rect(338.75,sideline+z,62.01,.193);
     for(const x of crossBands)bands.rect(338.75+x,sideline,.191,-336.53-sideline);
     for(let i=1;i<8;i++){

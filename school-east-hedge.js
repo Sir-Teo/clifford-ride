@@ -8,13 +8,14 @@ const stone='#d9d7cf',cap='#c9c6bb',iron='#20292a',uv=[[0,0],[1,0],[1,1],[0,1]];
 // Pier in grey-white tile with a flat flared cap and a round boss.
 export function streetPier({box,buf,ground,lin},x,z,h=2.02,w=.42,body=true){
   const y=ground(x,z);
-  if(body)box('plain',x,y-.2,z,w,h+.2,w,stone);
+  if(body)box('white',x,y-.2,z,w,h+.2,w,stone);
   box('plain',x,y+h,z,w+.1,.06,w+.1,cap);
   box('plain',x,y+h+.06,z,w+.3,.085,w+.3,'#dcdad1');
   const u=x+w/2+.012,c=y+h-.38;
   for(const [r,t,col] of [[.135,0,'#77776f'],[.1,.008,'#a3a296']]){
-    const p=k=>[u+t,c+r*Math.sin(k*Math.PI/4),z-r*Math.cos(k*Math.PI/4)];
-    for(const k of [0,2,4])buf('metal',x,z).quad(p(k),p(k+1),p(k+2),k===4?p(0):p(k+3>7?0:k+3),[1,0,0],uv,lin(col));
+    const p=k=>[u+t,c+r*Math.sin((k+.5)*Math.PI/4),z-r*Math.cos((k+.5)*Math.PI/4)];
+    for(const q of [[3,2,1,0],[4,3,0,7],[4,7,6,5]])
+      buf('metal',x,z).quad(...q.map(p),[1,0,0],uv,lin(col));
   }
 }
 
@@ -30,6 +31,30 @@ function panel({box,buf,ground,lin},x,a,b){
   for(let i=1;i<n;i+=2){const v=a+(b-a)*i/n;bar(v-.04,v+.04,1.6,1.68)}
 }
 
+// One clipped block. Every face is a small grid with its corners pulled
+// in and its leaves pushed in and out, so no edge runs dead straight.
+function figBlock({buf,ground},x,z0,z1,w,lo,hi,col,seed){
+  const B=buf('hedge',x,(z0+z1)/2),n=4,d=z1-z0,h=hi-lo,y=ground(x,(z0+z1)/2)+lo;
+  const noise=(a,b,c)=>{const v=Math.sin(a*12.99+b*78.23+c*37.72+seed*9.13)*43758.5;return v-Math.floor(v)-.5};
+  const place=(u,v,t)=>{
+    const e=Math.max(0,Math.abs(u)-.72)+Math.max(0,Math.abs(v)-.72)+Math.max(0,Math.abs(t)-.72);
+    const k=(e>.3?.90:1)+.085*noise(u*2,v*2,t*2);
+    return [x+u*w/2*k,y+h/2+v*h/2*k+.05*noise(t,u,v),(z0+z1)/2+t*d/2*(.97+.05*noise(v,t,u))];
+  };
+  const face=(fn,nn,cols)=>{
+    for(let i=0;i<cols;i++)for(let j=0;j<n;j++){
+      const g=(a,b)=>[a/cols*2-1,b/n*2-1];
+      const q=[g(i,j),g(i+1,j),g(i+1,j+1),g(i,j+1)],P=q.map(([a,b])=>place(...fn(a,b)));
+      const k=.24*noise(i+nn[0]*3,j+nn[2]*5,nn[1]),m=[nn[0]+(nn[0]?0:k),nn[1]+.22+(nn[1]?0:k),nn[2]+(nn[2]?0:k)],l=Math.hypot(...m);
+      const shade=q.map(([a,b])=>{const v=fn(a,b)[1];return .36+.30*(v+1)+.09*noise(a*5,b*5,nn[0])});
+      B.quad(...P,m.map(v=>v/l),q.map(([a,b])=>[a*.9+seed%3,b*.8]),col,undefined,shade);
+    }
+  };
+  face((a,b)=>[1,b,-a],[1,0,0],4);face((a,b)=>[-1,b,a],[-1,0,0],3);
+  face((a,b)=>[a,b,1],[0,0,1],2);face((a,b)=>[-a,b,-1],[0,0,-1],2);
+  face((a,b)=>[a,1,-b],[0,1,0],2);
+}
+
 // Separate fig blocks over a continuous low band. Widths vary a little,
 // and here and there a stem shows below the clipped foliage.
 export function figScreen(W,x,a,b,seed=0){
@@ -38,7 +63,7 @@ export function figScreen(W,x,a,b,seed=0){
   let i=0;
   for(let z=a+.25;z<b-1.1;i++){
     const w=Math.min(b-z,1.86+.24*wave(i,2.3)),top=2.52+.13*wave(i,1.7),light=.84+.14*wave(i,3.1);
-    clippedHedge(W,()=>x,z,z+w,1.02+.09*wave(i,4.1),top,[1.22*light,1.3*light,.66*light],.92+.1*wave(i,5.3));
+    figBlock(W,x,z,z+w,1.06+.09*wave(i,4.1),.92+.1*wave(i,5.3),top,[1.28*light,1.34*light,.66*light],i+seed*7);
     for(const s of [.28,.7])box('plain',x+.05*wave(i,7),ground(x,z)-.1,z+w*s,.065,1.25,.065,'#6a5b47');
     z+=w+.34+.16*(1+wave(i,2.9));
   }
@@ -59,7 +84,10 @@ function gate(W){
   for(const v of [m-.05,m+.05,n+.25,s-.25])box('metal',x,y+.02,v,.055,1.92,.055,iron);
   box('metal',x+.05,y+.8,m,.05,.16,.42,'#34393a');
   // Cracked apron, and the concrete treads behind climbing to the courts.
-  box('plain',x+.95,ground(x+.95,m)-.13,m,1.9,.17,s-n-.5,'#a8a294');
+  for(let i=0;i<2;i++){
+    const l=x+.1+i*.95,r=l+.95,q=(u,v)=>[u,ground(u,v)+.045,v];
+    buf('plain',l,m).quad(q(l,n+.25),q(l,s-.25),q(r,s-.25),q(r,n+.25),[0,1,0],uv,lin(i?'#9d978a':'#a8a294'));
+  }
   const foot=ground(404.6,m),head=ground(398.6,m),k=Math.max(3,Math.ceil((head-foot)/.165)),d=5.9/k;
   for(let i=0;i<k;i++)box('plain',404.5-(i+.5)*d,foot+(head-foot)*(i+1)/k-.6,m,d+.02,.6,1.9,i%2?'#aba698':'#b3ae9f');
   for(const z of [n-.1,s+.1])clippedHedge(W,()=>z,398.8,404.5,.7,.62,[.55,.86,.38],-.3,true);

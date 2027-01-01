@@ -44,7 +44,7 @@ test('the slab clears the lane, and every support reaches it from the ground',()
 test('paving follows the walking height',()=>{
   let count=0;
   for(const [m,a,b,c,d,n] of quads.slice(0,front)){
-    if(n[1]!==1||!(m==='lane'||m==='pave'&&a[0]>397))continue;
+    if(n[1]!==1||m!=='lane'||a[0]<396.5)continue;
     for(const [x,y,z] of [a,b,c,d]){
       const X=x+(x===a[0]?.002:-.002),Z=z+(z===a[2]?.002:-.002);
       assert.ok(Math.abs(y-W.ground(x,z)-eastLaneLift(X,Z))<.002,[m,x,z]);count++;
