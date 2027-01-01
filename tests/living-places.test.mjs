@@ -69,3 +69,14 @@ test('the dance square moves as one and never jumps',()=>{
     last=p[0];
   }
 });
+
+test('each square where people dance after dark has its own lamps',async()=>{
+  const {danceLamps}=await import('../living-places.js');
+  const D={estate:{},water:[[0,0,0,'祈福湖']]},lamps=danceLamps(D);
+  for(const [x,z] of [[585.9,821.7],[119.4,-255.4]]){
+    const near=lamps.map(l=>Math.hypot(l.x-x,l.z-z)).filter(d=>d<9);
+    assert.equal(near.length,2);
+    assert.ok(Math.min(...near)>3.5,'a post stands among the dancers');
+  }
+  assert.equal(danceLamps({}).length,0);
+});

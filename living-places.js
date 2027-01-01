@@ -61,6 +61,11 @@ export function whereIs(id,t,rain=0){
 const floor=(x,z,columns,rows,step=1.15)=>Array.from({length:columns*rows},(_,i)=>({
   x:x+(i%columns-(columns-1)/2)*1.75,z:z+(Math.floor(i/columns)-(rows-1)/2)*1.7,
   square:step,speed:.78,day:false,dodge:0}));
+// Post lamps by the two squares where people dance after dark. Assumed.
+export const danceLamps=D=>[
+  ...D?.estate?[[114.6,-258.7,0],[124.2,-252.1,Math.PI]]:[],
+  ...D?.water?.some(w=>w[3]==='祈福湖')?[[581.6,818.2,0],[590.4,825.4,Math.PI]]:[]
+].map(([x,z,s])=>({x,z,k:3,s}));
 const tops=['#c8455c','#3f7f93','#e7b04a','#7b4d86','#e8e2d6','#4b8a5e','#d98a9a','#35507d'];
 // People who come and go with the hour. `rank` runs from 0 to 1 across a
 // group, and a place half full shows those below .5.

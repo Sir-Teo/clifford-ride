@@ -487,6 +487,7 @@ import {inJunction,junctionLevel,blocksFuhuaJunction} from './fuhua-junction.js'
 import {fuhuaLighting} from './fuhua-light.js';
 import {fuhuaTrees,fuhuaWalk} from './fuhua-courts.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
+import {danceLamps} from './living-places.js';
 import {streetLighting,lensPosition} from './street-lighting.js';
 import {makeFinds,fitStreetScenes} from './finds.js';
 import {treeModels,litterModels,lampModel,distantLamp,carLow,parkedCarSilhouette,busModel,wind,carLight,flowering} from './models.js';
@@ -1762,6 +1763,7 @@ if(D.mingwang)items.push(...forecourtTrees);
 if(D.eastWorks)items.push(...worksTrees(W));
 items.push(...lakeItems,...westItems,...estatesPlants,...clubPlants,...mingjiaTrees,...yuxiuTrees,...hilltopTrees);
 if(D.yuxiu)items.push(...yuxiuCars());
+items.push(...danceLamps(D));
 if(D.banshan)items.push(...banshanTrees);
 if(D.huoli2)items.push(...eastPlants());
 if(D.mingdu)items.push(...mingduTrees,...mingduCars(),...mingduGatePlants(),...mingduGateCars());
