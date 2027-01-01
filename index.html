@@ -347,6 +347,7 @@ body[data-map-recovery="no-webgl"] #explorer:not(.cycling) #mapCycle{background:
 #bDrive:hover{background:var(--teal)}
 /* In a moving car the way out is on the key list, not across the road. */
 body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
+body:not(.driving) :is(#driveMeter,#carName){display:none}
 .hudRest :is(#hud,#corner,#driveMeter,#prompt){opacity:0}
 .hudRest :is(#corner,#hud):focus-within{opacity:1}
 #stick{position:fixed;left:0;top:0;width:112px;height:112px;margin:-56px;border-radius:50%;background:#0c1f1c59;border:2px solid #fff6e28c;pointer-events:none}
