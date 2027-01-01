@@ -82,11 +82,15 @@ export function galleryFront(part,west,d,sign,x,y,z,a){
   if(west){
     for(let j=-2;j<=1;j++){
       const u=j*4.22-.42;
-      part(u,v+.08,-.17,3.78,.13,3.31,'#415355','foyer');
+      part(u,v+.08,-.17,3.87,.13,3.31,'#415355','foyer');
       for(let k=-3;k<=3;k++)part(u+k*.533,v+.18,-.16,.058,.069,3.31,metal,'metal');
-      for(const h of [.71,2.55])part(u,v+.187,h,3.81,.08,.067,metal,'metal');
       part(u+2.11,v+.136,-.95,.35,.32,4.44,cream);
     }
+    // Two bright strips show through the grille below the eave. The
+    // projecting piers mask the joins between the four shop bays.
+    const span=4*4.22-.35;
+    for(const h of [2.64,2.93])part(-2.53,v+.15,h,span,.018,.155,'#e0d19c');
+    for(const h of [.71,2.55,2.83,3.094])part(-2.53,v+.187,h,span,.08,.056,metal,'metal');
     // The blue roundel is set back from the corner. Retail glazing
     // turns into the passage behind the square pier.
     const u=8.93;
