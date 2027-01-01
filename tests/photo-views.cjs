@@ -19,6 +19,7 @@ async function run(browser,quality){
   });
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
   url.searchParams.set('quality',quality);
+  url.hash='overview';
   await page.goto(url.href);
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
   const select=page.locator('#gardenFacing');

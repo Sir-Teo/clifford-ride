@@ -221,7 +221,10 @@ async function test() {
     await soundState('running');
     await step();
     assert.deepEqual(await page.evaluate(()=>window.contexts.map(c=>c.panners)),[4,4]);
-    await el('bDrive').tap();await step();
+    // The prompt only appears beside a car. The menu finds one from anywhere.
+    assert.equal(await el('bDrive').isVisible(),false);
+    await el('bPause').tap();
+    await el('pzCar').tap();await step();
     assert.equal(await page.evaluate(()=>ride.driving.active),true);
     assert.equal(await el('bDrive').textContent(),'下车');
     assert.equal(await page.evaluate(()=>window.contexts.at(-1).panners),5);

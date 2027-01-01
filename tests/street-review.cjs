@@ -24,6 +24,7 @@ async function review(browser,quality){
     let seed=66;
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
+  url.hash='overview';
   await page.goto(url.href);
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load')||
     document.querySelector('#load.failed'),null,{timeout:180000});
