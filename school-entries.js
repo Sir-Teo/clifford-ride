@@ -101,7 +101,7 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
     for(const side of [-1,1]){
       b(.406*side,.016,.031,.786,2.388,.058,outside?'#7a735d':'#28716e');
       b(.406*side,1.071,.065,.534,1.158,.03,teal);
-      b(.406*side,1.11,.082,.46,1.08,.015,outside?'#d2e7f2':'#a8ccce','glow');
+      b(.406*side,1.11,.082,.46,1.08,.015,outside?'#ffffff':'#9db4b1',outside?'outlook':'plain');
       b(.406*side,1.82,.091,.46,.033,.016,cream);
       b(.406*side,.015,.069,.776,.152,.022,trim,'metal');
       b(.091*side,.697,.103,.071,.39,.083,teal);

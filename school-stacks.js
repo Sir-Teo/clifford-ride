@@ -1,6 +1,6 @@
 // Upper Elementary Library. Gallery photograph and inferred areas are
 // described in docs/school-stacks.md. Dimensions are in local metres.
-import {sockets,switches,exitSign} from './school-room-fittings.js';
+import {sockets,switches,exitSign} from './school-details.js';
 import {roomShell,ink,steel,pearl,pi,paint} from './school-fittings.js';
 
 export const stackViews=[

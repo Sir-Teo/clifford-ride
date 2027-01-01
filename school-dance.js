@@ -1,6 +1,7 @@
 // International graduation film, 07:34–08:31. Facing the mirror, the
 // windows are on the left, a green door and equipment on the right.
 // The room size and entrance from the sports foyer are estimates.
+import {sockets,detector} from './school-details.js';
 import {Box3,Frustum,Matrix4,MeshBasicMaterial,PerspectiveCamera,Vector3,WebGLRenderTarget} from './lib/three.module.min.js';
 import {ink,pearl,steel,trim,pi} from './school-fittings.js';
 import {makeFoyer} from './school-entries.js';
@@ -372,6 +373,8 @@ export function makeStudio(W){
     b((half+.081)*s,0,depth/2,.16,height,depth,plaster);
     b((half-.016)*s,.003,depth/2,.049,.155,depth,'#c0aa85');
   }
+  for(const z of [5.4,11.6])sockets(W,half,z,-Math.PI/2,1);
+  for(const z of [4.1,12.3])detector(W,1.6,height,z);
   woodFloor(W);windows(W);ceiling(W);
   mirrorWall(W);curtain(W);rails(W);entrance(W);studioSide(W);
   W.turn(X,Z,true);

@@ -1,5 +1,6 @@
 // Chinese American High School Program. Secondary classroom study, 2018.
 // The wall opposite the college cards is inferred from a separate lesson.
+import {switches,sockets,detector} from './school-details.js';
 import {roomShell,bookSpine,ink,pearl,steel,paint,pi} from './school-fittings.js';
 import {studySet} from './school-secondary.js';
 
@@ -36,6 +37,9 @@ function room(W){
   const shell=roomShell(turn,9.6,depth,3.48,{doorway:{z:depth-1.44,width:1.13,height:2.36}});
   const shadow=(x,z,...args)=>shell.shadow(-x,depth-z,...args);
   const b=(...p)=>box('plain',...p);
+  switches(W,4.8,2.28,-pi/2,3,{top:3.48});
+  sockets(W,2.9,depth,pi,2);
+  for(const z of [2.6,7.2])detector(W,1.36,3.48,z);
   // Cabinet wall and tall cooling unit in the corner at 00:23.
   b(-4.424,.04,4.236,.6,.787,7.426,rail);
   shadow(-4.45,4.236,.63,7.61);
