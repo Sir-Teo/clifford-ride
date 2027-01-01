@@ -91,7 +91,7 @@ function patch(m,u,{map=false,cloth=false,lit=false,haze=0}={}){
         #include <color_fragment>
         {vec3 n=normalize(paneN),r=-normalize(paneEye);if(dot(r,n)>0.)n=-n;
         vec3 c=paneHour.y>.5?${night}:${day};
-        if(paneHour.x>0.)c*=mix(vec3(1.),duskTint(r)*1.25,paneHour.x);
+        if(paneHour.x>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.08-.03,.62*paneHour.x)*mix(vec3(1.),duskTint(r)*1.18,paneHour.x);
         diffuseColor.rgb=c*(paneHour.y>.5?1.:paneWet);}`);
   };
 }
@@ -109,7 +109,7 @@ export function outlook(){
       return mark(new MeshBasicMaterial({vertexColors:true}),{haze});
     },
     // Keep a painted view by day and replace it after dark.
-    adopt(m,name){mark(m,u,{map:true,cloth:name==='cloth'||!!m.userData.cloth,lit:name==='sash'})},
+    adopt(m,name){mark(m,{map:true,cloth:name==='cloth'||!!m.userData.cloth,lit:name==='sash'})},
     setLamps(list){
       // Long rows keep every nth fitting, so the spread stays even.
       const n=Math.min(COUNT,list.length);

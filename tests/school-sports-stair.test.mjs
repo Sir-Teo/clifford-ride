@@ -180,7 +180,8 @@ for(const compact of [true,false])test('fourth floor clears the timber gym, fits
   const plaster=first([stair.root],[273,p.y+1.33,axis+1.5],[1,0,0]);
   const lining=first([gym.root],[273,p.y+1.33,axis+1.5],[1,0,0]);
   assert.ok(plaster.x+.02<lining.x,'no coincident wall surfaces on the landing');
-  assert.ok(stair.count+passage.count<6000&&stair.draw+passage.draw<=8);
+  // One extra batch each for panes that follow the hour, apart from the lamps.
+  assert.ok(stair.count+passage.count<6000&&stair.draw+passage.draw<=10);
   assert.ok(gym.count<39000&&gym.draw===9);
   assert.ok(stair.pixels+passage.pixels<=327680);
   mount(233,-311,y);

@@ -4,6 +4,7 @@ import {makeSchoolRoom} from '../school-room.js';
 import {makeLesson} from '../school-lessons.js';
 import {makeInternationalHall} from '../school-international-hall.js';
 import {makeBadminton} from '../school-badminton.js';
+import {makeWell} from '../school-well.js';
 import {roomFittings,firePoint,turned} from '../school-details.js';
 
 function fixtures(work){
@@ -25,7 +26,9 @@ test('classroom windows darken at night and mirror the ceiling tubes',()=>fixtur
   const room=makeSchoolRoom(W=>makeLesson(W,{id:'senses',depth:9.75}),true);
   const pane=meshes(room).map(m=>m.material).find(m=>m.userData.outlook);
   assert.ok(pane?.map,'the painted day view stays');
-  const {paneHour,paneLamp,paneLampY}=shader(pane).uniforms;
+  const program=shader(pane),{paneHour,paneLamp,paneLampY}=program.uniforms;
+  // Same expression for both, apart from the day colour.
+  assert.match(program.fragmentShader,/\?nightView\(r,n\):diffuseColor\.rgb;/);
   const lamps=paneLamp.value.filter(v=>v.z>0);
   assert.ok(lamps.length>=12&&lamps.length<=24);
   // Every mirrored tube lies within the room and just below its ceiling.
@@ -54,6 +57,14 @@ test('corridor and badminton panes use the same view without a texture',()=>fixt
     assert.equal(pane.userData.outlook.y,1);
     room.dispose();
   }
+}));
+
+test('classrooms across the lightwell light up bay by bay',()=>fixtures(()=>{
+  const room=makeSchoolRoom(W=>makeWell(W),true);
+  const code=meshes(room).map(m=>m.material).filter(m=>m.map&&m.userData.outlook)
+    .map(m=>shader(m).fragmentShader);
+  assert.ok(code.some(s=>s.includes('?litPane(diffuseColor.rgb):')));
+  room.dispose();
 }));
 
 test('wall fittings stay flush and the extinguisher box blocks the walker',()=>{

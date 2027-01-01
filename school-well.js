@@ -556,11 +556,22 @@ function garden(W,r){
     for(let i=0;i<count;i++){
       const u=(i+.5)/count-.5,X=x+(w>d?w*u:0),Z=z+(w>d?0:d*u);
       W.plane('leaf',X,.276+h,Z,w>d?w/count:w,w>d?d:d/count);
-      if(x===-3.34)W.panel('leaf',x-w/2-.002,.278,Z,d/count,h-.005,-pi/2,'#bbcea9');
+      // Clipped leaves cover both long sides, darker in the narrow gaps.
+      for(const k of [-1,1]){
+        const outer=x===-3.34&&k<0;
+        if(w>d)W.panel('leaf',X,.278,z+k*(d/2+.002),w/count,h-.005,k>0?0:pi,'#9db58c');
+        else W.panel('leaf',x+k*(w/2+.002),.278,Z,d/count,h-.005,k*pi/2,outer?'#bbcea9':'#9db58c');
+      }
+      // New shoots stand just clear of the clipped top, thickest along
+      // its two edges, and lean outwards.
+      const span=(w>d?w:d)/count,half=(w>d?d:w)/2;
       for(let j=0;j<10;j++){
-        const a=r()*pi,L=.087+.064*r(),v=.279+h+.057*r(),q=X+(.5-r())*.557,t=Z+(.5-r())*.673;
-        W.buf('plain').quad([q-L,v,t],[q,v,t+L],[q+L,v,t],[q,v+.066*Math.sin(a),t-L],
-          [0,1,0],uv(0,0,1,1),W.lin(j%3?'#4c863b':'#689645'));
+        const e=(j%2?1:-1)*(1-.55*r()*r()),across=e*(half-.02),along=(r()-.5)*span;
+        const q=w>d?X+along:x+across,t=w>d?z+across:Z+along,a=r()*2*pi;
+        const L=.075+.05*r(),c=Math.cos(a)*.021,f=Math.sin(a)*.021,out=e*.05,up=.255+h;
+        const lx=(w>d?0:out)-f*1.6,lz=(w>d?out:0)+c*1.6;
+        W.buf('plain').quad([q,up,t],[q+c+lx*.5,up+L*.55,t+f+lz*.5],[q+lx,up+L,t+lz],
+          [q-c+lx*.5,up+L*.55,t-f+lz*.5],[-f*20,.8,c*20],uv(0,0,1,1),W.lin(['#4c863b','#5d9443','#7aa652'][j%3]));
       }
     }
   }
