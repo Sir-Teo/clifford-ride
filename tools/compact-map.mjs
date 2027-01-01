@@ -26,7 +26,7 @@ function canvas(){
 }
 globalThis.document={createElement:canvas};
 Object.assign(W.Buf.prototype,{v:noop,tri:noop,quad:noop,room:noop});
-for(const key of ['road','worn','tile','pave','bark','grass','plaster'])W.IM[key]={width:1,height:1};
+for(const key of ['road','worn','tile','pave','bark','grass','plaster'])W.IM[key]={n:1,image:{width:1,height:1}};
 const scene=new T.Scene();
 W.setData(JSON.parse(readFileSync(world,'utf8')));
 W.prepRoads();
