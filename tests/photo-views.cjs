@@ -107,9 +107,9 @@ async function run(browser,quality){
   assert.ok(start.light>lake.light);
   await page.keyboard.down('Shift');
   await page.keyboard.down('w');
-  const passing=await render('approach',100);
+  const passing=await render('approach',50);
   assert.ok(passing.z> -513&&passing.z< -501);
-  const out=await render('past',89);
+  const out=await render('past',60);
   await page.keyboard.up('w');
   await page.keyboard.up('Shift');
   assert.ok(out.z> -494&&Math.abs(out.x-start.x)<.15);
