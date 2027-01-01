@@ -598,7 +598,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const visible=!view||view.intersectsSphere(bounds);
       if(!visible&&!o.rider)continue;
       p0.set(o.x,y,o.z);
-      q0.setFromAxisAngle(UP,o.h);
+      // The shoulders follow the head a little, which also shows on plain figures.
+      q0.setFromAxisAngle(UP,o.h+(o.rider?0:o.look||0)*.25);
       const fit=o.rider&&folk?o.who.fit:null,size=fit?.scale??(folk?o.S:o.s);
       if(o.rider){
         const travel=Math.max(0,gx*Math.sin(o.h)+gz*Math.cos(o.h));
@@ -667,7 +668,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(!view.intersectsSphere(bounds))continue;
       }
       p0.set(px,y,pz);
-      q0.setFromAxisAngle(UP,o.h);
+      q0.setFromAxisAngle(UP,o.h+(o.rider?0:o.look||0)*.25);
       const travel=time.value*path.speed;
       o.ph=travel/o.s*4.6+o.i;
       o.am=path.speed?1:0;

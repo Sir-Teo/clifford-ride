@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
+import {residents} from '../residents.js';
 import {packModel,packVehicles,packWalker} from '../tools/pages/models.mjs';
 import {readModel,peopleSource} from '../model-pack.js';
 
@@ -54,6 +55,18 @@ test('the compact walker preserves the detailed mesh, skin and both clip endpoin
     const [i,n]=h.clips[clip];
     assert.ok(w.anim[1]>=(i+n+1)*stride);
     compare([w.anim[0]+i*stride*2,(n+1)*stride],[source.anim[0]+i*stride*2,(n+1)*stride],2);
+  }
+});
+
+test('every resident packs into one small file for the compact release',async()=>{
+  const index=JSON.parse(readFileSync(new URL('../models/people-index.json',import.meta.url)));
+  const packs=['base','extra'].map(n=>readFileSync(new URL('../models/people-'+n+'.bin',import.meta.url)));
+  for(const {model} of residents){
+    const source=index.who.find(p=>p.name===model),data=packs[source.part];
+    const file=await packWalker(index,data,model),{h,b}=await readModel(new Response(file)),[w]=h.who;
+    assert.equal(w.name,model);
+    assert.ok(file.length<140e3,`${model} ${file.length}`);
+    assert.deepEqual(Buffer.from(b,w.geo.p[0],w.geo.p[1]*2),data.subarray(source.geo.p[0],source.geo.p[0]+source.geo.p[1]*2));
   }
 });
 
