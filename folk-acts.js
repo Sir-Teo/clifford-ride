@@ -63,8 +63,8 @@ export function wardrobe(o,w){
 
 // What people do when nobody has told them. Shares follow live/SHARES.json:
 // a telephone in the hand 20 %, shopping 30 % in the morning, a pushchair or
-// toddler 6 %, umbrellas 75 % in rain and 15 % of women in strong sun. Dogs on a lead, 4 %,
-// are our own guess.
+// toddler 6 %, umbrellas 75 % in rain and 15 % of women in strong sun.
+// Dogs on a lead, 4 %, are our own guess.
 export const habits={phone:.2,carry:.3,pram:.06,dog:.04,rain:.75,sun:.15};
 export function habit(o,w,sky,moving){
   const r=hash((o.i??0)*1.7+11),adult=!w.pupil;

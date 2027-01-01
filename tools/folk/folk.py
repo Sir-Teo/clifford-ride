@@ -98,11 +98,11 @@ def uniform(name,pre,d): # an invented pupil: white and navy tracksuit, black ha
     if name[0]=='F':
         # fair hair to black, leaving the face, ears and neck
         hue=(h[...,0]-h[...,2])/np.maximum(h.max(2),.01);f=np.zeros((1024,1024));P=Image.new('L',(1024,1024),0);q=ImageDraw.Draw(P);S=1024/600
-        q.polygon([(x*S,y*S) for x,y in[(0,0),(290,55),(262,100),(222,180),(205,240),(165,175),(125,190),(120,245),(60,240),(0,260)]],fill=255);q.polygon([(x*S,y*S) for x,y in[(310,55),(600,0),(600,260),(540,240),(480,245),(475,190),(440,170),(398,235),(385,180),(345,110)]],fill=255);q.polygon([(x*S,y*S) for x,y in[(330,420),(420,395),(600,370),(600,540),(540,600),(330,560)]],fill=255);q.polygon([(x*S,y*S) for x,y in[(285,50),(315,50),(350,112),(262,104)]],fill=255)
+        q.polygon([(x*S,y*S) for x,y in[(0,0),(290,0),(290,55),(262,100),(222,180),(205,240),(165,175),(125,190),(120,245),(60,240),(0,260)]],fill=255);q.polygon([(x*S,y*S) for x,y in[(310,55),(310,0),(600,0),(600,260),(540,240),(480,245),(475,190),(440,170),(398,235),(385,180),(345,110)]],fill=255);q.polygon([(x*S,y*S) for x,y in[(330,472),(379,436),(459,397),(539,370),(600,346),(600,540),(540,600),(330,560)]],fill=255);q.polygon([(x*S,y*S) for x,y in[(285,50),(315,50),(350,112),(262,104)]],fill=255)
         f=gaussian_filter(np.asarray(P).astype(float)/255,5);dark=(L/np.maximum(gaussian_filter(L,25),.02))[...,None]*lin('#241d19');h=h*(1-f[...,None])+dark*f[...,None]
     # brown eyes
     ey=(xx>.2)&(xx<.34)&(yy>.84);r=np.hypot(xx-.2625 if 1 else 0,yy-.932);g=ey&(h[...,1]>h[...,0]*.95)&(L<.3)|ey&(r<.026)&(L<.35);e=gaussian_filter(g.astype(float),1.2)[...,None];h=h*(1-e)+L[...,None]*lin('#8a5a3a')*2.0*e
-    f2=(yy<.75)[...,None];h=np.where(f2,h*np.array([.95,.95,.9]),h)
+    f2=(yy<.75)[...,None];h=np.where(f2,h*np.array([.95,.95,.9])*(1.14 if name[0]=='F' else 1),h)
     A=Image.new('RGBA',(2048,1024));to=lambda a:Image.fromarray((np.clip(a,0,1)**(1/2.2)*255).astype('uint8'));A.paste(to(out),(0,0));A.paste(to(h).resize((1024,768),Image.LANCZOS),(1024,0));A.putalpha(255)
     N=Image.new('RGB',(2048,1024),(128,128,255));N.paste(im['body_normal'].resize((1024,1024),Image.LANCZOS),(0,0));N.paste(im['head_normal'].resize((1024,768),Image.LANCZOS),(1024,0));return A,N
 def tidy(d,im,id):
