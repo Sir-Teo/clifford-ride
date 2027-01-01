@@ -1,6 +1,6 @@
 # 祈福湖 · The basketball court and the tiled roofs
 
-[Look west from 环湖北路](../index.html#survey/544.64/491.51/270/-8/65/2.2). Follow the narrow paved branch south of the fence to the two tiers of seating. Turn right through the opening or left to the pair of low [tiled blocks](../index.html#survey/543.84/518.81/270/-5/65/2.2). Across the road, the [little white building](../index.html#survey/544.64/480.91/111/-5/66/2.2) has two high vents.
+[Look west from 环湖北路](../index.html#survey/544.64/491.51/270/-8/65/2.2). Follow the narrow paved branch south of the fence to the [three tiers of seating](lake-court-seats.md). Turn right through the opening or left to the pair of low [tiled blocks](../index.html#survey/543.84/518.81/270/-5/65/2.2). Across the road, the [little white building](../index.html#survey/544.64/480.91/111/-5/66/2.2) has two high vents.
 
 ## What changed sides
 
@@ -24,3 +24,11 @@ The [plan](../lake-court-plan.js) registers the aerial to the game origin at 22.
 The [seven roof outlines](../estate-annexes.js) include the [two gallery buildings](lake-gallery.md), the small [plaza building](lake-plaza.md), and the [south shelter](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227776/427188). I kept the first three positions and moved the last roof one metre towards the water so its wall clears path 713. Its doors now follow the upper walk. The small isolated roofs' uses remain uncertain.
 
 Run `node --test tests/lake-court.test.mjs tests/lake-recreation.test.mjs` for the two entrances, seating clearance, grade, roof positions, road margin and geometry budget.
+
+## From the key to the gate
+
+The [upper view of the north basket](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800121705021551122629B&from=PC) shows a white upright and angled rear brace. The [lower panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021551122629B&from=PC) shows the short arc inside the red key and the baseline. From closer to the centre line, compare [one end](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800121705021551143549B&from=PC) with the [opposite basket](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800121705021551143549B&from=PC). Both have pale boards, faint rectangular targets and red below the rims. The game estimates the dimensions and represents each net with eight pairs of crossed strips. The two ends share the same frame profile.
+
+[Stand near the north key](../index.html#survey/530/486/342/-4/62/1.73) or [look down the court from the gate](../index.html#survey/531/503/344/-2/62/1.73). The short arcs align with the rims. Straight returns join the long arcs to the baselines. Flat paint replaces boxes, and the circular marks share vertices along their edges. The [lighting and fence](lake-court-fence.md), [seating](lake-court-seats.md) and [paving](lake-court-walk.md) follow the same gate opening.
+
+The previous court mesh used 1,414 triangles plus 224 per generic basket. Including both baskets, the complete court now uses 1,677 triangles. The [court tests](../tests/lake-court.test.mjs) cover the painted surface, hoop positions, gate clearance and full geometry budget. Desktop Chromium and mobile WebKit each covered 160.93 m in the [gate and shoreline test](../tests/estate-shore.cjs) without WebGL errors.

@@ -10,8 +10,8 @@ import {courtY,shoreCourtLift,shoreCourtGrade,shoreVerge} from '../lake-court-pl
 W.setData(data);
 W.prepRoads();
 const ground=W.ground;
-const walls=[],boxes=[],hoops=[],batches={};
-shoreCourt({ground,walls,lin:W.lin,box:(...a)=>boxes.push(a),hoop:(...a)=>hoops.push(a),
+const walls=[],boxes=[],batches={};
+shoreCourt({ground,walls,lin:W.lin,box:(...a)=>boxes.push(a),
   buf:m=>batches[m]??=new W.Buf()});
 
 test('a level playing surface replaces the slope without moving the shoreline or the road',()=>{
@@ -32,8 +32,41 @@ test('a level playing surface replaces the slope without moving the shoreline or
   }
   assert.equal(shoreCourtLift(545,492,ground),0);
   assert.equal(shoreCourtLift(500,492,ground),0);
-  assert.equal(hoops.length,2);
   assert.ok(boxes.length*12+Object.values(batches).reduce((n,b)=>n+b.ni/3,0)<1700);
+});
+
+test('both rims sit above their short painted arcs and both supports block the walk',()=>{
+  const boards=boxes.filter(([m,,,,w])=>m==='white'&&w===1.8);
+  assert.equal(boards.length,2);
+  for(const s of [-1,1]){
+    const z=491.5+s*12.1;
+    assert.ok(boards.some(([,x,,v])=>x===527.7&&Math.abs(v-z-s*.3)<.001));
+    assert.ok(walls.some(([a,b,c,d])=>a<527.7&&c>527.7&&b===d&&Math.abs(b-z-s*1.92)<.001));
+    const count=(B,r,h)=>{
+      let n=0;
+      for(let i=0;i<B.nv*3;i+=3){
+        const d=Math.hypot(B.P[i]-527.7,B.P[i+2]-z);
+        if(Math.abs(d-r)<.0001&&Math.abs(B.P[i+1]-courtY-h)<.0001)n++;
+      }
+      return n;
+    };
+    assert.equal(count(batches.metal,.23,3.071),12);
+    // Eight pairs of crossed cords, two vertices per end, open below.
+    assert.equal(count(batches.metal,Math.hypot(.14,.01),2.67),32);
+    assert.equal(count(batches.metal,Math.hypot(.23,.01),3.05),32);
+    assert.equal(count(batches.plain,1.21,.034),13);
+  }
+});
+
+test('court markings face upward and remain within the painted rectangle',()=>{
+  const {P,I,ni}=batches.plain;
+  for(let j=0;j<ni;j+=3){
+    const a=I[j]*3,b=I[j+1]*3,c=I[j+2]*3;
+    if(P[a+1]>courtY+.04)continue;
+    if(P[b+1]!==P[a+1]||P[c+1]!==P[a+1])continue;
+    assert.ok((P[b+2]-P[a+2])*(P[c]-P[a])>(P[b]-P[a])*(P[c+2]-P[a+2]));
+    assert.ok(Math.abs(P[a]-527.7)<7.05&&Math.abs(P[a+2]-491.5)<13.55);
+  }
 });
 
 test('both path openings, the passage and the south fence gate clear the planting and seats',()=>{

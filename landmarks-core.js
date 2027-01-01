@@ -669,7 +669,7 @@ function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false,items=lakeI
   const lv=wl.y;
   const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,details:W.details,Buf:W.Buf};
   lakePromenade(site,lv);
-  lakeRecreation({...site,hoop,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
+  lakeRecreation({...site,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
   if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});
   // a low stone edge all round the water, with a rail on the promenade side
   const E=wl.o;

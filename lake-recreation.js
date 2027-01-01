@@ -14,7 +14,10 @@ import {beach} from './lake-island.js';
 export {beachWidth} from './lake-island.js';
 import {lakePlaza} from './lake-plaza.js';
 import {lakeMarina} from './lake-marina.js';
-import {courtPaving,courtY} from './lake-court-plan.js';
+import {courtWalk} from './lake-court-walk.js';
+import {courtFence} from './lake-court-fence.js';
+import {courtSeats} from './lake-court-seats.js';
+import {courtY} from './lake-court-plan.js';
 import {lakeSites} from './estate-annexes.js';
 import {segmentDistance} from './navigation.js';
 
@@ -92,70 +95,99 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   }
 }
 
-// Both keys, the centre circle and near side of the chain-link fence
-// can be seen across the road. Paint on the common plain buffer.
-export function shoreCourt({buf,box,lin,ground,hoop,walls}){
-  const y=courtY,X=527.7,Z=491.5,up=[0,1,0],green='#274a40',red='#ac6059';
-  const paving=buf('pave',530,508);
-  for(const [a,b,l,r] of courtPaving){
-    const n=Math.ceil((b-a)/1.7),m=Math.ceil((r-l)/1.7);
-    const point=(i,j)=>{
-      const x=a+(b-a)*i/n,z=l+(r-l)*j/m;
-      return [x,ground(x,z)+.116,z];
-    };
-    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
-      const q=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
-      paving.quad(...q,up,q.map(([x,,z])=>[x*.4,z*.4]),lin('#c1afa0'));
+// White triangular frame visible from the road. The braces stand behind
+// the baseline and the rim is centred on the short arc in the red key.
+function basket({buf,box,lin,walls},x,z,s){
+  const white='#ece9de',y=courtY,at=d=>z+s*d;
+  const bar=(d,h,D,H,w)=>{
+    const length=Math.hypot(D-d,H-h);
+    box('metal',x,y+(h+H-length)/2,at((d+D)/2),w,length,w,white,0,Math.atan2(s*(D-d),H-h));
+  };
+  box('metal',x,y,at(1.92),.4,.063,.42,white);
+  bar(1.92,0,1.92,2.16,.129);
+  bar(2.66,.02,1.39,3.13,.087);
+  bar(1.92,2.13,1.39,3.13,.135);
+  bar(1.43,3.12,.3,3.12,.12);
+  bar(1.29,3.12,.32,3.77,.047);
+  box('white',x,y+2.9,at(.3),1.8,1.05,.06,white);
+  const rim=buf('metal',x,z),target=lin('#aa725b');
+  const mark=(u,h,w,H)=>{
+    const p=(a,b)=>[x+s*a,y+b,at(.265)];
+    rim.quad(p(u,h),p(u,h+H),p(u+w,h+H),p(u+w,h),[0,0,-s],
+      [[0,0],[0,1],[1,1],[1,0]],target);
+  };
+  for(const h of [3.04,3.46])mark(-.295,h,.59,.032);
+  for(const u of [-.295,.263])mark(u,3.072,.032,.388);
+  box('metal',x,y+3.022,at(.24),.135,.056,.115,'#ae472a');
+  walls.push([x-.18,at(1.92),x+.18,at(1.92)]);
+  const base=rim.nv,orange=lin('#d8552b');
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,c=Math.cos(a),t=Math.sin(a);
+    for(let j=0;j<3;j++){
+      const angle=Math.PI/2+j*2*Math.PI/3,n=Math.cos(angle),m=Math.sin(angle),r=.23+.021*n;
+      rim.v(x+r*c,y+3.05+.021*m,z+r*t,c*n,m,t*n,0,0,...orange);
+      const k=base+3*i,l=base+3*((i+1)%12),p=(j+1)%3;
+      rim.tri(k+j,k+p,l+j,l+j,k+p,l+p);
     }
   }
-  const slab=(x,z,w,d,h,c)=>box('plain',x,y+h-.055,z,w,.055,d,c);
+  // Short tapered red net. The two diagonals meet the next cord
+  // at the bottom without closing the opening under the hoop.
+  const cord=lin('#bd463a');
+  for(let i=0;i<8;i++)for(const d of [-1,1]){
+    const a=i*Math.PI/4,b=a+d*Math.PI/4;
+    const p=(t,r,h,w)=>[x+r*Math.cos(t)-w*Math.sin(t),y+h,z+r*Math.sin(t)+w*Math.cos(t)];
+    rim.quad(p(a,.23,3.05,-.01),p(a,.23,3.05,.01),p(b,.14,2.67,.01),p(b,.14,2.67,-.01),
+      [Math.cos(a),0,Math.sin(a)],[[0,0],[1,0],[1,1],[0,1]],cord);
+  }
+}
+
+export function shoreCourt(site){
+  const {buf,box,lin}=site;
+  const y=courtY,X=527.7,Z=491.5,q=buf('plain',X,Z);
+  const red=lin('#ac6059'),paint=lin('#ede7cf');
+  courtWalk(site);
   box('plain',X,y-.26,Z,16,.26,30,'#a66159');
-  slab(X,Z,14,27,.009,'#467c64');
-  const line=(x,z,w,d)=>slab(x,z,w,d,.036,'#ede7cf');
-  const q=buf('plain',X,Z);
-  function arc(z,r,t0,s,n,fill=false){
-    const at=(i,R,h=.034)=>[X+R*Math.cos(t0+s*i/n),y+h,z+R*Math.sin(t0+s*i/n)];
-    const uv=[[0,0],[0,1],[1,1],[1,0]];
-    for(let i=0;i<n;i++){
-      q.quad(at(i,r),at(i+1,r),at(i+1,r+.078),at(i,r+.078),up,uv,lin('#eee8d8'));
-      if(fill&&i%2===0)q.quad(at(i,r,.021),[X,y+.021,z],at(i+2,r,.021),at(i+1,r,.021),up,uv,lin(red));
+  const point=(x,z,h,c)=>q.v(x,y+h,z,0,1,0,x/3,z/3,...c);
+  function stripe(x,z,w,d,h=.036,c=paint){
+    const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,k=q.nv;
+    point(a,l,h,c);point(a,r,h,c);point(b,r,h,c);point(b,l,h,c);
+    q.tri(k,k+1,k+2,k,k+2,k+3);
+  }
+  function arc(z,r,s,n,fill=false){
+    const centre=fill?point(X,z,.021,red):0;
+    for(let i=0;i<=n;i++){
+      const a=(s?1:2)*Math.PI*i/n,c=Math.cos(a),t=(s||1)*Math.sin(a);
+      const at=(R,h,col)=>point(X+R*c,z+R*t,h,col);
+      const k=at(r,.034,paint);
+      at(r+.078,.034,paint);
+      if(fill)at(r,.021,red);
+      if(!i)continue;
+      const j=k-(fill?3:2);
+      if(s<0)q.tri(j,j+1,k,k,j+1,k+1);
+      else q.tri(j,k,j+1,k,k+1,j+1);
+      if(fill)q.tri(centre,k+2,j+2);
     }
   }
+  stripe(X,Z,14,27,.009,lin('#467c64'));
   for(const s of [-1,1]){
-    line(X+7*s,Z,.087,27);
-    line(X,Z+s*13.5,14,.084);
-    slab(X,Z+s*10.87,4.76,5.23,.02,red);
-    line(X,Z+s*8.27,4.76,.085);
-    for(const k of [-1,1])line(X+k*2.38,Z+s*10.87,.083,5.23);
-    arc(Z+s*12.1,6.26,s===1?Math.PI:0,Math.PI,28);
-    arc(Z+s*8.27,1.78,0,Math.PI*2,22);
-    hoop?.(X,Z+s*14.12,s===1?Math.PI:0);
-  }
-  arc(Z,1.79,0,Math.PI*2,24,true);
-  line(X,Z,14,.08);
-  const mesh=buf('cultureMesh',X,Z);
-  const runs=[[519.7,476.5,535.7,476.5],[519.7,506.5,530.03,506.5],
-    [532.08,506.5,535.7,506.5],[519.7,476.5,519.7,506.5],[535.7,476.5,535.7,506.5]];
-  for(const [a,b,c,d] of runs){
-    const l=c-a,r=d-b,n=Math.ceil((l+r)/3.18),h=3.78;
-    for(let i=0;i<=n;i++)box('metal',a+l*i/n,y,b+r*i/n,.078,h+.108,.078,green);
-    for(const H of [.061,1.78,h])box('metal',a+l/2,y+H,b+r/2,l||.056,.048,r||.056,green);
-    const u=(l+r)*3.5;
-    mesh.quad([a,y,b],[c,y,d],[c,y+h,d],[a,y+h,b],[-r/(l+r),0,l/(l+r)],
-      [[0,0],[u,0],[u,13],[0,13]],lin(green));
-    walls.push([a,b,c,d]);
-  }
-  for(const z of [482,500]){
-    box('metal',535.85,y-.17,z,.105,7.4,.105,green);
-    box('metal',535.85,y+6.8,z,.102,.075,1.72,green);
-    for(const v of [-.61,.61]){
-      box('metal',535.8,y+6.56,z+v,.22,.4,.56,'#283837');
-      box('plain',535.675,y+6.61,z+v,.042,.3,.461,'#bdc2af');
+    stripe(X+7*s,Z,.087,27);
+    stripe(X,Z+s*13.5,14,.084);
+    stripe(X,Z+s*10.87,4.76,5.23,.02,red);
+    stripe(X,Z+s*8.27,4.76,.085);
+    for(const k of [-1,1]){
+      stripe(X+k*2.38,Z+s*10.87,.083,5.23);
+      stripe(X+k*6.299,Z+s*12.8,.078,1.4);
     }
+    const hoop=Z+s*12.1;
+    arc(hoop,6.26,-s,28);
+    arc(hoop,1.21,-s,12);
+    arc(Z+s*8.27,1.78,0,22);
+    basket(site,X,hoop,s);
   }
-  // Two pale tiers inside the south-east corner, beside the path opening.
-  for(let j=0;j<2;j++)box('plain',533.89,y,505.45+j*.47,2.53,.305+j*.338,.461,'#cbc8b8');
-  walls.push([532.62,505.27,535.16,505.27]);
+  arc(Z,1.79,0,24,true);
+  stripe(X,Z,14,.08);
+  courtFence(site);
+  courtSeats(site);
 }
 
 function buildings(site){
@@ -204,7 +236,7 @@ export function lakeRecreation(site,level){
   beach(site,level);
   lakePlaza(site,level);
   buildings(site);
-  if(site.hoop)shoreCourt(site);
+  shoreCourt(site);
   fountainCourt(site,level);
   northShore(site,level);
   lakeDirections(site);
