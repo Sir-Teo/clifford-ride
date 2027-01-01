@@ -37,10 +37,8 @@ let SHEET;
 export {SHEET as vehiclePlateSheet};
 async function cars(compact,street) {
   try {
-    const small=compact?'compact-':'';
-    const [data,shade,trim,glass]=await Promise.all([pack('cars'),pic(small+'cars.webp',false),pic(small+'cars-trim.webp',false),street]);
-    // Both drawings keep their outlines when halved, which saves a phone
-    // three quarters of their memory.
+    const [data,shade,trim,glass]=await Promise.all([pack('cars'),pic('cars.webp',false),pic((compact?'compact-':'')+'cars-trim.webp',false),street]);
+    // The outlines stay sharp when halved, which a phone takes up.
     if(compact)shade.anisotropy=trim.anisotropy=2;
     const cars=data.h.cars.map((c,k)=>carLevels(data.b,c.geo,electric[k]));
     if (cars.length!==8 || cars.some(c=>c.length<3)) throw new Error('Incomplete vehicle pack');

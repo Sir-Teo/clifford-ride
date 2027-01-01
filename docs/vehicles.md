@@ -27,7 +27,7 @@ Delivery tricycles and vans did not turn up in the counts as a separate class, s
 python tools/cars/build.py
 ```
 
-The close body has about 11,000 triangles with seats, dashboard, steering wheel, door cards, discs, wipers and a driver. The middle one has about 1,800 and the far one about 480. Only the left half is stored and the loader mirrors it. One drawing holds the surface normals and the other holds the outlines of glass, shut lines, lamps and trim as distances, so an edge stays sharp close up. Half-size copies serve phones.
+The close body has about 11,000 triangles with seats, dashboard, steering wheel, door cards, discs, wipers and a driver. The middle one has about 1,800 and the far one about 480. Only the left half is stored and the loader mirrors it. One drawing holds the surface normals and the other holds the outlines of glass, shut lines, lamps and trim as distances, so an edge stays sharp close up. Panels bend slowly, so the normals are stored at half the size of the outlines. Phones also take the outlines at half size.
 
 [car-paint.js](../car-paint.js) draws them all. Glass is clear on the close body and is a second draw over the cabin. Further away it is dark and opaque. Paint has a base, a metallic flake on two cars in three and a hard clear coat that mirrors the sky and street. Dust gathers along the sills. In the rain it washes off and beads stand on the panels.
 

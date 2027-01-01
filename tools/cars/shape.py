@@ -170,6 +170,15 @@ class Car:
         return g / np.maximum(np.linalg.norm(g, axis=-1, keepdims=True), 1e-9)
 
     # Finishes, as distances that are positive inside.
+    def bonnet_foot(self):
+        """The bonnet's side seam runs into the headlamp and ends inside it."""
+        bx, foot = self.s['bonnet'][0], self.s['bonnet'][3]
+        P = self.s['headlamp']; ys = []
+        for (x0, y0), (x1, y1) in zip(P, [*P[1:], P[0]]):
+            if min(x0, x1) <= bx <= max(x0, x1) and x0 != x1:
+                ys.append(y0 + (y1 - y0) * (bx - x0) / (x1 - x0))
+        return max(foot, (min(ys) + max(ys)) / 2) if ys else foot
+
     def finishes(self, x, y, z):
         ax = np.abs(x)
         wc = self.WC(y) + self.PC(z)
@@ -204,7 +213,7 @@ class Car:
         sidey = ax - wc + .25
         a = np.minimum(-rpoly(s['front_door'], z, y, .05), sidey)
         bonnet = np.minimum(np.minimum(s['bonnet'][0] - ax - .0 * z, z - s['bonnet'][1] - .10 * x * x),
-                            np.minimum(s['bonnet'][2] - .12 * x * x * 2 - z, y - s['bonnet'][3]))
+                            np.minimum(s['bonnet'][2] - .12 * x * x * 2 - z, y - self.bonnet_foot()))
         a = np.maximum(a, bonnet)
         t = s['tail_lid']
         lid = np.minimum(np.minimum(t[0] - ax, t[1] - z + .0 * ax), y - t[2])

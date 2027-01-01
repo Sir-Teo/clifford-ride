@@ -161,6 +161,12 @@ def uv(car, lay, origin, sheet, view, q):
 def dress(car, ink, lay, origin, sheet, q, k, slack):
     """Split the shell by drawing and mirror it into a whole car."""
     m = parts.Mesh(); view = sort_out(car, lay, ink, q, k, slack)
+    # The ledge inside a grille faces up, where the top drawing shows the
+    # bonnet above it. Leave it plain.
+    c = q[k].mean(1); ledge = (view == 1) & (c[:, 2] > 1.2) & (c[:, 1] < np.mean([y for _, y in car.s['headlamp']]))
+    if ledge.any():
+        f = car.finishes(*c[ledge].T)
+        view[np.nonzero(ledge)[0][(f[1] > -.004) & (f[2] < 0)]] = -1
     for w in (-1, 0, 1, 2, 3):
         f = k[view == w]
         if not len(f):
@@ -292,8 +298,10 @@ def main():
         print(name, 'corners', g['n'], 'triangles', [len(a) + 2 * len(b) for a, b in lods], 'size', np.round(mx - mn, 3).tolist())
     (out / 'cars.json').write_text(json.dumps(dict(head=dict(cars=head, split=(flank + 6) / tile), data=base64.b64encode(bytes(blob)).decode()), separators=(',', ':')))
     half = lambda a: a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2, 4).mean((1, 3))
-    small = half(A); small[..., 2:] = bake.fold(small[..., :2])
-    for img, f in ((A, 'cars'), (B, 'cars-trim'), (small, 'compact-cars'), (half(B), 'compact-cars-trim')):
+    # Panels bend slowly, so the normals hold up at half the size. The
+    # outlines only go that small on a phone.
+    A = half(A); A[..., 2:] = bake.fold(A[..., :2])
+    for img, f in ((A, 'cars'), (B, 'cars-trim'), (half(B), 'compact-cars-trim')):
         im = Image.fromarray(np.round(img.clip(0, 1) * 255).astype(np.uint8), 'RGBA')
         im.save(out / (f + '.webp'), lossless=True, method=6, exact=True)
         print(f, im.size, (out / (f + '.webp')).stat().st_size)

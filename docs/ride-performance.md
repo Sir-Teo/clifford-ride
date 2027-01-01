@@ -105,7 +105,7 @@ In a Chromium snapshot after startup and garbage collection at `?quality=compact
 - A picture read by a custom shader at another scale, or on anything which moves without a known distance, stays at full size. So does the terrain: at 1.1 texels a metre its largest level is in use out to about 570 m.
 - Façade window light is one channel. Shop signs and rooms take their night light from the daytime sheet in the shader.
 - Normal maps hold x and y. The shader recovers z. The façades' metal and roughness masks share two channels.
-- The phone has its own half-size [vehicle drawings](vehicles.md#bodies), written by the same tool as the full ones.
+- The phone has its own half-size [vehicle outlines](vehicles.md#bodies), written by the same tool as the full ones.
 - The rider on foot and the same figure in the crowd share one pair of pictures.
 
 `node tests/memory-pixels.cjs compact out` draws fixed views, morning to night, for comparison with another build. Compared with float positions, edges round differently and coplanar roofs in the view from 260 m flicker in other places. `node tests/art-residency.cjs compact` checks the mip levels: at eight cameras it compares each view with every picture at full size. In compact (morning, sunset and night) and full detail (sunset and night) no pixel changed. It then moves the camera along 学院路 and two more streets at 50 km/h. Over 4,284 frames in full detail, one of two runs had a picture one step too soft for 7 frames. The other had none, like the compact run. The slowest step took 25 ms in full and 10 ms in compact, in a software renderer on a busy machine.
