@@ -76,7 +76,8 @@ export function lakeWall({buf,grid,lin,walls},{batch,first,stations,cols}){
   const stone=buf('plain',555,725);
   const face=lin('#978a72'),rim=lin('#d4c7ac'),iron=lin('#45504b'),top=lin('#956747');
   const uv=[[0,0],[1,0],[1,1],[0,1]];
-  const up=[0,1,0];
+  const up=[0,1,0],down=[0,-1,0],light=lin('#c99665');
+  const rails=[[.46,.022,iron],[.94,.044,top]];
   for(const side of [-1,1]){
     const rows=[];
     for(let i=0;i<stations.length;i++){
@@ -88,47 +89,64 @@ export function lakeWall({buf,grid,lin,walls},{batch,first,stations,cols}){
       const point=(u,h)=>[x+dx*u,y+h,z+dz*u];
       const toe=point(.24,0);
       toe[1]=Math.min(y-.21,grid(toe[0],toe[2])-.61);
-      rows.push({point,toe,d:stations[i],n:[dx,0,dz],drop:y-grid(x,z)});
+      // Mitres widen the offsets. Unit normals must still fit signed bytes.
+      const length=Math.hypot(dx,dz);
+      rows.push({point,toe,d:stations[i],n:[dx/length,0,dz/length],drop:y-grid(x,z)});
     }
-    let raised=false;
+    let previous;
     for(let i=1;i<rows.length;i++){
       const a=rows[i-1],b=rows[i],p=a.point,q=b.point,n=a.n;
       const L=b.d-a.d;
-      const tex=[[a.d,0],[b.d,0],[b.d,b.toe[1]-q(0,0)[1]],[a.d,a.toe[1]-p(0,0)[1]]];
-      stone.quad(p(.24,0),q(.24,0),b.toe,a.toe,n,tex,face,undefined,[.96,.96,.33,.33]);
-      stone.quad(p(-.012,.004),p(.24,0),q(.24,0),q(-.012,.004),up,uv,rim);
+      const [left,right]=side>0?[b,a]:[a,b];
+      const l=left.point(.24,0),r=right.point(.24,0);
+      const tex=[[left.d,0],[right.d,0],[right.d,right.toe[1]-r[1]],[left.d,left.toe[1]-l[1]]];
+      stone.quad(l,r,right.toe,left.toe,n,tex,face,undefined,[.96,.96,.33,.33]);
+      stone.quad(right.point(-.012,.004),r,l,left.point(-.012,.004),up,uv,rim);
       // A slim guard on the exposed stretches. Stop at the landings.
       // Two three-metre panels on the landward edge meet the gallery.
       const opening=n[2]>0&&p(0,0)[0]>542&&p(0,0)[0]<546&&p(0,0)[2]>814;
       const guard=!opening&&i<rows.length-1&&Math.max(a.drop,b.drop)>.41;
-      if(guard||raised){
-        const reverse=[-n[0],0,-n[2]],end=[n[2],0,-n[0]];
-        const post=(u,v,h)=>{
-          const [x,y,z]=p(u,h);
-          return [x+v*n[2],y,z-v*n[0]];
-        };
-        for(const [s,t,S,T,N] of [[.075,-.035,.075,.035,reverse],[.145,.035,.145,-.035,n],
-          [.075,.035,.145,.035,end],[.145,-.035,.075,-.035,end.map(v=>-v)]])
-          stone.quad(post(s,t,0),post(S,T,0),post(S,T,.95),post(s,t,.95),N,uv,iron);
-        // End grain closes both rails where the guard returns to grade.
-        if(guard!==raised)for(const [h,w,c] of [[.46,.022,iron],[.94,.044,top]]){
-          const sign=guard?side:-side;
-          stone.quad(p(.11-w,h-w),p(.11+w,h-w),p(.11+w,h+w),p(.11-w,h+w),
-            end.map(v=>v*sign),uv,c);
-        }
+      if(!guard&&!previous)continue;
+      const reverse=[-n[0],0,-n[2]],end=[n[2],0,-n[0]];
+      const post=(u,v,h)=>{
+        const [x,y,z]=p(u,h);
+        return [x+v*n[2],y,z-v*n[0]];
+      };
+      const base=[],cap=[];
+      for(const [u,v] of [[.075,-.035],[.075,.035],[.145,.035],[.145,-.035]]){
+        base.push(post(u,v,0));
+        cap.push(post(u,v,.95));
       }
-      if(guard){
-        for(const [y,w,c] of [[.46,.022,iron],[.94,.044,top]]){
-          for(const sign of [-1,1]){
-            const u=.11+w*sign;
-            stone.quad(p(u,y-w),q(u,y-w),q(u,y+w),p(u,y+w),n.map(v=>v*sign),uv,c);
+      const normals=[reverse,end,n,end.map(v=>-v)];
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4;
+        stone.quad(base[j],cap[j],cap[k],base[k],normals[j],uv,iron);
+      }
+      // Share each section with the next panel. Only the handrail
+      // extends over the end post. The iron bar ends inside it.
+      const sign=previous?guard?0:side:-side;
+      const section=rails.map(([h,w,c])=>{
+        const v=c===top?sign*.045:0;
+        const ring=[post(.11-w,v,h-w),post(.11+w,v,h-w),post(.11+w,v,h+w),post(.11-w,v,h+w)];
+        if(v)stone.quad(ring[0],ring[sign<0?1:3],ring[2],ring[sign<0?3:1],end.map(t=>t*sign),uv,c);
+        return ring;
+      });
+      if(previous){
+        const normals=[down,previous.n,up,previous.reverse];
+        for(let j=0;j<2;j++){
+          const a=previous.section[j],b=section[j],c=rails[j][2];
+          const start=side>0?a:b,finish=side>0?b:a;
+          for(let k=0;k<4;k++){
+            const l=(k+1)%4;
+            stone.quad(start[k],finish[k],finish[l],start[l],normals[k],uv,k===2&&c===top?light:c);
           }
-          stone.quad(p(.11-w,y+w),p(.11+w,y+w),q(.11+w,y+w),q(.11-w,y+w),up,uv,c);
-          stone.quad(p(.11-w,y-w),p(.11+w,y-w),q(.11+w,y-w),q(.11-w,y-w),[0,-1,0],uv,c);
         }
-        if(L>.01)walls.push([p(.11,0)[0],p(.11,0)[2],q(.11,0)[0],q(.11,0)[2]]);
       }
-      raised=guard;
+      previous=guard?{section,n,reverse}:null;
+      if(guard&&L>.01){
+        const [x,,z]=p(.11,0),[X,,Z]=q(.11,0);
+        walls.push([x,z,X,Z]);
+      }
     }
   }
 }
