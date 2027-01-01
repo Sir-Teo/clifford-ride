@@ -104,6 +104,7 @@ export function lacyShadow(leaf){
 const reach=78;
 export const airMarch=`
   uniform sampler2D dep,shade;
+  uniform bool plainDepth;
   uniform vec2 nf,tn;
   uniform mat4 shadeAt;
   uniform mat3 toW;
@@ -111,7 +112,10 @@ export const airMarch=`
   float seen(vec3 p){
     vec3 q=(shadeAt*vec4(p,1.)).xyz;
     if(any(lessThan(q,vec3(0.)))||any(greaterThan(q,vec3(1.))))return .5;
-    return step(q.z,dot(texture2D(shade,q.xy),vec4(.99609375,.00389099121,.0000151991844,0.))+.0006);
+    // The shadow is a depth texture, or packed colour where that is refused.
+    vec4 s=texture2D(shade,q.xy);
+    float d=plainDepth?s.r:dot(s,vec4(.99609375,.00389099121,.0000151991844,0.));
+    return step(q.z,d+.0006);
   }
   void main(){
     float z=nf.x*nf.y/(nf.y-texture2D(dep,u).r*(nf.y-nf.x));

@@ -23,7 +23,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
   // Allocate the extra half-resolution target on the first wet ride.
   const shafts=rt(mask),origin=new T.Vector2();
   const scatter=mat('uniform sampler2D dep;'+shaftMask,{dep:main.depthTexture,origin});
-  const air=mat('#define STEPS '+(compact?10:16)+'\n'+airMarch,{...U,shade:null,shadeAt:new T.Matrix4(),toW:new T.Matrix3(),eye:new T.Vector3()});
+  const air=mat('#define STEPS '+(compact?10:16)+'\n'+airMarch,{...U,shade:null,plainDepth:false,shadeAt:new T.Matrix4(),toW:new T.Matrix3(),eye:new T.Vector3()});
   const sheen=rt(),reflection=mat(DEP+wetReflections(low),{...U,street:main.texture,upView:new T.Vector3()});
   const taps=compact?8:10;
   const mAO=mat(DEP+`uniform vec2 px;void main(){vec3 p=vp(u);if(-p.z>260.){gl_FragColor=vec4(1.);return;}
@@ -183,6 +183,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
       if(o.duskAir.value>0){
         const a=air.uniforms;
         a.shade.value=map.texture;
+        a.plainDepth.value=!!map.texture.isDepthTexture;
         a.shadeAt.value=this.sun.shadow.matrix;
         a.toW.value=o.toW.value;
         a.eye.value=o.streetEye.value;

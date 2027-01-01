@@ -737,7 +737,7 @@ const relief=distantRidges(S,SU);
 const PM=hdr?new T.PMREMGenerator(R):null,envS=new T.Scene(),envSky=new T.Mesh(new T.SphereGeometry(50,32,16),sky.material.clone());envSky.material.uniforms=SU;envSky.material.vertexShader='varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';envSky.material.fragmentShader=envSky.material.fragmentShader.replace('gl_FragColor=','if(v.y<0.)c=mix(hor*.55,vec3(.10,.115,.06)*dot(hor,vec3(.6)),smoothstep(0.,-.12,v.y));gl_FragColor=');envS.add(envSky);let env,envKey;
 const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#ffe9c5',si:5.2,ha:1.1,top:'#1f5fae',hor:'#b4cad6',glow:'#fff1cf',cl:'#ffffff',fog:'#b4cad6',he:.42,exp:1.6,env:.76,n:0,cov:.56},
  {pk:.95,pt:'#ffdcc4',rl:.12,az:262,el:10,sun:'#ffb672',si:6.4,ha:2.6,top:'#3c639e',hor:'#ffc48e',glow:'#ffa552',cl:'#ffd9bd',fog:'#ffc48e',he:.54,exp:1.9,env:.7,n:.35,cov:.52},
- {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#c6d0ea',si:.36,top:'#050a17',hor:'#262c38',glow:'#40557c',cl:'#35343a',fog:'#262c38',he:.98,exp:1.9,env:1,n:1,cov:.55}];
+ {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#b9c9f0',si:.5,top:'#07112a',hor:'#27354f',glow:'#40557c',cl:'#303a50',fog:'#27354f',he:1.1,exp:2.2,env:1,n:1,cov:.55}];
 let afternoon=false,time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
 for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
 // Diffuse skylight in the shaded villa strip. Blend back into the
