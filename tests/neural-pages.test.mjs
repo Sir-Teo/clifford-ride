@@ -4,10 +4,10 @@ import {readHeader,groupOf,weightRow,levelAt,PAGE} from '../neural-pages.js';
 import {readPages} from '../page-feedback.js';
 
 function file(size=4096){
-  const levels=Math.log2(size/PAGE)+1,json=JSON.stringify({size,levels,weights:4752});
+  const levels=Math.log2(size/PAGE)+1,json=JSON.stringify({size,levels,coarse:size>4096?2:1,weights:9504});
   const text=new TextEncoder().encode(json+' '.repeat((4-json.length%4)%4));
-  const b=new ArrayBuffer(8+text.length+4752),v=new DataView(b);
-  v.setUint32(0,0x4e544331);v.setUint32(4,text.length,true);
+  const b=new ArrayBuffer(8+text.length+9504),v=new DataView(b);
+  v.setUint32(0,0x4e544332);v.setUint32(4,text.length,true);
   new Uint8Array(b,8).set(text);
   return [b,v,8+text.length];
 }
@@ -18,9 +18,10 @@ test('every page of every level has its own bytes, without gaps',()=>{
     for(let y=0;y<pages;y++)for(let x=0;x<pages;x++){
       const g=groupOf(h,m,x,y),at=g.at+g.inside;
       assert.ok(g.inside<g.size);
-      assert.ok(at>=h.start&&at+2560<=h.bytes);
+      const size=m?10240:2560;
+      assert.ok(at>=h.start&&at+size<=h.bytes);
       assert.ok(!seen.has(at));
-      seen.add(at);bytes+=2560;
+      seen.add(at);bytes+=size;
     }
   });
   assert.equal(seen.size,1365);
@@ -31,7 +32,8 @@ test('an 8K surface asks for a group at a time, not for the file',()=>{
   assert.equal(h.levels,7);
   assert.equal(groupOf(h,0,63,63).size,16*2560);
   assert.ok(groupOf(h,0,0,0).size*300<h.bytes);
-  assert.equal(groupOf(h,6,0,0).size,2560);
+  assert.equal(groupOf(h,2,0,0).size,4*10240);
+  assert.equal(groupOf(h,6,0,0).size,10240);
 });
 test('levels never overlap in the page table',()=>{
   const used=new Set();

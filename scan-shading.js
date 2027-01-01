@@ -82,7 +82,14 @@ const library=cache=>`
     scanFrame=mat3(X,Y,N);
     float even=big==0.?0.:inversesqrt(big);scanFrame[0]*=even;scanFrame[1]*=even;
     float spin=0.;vec2 shift=vec2(0.);
-    #if SCAN_TILING > 0
+    #if SCAN_TILING == 3
+    {
+      // Paving: every slab takes the place of another whole slab. Where a
+      // slab is only a few pixels wide the plain repeat cannot be seen.
+      vec2 slab=vec2(SCAN_JOINTS),wide=fwidth(uv)*slab;
+      if(max(wide.x,wide.y)<.3)shift=floor(scanHash(floor(uv*slab)+float(SCAN_LAYER)*19.)*slab)/slab;
+    }
+    #elif SCAN_TILING > 0
     {
       vec2 h=scanHash(scanCell(uv,grain(gl_FragCoord.xy,1.))+float(SCAN_LAYER)*19.);
       #if SCAN_TILING == 1
@@ -94,7 +101,7 @@ const library=cache=>`
       #endif
     }
     #endif
-    float c=cos(spin),s=sin(spin);mat2 R=mat2(c,s,-s,c);
+    float c=cos(spin),s=sin(spin);mat2 R=mat2(c,s,-s,c)*mat2(1.,0.,0.,-1.);   // rows run down the scan
     vec2 at=R*uv+shift;
     dx=R*dx*scanAsk.y;dy=R*dy*scanAsk.y;
     // Level for the short side of the footprint. The sampler takes up to
@@ -144,7 +151,7 @@ const library=cache=>`
     }
     #endif
     scanTap(at,dx,dy,level,lod);
-    vec2 slope=scanShape.xy*2.-1.;
+    vec2 slope=(scanShape.xy*2.-1.)*vec2(1.,-1.);
     scanNormal=vec3(slope*R,sqrt(max(.04,1.-dot(slope,slope))));
     scanCrease=scanShape.w;
     // Past the last scanned texel, carry on with grains drawn by formula.
@@ -194,7 +201,8 @@ const sky=`
   }
 `;
 
-// `tiling` 1 turns and shifts each cell, 2 only shifts, 0 repeats plainly.
+// `tiling` 1 turns and shifts each cell, 2 only shifts, 3 swaps whole slabs,
+// 0 repeats plainly.
 // `joints` is the grid of slabs in the scan. Shifts stay on it.
 export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null,relief,bump=1,crease=1,uv='vMapUv',detail=false,mask='1.'}){
   const layer=cache.layers.findIndex(l=>l.head.name===name);
@@ -219,7 +227,7 @@ export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null
       .replace(detail?'#include <color_fragment>':'#include <map_fragment>',apply(detail)+(detail?'\n#include <color_fragment>':''))
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
         roughnessFactor=clamp(roughnessFactor*mix(1.,scanShape.z/SCAN_ROUGH,.8),.12,1.);`)
-      .replace('#include <normal_fragment_maps>',(detail?'#include <normal_fragment_maps>':'')+`{vec3 n=scanNormal;n.xy*=${f(bump)};${detail?'n.xy/=max(n.z,.3);normal=normalize(normal+scanFrame[0]*n.x+scanFrame[1]*n.y);':'normal=normalize(scanFrame*n);'}}`)
+      .replace('#include <normal_fragment_maps>',(detail?'#include <normal_fragment_maps>\n':'')+`{vec3 n=scanNormal;n.xy*=${f(bump)};${detail?'n.xy/=max(n.z,.3);normal=normalize(normal+scanFrame[0]*n.x+scanFrame[1]*n.y);':'normal=normalize(scanFrame*n);'}}`)
       .replace('#include <lights_fragment_begin>',sun)
       .replace('#include <aomap_fragment>',sky);
   };

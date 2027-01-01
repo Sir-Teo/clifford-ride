@@ -10,35 +10,39 @@
 import * as T from './lib/three.module.min.js';
 
 export const PAGE=128,BORDER=4,SLOT=PAGE+2*BORDER;
-const GROUP=4,HI=PAGE/4,LO=PAGE/8,BYTES=(HI*HI+LO*LO)*2,COLUMNS=96,ROWS=64;
+const COLUMNS=96,ROWS=64;
+// The sharpest levels keep a latent for every 4 x 4 texels and travel in
+// groups of 16 pages. The others keep one for 2 x 2 and go by fours.
+const pageBytes=k=>((PAGE/k)**2+(PAGE/k/2)**2)*2;
 // Where the table keeps the level which is n pages wide.
 export const levelAt={64:[0,0],32:[64,0],16:[64,32],8:[64,48],4:[72,48],2:[76,48],1:[78,48]};
 
 export function readHeader(buffer){
   const v=new DataView(buffer);
-  if(v.getUint32(0)!==0x4e544331)throw Error('Not a surface file');
+  if(v.getUint32(0)!==0x4e544332)throw Error('Not a surface file');
   const n=v.getUint32(4,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,8,n)));
   head.start=8+n+head.weights;head.weightsAt=8+n;
   let at=head.start;
   head.table=[];
   for(let m=0;m<head.levels;m++){
     const pages=head.size/PAGE>>m;
-    head.table.push({pages,at});
-    at+=pages*pages*BYTES;
+    const k=m<head.coarse?4:2;
+    head.table.push({pages,at,k});
+    at+=pages*pages*pageBytes(k);
   }
   head.bytes=at;
   return head;
 }
 // Byte range of the group which holds a page, and the page inside it.
 export function groupOf(head,m,x,y){
-  const {pages,at}=head.table[m],g=Math.min(GROUP,pages),gx=Math.floor(x/g),gy=Math.floor(y/g);
+  const {pages,at,k}=head.table[m],BYTES=pageBytes(k),g=Math.min(k,pages),gx=Math.floor(x/g),gy=Math.floor(y/g);
   const size=g*g*BYTES;
   return {key:m*65536+gy*256+gx,at:at+(gy*(pages/g)+gx)*size,size,inside:((y-gy*g)*g+x-gx*g)*BYTES};
 }
 const half=h=>{const e=h>>10&31,f=h&1023,s=h&32768?-1:1;return s*(e?2**(e-15)*(1+f/1024):f*2**-24)};
 // Matrices by column, so the shader multiplies four values at a time.
-export function weightRow(buffer,head){
-  const u=new DataView(buffer,head.weightsAt,head.weights),w=i=>half(u.getUint16(2*i,true));
+export function weightRow(buffer,head,kind=0){
+  const u=new DataView(buffer,head.weightsAt+kind*head.weights/2,head.weights/2),w=i=>half(u.getUint16(2*i,true));
   const out=new Float32Array(594*4);
   let o=0,i=0;
   for(const [rows,cols] of [[32,32],[32,32],[8,32]]){
@@ -52,7 +56,7 @@ export function weightRow(buffer,head){
 const decoder=`
   precision highp float;precision highp int;precision highp sampler2D;
   uniform sampler2D hi,lo,net;
-  uniform vec2 origin;uniform int layer;uniform float level;
+  uniform vec2 origin;uniform int layer;uniform float level,cell;uniform ivec2 rim;
   layout(location=0) out vec4 colour;layout(location=1) out vec4 shape;
   vec4 v[8];
   vec4 row(int start,int inputs,int r){
@@ -66,8 +70,8 @@ const decoder=`
   }
   void main(){
     vec2 p=floor(gl_FragCoord.xy-origin)-BORDER.;
-    vec2 a=(p+.5)/4.-.5,b=(p+.5)/8.-.5,f=fract(a),g=fract(b);
-    ivec2 i=ivec2(floor(a))+2,j=ivec2(floor(b))+1;
+    vec2 a=(p+.5)/cell-.5,b=(p+.5)/(2.*cell)-.5,f=fract(a),g=fract(b);
+    ivec2 i=ivec2(floor(a))+rim.x,j=ivec2(floor(b))+rim.y;
     v[0]=texelFetch(hi,i,0)*2.-1.;
     v[1]=texelFetch(hi,i+ivec2(1,0),0)*2.-1.;
     v[2]=texelFetch(hi,i+ivec2(0,1),0)*2.-1.;
@@ -119,7 +123,7 @@ export async function surfaceCache(renderer,files,{side=15,get=fetch,parallel=6,
   const layers=(await Promise.all(files.map(async url=>{
     try{
       const b=await bytes(url,0,16384),head=readHeader(b);
-      return {url,head,weights:weightRow(b,head),groups:new Map()};
+      return {url,head,weights:[0,1].map(k=>weightRow(b,head,k)),groups:new Map()};
     }catch(e){console.warn('Missing surface',e);return null}
   }))).filter(Boolean);
   if(!layers.length)throw Error('No surfaces');
@@ -130,12 +134,12 @@ export async function surfaceCache(renderer,files,{side=15,get=fetch,parallel=6,
   const table=new Uint8Array(COLUMNS*ROWS*layers.length*4);
   const pages=new T.DataTexture(table,COLUMNS,ROWS*layers.length,T.RGBAIntegerFormat,T.UnsignedByteType);
   pages.internalFormat='RGBA8UI';pages.needsUpdate=true;
-  const net=new T.DataTexture(new Float32Array(594*4*layers.length),594,layers.length,T.RGBAFormat,T.FloatType);
-  layers.forEach((l,i)=>net.image.data.set(l.weights,i*594*4));net.needsUpdate=true;
+  const net=new T.DataTexture(new Float32Array(594*8*layers.length),594,2*layers.length,T.RGBAFormat,T.FloatType);
+  layers.forEach((l,i)=>l.weights.forEach((w,k)=>net.image.data.set(w,(2*i+k)*594*4)));net.needsUpdate=true;
   const latent=n=>{const t=new T.DataTexture(new Uint8Array(n*n*4),n,n);t.needsUpdate=true;return t};
-  const hi=latent(HI+4),lo=latent(LO+2);
+  const hi=latent(PAGE/2+6),lo=latent(PAGE/4+4);
   const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,vertexShader:'in vec3 position;void main(){gl_Position=vec4(position,1.);}',
-    fragmentShader:source,uniforms:{hi:{value:hi},lo:{value:lo},net:{value:net},origin:{value:new T.Vector2()},layer:{value:0},level:{value:0}},
+    fragmentShader:source,uniforms:{hi:{value:hi},lo:{value:lo},net:{value:net},origin:{value:new T.Vector2()},layer:{value:0},level:{value:0},cell:{value:4},rim:{value:new T.Vector2()}},
     depthTest:false,depthWrite:false});
   const shape=new T.BufferGeometry();
   shape.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
@@ -161,18 +165,20 @@ export async function surfaceCache(renderer,files,{side=15,get=fetch,parallel=6,
     }
     return out;
   }
-  function gather(near,n,rim,offset,out){
+  function gather(near,n,rim,offset,{data:out,width:wide}){
     for(let y=-rim;y<n+rim;y++)for(let x=-rim;x<n+rim;x++){
       const i=x<0?0:x>=n?2:1,j=y<0?0:y>=n?2:1,[e,at]=near[j*3+i];
-      const p=at+offset+(((y+n)%n)*n+(x+n)%n)*2,o=((y+rim)*(n+2*rim)+x+rim)*4,a=e.data[p],b=e.data[p+1];
+      const p=at+offset+(((y+n)%n)*n+(x+n)%n)*2,o=((y+rim)*wide+x+rim)*4,a=e.data[p],b=e.data[p+1];
       out[o]=(a&15)*17;out[o+1]=(a>>4)*17;out[o+2]=(b&15)*17;out[o+3]=(b>>4)*17;
     }
   }
   function decode(index,m,near,target,x,y){
     const u=material.uniforms;
-    gather(near,HI,2,0,hi.image.data);gather(near,LO,1,HI*HI*2,lo.image.data);
+    const {k}=layers[index].head.table[m],n=PAGE/k,[a,b]=k===4?[2,1]:[3,2];
+    gather(near,n,a,0,hi.image);gather(near,n/2,b,n*n*2,lo.image);
+    u.cell.value=k;u.rim.value.set(a,b);
     hi.needsUpdate=lo.needsUpdate=true;
-    u.origin.value.set(x,y);u.layer.value=index;u.level.value=m;
+    u.origin.value.set(x,y);u.layer.value=2*index+(k===4?0:1);u.level.value=m;
     target.viewport.set(x,y,SLOT,SLOT);target.scissor.set(x,y,SLOT,SLOT);target.scissorTest=true;
     renderer.setRenderTarget(target);
     renderer.render(stage,eye);

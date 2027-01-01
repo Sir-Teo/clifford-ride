@@ -14,9 +14,9 @@ const files=['concrete','asphalt','paving','plaster','grass','rooftile','bark'];
 const styles={
   lane:['asphalt_04',{look:[150,.35,.8],cells:1.6,tiling:1,relief:.005}],
   road:['clean_asphalt',{look:[92,.6,1.25],cells:1.4,tiling:1,relief:.004}],
-  pave:['rectangular_paving',{look:[150,.75,1.05],cells:.8,tiling:2,joints:[10,5],relief:.006}],
+  pave:['rectangular_paving',{look:[150,.75,1.05],tiling:3,joints:[10,5],relief:.006}],
   plain:['white_plaster_02',{look:[240,.5,.4],cells:1.1,tiling:2,relief:.003,bump:.8}],
-  tile:['clay_roof_tiles_03',{look:[116,1,1.05],cells:.5,tiling:2,joints:[13,8],relief:.05}],
+  tile:['clay_roof_tiles_03',{look:[116,1,1.05],cells:.5,tiling:2,joints:[12,4],relief:.05}],
   academyTurf:['leafy_grass',{look:[156,.82,1.52],cells:1.7,tiling:1,relief:.04}],
   terrain:['leafy_grass',{look:[1,.45,.62],cells:1.7,tiling:1,relief:.045,detail:true,mask:'lawn',uv:'vTurf.xy*.5',bump:.8}]
 };
