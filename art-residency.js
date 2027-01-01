@@ -46,7 +46,8 @@ function pngWorker(){
 }
 
 export function artResidency(renderer,scene){
-  const gl=renderer.getContext(),{properties,state}=renderer,encode=pngWorker();
+  const gl=renderer.getContext(),{properties,state}=renderer;
+  let encode=pngWorker(),proof=null,proven=false;
   const entries=new Map(),order=[],checked=new WeakSet(),used=new WeakMap(),point=new T.Vector3();
   let cursor=0,job=null,lens=null,idle=0;
   let last=null,hurry=0,all=false;
@@ -104,6 +105,7 @@ export function artResidency(renderer,scene){
       for(const m of list)if(m?.uniforms)for(const u of Object.values(m.uniforms)){const e=u?.value?.isTexture&&entries.get(u.value.image);if(e)e.fixed=true}
     });
     for(const e of order)for(const t of e.textures)watch(e,t);
+    proof=prove();
   }
   // Three's own first upload still works as before. The drawing surface then
   // stays only until its PNG is ready.
@@ -190,6 +192,49 @@ export function artResidency(renderer,scene){
     state.unbindTexture();
     return x;
   }
+  function rowsTo(x,bitmap,y,n){
+    state.bindTexture(gl.TEXTURE_2D,x);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y);
+    gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,bitmap.width,n,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);
+    gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0);
+    state.unbindTexture();
+  }
+  // Send one tiny picture all the way round before trusting this browser
+  // with the signs. If it returns changed, every canvas stays as it was.
+  async function prove(){
+    const size=4,c=document.createElement('canvas');
+    c.width=c.height=size;
+    const g=c.getContext('2d'),colour=y=>[40+50*y,200-45*y,90+20*y];
+    for(let y=0;y<size;y++){g.fillStyle=`rgb(${colour(y)})`;g.fillRect(0,y,size,1)}
+    let good=false;
+    try{
+      const blob=await encode(await createImageBitmap(c,{colorSpaceConversion:'none'}));
+      const bitmap=await createImageBitmap(blob,options({flipY:true}));
+      const x=gl.createTexture(),fb=gl.createFramebuffer(),out=new Uint8Array(4*size*size);
+      state.bindTexture(gl.TEXTURE_2D,x);
+      gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,size,size);
+      rowsTo(x,bitmap,0,1);rowsTo(x,bitmap,1,size-1);
+      bitmap.close();
+      state.bindFramebuffer(gl.FRAMEBUFFER,fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,x,0);
+      gl.readPixels(0,0,size,size,gl.RGBA,gl.UNSIGNED_BYTE,out);
+      state.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.deleteFramebuffer(fb);gl.deleteTexture(x);
+      good=true;
+      for(let y=0;y<size;y++){
+        const want=[...colour(size-1-y),255];
+        for(let k=0;k<4;k++)if(Math.abs(out[4*size*y+k]-want[k])>1)good=false;
+      }
+    }catch{}
+    if(good){proven=true;return}
+    encode=null;
+    for(const e of order)for(const t of e.textures)if(e.canvas&&t.onUpdate)t.onUpdate=releasePaint;
+    for(const e of order)if(e.canvas&&handle(e)&&e.ready)drop(e);
+  }
   const options=t=>({premultiplyAlpha:'none',colorSpaceConversion:'none',imageOrientation:t.flipY?'flipY':'none'});
 
   function* fill(e,level){
@@ -201,15 +246,7 @@ export function artResidency(renderer,scene){
     const rows=Math.max(1,Math.floor(SLICE/e.w));
     for(let y=0;y<e.h;y+=rows){
       const n=Math.min(rows,e.h-y);
-      state.bindTexture(gl.TEXTURE_2D,x);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
-      gl.pixelStorei(gl.UNPACK_SKIP_ROWS,y);
-      gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,e.w,n,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);
-      gl.pixelStorei(gl.UNPACK_SKIP_ROWS,0);
-      state.unbindTexture();
+      rowsTo(x,bitmap,y,n);
       yield;
     }
     bitmap.close();
@@ -280,7 +317,7 @@ export function artResidency(renderer,scene){
   }
   // Once a frame. Skip most frames when everything is in place.
   function update(camera){
-    if(!encode||!order.length)return;
+    if(!proven||!encode||!order.length)return;
     if(hurry)hurry--;
     if(job){
       for(let n=hurry?3:1;n--&&job;)if(job.next().done)job=null;
@@ -294,6 +331,7 @@ export function artResidency(renderer,scene){
   // For fixed cameras in tests: finish all work for this view, or bring
   // every picture back to full size.
   async function settle(camera,full=false){
+    await proof;
     if(!encode)return;
     all=full;
     do{
