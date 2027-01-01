@@ -27,16 +27,26 @@ export const gateSurface=.206;
 export function gatePaving({buf,ground}){
   const concrete=buf('lane',-139,-529);
   const at=(x,z)=>[x,ground(x,z)+gateSurface,z];
-  // The terrain grade changes at z = -544 and -532. Keep the concrete
-  // on the same grade as the two road ribbons and use the same filtered
-  // slab seams across the full width of the forecourt.
-  const xs=[-168,-158,-146,-134,-130,-122,-110];
-  const zs=[north,-550,-544,-538,-532,-526,-520,south];
+  // Keep the concrete on the same grade as the two road ribbons and use
+  // the same filtered slab seams across the full width of the forecourt.
+  // The ground is a 12 m grid with each cell split from northeast to
+  // southwest. Share its lines and diagonals, in thirds along the east
+  // edge where the forecourt ends part-way across a cell. The earlier slabs
+  // cut up to 15 cm into the slope there and let the asphalt of road 8 show.
+  const xs=[-168,-166,-154,-142,-130,-118,-114,-110];
+  const zs=[north,-552,-548,-544,-540,-536,-532,-528,-524,-520,south];
   const seed=roadProfile({w:58},0,true);
+  const slab=p=>concrete.quad(...p,up,p.map(([x,,z])=>[x+139,z-north]),[.74,.75,.76],seed);
   for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){
-    const x=xs[i],z=zs[j],a=xs[i-1],b=zs[j-1];
-    const p=[at(a,b),at(a,z),at(x,z),at(x,b)];
-    concrete.quad(...p,up,p.map(([x,,z])=>[x+139,z-north]),[.74,.75,.76],seed);
+    // Full 12 m rows are exact everywhere else.
+    if(xs[i]<=-118&&j%3&&j<9)continue;
+    const x=xs[i],z=zs[j],a=xs[i-1],b=zs[x<=-118&&j<=9?j-3:j-1];
+    if(x-a===12&&z===south){
+      // The last row is 3 m deep. Its diagonal meets the edge 3 m short.
+      const m=x-3;
+      slab([at(a,z),at(m,z),at(x,b),at(a,b)]);
+      slab([at(x,z),at(x,b),at(x-1.5,(z+b)/2),at(m,z)]);
+    }else slab([at(a,z),at(x,z),at(x,b),at(a,b)]);
   }
   // Close the exposed edges at the bordering verges.
   const edge=(x,z,u,v,n)=>{
@@ -45,9 +55,13 @@ export function gatePaving({buf,ground}){
       [[0,0],[1,0],[1,.1],[0,.1]],[.63,.6,.56]);
   };
   for(const x of [-168,-110])for(let j=1;j<zs.length;j++)
-    edge(x,zs[j-1],x,zs[j],[x===-168?-1:1,0,0]);
-  for(const z of [north,south])for(let i=1;i<xs.length;i++)
-    edge(xs[i-1],z,xs[i],z,[0,0,z===north?-1:1]);
+    if(x===-110||j%3===0||j>9)edge(x,zs[x===-110||j>9?j-1:j-3],x,zs[j],[x===-168?-1:1,0,0]);
+  for(let i=1;i<xs.length;i++){
+    const a=xs[i-1],x=xs[i],m=x-3;
+    edge(a,north,x,north,[0,0,-1]);
+    if(x-a===12){edge(a,south,m,south,[0,0,1]);edge(m,south,x,south,[0,0,1])}
+    else edge(a,south,x,south,[0,0,1]);
+  }
 }
 
 // Broad inbound vehicles and scooters used to clip the pier at x = -158.

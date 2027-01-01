@@ -19,4 +19,6 @@ The inbound island sits near the east end of the speed strip. On the garden side
 
 The 58 × 39 m concrete apron follows the terrain, and the unsigned southbound road still supplies the travel line. The twelve half-metre [rubber units](speed-humps.md) share the game's 5 cm crest and tyre response. A short lateral adjustment guides simulated traffic clear of the west pier. Three generated street lamps move along their existing kerbs so the two near the gate clear the opening and the approach pole clears the roof from the riding start.
 
+The concrete uses the lines and diagonals of the 12 m terrain grid, with 4 m rows along the eastern verge. The earlier broad slabs cut up to 15 cm into the cross-slope there, and a patch of road 8 about 7 m long showed through near (−123, −545). The forecourt has 152 triangles including the edges, 16 more than before.
+
 Run `node --test tests/gate-*.test.mjs tests/speed-humps.test.mjs tests/street-lighting.test.mjs` to check slab coverage, raised arms, lamp brackets, tree clearances, the travel lines and wheel motion.

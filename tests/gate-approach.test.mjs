@@ -126,7 +126,7 @@ test('rings, folds and sloping bed faces have no collapsed triangles',()=>{
     }
   }
   assert.equal(batches.mainGateGlass.ni/6,8);
-  assert.ok(count<2800);
+  assert.ok(count<2820);
 });
 
 test('each gate controller stands between two clipped shrubs on exposed paving',()=>{

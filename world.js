@@ -63,6 +63,7 @@ import {funingMartPlan,funingMartCut} from './funing-mart-plan.js';
 import {upperCut} from './east-approach.js';
 import {northCut as shanNorthCut} from './shan-north.js';
 import {breezeKerb,kerbCut} from './breeze-kerb.js';
+import {bayFloors} from './parking-floor.js';
 import {academyDriveGrade} from './academy-drive-grade.js';
 import {clubPlan,clubCut} from './club-parking.js';
 import {linkPlan,linkGrade,linkCut} from './yihu-link-plan.js';
@@ -1647,7 +1648,12 @@ function kerbs(bays,compact){
   }
   return shut;
 }
+// Paved centre of 祈福大道, drawn between its two carriageways.
+const medianBeds=[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]],medianLevel=.075;
+export const medianLift=(x,z)=>medianBeds.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d)?medianLevel:0;
+export let bayHeight=()=>-Infinity;
 export function makeRoads(bays=D.bays||[],compact=false){
+  const floors=bayFloors();bayHeight=floors.height;
   const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[2422,8260],[4136,3748],[3257,8656],[3293,8656],[3329,8656]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668],[-1840,-6781],[-1841,-6953]]:[]),compact);
   if(compact){
@@ -1666,7 +1672,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   causewayBanks(cause,buf,grid);
   if(D.ninthJunction)ninthSkirt({ground,buf});
   // paved median of the avenue and the parking bays in front of the terraces
-  for(const[x0,x1,z0,z1]of[[-150.2,-134.6,-505,34],[-148.4,-133.2,142,848]])for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+.075,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
+  for(const[x0,x1,z0,z1]of medianBeds)for(let z=z0;z<z1;z+=4)for(let i=0;i<4;i++){const a=x0+(x1-x0)*i/4,b=x0+(x1-x0)*(i+1)/4,e=Math.min(z1,z+4),q=(x,z)=>[x,ground(x,z)+medianLevel,z];buf('pave',a,z).quad(q(a,z),q(b,z),q(b,e),q(a,e),[0,1,0],[[a*.4,z*.4],[b*.4,z*.4],[b*.4,e*.4],[a*.4,e*.4]],[.86,.84,.8])}
   for(const bay of bays){
     if(D.eastArm&&D.qingyiBays.has(bay)&&bay[0]< -1900)continue;
     if(D.shan&&paveShanBay(bay,ground,buf,mats))continue;
@@ -1676,6 +1682,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     const plain=bay===D.kornvilleEntry?.gardenBay||D.ninthVerge?.has(bay)||D.ninthJunction?.has(bay)||D.eighthVerge?.has(bay)||D.eighthStreet?.has(bay);
     const half=D.gardenStalls?.widths.get(bay)??(plain?(bay[2]===-157?1.61:1.43):D.tenthSouth?.has(bay)?1.546:D.tenthCourt?.row.has(bay)?1.346:parallel?1.18:small?1.398:1.75);
     const corners=paveBay(bay,gradedBays.has(bay),ground,buf,half,!plain);
+    floors.add(corners);
     if(D.haiqingBays?.has(bay))haiqingAprons(bay,corners,ground,buf);
     if(small||D.haiqingWestPavers?.has(bay)||D.eastGardenBays?.has(bay)||D.channelBays?.has(bay)||D.eastLane?.bays.has(bay))haiqingWestPavers(bay,corners,buf,mats);
   }
