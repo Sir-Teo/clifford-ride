@@ -8,6 +8,6 @@ Search by division and event as well as by school name. Pair 祈福英校, 祈�
 
 For future builds and polish passes, use the available agents in parallel wherever the work can be split. Give each agent a distinct area to inspect, implement and playtest. Look closely at film backgrounds and adjacent frames, cross-check locations, and document which details are inferred. Integrate the results in one continuous 3D world and check the transitions together on desktop and mobile.
 
-Prioritize accurate, walkable school details and keep the game lightweight. Reuse existing assets and check download and rendering costs. Keep driving simple and in third person. Avoid unrelated modes and controls.
+Prioritize accurate, walkable school details and keep the game lightweight. Reuse existing assets and check download and rendering costs. Play in third person like an open-world game: start anywhere in the estate, choose a resident, run, jump, and get into any car. Residents are invented. Keep weapons, violence, police and missions out.
 
 Test and commit each development iteration locally. Batch related iterations into releases. When publishing a release, push to `origin/main`, verify the remote commit and check the GitHub Pages deployment.

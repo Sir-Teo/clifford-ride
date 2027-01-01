@@ -433,7 +433,7 @@ import {obstructedParking,duplicateBay} from './parking-clearance.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
-import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
+import {trafficSound,roadNoise,driveSound,hornSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
 import {coverRoads,coverLayer,leafMargin,grassMargin} from './ground-cover.js';
 import {driveClearance,indexWall} from './drive-clearance.js';
@@ -3192,7 +3192,7 @@ function walkOutside(dx,dz,dt){
   eyeY+=(player.y-eyeY)*(1-Math.exp(-dt*(legs.air?9:22)));
 }
 // ---------- sound
-let AC,snd=true,passing,engine,showerSound,ambient;
+let AC,snd=true,horn,passing,engine,showerSound,ambient;
 function audio(){
   if(!snd)return;
   if(AC){
@@ -3207,7 +3207,7 @@ function audio(){
     ambient=neighbourhoodSound(AC,thingH,W.waters);
   }catch{
     AC?.close();
-    AC=passing=engine=showerSound=ambient=null;
+    AC=horn=passing=engine=showerSound=ambient=null;
   }
 }
 // A short filtered noise burst follows distance travelled, with softer
@@ -3749,7 +3749,7 @@ const screen=pauseMenu({$,map:estatePlan,people:residents,lang:()=>lang,calm,bud
     routes(){const url=new URL(location.href);url.searchParams.set('quality','map');location.assign(url.href)},
     camera:leavePause(()=>$('openLens').click()),
     language(){lang=lang==='zh'?'en':'zh';try{localStorage.setItem('ride-lang',lang)}catch{}words()},
-    sound(){snd=!snd;words()},
+    sound(){snd=!snd;if(!snd&&AC){AC.close();AC=horn=passing=engine=showerSound=ambient=null}words()},
     quality:changeQuality,
     rain(){setRain(!weather.enabled);weather.tick(30,true);AC?.suspend();glimpse()},
     time(i){setTime(i);glimpse()},
@@ -4251,7 +4251,8 @@ function tick(dt,elapsed=dt){
     littleMap(dt);
     glass.update(dt,motion,driving.active,!!(miniInside||miniSchool||miniGuide),driving.active&&driving.car.v<-.2);
   }else glass.wake();
-  engine?.(driving.active?driving.car:null,weather.wet.value);
+  engine?.(driving.active?driving.car:null,weather.wet.value,driving.handling);
+  if(horn||driving.active&&(key.h||controls.horn))(horn??=AC&&snd?hornSound(AC):null)?.(driving.active&&!paused&&snd&&!!(key.h||controls.horn));
   const k=1-Math.exp(-dt*7);
   if(atGarden&&cam.zoom!==gardenZoom){
     cam.zoom=Math.abs(cam.zoom-gardenZoom)<.0001?gardenZoom:cam.zoom+(gardenZoom-cam.zoom)*k;

@@ -16,7 +16,7 @@ const words={
     lang:'中文',langLabel:'Language',sound:'Sound',on:'On',off:'Off',full:'Full detail',compact:'Compact',quality:'Graphics',reload:'Changing this reloads the estate',
     credits:'Credits',zoomIn:'Zoom in',zoomOut:'Zoom out',all:'Centre on me',list:'Places',close:'Close',
     k:[['On foot',[['W A S D','Walk'],['Shift','Run'],['Space','Jump'],['F','Get in a nearby car'],['E','School guide, near the school'],['P','Camera']]],
-      ['In a car',[['W / S','Gas, brake and reverse'],['A / D','Steer'],['Space','Handbrake'],['F','Get out']]],
+      ['In a car',[['W / S','Gas, brake and reverse'],['A / D','Steer'],['Space','Handbrake'],['H','Horn'],['F','Get out']]],
       ['Anywhere',[['Drag or arrows','Look around'],['M','Map'],['V','Aerial view'],['T','Time of day'],['R','Rain'],['Esc','Pause']]]],
     touch:['On a phone','Slide your left thumb anywhere on the left half to walk or steer. Drag on the right half to look. Tap a car to get in. Tap Run to keep running.'],
     pad:['With a gamepad','Left stick moves, right stick looks. A jumps or pulls the handbrake, B runs, Y gets in and out, the triggers are gas and brake, Start pauses.']},
@@ -30,7 +30,7 @@ const words={
     lang:'English',langLabel:'语言',sound:'声音',on:'开',off:'关',full:'高清版',compact:'轻量版',quality:'画质',reload:'切换后会重新加载',
     credits:'制作与来源',zoomIn:'放大',zoomOut:'缩小',all:'回到我的位置',list:'地点',close:'关闭',
     k:[['步行',[['W A S D','行走'],['Shift','奔跑'],['空格','跳跃'],['F','上附近的车'],['E','校园指南（学校附近）'],['P','拍照']]],
-      ['开车',[['W / S','油门、刹车和倒车'],['A / D','转向'],['空格','手刹'],['F','下车']]],
+      ['开车',[['W / S','油门、刹车和倒车'],['A / D','转向'],['空格','手刹'],['H','喇叭'],['F','下车']]],
       ['随时',[['拖动或方向键','环顾四周'],['M','地图'],['V','俯瞰'],['T','时间'],['R','下雨'],['Esc','暂停']]]],
     touch:['手机','左手拇指在左半屏滑动即可行走或转向，在右半屏拖动可环顾四周。点一下车就能上车。点一下“奔跑”会一直跑。'],
     pad:['手柄','左摇杆移动，右摇杆环顾。A 跳跃或手刹，B 奔跑，Y 上下车，扳机是油门和刹车，Start 暂停。']}
