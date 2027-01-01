@@ -25,6 +25,9 @@ async function review(browser,quality){
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
   await page.goto(url.href);
+  // A plain visit opens on the map. Go on to the view from the air.
+  await page.click('#startMap .qfAir');
+  await page.waitForSelector('#startMap',{state:'detached',timeout:180000});
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load')||
     document.querySelector('#load.failed'),null,{timeout:180000});
   assert.equal(await page.locator('#load').count(),0,errors.join('\n'));
@@ -78,7 +81,7 @@ async function review(browser,quality){
     const distance=Math.hypot(X-x,Z-z);
     console.log(quality,name,x.toFixed(1),z.toFixed(1),distance.toFixed(2));
     if(distance<.85)shorts.push(name);
-    await page.click('#bMap');
+    await page.keyboard.press('v');
     await tick(5);
   }
   assert.deepEqual(errors,[]);

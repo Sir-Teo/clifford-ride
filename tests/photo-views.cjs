@@ -20,6 +20,9 @@ async function run(browser,quality){
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
   url.searchParams.set('quality',quality);
   await page.goto(url.href);
+  // A plain visit opens on the map. Go on to the view from the air.
+  await page.click('#startMap .qfAir');
+  await page.waitForSelector('#startMap',{state:'detached',timeout:180000});
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
   const select=page.locator('#gardenFacing');
   const render=async(label,n=5)=>{
@@ -106,9 +109,9 @@ async function run(browser,quality){
   assert.ok(start.light>lake.light);
   await page.keyboard.down('Shift');
   await page.keyboard.down('w');
-  const passing=await render('approach',100);
+  const passing=await render('approach',50);
   assert.ok(passing.z> -513&&passing.z< -501);
-  const out=await render('past',89);
+  const out=await render('past',60);
   await page.keyboard.up('w');
   await page.keyboard.up('Shift');
   assert.ok(out.z> -494&&Math.abs(out.x-start.x)<.15);
@@ -135,7 +138,7 @@ async function run(browser,quality){
   const medallion=await render('medallion',0);
   assert.ok(medallion.z> -267&&medallion.z< -252);
   assert.ok(maxError<1.7,'garden route '+maxError);
-  await page.click('#bMap');
+  await page.keyboard.press('v');
   await render('map',60);
   await page.click('#bPlaces');
   await page.click('#photoViews');
@@ -150,7 +153,7 @@ async function run(browser,quality){
   const placed=await render('qianse',60);
   assert.equal(placed.mode,'ride');
   assert.ok(Math.hypot(placed.x-start.x,placed.z-start.z)<.05);
-  await page.click('#bMap');
+  await page.keyboard.press('v');
   await render('map-return',60);
   await page.click('#bPlaces');
   await page.click('#photoViews');
@@ -160,7 +163,7 @@ async function run(browser,quality){
   const bricks=await render('brickride');
   assert.equal(bricks.mode,'ride');
   assert.ok(Math.hypot(bricks.x-120.03,bricks.z+336)<.05);
-  await page.click('#bMap');
+  await page.keyboard.press('v');
   await render('garden-return',60);
   await page.click('#bPlaces');
   await page.click('#photoViews');
@@ -196,7 +199,7 @@ async function run(browser,quality){
     assert.ok(index>=stop&&result.max<1.34,name);
     await render(name,0);
   }
-  await page.click('#bMap');
+  await page.keyboard.press('v');
   await render('overview',60);
   const {groundStart}=await import('../campus-grounds.js');
   const {rideStart}=await import('../ride-starts.js');
@@ -212,7 +215,7 @@ async function run(browser,quality){
     // the open lane, including the approach outside the kindergarten.
     const clearance=shoreViews[hash]&&start!=='#playride'?1.65:.12;
     assert.ok(Math.hypot(entry.x-expected.x,entry.z-expected.z)<clearance,hash+' to '+start);
-    await page.click('#bMap');
+    await page.keyboard.press('v');
     await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
   }
   await page.close();

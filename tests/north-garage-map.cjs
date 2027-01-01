@@ -46,7 +46,7 @@ const {chromium,webkit}=require('playwright');
       assert.ok(Math.hypot(x-target.x,z-target.z)<.01&&Math.cos(h-target.h)>.9999);
       assert.equal(gl,0);
       if(!map){
-        await p.tap('#bMap');
+        await p.keyboard.press('v');
         await p.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05);ride.render()});
         await p.tap('#bPlaces');
         await p.tap('#streetMode');

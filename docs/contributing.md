@@ -83,7 +83,8 @@ Run `node tools/route_audit.mjs ride-routes.html` to compare any two starts befo
 
 - `navigation.js` handles road queries and parking clearance. `follower.js` selects turns for traffic.
 - `third-person.js` and `foot-avatar.js` control the player and camera. `school-door.js` connects the courtyard, both elementary classrooms and the International Building. `school-teaching-walk.js` connects the Upper Elementary foyer and the Secondary staircase to their classrooms. `school-reading.js` places the two side halls and four open rooms in the same building. `school-entries.js` and `school-inside.js` handle the other thresholds.
-- `map-menu.js` handles the Places menu. `controls.js` holds the input shared by keyboard, touch and gamepad. `ride-starts.js` stores street bookmarks.
+- `start-map.js` is the opening and `pause-menu.js` the menu. Both use `map-pane.js` to move around the drawing in `estate-map.js`, `start-places.js` for the place list and `portraits.js` for the resident cards. `drive-hud.js` draws the small map from a cached picture and fades the names. `touch-pad.js` reads fingers and gamepads. `waypoint.js` keeps the route to a destination.
+- `map-menu.js` handles the Places menu in the aerial view. `controls.js` holds the input shared by keyboard, touch and gamepad. `ride-starts.js` stores street bookmarks.
 - `route-graph.js` and `routing.js` calculate routes for the separate WebGL-free map. `plan-ui.js` and `ride-charts.js` show the route and elevation.
 - `static-range.js` reduces offscreen geometry in street and shadow draws. `metro.js` validates station placement.
 - `distance.js` groups distant trees for visibility checks. `loading.js` handles asset timeouts.

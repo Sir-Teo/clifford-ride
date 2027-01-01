@@ -39,6 +39,8 @@ const out=process.env.SHOTS;
     if(!process.env.DIRECT){
       assert.equal(await p.isVisible('#explorer'),false);
       assert.equal(await p.evaluate(()=>ride.mode),'air');
+      await p.click('#startMap .qfAir');
+      await p.waitForSelector('#startMap',{state:'detached'});
       await p.click('#bDrive');
     }
     const start=await tick(5);
@@ -48,7 +50,7 @@ const out=process.env.SHOTS;
     assert.equal(await p.isVisible('#driveMeter'),true);
     assert.equal(await p.isVisible('#bRun'),false);
     assert.equal(await p.isVisible('#openLens'),false);
-    assert.equal(await p.isVisible('#driveHelp'),true);
+    assert.equal(await p.isVisible('#pad'),apple);
     await snap('start');
     await p.keyboard.press('p');
     assert.equal(await p.isVisible('#lens'),false);
@@ -62,13 +64,12 @@ const out=process.env.SHOTS;
     await input('Gas','w',true);
     const move=await tick(25);
     assert.ok(move.z>start.z+3&&move.speed>19&&move.gear==='D');
-    assert.equal(await p.isVisible('#driveHelp'),false);
     await snap('gate');
     await input('Gas','w',false);
-    await input('Brake','Space',true);
-    const stop=await tick(16);
+    await input('Hand',' ',true);
+    const stop=await tick(40);
     assert.equal(stop.v,0);
-    await input('Brake','Space',false);
+    await input('Hand',' ',false);
     await p.keyboard.press('f');
     const foot=await tick(10);
     assert.ok(!foot.active&&Math.abs(foot.x-stop.x)>1.35);
@@ -79,14 +80,17 @@ const out=process.env.SHOTS;
       const {player:b,key,tick,render,R}=ride;
       window.estate=R;
       function walk(x,z){
-        key.w=key.shift=1;
-        for(let i=0;i<500;i++){
+        // Run most of the way, then take short steps so nothing overshoots.
+        const {controls}=ride;
+        for(let i=0;i<900;i++){
           const d=Math.hypot(x-b.x,z-b.z);
           if(d<.025)break;
+          const near=d<1.6;
+          key.w=key.shift=near?0:1;controls.touch=near;controls.move.y=.25;
           b.h=Math.atan2(x-b.x,b.z-z);
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/.9));
         }
-        key.w=key.shift=0;
+        key.w=key.shift=controls.move.y=0;controls.touch=false;
         for(let i=0;i<4;i++)tick(.05);
         if(Math.hypot(x-b.x,z-b.z)>.05||ride.interior)throw Error('Blocked '+[b.x,b.z,x,z]);
       }
@@ -104,7 +108,7 @@ const out=process.env.SHOTS;
       walkRoute(290.45,-329.26);walkRoute(304.5,-329.26);
       walkRoute(304.5,-307.75);walkRoute(258.125,-307.75);walkRoute(258.125,-303.23);
       walkRoute(247.1,-303.23);walkRoute(247.1,-298.8);
-      walkRoute(239,-298.8);
+      walkRoute(239.8,-298.8);
     });
     assert.equal(await p.evaluate(()=>ride.R===estate),true);
     assert.equal(await p.locator('#bDrive').textContent(),'Get in');
@@ -112,14 +116,14 @@ const out=process.env.SHOTS;
     const again=await tick(5);
     assert.equal(again.z,stop.z);
     assert.equal(again.h,stop.h);
-    await input('Reverse','ArrowDown',true);
+    await input('Brake','ArrowDown',true);
     await p.keyboard.down('a');
     const reverse=await tick(13);
     await p.keyboard.up('a');
-    await input('Reverse','ArrowDown',false);
+    await input('Brake','ArrowDown',false);
     assert.ok(reverse.gear==='R'&&reverse.z<again.z-.45&&reverse.h>again.h+.05);
     await snap('reverse');
-    await p.keyboard.press('m');await tick(45);
+    await p.keyboard.press('v');await tick(45);
     assert.equal(await p.isVisible('#airTools'),true);
     assert.equal(await p.isVisible('#driveMeter'),false);
     await p.click('#bDrive');

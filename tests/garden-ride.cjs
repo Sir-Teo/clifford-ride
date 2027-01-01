@@ -225,10 +225,12 @@ async function run(browser,label){
       touchPoints:x?[{x,y,id:1}]:[]});
     await touch('touchStart',160,370);
     await touch('touchMove',160,299);
-    await page.waitForFunction(()=>document.querySelector('#stick i').style.transform.includes('-45px'),null,{timeout:10000});
+    await page.waitForFunction(()=>document.querySelector('#stick i').style.transform.includes('-40px'),null,{timeout:10000});
     await step(25);
     const straight=await snapshot();
-    assert.ok(Math.abs(straight.speed-1.8)<1e-5);
+    // A full push jogs, as on the keyboard. Short pushes walk.
+    const {pace}=await import('../foot-move.js');
+    assert.ok(Math.abs(straight.speed-pace.jog)<.01,String(straight.speed));
     await touch('touchMove',196,299);
     await page.waitForFunction(()=>!document.querySelector('#stick i').style.transform.startsWith('translate(0px'),null,{timeout:10000});
     await step(5);

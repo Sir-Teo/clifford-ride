@@ -80,7 +80,7 @@ async function audit(phone){
       ride.render();
       const {x,y,z}=ride.player;
       if(ride.R.getContext().getError())throw Error('WebGL');
-      return [ride.mode,x,y,z,document.getElementById('bDrive').hidden];
+      return [ride.mode,x,y,z,!ride.canDrive];
     });
     await press('bRideHere');await tick();
     await p.evaluate(()=>{
@@ -94,7 +94,7 @@ async function audit(phone){
     for(const upper of [true,false]){
       if(!upper)await p.evaluate(()=>ride.placePlayer({x:254.12,z:-535,h:Math.PI/2,precise:true}));
       const before=await tick();
-      await press('bMap');assert.equal((await tick())[0],'air');
+      await p.keyboard.press('v');assert.equal((await tick())[0],'air');
       await press('bRideHere');
       const after=await tick();
       console.log(upper?'stands':'garage',before,after);

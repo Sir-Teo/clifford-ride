@@ -45,7 +45,7 @@ async function run(touch){
     assert.equal(again.k,first.k);
     assert.deepEqual([again.x,again.z,again.h],[first.x,first.z,first.h]);
     await p.evaluate(()=>{window.estate=ride.S});
-    await press('bMap');
+    await p.keyboard.press('v');
     const air=await state();
     assert.equal(air.mode,'air');assert.equal(air.shortcut,false);
     await p.keyboard.press('Escape');await p.keyboard.press('Escape');
@@ -55,14 +55,14 @@ async function run(touch){
     assert.equal(back.mode,'ride');
     assert.deepEqual([back.x,back.z,back.h],[air.x,air.z,air.h]);
     assert.equal(back.label,'Get in');
-    await press('bMap');await state();
+    await p.keyboard.press('v');await state();
     await p.evaluate(()=>Object.assign(ride.goal,{x:235,z:-324,d:92}));
     assert.equal((await state()).shortcut,true);
     await press('bRideHere');
     const road=await state();
     assert.ok(Math.hypot(road.x-235,road.z+324)<4);
     assert.match(road.hash,/^#bike\//);
-    await press('bMap');await state();
+    await p.keyboard.press('v');await state();
     await p.evaluate(()=>Object.assign(ride.goal,{x:-1106,z:354,d:130}));
     assert.equal((await state()).shortcut,false);
     await press('bRideHere');
