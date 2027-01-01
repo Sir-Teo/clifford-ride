@@ -22,7 +22,7 @@ test('the back of Elementary has three glazed rows, a clear turn and an open kin
   for(const [a,b] of [[[337.7,-125.5],[338,-78.7]],[[338,-78.7],[385.9,-79]]]){
     assert.ok(academyWall(767,a,b)&&academyWall(767,b,a));
   }
-  assert.equal(cells.foyer.nv,4*(10*3+9*3-1));
+  assert.equal(cells.classroom.nv,4*(10*3+9*3-1));
   assert.equal(boxes.filter(p=>p.d===.48&&p.h===1.04).length,10);
   for(const p of boxes){
     if(Math.abs(p.x-346.5)<1.3+p.w/2&&Math.abs(p.z+78.75)<.5)

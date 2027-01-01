@@ -1,4 +1,5 @@
 // The lawn behind Elementary, looking west. See docs/school-lawn-photo.md.
+import {studyWindows} from './school-windows.js';
 import {face} from './academy-plaza.js';
 import {rearLawnGallery} from './rear-lawn-gallery.js';
 import {rearLawnTrees} from './academy-lawn-trees.js';
@@ -73,13 +74,13 @@ export function rearLawn(W){
   const t=W.tops.find(t=>t.academy===767);
   if(!t)return [];
   const H=(t.top-t.lo-.85)/3;
-  const L=Math.hypot(.3,46.8),wall=classroomFace(W,337.85,-102.1,46.8/L,-.3/L,t.lo);
+  const L=Math.hypot(.3,46.8),wall=classroomFace(studyWindows(W,.2),337.85,-102.1,46.8/L,-.3/L,t.lo);
   for(let j=0;j<10;j++)lawnWindows(wall,(j-4.5)*L/10,L/10,H,j);
 
   // The adjoining wall faces north. Leave the bottom of the second
   // bay open all the way through to the blue court.
   const length=Math.hypot(.3,47.9);
-  const {block,pane}=classroomFace(W,385.9,-79,-.3/length,-47.9/length,t.lo);
+  const {block,pane}=classroomFace(studyWindows(W,.4),385.9,-79,-.3/length,-47.9/length,t.lo);
   for(let j=0;j<9;j++){
     const u=385.9-(j<2?340.9+5.6*j:349.3+(j-1.5)*36.6/7);
     const pitch=j<2?5.6:36.6/7;

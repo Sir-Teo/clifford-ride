@@ -1,5 +1,6 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
+import {studyWindows} from './school-windows.js';
 import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
 import {RepeatWrapping} from './lib/three.module.min.js';
 import {galleryPair,galleryTiles,galleryFittings,lawnArcade} from './academy-gallery.js';
@@ -856,9 +857,9 @@ export function makeAcademyPlaza(W){
   forecourt(W);
   clippedLawns(W);
   lawnDrains(W);
-  classrooms(W,5776,tops[0]);
-  classrooms(W,767,tops[1]);
-  administration(W,tops[2]);
+  classrooms(studyWindows(W,.34),5776,tops[0]);
+  classrooms(studyWindows(W,.2),767,tops[1]);
+  administration(studyWindows(W,.4),tops[2]);
   portal(W,5776,X,-174.15,0,1,13.85);
   portal(W,767,X,lowerFront,0,-1,7.06);
   portal(W,5777,adminX,adminZ,-1,0,adminDepth);

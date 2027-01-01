@@ -1,5 +1,6 @@
 // The south front of the International Building and the teaching block
 // beside the pool share a language of teal glazing, deep jambs and fins.
+import {studyWindows} from './school-windows.js';
 import {courtSill,courtDoor} from './school-court-stair.js';
 import {classroomGlass} from './academy-lawn.js';
 import {courtWindows} from './school-court-wing.js';
@@ -17,8 +18,9 @@ export const crest=(g,w,h)=>{
 
 export function makeTeachingWing(W,t){
   classroomGlass(W);
-  courtWindows(W,t);
-  elevation(W,t,[
+  const evening=studyWindows(W,.86);
+  courtWindows(evening,t);
+  elevation(evening,t,[
     ['south',367.5,-279.5,58,0],['west',338.5,-307.75,56.5,-Math.PI/2],
     ['east',396.5,-307.75,56.5,Math.PI/2]
   ]);
@@ -64,7 +66,8 @@ export function makeTeachingWing(W,t){
 }
 
 export function makeInternationalWing(W,t){
-  elevation(W,t,[['entrance',304.5,-327,60.2,0]]);
+  const evening=studyWindows(W,.74);
+  elevation(evening,t,[['entrance',304.5,-327,60.2,0]]);
   // Continue the wall behind the east stair to the north elevation.
   // Its south end stops at the gallery jamb. It screens the west side
   // of the estate even when the interior furnishings have unloaded.
@@ -89,7 +92,8 @@ function elevation(W,t,faces){
     // Deep jambs in solid geometry, fine glazing bars on the recessed plane.
     const light=(u,y,w,h,bars,d=.115)=>{
       panel(u,y,d,w,h,entry?[.52,.71,.81]:[.64,.83,1.02],'foyer');
-      if(entry&&bars===6){
+      // The classroom glass hangs its own curtains.
+      if(entry&&bars===6&&!W.study){
         // Gathered curtains in adjoining panes, with the odd open light.
         for(let k=0;k<bars;k++){
           const key=(Math.floor(y)*7+Math.round(u*5)+k+91)%13;

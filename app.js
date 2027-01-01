@@ -4119,6 +4119,8 @@ function tick(dt,elapsed=dt){
   const nearGround=low&&!underground&&!door?.inside(c.x,c.z)?1-clamp((al-3)/20,0,1):0;
   const campus=D.academy?nearGround*schoolWeight(c.x,c.z):0;
   windfall?.(c.x,c.z,wind.value,rain,campus);
+  // Pale paving, rather than lawn, lights the soffits around the school.
+  hemi.groundColor.set(0x6f7350).lerp(col.set(0x8b857b),campus*.9);
   PO.out.campusDay.value=campus*(1-rain)*(time===0?1:time===1?.35:0);
   PO.out.campusNight.value=campus*(time===2?1:time===1?.16:0);
   if(campus){

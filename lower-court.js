@@ -1,5 +1,6 @@
 // Bright open walkways on three levels around the Lower Elementary yard.
 // The curved classrooms project north from the south wall of footprint 767.
+import {studyWindows} from './school-windows.js';
 const chalk='#efefea',teal='#3eabb4',shade='#c3c4bf',metal='#bcc7cb';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -28,6 +29,7 @@ function paving(g,w,d){
 export const yardLanding=(x,z)=>x>=298&&x<=312&&z>=-92&&z<=-77;
 
 export function makeLowerCourt(W,t){
+  W=studyWindows(W,.2);
   const fh=(t.top-1-t.lo)/t.floors;
   const arc=t.p.filter(([x,z])=>x>=294.8&&x<=315.6&&z>=-74.5&&z<=-71.4);
   W.patch(294.8,-95.4,315.6,-71.4,W.compact?10:26,paving,.081);

@@ -1,3 +1,4 @@
+import {studyWindows} from './school-windows.js';
 import {pitchCentres,pitchHalf} from './academy-west-plan.js';
 // Clifford School façades and play surfaces west of the two Elementary
 // buildings. For photo dates and inferred dimensions see docs/academy-west.md.
@@ -113,8 +114,8 @@ export function academyWest(W){
   const upperBlock=W.tops.find(t=>t.academy===5776);
   const lowerBlock=W.tops.find(t=>t.academy===767);
   if(!W.D?.academy?.west||!upperBlock||!lowerBlock)return;
-  upper(W,upperBlock);
-  lower(W,lowerBlock);
+  upper(studyWindows(W,.34),upperBlock);
+  lower(studyWindows(W,.2),lowerBlock);
   westArcade(W);
   grounds(W);
 }

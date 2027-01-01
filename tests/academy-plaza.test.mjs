@@ -125,7 +125,7 @@ test('Administration roof steps up on both sides of the arch, clear of the sight
 });
 
 test('glazing follows the curved wall and the two square fronts',()=>{
-  const panes=cells.foyer;assert.ok(panes.nv>500);
+  const panes=cells.classroom;assert.ok(panes.nv>500);
   const panels=new Set();
   for(let i=0;i<panes.nv;i+=4){
     let x=0,y=0,z=0;

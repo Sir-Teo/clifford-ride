@@ -80,7 +80,10 @@ test('six levels of Upper Elementary, three levels of Lower Elementary and the c
       assert.ok(Math.abs(p.y+p.h-lowerWestY-4.02)<.001);
       assert.ok(a.solids.some(q=>q.x===p.x&&q.z===p.z));
     }
-    const classrooms=panes.filter(p=>p.m==='academyPane'||p.m==='academyQuiet');
+    // The projecting banks of Upper Elementary share the same glass.
+    // They have their own test, so follow the panes set in the wall here.
+    const classrooms=panes.filter(({m,q:[A,B,,,N]})=>m==='classroom'&&N[0]===-1&&
+      (A[2]> -178||B[2]-A[2]<5.2));
     for(const [id,n] of [[5776,6],[767,3]]){
       const t=full.find(t=>t.academy===id);
       const seen=new Set();
@@ -132,7 +135,7 @@ test('the Lower Elementary coloured panels bridge two rows of glazing inside the
     const panels=boxes.filter(b=>b.color==='#6abeb5');
     assert.equal(panels.length,14);
     for(const panel of panels){
-      const glazing=panes.filter(({m,q:[a,b]})=>m.startsWith('academy')&&Math.abs((a[2]+b[2])/2-panel.z)<.001);
+      const glazing=panes.filter(({m,q:[a,b]})=>m==='classroom'&&Math.abs((a[2]+b[2])/2-panel.z)<.001);
       assert.ok(glazing.length>=2);
       const upper=glazing.find(({q:[a]})=>Math.abs(a[1]-panel.y-panel.h)<.08);
       assert.ok(upper&&panel.h>1.5&&panel.x-panel.w/2<upper.q[0][0]);

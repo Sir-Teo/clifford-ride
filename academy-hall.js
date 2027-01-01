@@ -1,3 +1,4 @@
+import {studyWindows} from './school-windows.js';
 import {hallPost as column,firstPost as start,postStep as step,postZ} from './school-sports-layout.js';
 import {highX,highZ,highY} from './secondary-stair.js';
 import {courtWalk} from './school-court-walk.js';
@@ -109,7 +110,7 @@ function streetBanks(W,{p,block,pane},h){
       // Ground-floor canopy returns stand .215 m proud of the wall.
       block(u,y-.036,.225,w+.063,H+.065,.074,vent);
       pane(u,y,w,H,.273);
-      if(k===3||!k)curtains(W,p,u,y,.286,w,H);
+      if(!W.study&&(k===3||!k))curtains(W,p,u,y,.286,w,H);
       for(let i=0;i<=8;i++)bar(u+w*(i/8-.5),y,.312,.048,H);
       for(let i=1;i<=2;i++)bar(u,y+H*i/3,.316,w,.052);
       block(u,y-.089,.307,w+.089,.084,.191,stone);
@@ -935,15 +936,15 @@ export function academyBlock(t,D){
 
 export function makeAcademyHall(W){
   const top=i=>W.tops.find(t=>t.academy===i&&(!W.compact||academyBlock(t,W.D)));
-  const gym=top(5773),wing=top(5778);
-  if(gym)hall(W,gym);
+  const gym=top(5773),wing=top(5778),evening=studyWindows(W,.62);
+  if(gym)hall(evening,gym);
   const upper=top(5776);
   if(upper){
     teachingForecourt(W,upper);
-    if(!W.compact)upperClassrooms(W,upper);
+    if(!W.compact)upperClassrooms(studyWindows(W,.34),upper);
   }
   // Pale rectangular cap on the small wing beside the spectator stand.
-  poolWing(W,wing);
+  poolWing(studyWindows(W,.5),wing);
   const h=wing?.top;
   if(h!==undefined){
     // h is the parapet crest. The flat roof sits 95 cm below it.

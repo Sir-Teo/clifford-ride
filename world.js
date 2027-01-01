@@ -2340,7 +2340,7 @@ export function flush(scene){
     'clubSpray','yzSpray','clubGlass','officeLED','flatpaint','road','lane','hupanRoad','pave',
     'kerb','paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
     'lakeTurf','gateGrass','schoolPool','yzPool','clubWater','haiqingRound','yueBasin',
-    'yueShallows','pondMirror','poolImage','northPool',
+    'classroom','yueShallows','pondMirror','poolImage','northPool',
     'blockNumber','qingyiNumber','dquPane','foyer','clinicHall','shopProduce']);
   // Go by batch name. Several names share one material, such as the shop
   // produce and every white wall, post and railing in the estate.

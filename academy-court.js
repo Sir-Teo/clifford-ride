@@ -1,5 +1,6 @@
 // Secondary courtyard, building 5776. Layout from the return visit
 // at 01:46–01:51. See docs/school-tour.md for scale and orientation.
+import {studyWindows} from './school-windows.js';
 import {teachingRoof} from './academy-court-roof.js';
 import {classroomGlass} from './academy-lawn.js';
 import {topiary} from './xueyuan-planting.js';
@@ -50,6 +51,7 @@ function paint(g,w,d){
 // classroom windows and project into the court at the two stair landings.
 const pale='#e9ecec',shadow='#949e9f',sash='#dbe1e0',blue='#21b5c0';
 function elevation(W,base,x,z,yaw){
+  W=studyWindows(W,.34);
   const nx=Math.sin(yaw),nz=Math.cos(yaw),normal=[nx,0,nz];
   const v=(u,y,d)=>[x+u*nz+d*nx,base+y,z-u*nx+d*nz];
   function panel(m,u,y,d,w,h,c,light=1){
