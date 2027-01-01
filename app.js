@@ -2,6 +2,7 @@ import {depthShadow,sealEnvironment} from './shadow-depth.js';
 import {artResidency} from './art-residency.js';
 import {packScene} from './pack-position.js';
 import {drawDormWalk} from './dorm-map.js';
+import {drawBack} from './academy-back-map.js';
 import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance,drawFieldWalk} from './academy-entrance-map.js';
 import {drawPool} from './school-pool-map.js';
@@ -88,6 +89,8 @@ import {shadeLift,southRow} from './luyi-east-parking.js';
 import {shadeGarden,shadeVerge} from './luyi-shade.js';
 import {cuihuGates,cuihuTraffic,cuihuFit,cuihuVerge} from './cuihu-gates.js';
 import {dormGate,dormPlant} from './dorm-gate.js';
+import {schoolBack} from './academy-back.js';
+import {backLift,backPlant} from './academy-back-plan.js';
 import {schoolParking,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
 import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
 import {springStreet} from './spring-street.js';
@@ -1221,7 +1224,7 @@ if(atSchoolVerge){
   eastGarden.push(...academyFront(site),...schoolNotices(site));
 }
 const atDormGate=D.academy&&dormFront(W.roads);
-if(atDormGate)eastGarden.push(...dormGate(compactSite(S)));
+if(atDormGate)eastGarden.push(...dormGate(compactSite(S)),...schoolBack(compactSite(S)));
 const atShade=D.equ&&southRow(W.roads);
 if(D.qiBays){
   const site=compactSite(S);
@@ -1396,6 +1399,7 @@ const surf=(x,z)=>{
   }
   if(x>80&&x<560&&z> -480&&z<420){
     if(atShade){const h=shadeLift(x,z);if(h)return ground(x,z)+h}
+    if(atDormGate){const h=backLift(x,z);if(h)return ground(x,z)+h}
     if(atDormGate){const h=dormGateLift(x,z);if(h)return ground(x,z)+Math.max(h,martGround(x,z,ground))}
     if(atSchoolVerge&&schoolParking(x,z))return ground(x,z)+.143;
     if(atSchoolVerge&&D.academy&&noticeApron(x,z))return ground(x,z)+W.roadY(5)+.11;
@@ -1739,7 +1743,7 @@ for(let i=0;i<D.items.length;i++){
   if(gardenEntry&&gatePlant(t))continue;
   if(atShade&&shadeVerge(t))continue;
   if(atCuihu&&cuihuVerge(t))continue;
-  if(atDormGate&&dormPlant(t))continue;
+  if(atDormGate&&(dormPlant(t)||backPlant(t)))continue;
   if(atSchoolVerge&&schoolPlant(t))continue;
   serviceTree(t,showCourts);
   if(D.west)clearWestGate(t);
@@ -1960,7 +1964,7 @@ function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;
     if(lakeTurfWet(x,z)||D.equ&&equGateLift(x,z)>0||D.aqu&&D.bqu&&nineteenthLift(x,z))continue;
     const u=r();let wet=false;const bs=bldH.get(x,z,gEmpty);for(let bi=0;bi<bs.length;bi++)if(W.inside(bs[bi],x,z)){wet=true;break}
     gProbe.x=gProbeS.x=x;gProbe.z=gProbeS.z=z;
-    if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onMartLink(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth(gProbe)||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround(gProbe)||(D.huoli&&(blocksHuoliGate(gProbe)||huoliBlocked(gProbe)))||(D.yuxian&&(schoolGround(gProbe)||funingCut(x,z)))||(D.breeze&&(breezeBlocked(gProbe)||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked(gProbe)||lowBlocked(gProbe)))||(D.equ&&equBlocked(gProbe))||(D.aqu&&aquBlocked(gProbe))||(D.bqu&&bquBlocked(gProbe))||(D.cqu&&cquBlocked(gProbe))||(D.hujing&&hujingBlocked(gProbe))||(D.shan&&shanBlocked(gProbeS,D.shan.sites))||(D.yue&&yueBlocked(gProbeS,D.yue.sites))||(D.haiqing&&haiqingBlocked(gProbeS))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,ground(x,z)-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onMartLink(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth(gProbe)||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround(gProbe)||(D.huoli&&(blocksHuoliGate(gProbe)||huoliBlocked(gProbe)))||(D.yuxian&&(schoolGround(gProbe)||funingCut(x,z)))||(D.breeze&&(breezeBlocked(gProbe)||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked(gProbe)||lowBlocked(gProbe)))||(D.equ&&equBlocked(gProbe))||(D.aqu&&aquBlocked(gProbe))||(D.bqu&&bquBlocked(gProbe))||(D.cqu&&cquBlocked(gProbe))||(D.hujing&&hujingBlocked(gProbe))||(D.shan&&shanBlocked(gProbeS,D.shan.sites))||(D.yue&&yueBlocked(gProbeS,D.yue.sites))||(D.haiqing&&haiqingBlocked(gProbeS))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)&&!(atDormGate&&backLift(x,z))){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,ground(x,z)-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):ground(x,z))+.008,z),q0.setFromEuler(gEuler.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();if(t<.45)lc.push(.23,.13,.045);else if(t<.75)lc.push(.36,.23,.06);else if(t<.9)lc.push(.13,.075,.035);else lc.push(.13,.17,.04)}}
   // leaves gather along the kerb
   for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of near)d=Math.min(d,Math.max(0,R0.w/2-segmentDistance(x,z,a,b))||99);if(d>.55||r()<d||noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(gEuler.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();if(t<.4)lc.push(.26,.15,.045);else if(t<.7)lc.push(.42,.27,.06);else if(t<.88)lc.push(.14,.08,.035);else lc.push(.15,.19,.05)}
@@ -3704,6 +3708,7 @@ function paintSheet(g,px,pz,zoom){
     g.fillStyle='#4f9a8b';
     for(const roof of academyTops)g.fill(miniOutline(roof),'evenodd');
     if(near(324,-448,76,135))(miniSports??=sportsMap(D))?.draw(g,.95);
+    if(near(396,-148,10,143))drawBack(g,.95);
     if(near(314,10,49,61))drawDormWalk(g,.95);
     if(near(365,-235,26,36))drawPool(g,.95);
     if(near(345,-230,17,192))drawFieldWalk(g,zoom);

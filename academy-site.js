@@ -1,3 +1,4 @@
+import {theatreEdge} from './academy-back-plan.js';
 import {northGalleryLift} from './field-gallery-north.js';
 import {middleGalleryLift} from './field-gallery-middle.js';
 import {southGalleryLift} from './field-gallery-south.js';
@@ -49,7 +50,7 @@ export function academyModel(d){
     !d.pools?.some(p=>p.join(',')==='346,-262,370.5,-210'))return d;
   const old=new Map(outlines.map(([i])=>[i,d.buildings[i]]));
   const buildings=d.buildings.slice();
-  for(const i of [765,766,767,5773,5774,5775,5776,5777])buildings[i]=buildings[i].slice();
+  for(const i of [765,766,767,5773,5774,5775,5776,5777,5778])buildings[i]=buildings[i].slice();
   buildings[765][4]=dm(spine);
   const south=buildings[766][4].slice();
   // Narrow end courts between the roof banks, wider garden in the middle.
@@ -70,6 +71,11 @@ export function academyModel(d){
   // In the Administration photograph the rear roofline is just below
   // the arch when viewed from the far side of the circular lawn.
   buildings[5777][1]=3;
+  // From 福荫路 in 2017 the pool wing stands about 7 m above the lane.
+  buildings[5778][1]=2;
+  // The street views show a set-back ground floor and a dock on 福荫路.
+  const fan=buildings[5777][4];
+  buildings[5777][4]=[...fan.slice(0,14),...dm(theatreEdge),...fan.slice(22)];
   buildings[5773][1]=6;
   buildings[5774][1]=6;
   buildings[5774][5]=2;
@@ -98,8 +104,9 @@ export function academyWall(id,a,b){
     case 5776:return Math.max(z,Z)<=-284||Math.min(x,X)>=296.6&&Math.max(x,X)<=317.6&&
       Math.min(z,Z)>=-254&&Math.max(z,Z)<=-227||Math.min(z,Z)>=-196||
       Math.min(x,X)>333||Math.max(x,X)<=280;
-    case 5777:return Math.max(x,X)<=342;
+    case 5777:return Math.max(x,X)<=342||Math.max(x,X)>=380;
     case 767:return Math.max(z,Z)<-124||
+      Math.min(x,X)>385&&Math.max(z,Z)<=-9||
       Math.min(x,X)>=337.7&&Math.max(x,X)<=386&&Math.min(z,Z)>=-125.5&&Math.max(z,Z)<=-78.7||
       Math.min(x,X)>=343&&Math.max(x,X)<=364.4&&
       Math.min(z,Z)>=-55||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&

@@ -195,7 +195,8 @@ test('the entire compact export including gate panels and garage bays stays with
   assert.ok(vertices-4*(split+piers)<350000,vertices+' block vertices');
   // Shared Lüyi gate corners and 56 single partitions save 640 vertices.
   // The rear doorway from Lower Elementary to the kindergarten walk adds 14.
-  assert.ok(combined<=521084,combined+' block and apron vertices');
+  // The set-back base and kitchen dock behind the theatre add 30.
+  assert.ok(combined<=521114,combined+' block and apron vertices');
   assert.ok(bytes<=3*1024*1024,bytes);
   const {U,C,I,ni}=cells.compactHome;
   const switches=[0,0,0,0];
