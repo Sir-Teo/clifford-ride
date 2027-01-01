@@ -129,7 +129,8 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     await state(5,'approach');
     assert.equal(await parked(first),1);
     const a=await enter(first,'first');
-    await pedal('driveGas','w',24);
+    // Stop across the lane whatever the car's acceleration.
+    for(let i=0;i<40&&(await state(0)).car.x>first.x-3.6;i++)await pedal('driveGas','w',2);
     await pedal('driveBrake',' ',18);
     const saved=(await state(4,'pullout')).car;
     assert.ok(saved.x<first.x-4.4&&Math.abs(saved.v)<.05,JSON.stringify(saved));

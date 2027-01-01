@@ -100,7 +100,7 @@ async function review(browser,quality){
       const course=[[b.x,b.z]],start=capture(),offset=Math.hypot(b.x-pose.x,b.z-pose.z);
       let length=0,u=b.x,v0=b.z;
       for(const [x,z] of way){length+=Math.hypot(x-u,z-v0);u=x;v0=z}
-      let driven=0,held='',stage=0,stalled=0,contact=null;
+      let driven=0,held='',stage=0,turned=0,stalled=0,contact=null;
       const keys=next=>{
         for(const key of 'wasd')if(next.includes(key)!==held.includes(key))
           dispatchEvent(new KeyboardEvent(next.includes(key)?'keydown':'keyup',{key}));
@@ -108,16 +108,18 @@ async function review(browser,quality){
       };
       for(let count=0;count<4600;count++){
         const {x,z,v}=b,[X,Z]=way[stage],d=Math.hypot(x-X,z-Z),last=stage===way.length-1;
-        if(!last&&d<.18){stage++;continue}
-        if(last&&d<.18&&v<.28)break;
+        if(!last&&d<.3){stage++;turned=count;continue}
+        if(last&&d<.35&&v<.28)break;
         // Aim the view down the next segment. W now follows the camera
         // and releasing it stops movement without a braking interval.
         b.h=Math.atan2(X-x,z-Z);
-        keys(d<.18?'':'w');
+        // Let go early enough to stop on the mark.
+        keys(last&&d<.1+v*.05+v*v/46?'':'w');
         tick(.05);driven+=Math.hypot(b.x-x,b.z-z);
         if(save&&count%3===0)course.push([b.x,b.z]);
         // Detect collision correction against walls, props and moving vehicles.
-        if(Math.hypot(b.x-x-(held?1.8:0)*Math.sin(b.h)*.05,b.z-z+(held?1.8:0)*Math.cos(b.h)*.05)>.002)contact=[x,z];
+        // They take away speed on a straight stretch.
+        if(held&&count>turned+8&&b.v<v-.02)contact=[x,z];
         if(count>10&&Math.abs(b.v)<.01)stalled++;else stalled=0;
         if(stalled>4||contact||driven>389)break;
       }

@@ -148,16 +148,17 @@ async function run(browser,label){
     '#aqu':99,'#fuxiang10':40,'#bqu':105,'#fulin11':51,'#cqu':116,'#fuhua22':55,'#equ':82,
     '#shelters':108,'#depotlane':118,'#huoliwalk':41}[label];
   if(distance){
+    const {pace}=await import('../foot-move.js');
     await page.keyboard.down('w');
-    await step(5);
-    assert.ok(Math.abs((await snapshot()).speed-1.8)<1e-5,label+' walking speed');
+    await step(8);
+    assert.ok(Math.abs((await snapshot()).speed-pace.jog)<1e-5,label+' jogging speed');
     await page.keyboard.down('Shift');
-    await step(1);
-    assert.ok(Math.abs((await snapshot()).speed-4.2)<1e-5,label+' running speed');
+    await step(8);
+    assert.ok(Math.abs((await snapshot()).speed-pace.sprint)<1e-5,label+' sprinting speed');
     const leg=await page.evaluate(({start,distance})=>{
       let advance=0,drift=0;
       const dx=Math.sin(start.h),dz=-Math.cos(start.h);
-      const limit=Math.ceil(distance/(4.2*.05))+20;
+      const limit=Math.ceil(distance/(3.9*.05))+20;
       for(let i=0;i<limit&&advance<distance;i++){
         ride.tick(.05);
         const x=ride.player.x-start.x,z=ride.player.z-start.z;
