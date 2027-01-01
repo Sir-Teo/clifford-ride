@@ -13,6 +13,8 @@ export function litGateBox({mats,night,box},base){
   stone.emissive.set(0xffd09a);
   stone.emissiveIntensity=0;
   night.push([stone,.215]);
+  const prev=Object.hasOwn(mats.plain,'customProgramCacheKey')?mats.plain.customProgramCacheKey:null;
+  stone.customProgramCacheKey=()=>(prev?prev.call(mats.plain)+'+':'')+'main-gate-stone';
   stone.onBeforeCompile=s=>{
     mats.plain.onBeforeCompile(s);
     s.uniforms.gateBase={value:base};

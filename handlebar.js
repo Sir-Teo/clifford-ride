@@ -103,4 +103,5 @@ export function stitchGlove(m){
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.22,.159,.099),thread/(1.+aa));
       }`);
   };
+  m.customProgramCacheKey=()=>'glove-stitch';
 }

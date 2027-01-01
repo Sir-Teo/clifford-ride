@@ -55,6 +55,7 @@ function pierTiles(globe,left,right){
         }
       `);
   };
+  tile.customProgramCacheKey=()=>'garden-gate-pier';
   return tile;
 }
 

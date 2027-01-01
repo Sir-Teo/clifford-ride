@@ -36,6 +36,7 @@ function water(){
         normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.216);
       `);
   };
+  m.customProgramCacheKey=()=>'yuzheng-water-pool';
   return m;
 }
 
@@ -74,6 +75,7 @@ function spray(){
       }
     `);
   };
+  m.customProgramCacheKey=()=>'yuzheng-water-spray';
   return m;
 }
 

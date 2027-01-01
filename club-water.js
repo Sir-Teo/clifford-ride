@@ -141,6 +141,7 @@ export function poolMaterial(){
         normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.19);
       `);
   };
+  m.customProgramCacheKey=()=>'club-pool-water';
   return m;
 }
 // Use shorter lists only for the outside of the coping and the dry

@@ -2,8 +2,9 @@
 // opposite sides of a junction by a curve tangent to each carriageway.
 import {at} from './road-surface.js';
 
+const _p0=[0,0,0,0],_p1=[0,0,0,0],_p2=[0,0,0,0];
 function lane(r,d,dir,offset,bus){
-  const [x,z,u,v]=at(r,d);
+  const p0=at(r,d,_p0),x=p0[0],z=p0[1],u=p0[2],v=p0[3];
   const delta=r.i===437?Math.abs(d-r.L[5]):r.i===687?Math.abs(d-r.L[4]):Infinity;
   let reach=bus&&r.i===457&&d>170?5:3.5;
   if(delta<6){
@@ -11,7 +12,7 @@ function lane(r,d,dir,offset,bus){
     reach=inside?6:5;
   }
   const lo=Math.max(0,d-reach),hi=Math.min(r.len,d+reach);
-  const a=at(r,lo),b=at(r,hi);
+  const a=at(r,lo,_p1),b=at(r,hi,_p2);
   const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
   const tx=dir*(length?(b[0]-a[0])/length:u);
   const tz=dir*(length?(b[1]-a[1])/length:v);
@@ -78,6 +79,6 @@ export function laneTarget(f,offset){
   const dx=g*g*(c[0]-a[0])+2*g*h*(d[0]-c[0])+h*h*(b[0]-d[0]);
   const dz=g*g*(c[1]-a[1])+2*g*h*(d[1]-c[1])+h*h*(b[1]-d[1]);
   const length=Math.hypot(dx,dz)||1;
-  const [cx,cz]=at(f.r,f.d);
-  return [x,z,dx/length,dz/length,cx,cz];
+  const cp=at(f.r,f.d,_p0);
+  return [x,z,dx/length,dz/length,cp[0],cp[1]];
 }

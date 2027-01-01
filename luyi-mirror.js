@@ -26,6 +26,7 @@ export function luyiMirror(W){
           #include <opaque_fragment>
         `);
     };
+    mirror.customProgramCacheKey=()=>'luyi-mirror';
   }
   trafficMirror(W,108.6,96.5,.58,-.809,'luyiMirror','#ca4b2d','#32613a','#934535',true);
 }

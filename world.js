@@ -613,9 +613,10 @@ function facade(kind){
   // Keep the 256-unit drawing grid and build each channel at the size
   // it will have in WebGL. In particular, avoid retaining a separate
   // 2048² height field and extra full-size lighting masks for each facade.
-  const S=1024,B=256,Q=LITE?1024:1536,r=rng(kind.length*97+kind.charCodeAt(0)*31);
-  const [c,g]=cv(Q),[hc,hg]=cv(S),[rc,rg]=cv(S/2),[ec,eg]=cv(S/2);
+  const S=1024,B=256,Q=1024,r=rng(kind.length*97+kind.charCodeAt(0)*31);
+  const [c,g]=cv(Q),[hc,hg]=cv(S/2),[rc,rg]=cv(S/2),[ec,eg]=cv(S/2);
   g.scale(Q/S,Q/S);
+  hg.scale(.5,.5);
   rg.scale(.5,.5);
   eg.scale(.5,.5);
   const gc=kind==='glass'?'#5f7f93':kind==='school'||kind==='hosp'?'#f8f7f3':'#f1ede4';
@@ -1203,113 +1204,164 @@ export function kerbCuts(bays){
   const shade=D?.equ&&southRow(roads);
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const mall=isWonderland(D.buildings?.[925]);
+  const byRoad=new Map(),anyRoad=[];
+  const on=(ids,fn)=>{
+    if(Array.isArray(ids)){for(let i=0;i<ids.length;i++){const id=ids[i];let a=byRoad.get(id);if(!a)byRoad.set(id,a=[]);a.push(fn)}}
+    else{let a=byRoad.get(ids);if(!a)byRoad.set(ids,a=[]);a.push(fn)}
+  };
+  if(D.kangyiEnds){
+    on(498,(x,z)=>z>843.4);
+    on(490,(x,z)=>kangyiOpening(x,z));
+    on([489,490],(x,z,r)=>endOpening(r.i,x,z));
+  }
+  if(mall){
+    on(724,(x,z)=>z> -898&&x>478.3&&x<501.72);
+    on(568,(x,z)=>z< -612&&x>318&&x<465.2);
+  }
+  if(D?.huoli2)on(332,(x,z)=>x<226&&z>=-766&&z<=-756);
+  if(D?.ninthJunction)on([85,483],(x,z,r)=>ninthOpening(r.i,x,z));
+  if(D?.northVerge)on([489,490],(x,z,r)=>northOpening(r.i,x,z));
+  if(D?.eighthStreet)on([481,482,483,484,485,486],(x,z,r)=>diewuOpening(r.i,x,z));
+  if(D?.shan){
+    on(12,(x,z)=>x< -1192&&z<113||stepCut(x,z));
+    on([13,22],(x,z)=>walkOpening(x,z));
+    on(22,(x,z)=>southOpening(x,z)||shanBendCut(x,z));
+    on(13,(x,z)=>starCut(x,z)||shanSideCut(x,z)||shanNorthCut(x,z)||thirdOpening(x,z));
+  }
+  if(gates)on(192,(x,z)=>collegeApron(x,z));
+  if(shade)on(4,(x,z)=>shadeApron(x,z));
+  if(dorm)on(4,(x,z)=>dormApron(x,z));
+  if(front)on(192,(x,z)=>schoolParking(x,z));
+  if(D?.yue)on(20,(x,z)=>yueParking(x,z,.16)||yueThroat(x,z));
+  if(D?.yihuBend)on([5,19,622],(x,z,r)=>bendCut(x,z,r.i));
+  if(D?.yihuEast)on([19,623],(x,z,r)=>eastCut(x,z,r.i));
+  if(D?.eastCourt)on(624,(x,z,r)=>upperCut(x,z,r.i));
+  if(D?.springLane)on(20,(x,z,r)=>springCut(x,z,r.i));
+  if(D?.kornvilleEntry?.islandCars)on([649,1099,1104],(x,z,r,g)=>islandCut(r.i,x,z,g));
+  if(D?.fuyiCourt)on([224,461,476,477,649],(x,z,r)=>courtCut(r,x,z));
+  if(D?.fuyiSchool)on(6,(x,z,r,g)=>schoolCut(r,x,z,g));
+  if(D?.qiWest){
+    on([6,224],(x,z,r,g)=>turnCut(r.i,x,z,g));
+    on(6,(x,z,_r,g)=>(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9);
+  }
+  if(D?.eastArm){
+    on(78,(x)=>x< -187);
+    on(68,(x,z)=>x> -279&&z> -251&&z< -242);
+  }
+  if(D?.qiTenth)on(92,(_x,z)=>qiTenthCut(z));
+  if(D?.qiTurn){
+    on(574,(x,z)=>qingyiPassage(x,z));
+    on(90,(x,z)=>qiTurnCut(x,z));
+  }
+  if(D?.qiNorth)on(77,(x,z)=>qiNorthCut(x,z));
+  if(D?.qiRim)on(68,(x,z)=>rimCut(x,z));
+  if(D?.qiSecond)on(573,(_x,z)=>z<2.6&&z> -201.45);
+  if(D?.qiCircle)on(574,(x,z)=>qiCircleBay(x,z));
+  if(D?.qiVerge)on(6,(x,z)=>vergeCut(x,z));
+  if(D?.qiJunction)on([6,85],(x,z,r)=>junctionCut(r.i,x,z));
+  if(D?.qiEntry)on([6,479],(x,z,r)=>entryCut(r.i,x,z));
+  if(D?.qiBays)on(6,(x,z)=>qiBay(x,z));
+  if(D?.tianhuPark)on(241,(x,z,r)=>parkCut(x,z,r.i));
+  if(D?.breezeKerb)on(20,(x,z,r)=>kerbCut(x,z,r.i));
+  if(D?.innerFuning)on(48,(x,z,r)=>innerCut(x,z,r.i));
+  if(D?.funingGarden)on(48,(x,z,r)=>funingGardenCut(x,z,r.i));
+  if(D?.funingMart)on([4,48,709],(x,z,r)=>funingMartCut(x,z,r.i));
+  if(D?.clubKerb)on(20,(x,z,r)=>clubCut(x,z,r.i));
+  if(D?.yiyunCourt)on(20,(x,z,r)=>yiyunCut(x,z,r.i));
+  if(D?.xiaofengCourt)on(20,(x,z,r)=>benchCut(x,z,r.i));
+  if(D?.yihuLink)on([5,19],(x,z,r)=>linkCut(x,z,r.i));
+  if(D?.yihuNorth)on(19,(x,z,r)=>northCut(x,z,r.i));
+  if(D?.yihuUtility)on(19,(x,z,r)=>utilityCut(x,z,r.i));
+  if(D?.yihuShops)on(19,(x,z,r)=>shopCut(x,z,r.i));
+  if(D?.yihuRise)on(19,(x,z,r)=>riseCut(x,z,r.i));
+  if(D?.yihuService)on(19,(x,z,r)=>serviceCut(x,z,r.i));
+  if(D?.yihuOne)anyRoad.push((x,z,r)=>yihuOneCut(x,z,r.i));
+  if(D?.lakeside)on(19,(x,z,r)=>sideCut(x,z,r.i));
+  if(D?.upperVerge)anyRoad.push((x,z,r)=>upperOpening(r.i,x,z));
+  if(D?.rowVerge)on([491,492,493],(x,z,r)=>rowOpening(r.i,x,z));
+  if(D?.slotVerge)on([492,494],(x,z,r)=>slotOpening(r.i,x,z));
+  if(D?.kangyiFirst)on(494,(x,z)=>gateOpening(x,z)||firstOpening(x,z));
+  if(D?.haiqingCorner)on([459,462,474],(x,z,r)=>cornerCut(x,z,r.i));
+  if(D?.bendCourt)on(457,(x,z)=>x< -789&&x> -794&&z<154.7&&z>145);
+  if(D?.waveCourt){
+    on(457,(x,z)=>x> -788&&Math.abs(z-192.25)<1.74);
+    on(458,(x,z)=>x< -625&&Math.abs(z-192)<1.74);
+  }
+  if(D?.poolWalk){
+    on(457,(x,z)=>x> -788&&Math.abs(z-236.6)<1.58);
+    on(458,(x,z)=>x< -625&&Math.abs(z-236.1)<1.58);
+  }
+  if(D?.twin)on(457,(x,z)=>x< -792&&Math.abs(z-231.5)<1.81);
+  if(D?.orchard)on(457,(x,z)=>x< -792&&Math.abs(z-187.4)<1.66);
+  if(D?.haiqingUpper)on(457,(x,z)=>x< -792&&Math.abs(z-271.9)<1.62);
+  if(D?.haiqingAnnex)on([457,473],(x,z,r)=>annexCut(x,z,r.i));
+  if(D?.channelBays)on(464,(x,z)=>z>228&&z<230&&Math.abs(Math.abs(x+605.5)-4.27)<1.17);
+  if(D?.haiqingWalk)on([457,458,459,468],(x,z,r)=>walkCut(x,z,r.i));
+  if(D?.haiqing)on(469,(x,z,r)=>hallCut(x,z,r.i));
+  if(D?.cuiyiEast)on(580,(x,z,r)=>cuiyiEastCut(x,z,r.i));
+  if(D?.luyiNine){
+    on([119,585],(x,z,r)=>firstStopCut(x,z,r.i));
+    anyRoad.push((x,z,r)=>nineCut(x,z,r.i));
+  }
+  if(D?.cuiyiSouth)anyRoad.push((x,z,r)=>cuiyiSouthCut(x,z,r.i));
+  if(D?.cuiyiWalk)on([8,580],(x,z,r)=>cuiyiWalkCut(x,z,r.i));
+  on(597,(x,z,r)=>fifteenCut(x,z,r.i));
+  on(598,(x,z,r)=>sixteenCut(x,z,r.i));
+  on(599,(x,z,r)=>seventeenCut(x,z,r.i));
+  on(593,(x,z,r)=>tenthCut(x,z,r.i));
+  if(D.dquCourts)anyRoad.push((x,z,r)=>dquApron(x,z,r.i));
+  if(D?.lakeviewPassage)on(621,(x,z,r)=>passageCut(x,z,r.i));
+  if(D?.avenuePalms){
+    anyRoad.push((x,z,r)=>palmRowCut(r.i,x,z));
+    on(7,(x,z)=>eightCut(x,z));
+  }
+  if(D?.qifuTurn)on([7,8,78],(x,z,r)=>crossingCut(x,z,r.i));
+  if(D?.hujing)on(647,(x,z,r)=>southBayCut(r.i,x,z));
+  on(621,(x,z,r)=>westBayCut(r,x,z));
+  if(D?.kangyi){
+    on([617,618],(x,z,r)=>approachCut(r.i,x,z));
+    on(619,(x,z)=>x>=-173.75&&x<=-157.75&&z>490.5);
+    on(447,(x,z)=>kangyiArcLift(x,z));
+    on(18,(x,z)=>kangyiParkingCut(x,z));
+  }
+  if(D?.avenueApproach){
+    on([7,8],(x,z,r)=>avenueCut(x,z,r.i));
+    on(119,(x,z,r)=>circleCut(r.i,x,z));
+    on(17,(x,z)=>x< -126&&z>=150&&z<=837);
+    on(18,(x,z)=>x< -150&&z>=150&&z<=240);
+  }
+  if(D?.qingyiBays)on(78,(x,z)=>z< -245&&x> -193.5&&x<= -168);
+  if(D?.warehouse)on(1064,(x,z)=>warehouseKerb(x,z)||freightKerb(x,z));
+  // The two gated footways cross the eastern kerb of 湖景路.
+  // Class 9 paths are outside the automatic road junction mask.
+  if(D?.hupan)on(622,(x,z,r)=>r.n==='湖景路'&&x>119&&x<124&&(Math.abs(z-442.8)<1.32||Math.abs(z-697.9)<1.32));
+  // The lakeside walk arrives at the south kerb of the causeway.
+  on(717,(x,z)=>z>603&&z<606&&Math.abs(x-536)<1.8);
+  // The two legs of the reservoir hairpin share the same road ID.
+  on(163,(x,z)=>x>=-2020.5&&x<=-2013&&z>1477&&z<1485.8);
+  // The west entrance crosses both edges of the access lane and
+  // meets the east kerb of Xueyuan Road. Keep the far pavement intact.
+  if(D?.hospitalNorth)anyRoad.push((x,z,r)=>roundDriveKerb(r.i,x,z));
+  if(D?.west)on(20,(x,z)=>onWestGate(x,z)||westYardMouth(x,z));
+  if(D?.breeze)on(20,(x,z)=>breezeCut(x,z));
+  if(D?.yuxiu)on(20,(x,z)=>x>=-1115&&x<=-1111&&z>=98&&z<=108);
+  if(D?.oldYard)on([286,538],(x,z)=>z>=-928&&z<=-917&&x>=239&&x<257);
+  let lastId=-1,lastList=null;
   const shut=(x,z,r,g)=>{
-    if(r.i===498&&D.kangyiEnds&&z>843.4)return true;
-    if(mall&&(r.i===724&&z> -898&&x>478.3&&x<501.72||
-      r.i===568&&z< -612&&x>318&&x<465.2))return true;
-    if(D?.huoli2&&r.i===332&&x<226&&z>=-766&&z<=-756)return true;
-    if(D?.ninthJunction&&ninthOpening(r.i,x,z))return true;
-    if(D?.northVerge&&(r.i===489||r.i===490)&&northOpening(r.i,x,z))return true;
-    if(D?.kangyiEnds&&r.i===490&&kangyiOpening(x,z))return true;
-    if(D?.kangyiEnds&&(r.i===489||r.i===490)&&endOpening(r.i,x,z))return true;
-    if(D?.eighthStreet&&r.i>=481&&r.i<=486&&diewuOpening(r.i,x,z))return true;
-    if(D?.shan&&r.i===12&&(x< -1192&&z<113||stepCut(x,z)))return true;
-    if(D?.shan&&(r.i===13||r.i===22)&&walkOpening(x,z))return true;
-    if(D?.shan&&r.i===22&&(southOpening(x,z)||shanBendCut(x,z)))return true;
-    if(gates&&r.i===192&&collegeApron(x,z))return true;
-    if(shade&&r.i===4&&shadeApron(x,z))return true;
-    if(dorm&&r.i===4&&dormApron(x,z))return true;
-    if(front&&r.i===192&&schoolParking(x,z))return true;
-    if(D?.yue&&r.i===20&&(yueParking(x,z,.16)||yueThroat(x,z)))return true;
-    if(D?.yihuBend&&bendCut(x,z,r.i))return true;
-    if(D?.yihuEast&&eastCut(x,z,r.i))return true;
-    if(D?.eastCourt&&upperCut(x,z,r.i))return true;
-    if(D?.springLane&&springCut(x,z,r.i))return true;
-    if(D?.kornvilleEntry?.islandCars&&islandCut(r.i,x,z,g))return true;
-    if(D?.fuyiCourt&&courtCut(r,x,z))return true;
-    if(D?.fuyiSchool&&schoolCut(r,x,z,g))return true;
-    if(D?.qiWest&&turnCut(r.i,x,z,g))return true;
-    if(D?.qiWest&&r.i===6&&(g<.8||z<84.8)&&z<89&&x> -462.65&&x< -456.9)return true;
-    if(D?.eastArm&&(r.i===78&&x< -187||r.i===68&&x> -279&&z> -251&&z< -242))return true;
-    if(D?.qiTenth&&r.i===92&&qiTenthCut(z))return true;
-    if(D?.qiTurn&&r.i===574&&qingyiPassage(x,z))return true;
-    if(D?.qiTurn&&r.i===90&&qiTurnCut(x,z))return true;
-    if(D?.qiNorth&&r.i===77&&qiNorthCut(x,z))return true;
-    if(D?.qiRim&&r.i===68&&rimCut(x,z))return true;
-    if(D?.qiSecond&&r.i===573&&z<2.6&&z> -201.45)return true;
-    if(D?.qiCircle&&r.i===574&&qiCircleBay(x,z))return true;
-    if(D?.qiVerge&&r.i===6&&vergeCut(x,z))return true;
-    if(D?.qiJunction&&junctionCut(r.i,x,z))return true;
-    if(D?.qiEntry&&entryCut(r.i,x,z))return true;
-    if(D?.qiBays&&r.i===6&&qiBay(x,z))return true;
-    if(D?.tianhuPark&&parkCut(x,z,r.i))return true;
-    if(D?.breezeKerb&&kerbCut(x,z,r.i))return true;
-    if(D?.innerFuning&&innerCut(x,z,r.i))return true;
-    if(D?.funingGarden&&funingGardenCut(x,z,r.i))return true;
-    if(D?.funingMart&&funingMartCut(x,z,r.i))return true;
-    if(D?.clubKerb&&clubCut(x,z,r.i))return true;
-    if(D?.yiyunCourt&&yiyunCut(x,z,r.i))return true;
-    if(D?.xiaofengCourt&&benchCut(x,z,r.i))return true;
-    if(D?.yihuLink&&linkCut(x,z,r.i))return true;
-    if(D?.yihuNorth&&northCut(x,z,r.i))return true;
-    if(D?.yihuUtility&&utilityCut(x,z,r.i))return true;
-    if(D?.yihuShops&&shopCut(x,z,r.i))return true;
-    if(D?.yihuRise&&riseCut(x,z,r.i))return true;
-    if(D?.yihuService&&serviceCut(x,z,r.i))return true;
-    if(D?.yihuOne&&yihuOneCut(x,z,r.i))return true;
-    if(D?.lakeside&&sideCut(x,z,r.i))return true;
-    if(D?.upperVerge&&upperOpening(r.i,x,z))return true;
-    if(D?.rowVerge&&r.i>=491&&r.i<=493&&rowOpening(r.i,x,z))return true;
-    if(D?.slotVerge&&(r.i===494||r.i===492)&&slotOpening(r.i,x,z))return true;
-    if(D?.kangyiFirst&&r.i===494&&(gateOpening(x,z)||firstOpening(x,z)))return true;
-    if(D?.haiqingCorner&&cornerCut(x,z,r.i))return true;
-    if(D?.bendCourt&&r.i===457&&x< -789&&x> -794&&z<154.7&&z>145)return true;
-    if(D?.waveCourt&&(r.i===457&&x> -788&&Math.abs(z-192.25)<1.74||r.i===458&&x< -625&&Math.abs(z-192)<1.74))return true;
-    if(D?.poolWalk&&(r.i===457&&x> -788&&Math.abs(z-236.6)<1.58||r.i===458&&x< -625&&Math.abs(z-236.1)<1.58))return true;
-    if(D?.twin&&r.i===457&&x< -792&&Math.abs(z-231.5)<1.81)return true;
-    if(D?.orchard&&r.i===457&&x< -792&&Math.abs(z-187.4)<1.66)return true;
-    if(D?.haiqingUpper&&r.i===457&&x< -792&&Math.abs(z-271.9)<1.62)return true;
-    if(D?.haiqingAnnex&&annexCut(x,z,r.i))return true;
-    if(D?.channelBays&&r.i===464&&z>228&&z<230&&Math.abs(Math.abs(x+605.5)-4.27)<1.17)return true;
-    if(D?.haiqingWalk&&walkCut(x,z,r.i))return true;
-    if(D?.haiqing&&hallCut(x,z,r.i))return true;
-    if(D?.cuiyiEast&&cuiyiEastCut(x,z,r.i))return true;
-    if(D?.luyiNine&&(firstStopCut(x,z,r.i)||nineCut(x,z,r.i)))return true;
-    if(D?.cuiyiSouth&&cuiyiSouthCut(x,z,r.i))return true;
-    if(D?.cuiyiWalk&&cuiyiWalkCut(x,z,r.i))return true;
-    if(fifteenCut(x,z,r.i)||sixteenCut(x,z,r.i)||seventeenCut(x,z,r.i)||tenthCut(x,z,r.i))return true;
-    if(D.dquCourts&&dquApron(x,z,r.i))return true;
-    if(D?.lakeviewPassage&&passageCut(x,z,r.i))return true;
-    if(D?.avenuePalms&&(palmRowCut(r.i,x,z)||r.i===7&&eightCut(x,z)))return true;
-    if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
-    if(D?.hujing&&southBayCut(r.i,x,z))return true;
-    if(r.i===621&&westBayCut(r,x,z))return true;
-    if(D?.kangyi&&approachCut(r.i,x,z))return true;
-    if(D?.kangyi&&r.i===619&&x>=-173.75&&x<=-157.75&&z>490.5)return true;
-    if(D?.kangyi&&r.i===447&&kangyiArcLift(x,z))return true;
-    if(D?.avenueApproach&&(avenueCut(x,z,r.i)||circleCut(r.i,x,z)))return true;
-    if(D?.qingyiBays&&r.i===78&&z< -245&&x> -193.5&&x<= -168)return true;
-    if(D?.avenueApproach&&r.i===17&&x< -126&&z>=150&&z<=837)return true;
-    if(D?.avenueApproach&&r.i===18&&x< -150&&z>=150&&z<=240)return true;
-    if(D?.kangyi&&r.i===18&&kangyiParkingCut(x,z))return true;
-    if(D?.warehouse&&r.i===1064&&(warehouseKerb(x,z)||freightKerb(x,z)))return true;
-    // The two gated footways cross the eastern kerb of 湖景路.
-    // Class 9 paths are outside the automatic road junction mask.
-    if(D?.hupan&&r.i===622&&r.n==='湖景路'&&x>119&&x<124&&
-      (Math.abs(z-442.8)<1.32||Math.abs(z-697.9)<1.32))return true;
-    // The lakeside walk arrives at the south kerb of the causeway.
-    if(r.i===717&&z>603&&z<606&&Math.abs(x-536)<1.8)return true;
-    // The two legs of the reservoir hairpin share the same road ID.
-    if(r.i===163&&x>=-2020.5&&x<=-2013&&z>1477&&z<1485.8)return true;
-    // The west entrance crosses both edges of the access lane and
-    // meets the east kerb of Xueyuan Road. Keep the far pavement intact.
-    if(D?.hospitalNorth&&roundDriveKerb(r.i,x,z))return true;
-    if(D?.west&&r.i===20&&(onWestGate(x,z)||westYardMouth(x,z)))return true;
-    if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
-    if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
-    if(D?.shan&&r.i===13&&(starCut(x,z)||shanSideCut(x,z)||shanNorthCut(x,z)||thirdOpening(x,z)))return true;
-    if(D?.oldYard&&z>=-928&&z<=-917&&x>=239&&x<257&&(r.i===538||r.i===286))return true;
-    for(const v of M.get(cell(x,z))||[]){if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}if(v[3]===r)continue;const[a,b,h]=v,dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<(v[3].widths?laneWidth(a[0]+dx*t)/2:h)+g)return true}return false};
+    const id=r.i;
+    if(id!==lastId){lastId=id;lastList=byRoad.get(id)||null}
+    if(lastList)for(let i=0;i<lastList.length;i++)if(lastList[i](x,z,r,g))return true;
+    for(let i=0;i<anyRoad.length;i++)if(anyRoad[i](x,z,r,g))return true;
+    const bucket=M.get(cell(x,z));
+    if(bucket)for(let i=0;i<bucket.length;i++){
+      const v=bucket[i];
+      if(v.length===2){if(Math.hypot(x-v[0],z-v[1])<3.7)return true;continue}
+      if(v[3]===r)continue;
+      const a=v[0],b=v[1],h=v[2],dx=b[0]-a[0],dz=b[1]-a[1],t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);
+      if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<(v[3].widths?laneWidth(a[0]+dx*t)/2:h)+g)return true;
+    }
+    return false;
+  };
   return shut;
 }
 
@@ -2239,16 +2291,21 @@ export function flush(scene){
   const pack=(g,m)=>packBatch(g,m,work);
   const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
     'clubSpray','yzSpray','clubGlass','officeLED','flatpaint','road','lane','hupanRoad','pave',
-    'paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
+    'kerb','paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
     'lakeTurf','gateGrass','schoolPool','yzPool','clubWater','haiqingRound','yueBasin',
-    'yueShallows','pondMirror','poolImage','northPool']);
-  // Combine sparse opaque 500 m cells into 1000 m super-cells while keeping
+    'yueShallows','pondMirror','poolImage','northPool',
+    'gardenLeaf','gardenSpray','qianseLeaves','kettleLeaves','vergeSprays','dquFoliage','lakeLeaves','walkBlade',
+    'blockNumber','qingyiNumber','dquPane','foyer','clinicHall','shopProduce']);
+  const unshadowedMats=new Set();
+  for(const name of unshadowed)if(mats[name])unshadowedMats.add(mats[name]);
+  // Combine sparse 500 m cells into 1000 m super-cells while keeping
   // vertex counts <= 50,000 so indices stay 16-bit even after ramp cuts.
+  // Transparent decals with depthWrite=false (e.g. cracks) don't need per-cell depth sorting.
   const groups=new Map(),batches=[];
   for(const b of cells.values()){
     if(!b.ni)continue;
     const material=mats[b.m];
-    if(material.transparent||b.nv>50000){batches.push(b);continue;}
+    if((material.transparent&&material.depthWrite!==false)||b.nv>50000){batches.push(b);continue;}
     const key=b.m+'|'+(b.cx>>1)+'|'+(b.cz>>1)+'|'+(b.U?1:0);
     let list=groups.get(key);
     if(!list)groups.set(key,list=[]);
@@ -2275,7 +2332,7 @@ export function flush(scene){
       if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
     pack(m.geometry,material);
-    m.castShadow=!unshadowed.has(b.m)&&(!material.transparent||material.shadowSide!=null);
+    m.castShadow=!unshadowed.has(b.m)&&!unshadowedMats.has(material)&&(!material.transparent||material.shadowSide!=null);
     m.receiveShadow=true;
     staticRange(m,b.m,work,lightStorage);
     m.matrixAutoUpdate=false;
@@ -2290,9 +2347,32 @@ export function makeWater(scene,trees=D.items){
   const r=rng(9),[c,g]=cv(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
   waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5,true),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
-  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,trees,ground,lv/100,tops,night):waterMat;
-    const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);
-    waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}
+  const shared=new Buf();
+  for(const[lv,ring,holes,name]of D.water){
+    const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()];
+    const y=lv/100;
+    if(name==='祈福湖'){
+      const b=new Buf();
+      for(const q of all)b.v(q[0],y,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);
+      for(const t of f)b.tri(t[0],t[1],t[2]);
+      const mat=lakeReflection(waterMat,trees,ground,y,tops,night);
+      const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);
+    }else{
+      const base=shared.nv;
+      shared.room(all.length);
+      for(const q of all)shared.v(q[0],y,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);
+      for(const t of f)shared.tri(base+t[0],base+t[1],base+t[2]);
+    }
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(let i=0;i<o.length;i++){const qx=o[i][0],qz=o[i][1];if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qz<z0)z0=qz;if(qz>z1)z1=qz}
+    waters.push({o,h,y,b:[x0,x1,z0,z1]});
+  }
+  if(shared.ni){
+    const m=new T.Mesh(shared.geo(),waterMat);
+    m.receiveShadow=true;m.matrixAutoUpdate=false;
+    staticRange(m,'water',[],lightStorage);
+    scene.add(m);
+  }
   waterAt=waterIndex(waters,inside);
 }
 export let waterAt=()=>null;

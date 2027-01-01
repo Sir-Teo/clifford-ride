@@ -29,4 +29,5 @@ export function tiledPool(mats,name,tint){
       #endif
     `);
   };
+  m.customProgramCacheKey=()=>'tiled-pool';
 }

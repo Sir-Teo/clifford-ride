@@ -167,6 +167,7 @@ function sprayMaterial(){
       diffuseColor.rgb*=.72+.61*foam;
     `);
   };
+  m.customProgramCacheKey=()=>'club-corner-jet';
   return m;
 }
 
@@ -336,6 +337,7 @@ function northGlass(){
       diffuseColor.rgb=mix(inside,outside,.53);
     `);
   };
+  m.customProgramCacheKey=()=>'club-north-glass';
   return m;
 }
 

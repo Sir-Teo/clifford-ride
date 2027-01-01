@@ -259,6 +259,8 @@ export function trafficBatch(source){
       versions[j]=src.version;
       const {itemSize:w,array}=src;
       for(let i=0;i<n;i++)for(let k=0;k<w;k++)dst.array[i*w+k]=array[rows[i]*w+k];
+      dst.clearUpdateRanges();
+      dst.addUpdateRange(0,n*w);
       dst.needsUpdate=true;
     }
   }

@@ -56,9 +56,12 @@ export function closeDetails(tight=false){
   }
   function add(scene,m,bounds,work){
     trimRange(m,work);
-    m.castShadow=m.receiveShadow=true;
+    // Tiny <1 m^2 trim fixtures barely register in the street shadow map.
+    m.castShadow=false;
+    m.receiveShadow=true;
     m.matrixAutoUpdate=false;
-    visible.push({m,bounds});
+    const {min,max}=bounds;
+    visible.push({m,minX:min.x,minY:min.y,minZ:min.z,maxX:max.x,maxY:max.y,maxZ:max.z});
     scene.add(m);
   }
   function flush(scene,materials,prepare,pack,work=[]){
@@ -93,7 +96,14 @@ export function closeDetails(tight=false){
     const {x,y,z}=camera.position;
     if(limit===lastLimit&&(x-lastX)**2+(y-lastY)**2+(z-lastZ)**2<.0625)return;
     lastX=x;lastY=y;lastZ=z;lastLimit=limit;
-    for(const {m,bounds} of visible)m.visible=bounds.distanceToPoint(camera.position)<limit;
+    const limSq=limit*limit;
+    for(let i=0;i<visible.length;i++){
+      const v=visible[i];
+      const dx=x<v.minX?v.minX-x:x>v.maxX?x-v.maxX:0;
+      const dy=y<v.minY?v.minY-y:y>v.maxY?y-v.maxY:0;
+      const dz=z<v.minZ?v.minZ-z:z>v.maxZ?z-v.maxZ:0;
+      v.m.visible=dx*dx+dy*dy+dz*dz<limSq;
+    }
   }
   return {batch,box,flush,update};
 }

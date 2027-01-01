@@ -166,6 +166,7 @@ export function poolReflection(m){
       #endif
     `);
   };
+  m.customProgramCacheKey=()=>'school-pool-reflection';
   return m;
 }
 

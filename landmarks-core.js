@@ -167,29 +167,70 @@ let S;const V=(x,y,z)=>new T.Vector3(x,y,z),nm=new T.Matrix3();
 const WH=[.93,.93,.9];
 // ---------- building blocks, all merged into the world's chunks
 // Transform each distinct vertex once, keeping the source UV and normal seams.
-function put(mat,g,m,c,small=false){
-  const color=C(c),{position,normal,uv}=g.attributes,v=V().setFromMatrixPosition(m);
-  // Tile the complete fixture before transforming its vertices. Never
-  // separate the end caps or apply the size test to arbitrary imports.
-  const trim=small&&W.details&&(mat==='plain'||mat==='metal'||mat==='white');
-  const b=trim?W.details.batch(mat,v.x,v.z,W.Buf,mat==='plain'):buf(mat,v.x,v.z),base=b.nv;
-  nm.getNormalMatrix(m);
-  b.room(position.count);
-  for(let i=0;i<position.count;i++){
-    v.fromBufferAttribute(position,i).applyMatrix4(m);
-    const {x,y,z}=v;
-    v.fromBufferAttribute(normal,i).applyMatrix3(nm).normalize();
-    b.v(x,y,z,v.x,v.y,v.z,uv?uv.getX(i):0,uv?uv.getY(i):0,color[0],color[1],color[2]);
+const _pv=new T.Vector3(),_pn=new T.Vector3(),_atM=new T.Matrix4(),_atP=new T.Vector3(),_atQ=new T.Quaternion(),_atE=new T.Euler(),_atS=new T.Vector3();
+const UNIT_PYR=new T.ConeGeometry(Math.SQRT1_2,1,4).rotateY(PI/4);
+const SPH18=new T.SphereGeometry(1,18,12);
+const _cylTrig=new Map();
+function cylTrig(n){
+  let t=_cylTrig.get(n);
+  if(!t){
+    const cs=new Float32Array(n+1),sn=new Float32Array(n+1);
+    for(let i=0;i<=n;i++){const a=2*PI*i/n;sn[i]=Math.sin(a);cs[i]=Math.cos(a)}
+    t={cs,sn};_cylTrig.set(n,t);
   }
-  const indices=g.index?.array;
-  if(indices){
-    for(let i=0;i<indices.length;i+=3)b.tri(base+indices[i],base+indices[i+1],base+indices[i+2]);
-  }else{
-    for(let i=0;i<position.count;i+=3)b.tri(base+i,base+i+1,base+i+2);
-  }
+  return t;
 }
-const at=(x,y,z,ry=0,rx=0,rz=0,s=[1,1,1])=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),V(...s));
-const UB=new T.BoxGeometry(1,1,1),UP=UB.attributes.position.array,UN=UB.attributes.normal.array,UU=UB.attributes.uv.array,UI=[...UB.index.array],RM=new T.Matrix4(),EU=new T.Euler();
+function put(mat,g,m,c,small=false,uvx=1,uvy=1){
+  const color=C(c),{position,normal,uv}=g.attributes;
+  const me=m.elements;
+  const trim=small&&W.details&&(mat==='plain'||mat==='metal'||mat==='white');
+  const b=trim?W.details.batch(mat,me[12],me[14],W.Buf,mat==='plain'):buf(mat,me[12],me[14]),base=b.nv;
+  nm.getNormalMatrix(m);
+  const count=position.count;
+  b.room(count);
+  const {P,N,U,C:col}=b;
+  const cr=Math.min(65535,color[0]*32768),cg=Math.min(65535,color[1]*32768),cb=Math.min(65535,color[2]*32768);
+  const posArr=position.array,nrmArr=normal.array,uvArr=uv?.array;
+  const ne=nm.elements;
+  for(let i=0;i<count;i++){
+    const pi=i*3,px=posArr[pi],py=posArr[pi+1],pz=posArr[pi+2];
+    const k=base+i,bi=k*3,bj=k*4;
+    P[bi]=me[0]*px+me[4]*py+me[8]*pz+me[12];
+    P[bi+1]=me[1]*px+me[5]*py+me[9]*pz+me[13];
+    P[bi+2]=me[2]*px+me[6]*py+me[10]*pz+me[14];
+    const nx0=nrmArr[pi],ny0=nrmArr[pi+1],nz0=nrmArr[pi+2];
+    let nx=ne[0]*nx0+ne[3]*ny0+ne[6]*nz0;
+    let ny=ne[1]*nx0+ne[4]*ny0+ne[7]*nz0;
+    let nz=ne[2]*nx0+ne[5]*ny0+ne[8]*nz0;
+    const nl=Math.hypot(nx,ny,nz)||1;
+    N[bj]=Math.round((nx/nl)*127);N[bj+1]=Math.round((ny/nl)*127);N[bj+2]=Math.round((nz/nl)*127);
+    if(U){
+      if(uvArr){U[k*2]=uvArr[i*2]*uvx;U[k*2+1]=uvArr[i*2+1]*uvy}
+      else{U[k*2]=0;U[k*2+1]=0}
+    }
+    col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+  }
+  b.nv=base+count;
+  const indices=g.index?.array;
+  const nIdx=indices?indices.length:count;
+  const wide=(base+count-1)>=65535;
+  if((wide&&b.I.BYTES_PER_ELEMENT===2)||b.ni+nIdx>b.ci)b.indexRoom(nIdx,wide);
+  const I=b.I;
+  let q=b.ni;
+  if(indices){
+    for(let i=0;i<nIdx;i++)I[q+i]=base+indices[i];
+  }else{
+    for(let i=0;i<nIdx;i++)I[q+i]=base+i;
+  }
+  b.ni=q+nIdx;
+}
+const at=(x,y,z,ry=0,rx=0,rz=0,s)=>{
+  _atP.set(x,y,z);
+  _atQ.setFromEuler(_atE.set(rx,ry,rz,'YXZ'));
+  if(s)_atS.set(s[0],s[1],s[2]);else _atS.set(1,1,1);
+  return _atM.compose(_atP,_atQ,_atS);
+};
+const UB=new T.BoxGeometry(1,1,1),UP=UB.attributes.position.array,UN=UB.attributes.normal.array,UU=UB.attributes.uv.array,UI=Uint16Array.from(UB.index.array),RM=new T.Matrix4(),EU=new T.Euler();
 const box=(mat,x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>{
   c=C(c);
   const trim=W.details&&w>0&&h>0&&d>0&&trimBox(w,h,d);
@@ -199,13 +240,145 @@ const box=(mat,x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>{
     return;
   }
   const b=trim&&mat==='plain'?W.details.batch(mat,x,z,W.Buf):buf(mat,x,z);
+  const k=b.nv,Y=y+h/2;
+  b.room(24);
+  const {P,N,U,C:col}=b;
+  const cr=Math.min(65535,c[0]*32768),cg=Math.min(65535,c[1]*32768),cb=Math.min(65535,c[2]*32768);
   if(!rx&&!rz){// upright boxes need no matrix, and nearly all are upright
-  const q=ry?Math.cos(ry):1,t=ry?Math.sin(ry):0,k=b.nv,Y=y+h/2;for(let i=0;i<24;i++){const f=i>>2,X=UP[i*3]*w,Z=UP[i*3+2]*d,a=UN[i*3],n=UN[i*3+2];b.v(x+q*X+t*Z,Y+UP[i*3+1]*h,z-t*X+q*Z,q*a+t*n,UN[i*3+1],q*n-t*a,UU[i*2]*(f<2?d:w)/3,UU[i*2+1]*(f===2||f===3?d:h)/3,c[0],c[1],c[2])}for(let i=0;i<36;i+=3)b.tri(k+UI[i],k+UI[i+1],k+UI[i+2]);return}
-  const e=RM.makeRotationFromEuler(EU.set(rx,ry,rz,'YXZ')).elements,k=b.nv,Y=y+h/2;for(let i=0;i<24;i++){const f=i>>2,X=UP[i*3]*w,H=UP[i*3+1]*h,Z=UP[i*3+2]*d,a=UN[i*3],m=UN[i*3+1],n=UN[i*3+2];b.v(x+e[0]*X+e[4]*H+e[8]*Z,Y+e[1]*X+e[5]*H+e[9]*Z,z+e[2]*X+e[6]*H+e[10]*Z,e[0]*a+e[4]*m+e[8]*n,e[1]*a+e[5]*m+e[9]*n,e[2]*a+e[6]*m+e[10]*n,UU[i*2]*(f<2?d:w)/3,UU[i*2+1]*(f===2||f===3?d:h)/3,c[0],c[1],c[2])}for(const i of UI)b.tri(k+i)};
-const cyl=(mat,x,y,z,r,h,c,n=14,r1=r)=>put(mat,new T.CylinderGeometry(r1,r,h,n),at(x,y+h/2,z),c,trimRod(2*Math.max(r,r1),h));
-const pyr=(mat,x,y,z,w,h,c,ry=0,d=w)=>put(mat,new T.ConeGeometry(Math.SQRT1_2,1,4).rotateY(PI/4),at(x,y+h/2,z,ry,0,0,[w,h,d]),c);
-const ball=(mat,x,y,z,r,c,sy=1)=>put(mat,new T.SphereGeometry(r,18,12),at(x,y,z,0,0,0,[1,sy,1]),c,2*r*Math.max(1,Math.abs(sy))<.45);
-const beam=(mat,a,b,w,h,c)=>{const d=b.clone().sub(a),l=d.length(),ry=Math.atan2(d.x,d.z),rx=-Math.asin(d.y/l),m=a.clone().add(b).multiplyScalar(.5);put(mat,new T.BoxGeometry(w,h,l),at(m.x,m.y,m.z,ry,rx),c,trimRod(Math.max(w,h),l))};
+    const q=ry?Math.cos(ry):1,t=ry?Math.sin(ry):0;
+    for(let i=0;i<24;i++){
+      const f=i>>2,X=UP[i*3]*w,Z=UP[i*3+2]*d,a=UN[i*3],n=UN[i*3+2],vi=k+i,bi=vi*3,bj=vi*4;
+      P[bi]=x+q*X+t*Z;P[bi+1]=Y+UP[i*3+1]*h;P[bi+2]=z-t*X+q*Z;
+      N[bj]=Math.round((q*a+t*n)*127);N[bj+1]=Math.round(UN[i*3+1]*127);N[bj+2]=Math.round((q*n-t*a)*127);
+      if(U){U[vi*2]=UU[i*2]*(f<2?d:w)/3;U[vi*2+1]=UU[i*2+1]*(f===2||f===3?d:h)/3}
+      col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+    }
+  }else{
+    const e=RM.makeRotationFromEuler(EU.set(rx,ry,rz,'YXZ')).elements;
+    for(let i=0;i<24;i++){
+      const f=i>>2,X=UP[i*3]*w,H=UP[i*3+1]*h,Z=UP[i*3+2]*d,a=UN[i*3],m=UN[i*3+1],n=UN[i*3+2],vi=k+i,bi=vi*3,bj=vi*4;
+      P[bi]=x+e[0]*X+e[4]*H+e[8]*Z;P[bi+1]=Y+e[1]*X+e[5]*H+e[9]*Z;P[bi+2]=z+e[2]*X+e[6]*H+e[10]*Z;
+      N[bj]=Math.round((e[0]*a+e[4]*m+e[8]*n)*127);N[bj+1]=Math.round((e[1]*a+e[5]*m+e[9]*n)*127);N[bj+2]=Math.round((e[2]*a+e[6]*m+e[10]*n)*127);
+      if(U){U[vi*2]=UU[i*2]*(f<2?d:w)/3;U[vi*2+1]=UU[i*2+1]*(f===2||f===3?d:h)/3}
+      col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+    }
+  }
+  b.nv=k+24;
+  const wide=(k+23)>=65535;
+  if((wide&&b.I.BYTES_PER_ELEMENT===2)||b.ni+36>b.ci)b.indexRoom(36,wide);
+  const I=b.I,ni=b.ni;
+  for(let i=0;i<36;i++)I[ni+i]=k+UI[i];
+  b.ni=ni+36;
+};
+const cyl=(mat,x,y,z,r,h,c,n=14,r1=r)=>{
+  const color=C(c);
+  const small=trimRod(2*Math.max(r,r1),h);
+  const trim=small&&W.details&&(mat==='plain'||mat==='metal'||mat==='white');
+  const b=trim?W.details.batch(mat,x,z,W.Buf,mat==='plain'):buf(mat,x,z);
+  const {cs,sn}=cylTrig(n);
+  const slope=h?(r-r1)/h:0,inv=1/Math.hypot(1,slope),nyS=Math.round(slope*inv*127);
+  const cr=Math.min(65535,color[0]*32768),cg=Math.min(65535,color[1]*32768),cb=Math.min(65535,color[2]*32768);
+  const hasTop=r1>0,hasBot=r>0;
+  const nVerts=(n+1)*2+(hasTop?n+2:0)+(hasBot?n+2:0);
+  const nIdx=n*6+(hasTop?n*3:0)+(hasBot?n*3:0);
+  const base=b.nv;
+  b.room(nVerts);
+  const {P,N,U,C:col}=b;
+  let vi=base;
+  const y0=y,y1=y+h;
+  // Side ring (matching Three.js CylinderGeometry UVs & normals)
+  for(let i=0;i<=n;i++){
+    const sx=sn[i],cz=cs[i],u=i/n;
+    const nx=Math.round(sx*inv*127),nz=Math.round(cz*inv*127);
+    let bi=vi*3,bj=vi*4;
+    P[bi]=x+r1*sx;P[bi+1]=y1;P[bi+2]=z+r1*cz;
+    N[bj]=nx;N[bj+1]=nyS;N[bj+2]=nz;
+    if(U){U[vi*2]=u;U[vi*2+1]=1}
+    col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+    vi++;
+    bi=vi*3;bj=vi*4;
+    P[bi]=x+r*sx;P[bi+1]=y0;P[bi+2]=z+r*cz;
+    N[bj]=nx;N[bj+1]=nyS;N[bj+2]=nz;
+    if(U){U[vi*2]=u;U[vi*2+1]=0}
+    col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+    vi++;
+  }
+  const topCenter=vi;
+  if(hasTop){
+    let bi=vi*3,bj=vi*4;
+    P[bi]=x;P[bi+1]=y1;P[bi+2]=z;N[bj]=0;N[bj+1]=127;N[bj+2]=0;
+    if(U){U[vi*2]=.5;U[vi*2+1]=.5}
+    col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+    vi++;
+    for(let i=0;i<=n;i++){
+      const sx=sn[i],cz=cs[i];
+      bi=vi*3;bj=vi*4;
+      P[bi]=x+r1*sx;P[bi+1]=y1;P[bi+2]=z+r1*cz;N[bj]=0;N[bj+1]=127;N[bj+2]=0;
+      if(U){U[vi*2]=sx*.5+.5;U[vi*2+1]=cz*.5+.5}
+      col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+      vi++;
+    }
+  }
+  const botCenter=vi;
+  if(hasBot){
+    let bi=vi*3,bj=vi*4;
+    P[bi]=x;P[bi+1]=y0;P[bi+2]=z;N[bj]=0;N[bj+1]=-127;N[bj+2]=0;
+    if(U){U[vi*2]=.5;U[vi*2+1]=.5}
+    col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+    vi++;
+    for(let i=0;i<=n;i++){
+      const sx=sn[i],cz=cs[i];
+      bi=vi*3;bj=vi*4;
+      P[bi]=x+r*sx;P[bi+1]=y0;P[bi+2]=z+r*cz;N[bj]=0;N[bj+1]=-127;N[bj+2]=0;
+      if(U){U[vi*2]=sx*.5+.5;U[vi*2+1]=-cz*.5+.5}
+      col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+      vi++;
+    }
+  }
+  b.nv=vi;
+  const wide=(vi-1)>=65535;
+  if((wide&&b.I.BYTES_PER_ELEMENT===2)||b.ni+nIdx>b.ci)b.indexRoom(nIdx,wide);
+  const I=b.I;
+  let q=b.ni;
+  for(let i=0;i<n;i++){
+    const a=base+i*2,c0=a+2;
+    I[q++]=a;I[q++]=a+1;I[q++]=c0+1;
+    I[q++]=a;I[q++]=c0+1;I[q++]=c0;
+  }
+  if(hasTop)for(let i=0;i<n;i++){I[q++]=topCenter;I[q++]=topCenter+1+i;I[q++]=topCenter+2+i}
+  if(hasBot)for(let i=0;i<n;i++){I[q++]=botCenter;I[q++]=botCenter+2+i;I[q++]=botCenter+1+i}
+  b.ni=q;
+};
+const pyr=(mat,x,y,z,w,h,c,ry=0,d=w)=>put(mat,UNIT_PYR,at(x,y+h/2,z,ry,0,0,[w,h,d]),c);
+const ball=(mat,x,y,z,r,c,sy=1)=>put(mat,SPH18,at(x,y,z,0,0,0,[r,r*sy,r]),c,2*r*Math.max(1,Math.abs(sy))<.45);
+const beam=(mat,a,b0,w,h,c)=>{
+  const dx=b0.x-a.x,dy=b0.y-a.y,dz=b0.z-a.z,l=Math.hypot(dx,dy,dz);
+  if(!l)return;
+  const mx=(a.x+b0.x)*.5,my=(a.y+b0.y)*.5,mz=(a.z+b0.z)*.5;
+  const ry=Math.atan2(dx,dz),rx=-Math.asin(Math.max(-1,Math.min(1,dy/l)));
+  const color=C(c);
+  const small=trimRod(Math.max(w,h),l);
+  const trim=small&&W.details&&(mat==='plain'||mat==='metal'||mat==='white');
+  const b=trim?W.details.batch(mat,mx,mz,W.Buf,mat==='plain'):buf(mat,mx,mz);
+  const k=b.nv;
+  b.room(24);
+  const {P,N,U,C:col}=b;
+  const cr=Math.min(65535,color[0]*32768),cg=Math.min(65535,color[1]*32768),cb=Math.min(65535,color[2]*32768);
+  const e=RM.makeRotationFromEuler(EU.set(rx,ry,0,'YXZ')).elements;
+  for(let i=0;i<24;i++){
+    const X=UP[i*3]*w,H=UP[i*3+1]*h,Z=UP[i*3+2]*l,na=UN[i*3],nm0=UN[i*3+1],nn=UN[i*3+2],vi=k+i,bi=vi*3,bj=vi*4;
+    P[bi]=mx+e[0]*X+e[4]*H+e[8]*Z;P[bi+1]=my+e[1]*X+e[5]*H+e[9]*Z;P[bi+2]=mz+e[2]*X+e[6]*H+e[10]*Z;
+    N[bj]=Math.round((e[0]*na+e[4]*nm0+e[8]*nn)*127);N[bj+1]=Math.round((e[1]*na+e[5]*nm0+e[9]*nn)*127);N[bj+2]=Math.round((e[2]*na+e[6]*nm0+e[10]*nn)*127);
+    if(U){U[vi*2]=UU[i*2];U[vi*2+1]=UU[i*2+1]}
+    col[bj]=cr;col[bj+1]=cg;col[bj+2]=cb;col[bj+3]=65535;
+  }
+  b.nv=k+24;
+  const wide=(k+23)>=65535;
+  if((wide&&b.I.BYTES_PER_ELEMENT===2)||b.ni+36>b.ci)b.indexRoom(36,wide);
+  const I=b.I,ni=b.ni;
+  for(let i=0;i<36;i++)I[ni+i]=k+UI[i];
+  b.ni=ni+36;
+};
 const solid=(x,z,w,d,ry=0)=>{const c=Math.cos(ry),s=Math.sin(ry),q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*w/2*c+j*d/2*s,z-i*w/2*s+j*d/2*c]);q.forEach((a,i)=>walls.push([...a,...q[(i+1)%4]]))};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 const tx=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
@@ -281,7 +454,29 @@ let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle
   for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/step)),q=i=>[a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m];const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,l=L/m/1.6;for(let i=0;i<m;i++){const s=q(i),e=q(i+1),c=[(s[0]+e[0])/2,(s[1]+e[1])/2];if(Math.min(roadGap(...s),roadGap(...e),roadGap(...c))<.6||inBld(...c))continue;const y=ground(...s),y1=ground(...e);buf('estateFence',c[0],c[1]).quad([s[0],y,s[1]],[e[0],y1,e[1]],[e[0],y1+h,e[1]],[s[0],y+h,s[1]],[nx,0,nz],[[0,0],[l,0],[l,1],[0,1]],[1,1,1]);walls.push([...s,...e]);box('white',s[0],y-.3,s[1],.42,h+.55,.42,WH);box('white',s[0],y+h+.25,s[1],.56,.12,.56,WH)}}}
 // a painted patch of ground: px pixels per metre
 // where painted ground is hard underfoot, so that no grass comes up through it; a small copy of each picture is kept
-const PAVED=[];export const paved=(x,z)=>{for(const p of PAVED){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1)continue;const i=(Math.min(p.w-1,(x-p.x0)*2|0)+Math.min(p.h-1,(z-p.z0)*2|0)*p.w)*4,[r,g,b,a]=[p.d[i],p.d[i+1],p.d[i+2],p.d[i+3]];if(a>100&&!(g>r*1.1&&b<g*.66))return true}return false};
+const PAVED=[],PAVED_GRID=new Map();
+function addPaved(p){
+  PAVED.push(p);
+  const x0=Math.floor(p.x0/64),x1=Math.floor(p.x1/64),z0=Math.floor(p.z0/64),z1=Math.floor(p.z1/64);
+  for(let gx=x0;gx<=x1;gx++)for(let gz=z0;gz<=z1;gz++){
+    const k=gx*8192+gz;
+    let bucket=PAVED_GRID.get(k);
+    if(!bucket){bucket=[];PAVED_GRID.set(k,bucket)}
+    bucket.push(p);
+  }
+}
+export const paved=(x,z)=>{
+  const list=PAVED_GRID.get(Math.floor(x/64)*8192+Math.floor(z/64));
+  if(!list)return false;
+  for(let n=0;n<list.length;n++){
+    const p=list[n];
+    if(x<p.x0||x>p.x1||z<p.z0||z>p.z1)continue;
+    const i=(Math.min(p.w-1,(x-p.x0)*2|0)+Math.min(p.h-1,(z-p.z0)*2|0)*p.w)*4;
+    const d=p.d,a=d[i+3];
+    if(a>100){const r=d[i],g=d[i+1],b=d[i+2];if(!(g>r*1.1&&b<g*.66))return true}
+  }
+  return false;
+};
 // Level terraces have their own absolute height. Avoid sampling terrain
 // beneath them and keep the bounds and UVs tied to the finished surface.
 export function patchGeometry(x0,z0,x1,z1,yo,level){
@@ -302,7 +497,7 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level){
   {
     const W1=Math.ceil(w*2),H1=Math.ceil(d*2),[k,q]=cv(W1,H1);
     q.drawImage(c,0,0,W1,H1);
-    PAVED.push({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data});
+    addPaved({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data});
     k.width=k.height=1;
   }
   const G=patchGeometry(x0,z0,x1,z1,yo,level);
@@ -323,7 +518,7 @@ function pool(x0,z0,x1,z1,lanes){const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2,y
 function pond(P,o={}){const c=o.sharp?null:new T.CatmullRomCurve3(P.map(p=>V(p[0],0,p[1])),true),R=c?c.getPoints(o.n||40).slice(0,-1).map(p=>[p.x,p.z]):P,ys=R.map(p=>ground(...p)),y=o.y??Math.max(...ys)+.12,lo=Math.min(...ys)-.5,g=new T.ShapeGeometry(new T.Shape(R.map(p=>new T.Vector2(p[0],-p[1])))).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/7,u.getY(i)/7);water(g,0,y,0);
   R.forEach((a,i)=>{const b=R[(i+1)%R.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);box('plain',(a[0]+b[0])/2,lo,(a[1]+b[1])/2,l+.35,y+.2-lo,.7,o.c||'#d3bf9c',Math.atan2(-(b[1]-a[1]),b[0]-a[0]));walls.push([...a,...b])});return y}
 const SPH=new T.SphereGeometry(1,14,9),blob=(x,y,z,s,c,ry=0,rz=0)=>put('plain',SPH,at(x,y,z,ry,0,rz,s),c);
-const hip=(x,y,z,w,d,h,ry=0,c='#ffffff')=>{const g=new T.ConeGeometry(Math.SQRT1_2,1,4,1).rotateY(PI/4),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*(w+d)/2.2,u.getY(i)*Math.hypot(w/2,h)/2.2);put('tile',g,at(x,y+h/2,z,ry,0,0,[w,h,d]),c)};
+const hip=(x,y,z,w,d,h,ry=0,c='#ffffff')=>put('tile',UNIT_PYR,at(x,y+h/2,z,ry,0,0,[w,h,d]),c,false,(w+d)/2.2,Math.hypot(w/2,h)/2.2);
 // arched pavilion with a tiled roof
 function pavilion(x,z,w,d,h,ry=0,rise=2.2,y=ground(x,z)){const c=Math.cos(ry),s=Math.sin(ry);for(const i of[-1,1])for(const j of[-1,1]){const u=i*(w/2-.4),v=j*(d/2-.4),X=x+u*c+v*s,Z=z-u*s+v*c;box('plain',X,y-.4,Z,.6,h+.4,.6,'#f1e4cc',ry);solid(X,Z,.6,.6,ry)}box('plain',x,y+h-.5,z,w,.6,d,'#f1e4cc',ry);box('plain',x,y+.02,z,w+.6,.14,d+.6,'#cdbfa6',ry);hip(x,y+h+.08,z,w+1.4,d+1.4,rise,ry)}
 // ---------- the main gate
@@ -355,20 +550,40 @@ function gate(print=sign){
   // flower bed in front, tall double lamps with purple banners
   gateRoundabout({ground,buf,mats,lin,rng,cyl,box,walls,sign:print},PLANTS);
   // Opposite faces and successive lamp posts carry the same artwork.
-  // Share one plane, emissive material and night control across the route.
+  // Batch all banners along the route into one instanced mesh.
   let banner;
+  const bannerPos=[];
   function postBanner(x,y,z,angle){
+    if(print===sign){bannerPos.push([x,y,z,angle]);return}
     if(!banner){
       banner=print([...'祈福倚湖湾'],x,y,z,angle,.95,3.4,{bg:'#54307c',fg:'#f3e9ff',glow:.25,fill:.8});
       return;
     }
     const copy=banner.clone();
-    copy.position.set(x,y,z);copy.rotation.y=angle;S.add(copy);
+    copy.position.set(x,y,z);copy.rotation.y=angle;staticMeshes.push(copy);S.add(copy);
   }
   for(let q=-500;q<=850;q+=45){
     if(q===85&&W.D.avenueApproach)continue; // centre of the roundabout pool
     const X=bannerPostX(q),Y=ground(X,q);if(roadGap(X,q)<.8)continue;
-    cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])postBanner(X+.75,Y+6.6,q+s*.02,s>0?0:PI);box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}}
+    cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])postBanner(X+.75,Y+6.6,q+s*.02,s>0?0:PI);box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}
+  if(bannerPos.length){
+    const [bx,by,bz]=bannerPos[0];
+    const mat=sign([...'祈福倚湖湾'],bx,by,bz,0,.95,3.4,{bg:'#54307c',fg:'#f3e9ff',glow:.25,fill:.8,materialOnly:true});
+    const inst=new T.InstancedMesh(SIGN_GEO,mat,bannerPos.length);
+    const box3=new T.Box3();
+    for(let i=0;i<bannerPos.length;i++){
+      const [px,py,pz,ang]=bannerPos[i];
+      inst.setMatrixAt(i,at(px,py,pz,ang,0,0,[.95,3.4,1]));
+      box3.expandByPoint(_pv.set(px-.6,py-1.8,pz-.6));
+      box3.expandByPoint(_pv.set(px+.6,py+1.8,pz+.6));
+    }
+    inst.boundingBox=box3;
+    inst.boundingSphere=box3.getBoundingSphere(new T.Sphere());
+    inst.instanceMatrix.onUpload(dropUploadedArray);
+    staticMeshes.push(inst);
+    S.add(inst);
+  }
+}
 // ---------- the big lawn roundabout and the fountains
 function schoolGoal(x,y,z,dx,dz,w,h){
   const point=(u,v,d)=>V(x+dz*u+dx*d,y+v,z-dx*u+dz*d);

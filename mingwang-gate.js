@@ -37,6 +37,7 @@ function relief(W){
       s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
         '#include <emissivemap_fragment>\n totalEmissiveRadiance*=diffuseColor.rgb;');
     };
+    m.customProgramCacheKey=()=>'emissive-diffuse';
     W.mats.mingPetals=m;
     W.night.push([m,.47]);
   }

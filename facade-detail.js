@@ -113,6 +113,8 @@ export function paneSeal(g){
 // existing diffuse lookup rather than sampling another mask for that edge.
 export function sealedGlass(material){
   const rooms=material.onBeforeCompile;
+  const prev=Object.hasOwn(material,'customProgramCacheKey')?material.customProgramCacheKey
+    :Object.hasOwn(material,'onBeforeCompile')?()=>rooms.toString():null;
   material.onBeforeCompile=s=>{
     rooms(s);
     s.fragmentShader=s.fragmentShader.replace('#include <aomap_fragment>',`#include <aomap_fragment>
@@ -127,5 +129,6 @@ export function sealedGlass(material){
       }
     `);
   };
+  material.customProgramCacheKey=()=>(prev?prev.call(material)+'+':'')+'sealed-glass';
   return material;
 }

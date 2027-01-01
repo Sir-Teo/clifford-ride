@@ -659,6 +659,7 @@ function sprayMaterial({rng,cv,tx}){
           }
         #endif`);
   };
+  m.customProgramCacheKey=()=>'garden-plant-spray';
   return m;
 }
 

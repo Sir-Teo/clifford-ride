@@ -65,6 +65,7 @@ export function gardenWater({mats,night}){
         }
       `);
   };
+  basin.customProgramCacheKey=()=>'haiqing-water-basin';
   // A narrow high light travels along the stream instead of moving
   // the entire arch. Return to the same static form in reduced motion.
   jets.onBeforeCompile=s=>{
@@ -81,4 +82,5 @@ export function gardenWater({mats,night}){
         }
       `);
   };
+  jets.customProgramCacheKey=()=>'haiqing-water-jets';
 }

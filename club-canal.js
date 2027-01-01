@@ -130,12 +130,14 @@ export function canalBank(env,{canal,expanded,strip,surface}){
   const {mats,night,cyl}=env;
   const lamps=mats.canalLight=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
   lamps.onBeforeCompile=lanterns;
+  lamps.customProgramCacheKey=()=>'club-canal-lanterns';
   const stone=mats.canalStone=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,
     roughness:.52,emissive:0xffd296,emissiveIntensity:0});
   stone.onBeforeCompile=s=>{
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n totalEmissiveRadiance*=diffuseColor.rgb;');
   };
+  stone.customProgramCacheKey=()=>'emissive-diffuse';
   night?.push([stone,.225],[lamps,1.82]);
   // Follow each existing riser and stop at the high parapet.
   for(let j=0;j<3;j++){

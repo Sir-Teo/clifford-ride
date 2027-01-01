@@ -326,4 +326,5 @@ export function horizonGlass({mats,night}){
       totalEmissiveRadiance*=(.061+.42*light+.056*(1.-pane.y))*(1.-.56*tree);
     `);
   };
+  m.customProgramCacheKey=()=>'tianhu-horizon-glass';
 }

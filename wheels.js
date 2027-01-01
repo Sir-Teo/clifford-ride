@@ -154,19 +154,20 @@ export function prepareRollingWheels(cars){
 // A rigid chassis rests on the least-squares plane through its four tyre
 // contacts. Sample the terrain and speed tables under the tread centres,
 // retaining the local road layer height from the surface lookup at the body.
-export function movingPose(x,z,dx,dz,axles,ground,lift){
-  const {front=1.35,rear=1.35,half=.82}=axles??{};
-  function sample(u,v){
-    const X=x+u*dz+v*dx,Z=z-u*dx+v*dz;
-    return ground(X,Z)+lift(X,Z);
-  }
-  const fl=sample(half,front),fr=sample(-half,front);
-  const rl=sample(half,-rear),rr=sample(-half,-rear);
-  const fore=(fl+fr)/2,aft=(rl+rr)/2;
-  const rise=(fore*rear+aft*front)/(front+rear)-ground(x,z);
-  const grade=(fore-aft)/(front+rear);
+export function movingPose(x,z,dx,dz,axles,ground,lift,out){
+  const front=axles?.front??1.35,rear=axles?.rear??1.35,half=axles?.half??.82;
+  const hdz=half*dz,hdx=half*dx,fdx=front*dx,fdz=front*dz,rdx=rear*dx,rdz=rear*dz;
+  const flX=x+hdz+fdx,flZ=z-hdx+fdz,fl=ground(flX,flZ)+lift(flX,flZ);
+  const frX=x-hdz+fdx,frZ=z+hdx+fdz,fr=ground(frX,frZ)+lift(frX,frZ);
+  const rlX=x+hdz-rdx,rlZ=z-hdx-rdz,rl=ground(rlX,rlZ)+lift(rlX,rlZ);
+  const rrX=x-hdz-rdx,rrZ=z+hdx-rdz,rr=ground(rrX,rrZ)+lift(rrX,rrZ);
+  const fore=(fl+fr)*.5,aft=(rl+rr)*.5,invBase=1/(front+rear);
+  const rise=(fore*rear+aft*front)*invBase-ground(x,z);
+  const grade=(fore-aft)*invBase;
   const cross=(fl-fr+rl-rr)/(4*half);
   // With YXZ Euler order, banking after pitching also moves a wheel
   // fore or aft. Resolve the cross slope in the pitched frame.
-  return {rise,pitch:Math.atan(grade),bank:Math.atan2(cross,Math.hypot(1,grade))};
+  const pitch=Math.atan(grade),bank=Math.atan2(cross,Math.hypot(1,grade));
+  if(out){out.rise=rise;out.pitch=pitch;out.bank=bank;return out}
+  return {rise,pitch,bank};
 }

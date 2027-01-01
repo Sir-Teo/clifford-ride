@@ -7,7 +7,7 @@ import {wetReflections} from './wet-reflections.js';
 import {releasePixels} from './texture-copies.js';
 import * as T from './lib/three.module.min.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
-export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
+export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPixelRatio?.()>1.25)?2:4}={}){
   // One oversized triangle avoids overlap along the fullscreen diagonal.
   const screen=new T.BufferGeometry();
   screen.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
@@ -16,14 +16,14 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
   const rt=(o={})=>new T.WebGLRenderTarget(4,4,{type:hdr?T.HalfFloatType:T.UnsignedByteType,depthBuffer:false,...o}),mat=(f,un)=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:'varying vec2 u;\n'+f,uniforms:Object.fromEntries(Object.entries(un).map(([k,v])=>[k,{value:v}])),depthTest:false,depthWrite:false,toneMapped:false});
   const main=rt({depthBuffer:true,samples});main.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
   const mask={type:T.UnsignedByteType,format:T.RedFormat};
-  const ao=rt(mask),ao2=rt(mask),N=compact?0:5,dn=[...Array(N)].map(()=>rt()),up=[...Array(Math.max(0,N-1))].map(()=>rt());
+  const ao=rt(mask),ao2=rt(mask),N=compact?0:4,dn=[...Array(N)].map(()=>rt()),up=[...Array(Math.max(0,N-1))].map(()=>rt());
   const DEP=`uniform sampler2D dep;uniform vec2 nf,tn,depSize,invDepSize;float lz(vec2 p){float d=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 p){p=(floor(p*depSize+.25)+.5)*invDepSize;float z=lz(p);return vec3((p*2.-1.)*tn*z,-z);}`;
   const U={dep:main.depthTexture,nf:new T.Vector2(),tn:new T.Vector2(),depSize:new T.Vector2(4,4),invDepSize:new T.Vector2(.25,.25)};
   // Allocate the extra half-resolution target on the first wet ride.
   const shafts=rt(mask),origin=new T.Vector2();
   const scatter=mat('uniform sampler2D dep;'+shaftMask,{dep:main.depthTexture,origin});
   const sheen=rt(),reflection=mat(DEP+wetReflections(low),{...U,street:main.texture,upView:new T.Vector3()});
-  const taps=compact?8:14;
+  const taps=compact?8:10;
   const mAO=mat(DEP+`uniform vec2 px;void main(){vec3 p=vp(u);if(-p.z>260.){gl_FragColor=vec4(1.);return;}
     vec3 r=vp(u+vec2(px.x,0.))-p,l=p-vp(u-vec2(px.x,0.)),t=vp(u+vec2(0.,px.y))-p,b=p-vp(u-vec2(0.,px.y));vec3 dx=abs(r.z)<abs(l.z)?r:l,dy=abs(t.z)<abs(b.z)?t:b,n=normalize(cross(dx,dy));
     float rad=clamp(-p.z*.12,.16,1.5),a=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.283,s=0.;
@@ -31,9 +31,9 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     const mat2 rot=mat2(-0.7373937,0.6754632,-0.6754632,-0.7373937);
     for(int i=0;i<${taps};i++){float k=(float(i)+.5)/${taps}.;vec2 su=u+dir*(k*scale);dir=rot*dir;if(su.x<0.||su.y<0.||su.x>1.||su.y>1.)continue;vec3 d=vp(su)-p;float m=length(d)+1e-4;s+=max(0.,dot(n,d)/m-.14)*(1.-smoothstep(rad*.3,rad*1.6,m));}
     float v=clamp(1.-s/${taps}.*2.85,0.,1.);gl_FragColor=vec4(v,0.,0.,1.);}`,{...U,px:new T.Vector2()});
-  const mBl=mat(DEP+`uniform sampler2D t;uniform vec2 d;void main(){float z=lz(u),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 p=u+d*float(i);float k=exp(-abs(lz(p)-z)/(z*.03+.02))*(1.-abs(float(i))*.2);s+=texture2D(t,p).r*k;w+=k;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{...U,t:null,d:new T.Vector2()});
+  const mBl=mat(DEP+`uniform sampler2D t;uniform vec2 d;void main(){float z=lz(u),s=0.,w=0.;for(int i=-2;i<=2;i++){vec2 p=u+d*float(i);float k=exp(-abs(lz(p)-z)/(z*.03+.02))*(1.-abs(float(i))*.22);s+=texture2D(t,p).r*k;w+=k;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{...U,t:null,d:new T.Vector2()});
   const mDn=mat(`uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 s=min(texture2D(t,u+o*d).rgb,vec3(18.));c+=s;}c*=.25;float l=max(c.r,max(c.g,c.b));if(th>0.)c*=smoothstep(th,th*2.5,l);gl_FragColor=vec4(c,1.);}`,{t:null,d:new T.Vector2(),th:0});
-  const mUp=mat(`uniform sampler2D t,b;uniform vec2 d;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(t,u+vec2(x,y)*d).rgb*(x==0?2.:1.)*(y==0?2.:1.);gl_FragColor=vec4(c/16.+texture2D(b,u).rgb,1.);}`,{t:null,b:null,d:new T.Vector2()});
+  const mUp=mat(`uniform sampler2D t,b;uniform vec2 d;void main(){vec2 h=d*.5;vec3 c=(texture2D(t,u+vec2(-h.x,-h.y)).rgb+texture2D(t,u+vec2(h.x,-h.y)).rgb+texture2D(t,u+vec2(-h.x,h.y)).rgb+texture2D(t,u+vec2(h.x,h.y)).rgb)*.25;gl_FragColor=vec4(c+texture2D(b,u).rgb,1.);}`,{t:null,b:null,d:new T.Vector2()});
   const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections,shafts;uniform float dayAir,shaftWeight,bloomK;uniform bool showers,filterGlints;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
     ${lakeMirror}
     ${streetShade}
@@ -139,11 +139,13 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       const projection=cam.projectionMatrix.elements;
       U.nf.set(cam.near,cam.far);
       U.tn.set(1/projection[0],1/projection[5]);
-      // A closed room has no wet street or sun behind it. Keep its
-      // colour grading and occlusion, skip the nine outdoor bloom passes.
-      const o=mOut.uniforms,rain=o.showers.value,n=enclosed?0:N;
-      o.bl.value=enclosed?null:up[0]?.texture??null;
-      o.bloomK.value=enclosed?0:.05;
+      // A closed room or high aerial view has no wet street or close glare.
+      // Skip the outdoor bloom pyramid when it has negligible visual contribution.
+      const o=mOut.uniforms,rain=o.showers.value,highAir=cam.position.y>420&&cam.near>5;
+      const runBloom=!enclosed&&!highAir&&N>0;
+      const n=runBloom?N:0;
+      o.bl.value=runBloom?up[0]?.texture??null:null;
+      o.bloomK.value=runBloom?.05:0;
       if(enclosed)o.showers.value=false;
       if(!compact&&o.showers.value){
         const scale=low?3:2;
@@ -152,7 +154,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
         pass(reflection,sheen);
         mOut.uniforms.reflections.value=sheen.texture;
       }
-      const runAO=this.ao&&!(cam.position.y>420&&cam.near>5);
+      const runAO=this.ao&&!highAir;
       if(runAO)occlusion();
       let src=main;for(let i=0;i<n;i++){mDn.uniforms.t.value=src.texture;mDn.uniforms.d.value.set(.5/src.width,.5/src.height);mDn.uniforms.th.value=i?0:1.6;pass(mDn,dn[i]);src=dn[i]}
       let u=dn[n-1];for(let i=n-2;i>=0;i--){mUp.uniforms.t.value=u.texture;mUp.uniforms.b.value=dn[i].texture;mUp.uniforms.d.value.set(1/u.width,1/u.height);pass(mUp,up[i]);u=up[i]}

@@ -31,6 +31,7 @@ function glazing(){
       #include <opaque_fragment>
     `);
   };
+  m.customProgramCacheKey=()=>'hedge-walk-car-glazing';
   return m;
 }
 

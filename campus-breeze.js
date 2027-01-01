@@ -31,6 +31,7 @@ export function fallingLeaves(scene,model,trees,ground){
   const batch=new InstancedMesh(model.leaf,model.lm,36);
   batch.name='Windfall';
   batch.frustumCulled=false;
+  batch.matrixAutoUpdate=false;
   batch.receiveShadow=true;
   batch.visible=false;
   scene.add(batch);
@@ -59,7 +60,12 @@ export function fallingLeaves(scene,model,trees,ground){
     }
     if(!n)return;
     batch.count=n;
-    batch.instanceMatrix.needsUpdate=batch.instanceColor.needsUpdate=true;
+    batch.instanceMatrix.clearUpdateRanges();
+    batch.instanceMatrix.addUpdateRange(0,n*16);
+    batch.instanceMatrix.needsUpdate=true;
+    batch.instanceColor.clearUpdateRanges();
+    batch.instanceColor.addUpdateRange(0,n*3);
+    batch.instanceColor.needsUpdate=true;
     batch.visible=true;
   };
 }

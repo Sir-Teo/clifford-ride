@@ -90,6 +90,7 @@ function mirrorMaterial(level){
       if(length(max(abs(${skew}*hit)-poolRect.xy,vec2(0.)))>poolRect.z)discard;
     `);
   };
+  mat.customProgramCacheKey=()=>'wonderland-basin-mirror';
   return mat;
 }
 
@@ -207,6 +208,7 @@ function polishedSteel(level){
         totalEmissiveRadiance*=.046+.26*rim+2.6*dots+.09*underside;
       `);
   };
+  mat.customProgramCacheKey=()=>'wonderland-basin-steel';
   return mat;
 }
 
@@ -235,5 +237,6 @@ function reflectingPool(level){
         diffuseColor.a+=nearWave*(.089*wave+.14*ripple);
       `);
   };
+  mat.customProgramCacheKey=()=>'wonderland-basin-pool';
   return mat;
 }

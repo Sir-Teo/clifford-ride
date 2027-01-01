@@ -432,6 +432,7 @@ function courts(site){
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb;');
   };
+  trim.customProgramCacheKey=()=>'emissive-diffuse';
   night?.push([trim,.58]);
   mats.cultureMesh.emissive.set(0x829e95);
   mats.cultureMesh.emissiveIntensity=0;

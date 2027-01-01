@@ -171,17 +171,45 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   for(const mesh of fleet){
     mesh.castShadow=mesh.receiveShadow=true;
     mesh.frustumCulled=false;
+    mesh.matrixAutoUpdate=false;
     mesh.count=0;
     S.add(mesh);
   }
+  for(const k of kinds)k.m.matrixAutoUpdate=false;
   const perimeter=W.D?.estate?.[0]&&W.pts(W.D.estate[0]);
   const walk=q=>!q.ramp&&q.c>=2&&q.c<=9&&q.len>10,roll=q=>!q.ramp&&q.c>=3&&q.c<=7&&q.len>12,PT=[];
+  const PT_GRID=new Map(),GATE_GRID=new Map();
+  const addGrid=(grid,x,z,item)=>{
+    const key=(Math.floor(x/64)*8192)+Math.floor(z/64);
+    let bucket=grid.get(key);
+    if(!bucket){bucket=[];grid.set(key,bucket)}
+    bucket.push(item);
+  };
+  const queryGrid=(grid,x,z,radius,out)=>{
+    out.length=0;
+    const r2=radius*radius,gx0=Math.floor((x-radius)/64),gx1=Math.floor((x+radius)/64),gz0=Math.floor((z-radius)/64),gz1=Math.floor((z+radius)/64);
+    for(let gx=gx0;gx<=gx1;gx++)for(let gz=gz0;gz<=gz1;gz++){
+      const bucket=grid.get(gx*8192+gz);
+      if(!bucket)continue;
+      for(let i=0;i<bucket.length;i++){
+        const a=bucket[i];
+        if(distanceSq(a[0]-x,a[1]-z)<r2)out.push(a);
+      }
+    }
+    return out;
+  };
   // The survey extends into neighbouring parcels. Filter once, before
   // drawing nearby spawn locations from the shared pool.
+  const _atTmp=[0,0,0,0];
   for(const q of W.roads)if(walk(q))for(let d=6;d<q.len-3;d+=14){
-    const [x,z]=W.at(q,d);
-    if(!blocked(x,z)&&(!perimeter||W.inside(perimeter,x,z)))PT.push([x,z,q,d]);
+    const a=W.at(q,d,_atTmp),x=a[0],z=a[1];
+    if(!blocked(x,z)&&(!perimeter||W.inside(perimeter,x,z))){
+      const item=[x,z,q,d];
+      PT.push(item);
+      addGrid(PT_GRID,x,z,item);
+    }
   }
+  for(let i=0;i<gates.length;i++)addGrid(GATE_GRID,gates[i][0],gates[i][1],gates[i]);
   // Gate residents animate but their feet stay on the same static paving.
   // Cache only the nearby transforms, renewing them with the local set.
   const gateMatrices=[];
@@ -241,20 +269,22 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     for(const k of kinds)k.m.visible=false;
   };
+  const _fr=[0,0,0,0];
+  function runClip(C,c,u){
+    const clip=C[c],s=clip[0],n=clip[1];
+    u=(u%1+1)%1*n;
+    const i=Math.floor(u);
+    _fr[0]=s+i;_fr[1]=s+i+1;_fr[2]=u-i;_fr[3]=0;
+    return _fr;
+  }
   const frame=(o,am)=>{
     const C=folk.clips;
-    const run=(c,u)=>{
-      const [s,n]=C[c];
-      u=(u%1+1)%1*n;
-      const i=Math.floor(u);
-      return [s+i,s+i+1,u-i];
-    };
-    if(o.rider)return [C.ride[0],C.ride[0],0];
+    if(o.rider){_fr[0]=_fr[1]=C.ride[0];_fr[2]=_fr[3]=0;return _fr}
     if(o.chat||am<.12){
       const c=o.chat?'talk':o.i%3?'idle':'phone';
-      return run(c,time.value/folk.dur[c]+o.i*.37);
+      return runClip(C,c,time.value/folk.dur[c]+o.i*.37);
     }
-    return o.gait?walkFrame(o.gait,o.gone,C.walk[0]):run('walk',o.gone);
+    return o.gait?walkFrame(o.gait,o.gone,C.walk[0]):runClip(C,'walk',o.gone);
   };
   // The grounds share draw calls, animated models and shadow casters
   // with the existing crowd, without entering the road traffic pool.
@@ -263,10 +293,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(folk){
         const d=d2??distanceSq(o.x-x,o.z-z),l=o.who.lod[d<(touch?81:400)?0:1],n=l.m.count;
         if(n>=l.iF.count)return;
-        const [from,to,blend,sole=0]=frame(o,o.am);
+        const f=frame(o,o.am),sole=f[3]||0;
         p0.y-=sole*size;
         l.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(size)).elements,16*n);
-        l.iF.setXYZ(n,from,to,blend);
+        l.iF.setXYZ(n,f[0],f[1],f[2]);
         l.m.count=n+1;
         return true;
       }
@@ -294,6 +324,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       else{o.visible=false;o.side=0}
     }
   }
+  const cnt=[0,0];
   return{people:all,estate,campus,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the
     // traffic simulation to the camera or spawning road users there.
@@ -331,12 +362,12 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     if(on&&distanceSq(x-nx,z-nz)>25**2){
       nx=x;nz=z;
-      near=PT.filter(a=>distanceSq(a[0]-x,a[1]-z)<150**2);
+      queryGrid(PT_GRID,x,z,150,near);
       gateMatrices.length=0;
       const radius=touch?60:115;
-      gs=gates.filter(g=>distanceSq(g[0]-x,g[1]-z)<radius**2);
+      queryGrid(GATE_GRID,x,z,radius,gs);
     }
-    const cnt=[0,0];let sc=0;
+    cnt[0]=cnt[1]=0;let sc=0;
     if(on)for(const o of all){
       if(!o.rider&&o.i>=n&&!o.cross)continue;
       if(!o.r||o.x!=null&&distanceSq(o.x-x,o.z-z)>175**2){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
@@ -344,16 +375,30 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         let v=o.rider&&night?Math.min(o.sp,4.1):o.sp,signalLimit=Infinity;
         if(o.rider)v+=(Math.min(v,3.65)-v)*water;
         if(o.rider&&o.x!=null){
-          const fx=Math.sin(o.h),fz=Math.cos(o.h),see=(X,Z,R,gap=2.6)=>{
-            const dx=X-o.x,dz=Z-o.z,a=dx*fx+dz*fz;
-            if(a>0&&a<R&&Math.abs(dx*fz-dz*fx)<1.1)v=Math.min(v,Math.max(0,(a-gap)*.9));
-          };
-          see(x,z,9);
-          const junction=W.fuhuaJunction&&o.x>545&&o.x<667&&o.z> -955&&o.z< -851;
-          for(const c of veh)if(c.x!=null)see(c.x,c.z,junction?14:9,junction?(c.bus?7.25:4.45):2.6);
-          if(junction)for(const other of all)
-            if(other.rider&&other!==o&&other.x!=null&&other.r===o.r&&other.dir===o.dir)
-              see(other.x,other.z,8,2.12);
+          const ox=o.x,oz=o.z,fx=Math.sin(o.h),fz=Math.cos(o.h);
+          {const dx=x-ox,dz=z-oz,a=dx*fx+dz*fz;if(a>0&&a<9&&Math.abs(dx*fz-dz*fx)<1.1)v=Math.min(v,Math.max(0,(a-2.6)*.9))}
+          const junction=W.fuhuaJunction&&ox>545&&ox<667&&oz> -955&&oz< -851;
+          const cR=junction?14:9;
+          for(let ci=0;ci<veh.length;ci++){
+            const c=veh[ci];
+            if(c.x==null)continue;
+            const dx=c.x-ox,dz=c.z-oz,a=dx*fx+dz*fz;
+            if(a>0&&a<cR&&Math.abs(dx*fz-dz*fx)<1.1){
+              const gap=junction?(c.bus?7.25:4.45):2.6;
+              const lim=(a-gap)*.9;
+              if(lim<v)v=lim>0?lim:0;
+            }
+          }
+          if(junction)for(let oi=0;oi<all.length;oi++){
+            const other=all[oi];
+            if(other.rider&&other!==o&&other.x!=null&&other.r===o.r&&other.dir===o.dir){
+              const dx=other.x-ox,dz=other.z-oz,a=dx*fx+dz*fz;
+              if(a>0&&a<8&&Math.abs(dx*fz-dz*fx)<1.1){
+                const lim=(a-2.12)*.9;
+                if(lim<v)v=lim>0?lim:0;
+              }
+            }
+          }
           v=Math.min(v,zebraLimit(zebras.active,o,fx,fz,.85,.36,2.8));
           if(junction){
             signalLimit=W.fuhuaJunction.limit(o,.85);
@@ -399,7 +444,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       }
       const inner=tianhu&&!o.rider&&o.r.i===687&&!o.cross&&!o.plan;
       if(inner)o.side=-1;
-      const a=W.at(o.r,o.d);
+      const a=W.at(o.r,o.d,_atTmp);
       // Stop at the last intact pavement. A pedestrian arriving on the
       // old median from the east turns back instead of cutting across.
       if(!o.rider&&W.tunnel&&o.r.i===188&&o.d<414&&o.dir<0)o.dir=1;
