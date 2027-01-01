@@ -4,6 +4,7 @@ import {tianhuBayLift} from './tianhu-parking.js';
 import {mingjiaBayLift} from './mingjia-parking.js';
 import {onStationSlope,stationDrop,stationPaint,stationRoad,stationSamples} from './station-return.js';
 import {islandRim} from './fuyi-island.js';
+import {dropPavement} from './pavement-drops.js';
 import {westBayCut} from './lake-grid.js';
 import {southBayCut} from './lakeview-south.js';
 import {approachCut} from './kangyi-approach.js';
@@ -1139,6 +1140,7 @@ function ribbon(m,r,cols,yo,uv,shut){
   const path=!surface&&r.c>=8;
   const bends=path&&pathBends(r,stations);
   const walk=path?walkU(Math.round(10*r.w)):shut?walkU(r.c===7?1:0):0;
+  const drops=shut&&r.s&&[];
   for(const d of stations){
     const q=at(r,d),e0=at(r,Math.max(0,d-.3)),e1=at(r,Math.min(r.len,d+.3));
     let tx=e0[2]+e1[2],tz=e0[3]+e1[3];
@@ -1160,6 +1162,7 @@ function ribbon(m,r,cols,yo,uv,shut){
         // The tiled apron replaces the two middle panels.
         y=inThreshold(q[1])?.056:yo;
       }
+      if(drops)drops.push(d,yo-y);
     }
     const verge=r.i===649&&m==='pave'&&cols[0][0]>0&&villaMargins(r,q[1]);
     const bend=bends&&bends.get(d),extra=shut?outerStep(r.i,d):0;
@@ -1183,6 +1186,7 @@ function ribbon(m,r,cols,yo,uv,shut){
       batch.tri(b,a,a+1,b,a+1,b+1);
     }
   }
+  if(drops){r.drops??=[];r.drops[cols[0][0]>0?1:0]=r.drops[cols[0][0]>0?3:2]=drops}
   const field=(surface||path)&&!r.ramp?{grid,x0:box[0],z0:box[2],step:terr.step}:null;
   if(field&&r.i===241&&terr.bend)field.fine={grid,...terr.bend.field};
   if(field&&r.i===460&&terr.sixth)field.fine={
@@ -1555,6 +1559,15 @@ function compactKerb(B,K,d,nx,nz,previous,C,F){
   return current;
 }
 
+// Close the hollow end of a kerbstone or slab where the pavement stops.
+// The profile runs from the road towards the gardens at either end.
+function capPavement(x,z,p,q,low,c,n,street){
+  const a=[p[0],p[1]-low,p[2]],b=[q[0],q[1]-low,q[2]],w=Math.hypot(q[0]-p[0],q[2]-p[2]);
+  const front=(q[0]-p[0])*n[2]-(q[2]-p[2])*n[0]>0;
+  const P=[p,a,b,q],uv=[[0,.15],[0,0],[w,0],[w,.15]];
+  if(!front){P.reverse();uv.reverse()}
+  buf('kerb',x,z).quad(...P,n,uv,c,street);
+}
 function kerbs(bays,compact){
   const cuts=kerbCuts(bays);
   const shut=fuhuaJunction?(x,z,r,pad)=>inJunction(x,z,.65)||cuts(x,z,r,pad):cuts;
@@ -1562,10 +1575,20 @@ function kerbs(bays,compact){
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=lin('#bfd6ed');
   const walkCols=[-.965,.065,.965,1.255].map(o=>walkU(0)+o);
   for(const r of roads){
+    if(r.drops)r.drops=undefined; // a rebuild starts from unbroken slabs
     // Keep the short raised strips over the two entry footpaths on phones.
     const entry=compact&&r.s&&(r.i===449||r.i===725);
-    if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact&&!entry?1300:1900))continue;
-    const y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
+    const y=RY[r.c];
+    if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact&&!entry?1300:1900)){
+      // The distant roads keep only the underlay, along their whole length.
+      if(r.s&&!compact){
+        const open=[];
+        dropPavement(open,-1,r.len+1,y+.045);
+        r.drops=[open,open,open,open];
+      }
+      continue;
+    }
+    const garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
     if(r.ramp||r.i===239&&r.n==='金山大道西')continue;
     streetDrains(r,shut,drawDrain,compact);
     if(r.i===498&&D.kangyiEnds)drawDrain(buf('kerb',-450,845),(u,v)=>{
@@ -1586,6 +1609,7 @@ function kerbs(bays,compact){
       const cuts=villa?thresholdSamples(r,samples):mouth?stationSamples(r,samples):ramp?clubZebraStations(r,samples):garden?gardenKerbSamples(r,s,compact):stations??
         (s>0&&D.fuyiCourt?stopKerbs(r,n):null);
       let p0=null,w0=null,previous=0;
+      const drops=r.s&&[],stones=r.s&&[];
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n;
         if(entry&&(d<12.8||d>25.5))continue;
@@ -1623,6 +1647,16 @@ function kerbs(bays,compact){
             B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,paint||(j===1?C:F),kerbstone);
           }
         }
+        // The paved median by 名望天下 meets its two roads at lane level.
+        const low=D.mingwang&&k[0]>600&&medianEdge(r,k[0],s,d)?.11:y+.045;
+        if(r.s&&i){
+          if(!(K&&p0))dropPavement(stones,previous,d,low);
+          // Turn the last stone down to the underlay on either side.
+          if(!K!==!p0){
+            const [,l,m]=K||p0,f=K?-1:1;
+            capPavement(q[0],q[1],l,m,top-.05,F,[f*tx,0,f*tz],kerbstone);
+          }
+        }
         p0=K;
         if(r.s){
           const verge=r.i===649&&s>0&&villaMargins(r,q[1]);
@@ -1640,10 +1674,16 @@ function kerbs(bays,compact){
               V.quad(a[m],b[m],b[m+1],a[m+1],m<2?[0,1,0]:[-nx,0,-nz],uv,W1);
             }
           }
+          else if(i)dropPavement(drops,previous,d,low);
+          if(i&&!O!==!w0){
+            const e=O||w0,f=O?-1:1;
+            capPavement(q[0],q[1],e[0],e[2],top-.06,F,[f*tx,0,f*tz],kerbstone);
+          }
           w0=O;
         }
         previous=d;
       }
+      if(r.s){r.drops??=[];r.drops[s>0?1:0]=drops;r.drops[s>0?3:2]=stones}
     }
   }
   return shut;

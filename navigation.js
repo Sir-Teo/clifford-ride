@@ -3,6 +3,7 @@ import {stationDrop,stationRoad} from './station-return.js';
 import {clubZebraRoad,clubZebraDrop} from './office-landing.js';
 import {villaMargins,villaPaved} from './fuyi-verge.js';
 import {laneWidth} from './kornville-lane.js';
+import {dropAt} from './pavement-drops.js';
 import {canReverse} from './road-direction.js';
 // Pure map queries shared by the browser and the offline route audit.
 import {at, clamp} from './road-surface.js';
@@ -88,38 +89,56 @@ export function seg(x,z,a,b){
 }
 
 const none=[],projection=[0,0,0,0];
+// Reuse the projection of (x,z) on this segment from the distance test.
+function pavementDrop([a,b,r,k],x,z,onKerb){
+  const side=(b[0]-a[0])*(z-projection[2])-(b[1]-a[1])*(x-projection[1]);
+  const list=r.drops[(side>0?1:0)+(onKerb?2:0)];
+  return list?.length?dropAt(list,r.L[k-1]+projection[3]*(r.L[k]-r.L[k-1])):0;
+}
+function pastEnd([a,b,r,k],x,z){
+  const t=projection[3];
+  if(t>0&&t<1||t===0&&k>1||t===1&&k<r.p.length-1)return false;
+  const [u,v]=t?b:a,s=t?1:-1,dx=b[0]-a[0],dz=b[1]-a[1];
+  return s*((x-u)*dx+(z-v)*dz)>.01*Math.hypot(dx,dz);
+}
 export function roadLift(roadH,x,z,height){
   // Collision cells include a 22 m search margin. Most segments have
   // neither asphalt nor pavement beneath this wheel. Test their extent
   // before projecting, keeping the precise distance at every kerb.
-  let deck=0,walk=0,entry=false;
+  let deck=0,path=0,walk=0;
   const cell=roadH.get(x,z,none);
   for(let i=0;i<cell.length;i++){
     const q=cell[i],a=q[0],b=q[1],r=q[2],villa=r.i===649&&x< -496&&villaMargins(r,z);
     const reach=r.w/2+(villa?3.401:2.101);
     if(x<Math.min(a[0],b[0])-reach||x>Math.max(a[0],b[0])+reach||
        z<Math.min(a[1],b[1])-reach||z>Math.max(a[1],b[1])+reach)continue;
-    const d=segmentDistance(x,z,a,b,r.widths?projection:null);
+    const d=segmentDistance(x,z,a,b,r.widths||r.drops?projection:null);
     const half=(r.widths?laneWidth(projection[1]):r.w)/2;
     // Include the landward coping where the forecourt lawn meets 713.
     if(d<half||r.i===713&&x>494&&x<506&&z>823&&d<half+.24){
-      deck=Math.max(deck,height(r.c));
-      if((r.i===715||r.i===719)&&x>119&&x<125.4&&thresholdDrop(z)){
-        entry=true;
-        walk=Math.max(walk,.156);
-      }
+      if(r.c>8)path=Math.max(path,height(r.c));
+      else deck=Math.max(deck,height(r.c));
+      if((r.i===715||r.i===719)&&x>119&&x<125.4&&thresholdDrop(z))walk=Math.max(walk,.156);
     }else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1)){
+      // Slabs stop square at either end of a street. The distance test
+      // alone would carry them around the end in a half circle.
+      if(r.drops&&pastEnd(q,x,z))continue;
       // The north pavement of 环湖南路 drops to the forked lawn at
       // 豪景西路. Follow both lowered shoulders to the 5.5 m lane.
       if(r.i===5&&z<865.61&&x>160.45&&x<168.75){
         walk=Math.max(walk,.13+.13*clamp((Math.abs(x-164.6)-2.75)/1.4,0,1));
-      }else walk=Math.max(walk,height(r.c)+.11-(x>119&&lakeviewStreet(r)?thresholdDrop(z):clubZebraRoad(r)?clubZebraDrop(x,z):z<849&&stationRoad(r)?stationDrop(x):0));
-      if(r.i===449||r.i===725)entry=true;
+      }else{
+        // The tiled 湖景路 gates fill their own openings.
+        const gate=x>119&&lakeviewStreet(r)?thresholdDrop(z):0;
+        const drop=gate||(clubZebraRoad(r)?clubZebraDrop(x,z):z<849&&stationRoad(r)?stationDrop(x):0);
+        walk=Math.max(walk,height(r.c)+.11-(r.drops&&!gate?Math.max(drop,pavementDrop(q,x,z,d-half<.17)):drop));
+      }
     }
   }
-  // Paths 435, 561, 715 and 719 pass under entry paving. A vehicle road
-  // still removes the kerb and takes precedence at the junction.
-  return entry&&deck===height(9)?walk:deck||walk;
+  // Only vehicle roads cut the kerb, so they take precedence at a
+  // junction. Footpaths pass under the slabs, as at the 湖景路 gates and
+  // along the west bank of 祈福湖.
+  return deck||Math.max(path,walk);
 }
 
 // Test parked vehicles once in insertion order, even if the car straddles

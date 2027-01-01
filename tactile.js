@@ -16,6 +16,7 @@ import {fuyiCrossings,middleStripe,schoolTurn,schoolStripe,westStripe} from './f
 import {zhongyunCrossings} from './zhongyun-verge.js';
 import {bendCrossings} from './mingwang-bend.js';
 import {spatialHash} from './navigation.js';
+import {dropsWithin} from './pavement-drops.js';
 import {at,ground,roadY,kerbCuts,Buf} from './world.js';
 
 // Both the paint and the tiles must follow the same endpoints in road order.
@@ -126,6 +127,8 @@ export function warningStrip(road,d,side,cut,blocked){
   const step=road.len/Math.round(road.len/1.5);
   const first=Math.floor((d-1.5)/step),last=Math.ceil((d+1.5)/step);
   if(road.L.some(l=>l>=first*step-.4&&l<=last*step+.4))return;
+  // Parking bays and aprons fitted after the survey also open the slabs.
+  if(dropsWithin(road.drops?.[side>0?1:0],d-1.5,d+1.5))return;
   const y=ground(...point(0,.45));
   const du=(ground(...point(1.5,.45))-ground(...point(-1.5,.45)))/3;
   const dv=(ground(...point(0,1.2))-ground(...point(0,.17)))/1.03;

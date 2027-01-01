@@ -4,6 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {hupanSites,fitHupan} from '../hupan-site.js';
 import {hupanTrees} from '../hupan-trees.js';
+import {hupanCars} from '../hupan-cars.js';
 import {hupanEastDoor,hupanEastGarage} from '../hupan-east.js';
 import {hupanWestDoor} from '../hupan-west.js';
 
@@ -58,6 +59,19 @@ test('street palms, shade trees and their low planting fit square planters besid
       assert.ok(Math.abs(t.x-planter.x)<.51&&Math.abs(t.z-planter.z)<.51);
     }
   }
+});
+
+test('broad crowns beside the garages stay clear of every parked car',()=>{
+  const cars=hupanCars(sites);
+  assert.equal(cars.length,44);
+  for(const t of fronts)if(t.k===0)for(const c of cars){
+    const x=t.x-c.x,z=t.z-c.z,sin=Math.sin(c.s),cos=Math.cos(c.s);
+    // A 1.8 by 4.2 m body, seen from above.
+    const gap=Math.hypot(Math.max(0,Math.abs(x*cos-z*sin)-.9),Math.max(0,Math.abs(x*sin+z*cos)-2.1));
+    assert.ok(gap>=radius(t),[t.x,t.z,gap,radius(t)]);
+  }
+  // Palms replace the crowns that hung over two hatchbacks.
+  for(const z of [463.5,766.3])assert.equal(fronts.find(t=>t.x<162&&Math.abs(t.z-z)<.1).k,1);
 });
 
 test('palm and tree crowns leave each other room, including across plot boundaries',()=>{

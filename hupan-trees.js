@@ -1,6 +1,15 @@
 // 湖畔豪庭. These are instanced plantings on finished paving. Keep their
 // roots on the two different levels, even where the terrain drops sharply.
 import {shadeBounds} from './hupan-poolside.js';
+import {hupanSites} from './hupan-site.js';
+import {hupanCars} from './hupan-cars.js';
+// The low broadleaf crowns spread 4.35 m at full size. Measure from the
+// body of every parked car, including one on the neighbouring drive.
+const cars=hupanCars(hupanSites);
+export const shadesCar=(x,z,r)=>cars.some(c=>{
+  const u=x-c.x,v=z-c.z,sin=Math.sin(c.s),cos=Math.cos(c.s);
+  return Math.hypot(Math.max(0,Math.abs(u*cos-v*sin)-.9),Math.max(0,Math.abs(u*sin+v*cos)-2.1))<r;
+});
 const colours=[
   [1.05,1.18,.91],[1.53,1.56,.74],[.88,1.13,1.04],[1.27,1.43,.91],
   [1.81,1.76,.88],[1.04,1.23,.81]
@@ -25,8 +34,10 @@ export function hupanTrees(sites){
       const y=base+site.garageY-.06;
       // Kfang shows broad crowns among the palms and deep shade on the
       // lower floors. Keep the crown size tied to the space over each bed.
-      const leafy=(site.seed*17%11)<(west?4:2);
-      const scale=leafy?.46+rand()*.117:.49+rand()*.227;
+      const broad=(site.seed*17%11)<(west?4:2),size=rand();
+      // A crown this low would hang through a car. Plant a palm there.
+      const leafy=broad&&!shadesCar(X,Z,4.35*(.46+size*.117));
+      const scale=leafy?.46+size*.117:.49+size*.227;
       plants.push({x:X,z:Z,k:leafy?0:1,s:scale,y,hupanPlanter:true});
       for(const off of [-.31,.31])
         plants.push({x:X+off,z:Z+rand()*.16-.08,k:2,s:.69+rand()*.3,y,c:tint()});
