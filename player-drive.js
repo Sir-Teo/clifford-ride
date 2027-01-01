@@ -241,8 +241,8 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     if(!active)return false;
     const {x,z,h}=car,s=Math.sin(h),c=Math.cos(h);
     const door=Math.max(1.61,width+.59),end=Math.max(3.19,length+.61);
-    // Try beside the front doors first, then the back doors and bumpers.
-    for(const [side,along] of [[door,.44],[-door,.44],[door+.11,-1],[-door-.11,-1],[0,-end],[0,end],[door,1.4],[-door,1.4],[door,-1.7],[-door,-1.7],[.85,end],[-.85,end],[.85,-end],[-.85,-end]]){
+    // The driver sits on the left. Try beside the front doors first, then the back doors and bumpers.
+    for(const [side,along] of [[-door,.44],[door,.44],[-door-.11,-1],[door+.11,-1],[0,-end],[0,end],[door,1.4],[-door,1.4],[door,-1.7],[-door,-1.7],[.85,end],[-.85,end],[.85,-end],[-.85,-end]]){
       const X=x+c*side+s*along,Z=z+s*side-c*along;
       if(!clearFoot(X,Z,.36)||blocked(X,Z)||inWater(X,Z))continue;
       const y=surf(X,Z);

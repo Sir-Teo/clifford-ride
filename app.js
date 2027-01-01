@@ -433,7 +433,7 @@ import {obstructedParking,duplicateBay} from './parking-clearance.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
-import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
+import {trafficSound,roadNoise,driveSound,hornSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
 import {coverRoads,coverLayer,leafMargin,grassMargin} from './ground-cover.js';
 import {driveClearance,indexWall} from './drive-clearance.js';
@@ -3162,7 +3162,7 @@ function walkOutside(dx,dz,dt){
   eyeY+=(player.y-eyeY)*(1-Math.exp(-dt*(legs.air?9:22)));
 }
 // ---------- sound
-let AC,snd=true,passing,engine,showerSound,ambient;
+let AC,snd=true,horn,passing,engine,showerSound,ambient;
 function audio(){
   if(!snd)return;
   if(AC){
@@ -3177,7 +3177,7 @@ function audio(){
     ambient=neighbourhoodSound(AC,thingH,W.waters);
   }catch{
     AC?.close();
-    AC=passing=engine=showerSound=ambient=null;
+    AC=horn=passing=engine=showerSound=ambient=null;
   }
 }
 // A short filtered noise burst follows distance travelled, with softer
@@ -3547,7 +3547,7 @@ function pause(v) {
 }
 const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bDrive',()=>{audio();toggleDrive()});
 $('drivePedals').addEventListener('pointerdown',audio);
-tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bRun',()=>{run=!run;$('bRun').setAttribute('aria-pressed',run)});tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=engine=showerSound=ambient=null}words()});
+tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bRun',()=>{run=!run;$('bRun').setAttribute('aria-pressed',run)});tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=horn=passing=engine=showerSound=ambient=null}words()});
 const mini=$('mini').getContext('2d'),zoneAt=districtNames(D.zones,W.roads);let mt=0,hudK='';
 function localStreetName(r,x){
   // The survey names only the northbound half of this divided avenue.
@@ -4110,7 +4110,8 @@ function tick(dt,elapsed=dt){
   wind.value+=dt;SU.tm.value+=dt;W.waterMat.normalMap.offset.x+=dt*.012;W.waterMat.normalMap.offset.y+=dt*.007;
   if(lens.active)lens.aim(dt);
   else if(mode==='ride')walk(dt);
-  engine?.(driving.active?driving.car:null,weather.wet.value);
+  engine?.(driving.active?driving.car:null,weather.wet.value,driving.handling);
+  if(horn||driving.active&&(key.h||controls.horn))(horn??=AC&&snd?hornSound(AC):null)?.(driving.active&&!paused&&snd&&!!(key.h||controls.horn));
   const k=1-Math.exp(-dt*7);
   if(atGarden&&cam.zoom!==gardenZoom){
     cam.zoom=Math.abs(cam.zoom-gardenZoom)<.0001?gardenZoom:cam.zoom+(gardenZoom-cam.zoom)*k;

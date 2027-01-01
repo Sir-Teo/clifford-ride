@@ -4,7 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {fitsJunction,inJunction,junctionLevel,junctionController,officeAxis} from '../fuhua-junction.js';
 import {fuhuaSurface,fuhuaEdges,fuhuaPaving} from '../fuhua-paving.js';
-import {driveStep} from '../player-drive.js';
+import {roll} from './parking-roll.mjs';
 import {segmentDistance} from '../navigation.js';
 import {crossingPaving,junctionEdges} from '../fuhua-crossing.js';
 import {junctionSignals,masts} from '../fuhua-signals.js';
@@ -194,7 +194,7 @@ test('all three bays reverse north between the parked cars and the white fence',
     }
     for(let i=0;i<310&&car.x>598;i++){
       const steer=car.h>Math.PI+.075||car.z< -960.55&&car.h>Math.PI/2+.08?1:0;
-      driveStep(car,.05,{gas:-.42,steer,brake:false,wet:0},clear,rear);
+      roll(car,.05,{gas:-.42,steer,brake:false,wet:0},clear,rear);
     }
     assert.ok(car.x<=598&&car.z< -962&&car.z> -970);
   }
