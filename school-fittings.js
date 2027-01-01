@@ -117,6 +117,8 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
       g.fillStyle='#baaa9544';g.fillRect(0,1,1024,10);g.fillRect(0,243,1024,6);
     }
   },true);
+  // Sheer curtains cover the whole bank, so after dark it is cloth.
+  if(shades)W.mats.daylight.userData.cloth=true;
   for(let j=through?1:0;j<count;j++){
     const z=.43+(j+.5)*bay;
     panel('daylight',h-.052,.95,z,bay-.15,win,-pi/2,pearl,[

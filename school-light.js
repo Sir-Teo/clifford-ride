@@ -1,7 +1,7 @@
 // One local light volume shared by the room batches. It follows the room
 // when the desks and walls are mounted at the estate's classroom door.
 // No per-frame ray queries, extra draws or moving shadow maps.
-import {Box3,Data3DTexture,LinearFilter,Vector3} from './lib/three.module.min.js';
+import {Box3,Color,Data3DTexture,LinearFilter,RedFormat,Vector3} from './lib/three.module.min.js';
 
 const glass=new Set(['daylight','frost','milkGlass','glazing','day','sky']);
 const polished=['ash','floor','diningFloor','dormTiles','linoleum','labTiles','tiles','court','surface','gymFloor','gymPaint'];
@@ -50,6 +50,11 @@ function volume(meshes,compact,boxes,lamps,windows){
   const low=bounds.min.addScalar(-4*size);
   const len=nx*ny*nz,solid=new Float32Array(len),soft=new Float32Array(len);
   const ray=new Float32Array(len),ambient=new Float32Array(len),data=new Uint8Array(len*4);
+  // The part of the soft light that came through the windows, at a third
+  // of the resolution. After dusk it fades and leaves the lamps.
+  const wash={nx:Math.ceil(nx/3),ny:Math.ceil(ny/3),nz:Math.ceil(nz/3)};
+  wash.sx=size*nx/wash.nx;wash.sy=size*ny/wash.ny;wash.sz=size*nz/wash.nz;
+  wash.v=new Float32Array(wash.nx*wash.ny*wash.nz);
 
   function block(dst,x,y,z,w,h,d,weight){
     const u=(x-low.x-w/2)/size,v=(y-low.y)/size,t=(z-low.z-d/2)/size;
@@ -73,25 +78,26 @@ function volume(meshes,compact,boxes,lamps,windows){
 
   // Broad luminous areas around fixtures. A narrow lamp adds a local
   // pool on the ceiling, a window washes the whole adjacent wall.
-  function spill(x,y,z,r,amount){
-    const a=(x-low.x)/size-.5,b=(y-low.y)/size-.5,c=(z-low.z)/size-.5;
-    const n=r/size,q=1/(n*n);
-    for(let k=Math.max(0,Math.ceil(c-n));k<Math.min(nz,c+n);k++){
-      const f=1-(k-c)*(k-c)*q;
-      for(let j=Math.max(0,Math.ceil(b-n));j<Math.min(ny,b+n);j++){
-        const g=f-(j-b)*(j-b)*q;
+  const fine={nx,ny,nz,sx:size,sy:size,sz:size,v:ambient};
+  function spill({nx,ny,nz,sx,sy,sz,v},x,y,z,r,amount){
+    const a=(x-low.x)/sx-.5,b=(y-low.y)/sy-.5,c=(z-low.z)/sz-.5;
+    const rx=r/sx,ry=r/sy,rz=r/sz;
+    for(let k=Math.max(0,Math.ceil(c-rz));k<Math.min(nz,c+rz);k++){
+      const f=1-((k-c)/rz)**2;
+      for(let j=Math.max(0,Math.ceil(b-ry));j<Math.min(ny,b+ry);j++){
+        const g=f-((j-b)/ry)**2;
         if(g<=0)continue;
         const row=nx*(j+k*ny);
-        for(let i=Math.max(0,Math.ceil(a-n));i<Math.min(nx,a+n);i++){
-          const fall=g-(i-a)*(i-a)*q;
-          if(fall>0)ambient[row+i]+=amount*fall*fall;
+        for(let i=Math.max(0,Math.ceil(a-rx));i<Math.min(nx,a+rx);i++){
+          const fall=g-((i-a)/rx)**2;
+          if(fall>0)v[row+i]+=amount*fall*fall;
         }
       }
     }
   }
   for(const [x,y,z] of lamps){
-    spill(x,y,z,1.83,.344);
-    spill(x,y,z,.73,.214);
+    spill(fine,x,y,z,1.83,.344);
+    spill(fine,x,y,z,.73,.214);
   }
   // Identify clerestories built from thin luminous boxes.
   // Determine the room-facing side only after all bounds are known.
@@ -103,7 +109,7 @@ function volume(meshes,compact,boxes,lamps,windows){
   const dx=windows[0]?.[5]??0,dz=windows[0]?.[6]??0;
   for(const [x,y,z,w,h,u,v] of windows){
     const radius=Math.max(2.25,Math.min(5.4,Math.max(w,h)*1.36));
-    spill(x+u*.46,y+h*.5,z+v*.46,radius,.789);
+    for(const grid of [fine,wash])spill(grid,x+u*.46,y+h*.5,z+v*.46,radius,.789);
     if(u!==dx||v!==dz)continue;
     block(ray,x+dx*size*.72,y,z+dz*size*.72,dx?size*1.54:w,h,dz?size*1.54:w,1);
   }
@@ -127,6 +133,17 @@ function volume(meshes,compact,boxes,lamps,windows){
   const texture=new Data3DTexture(data,nx,ny,nz);
   texture.magFilter=texture.minFilter=LinearFilter;
   texture.needsUpdate=true;
+  const day=new Data3DTexture(Uint8Array.from(wash.v,v=>255*limit(v)),wash.nx,wash.ny,wash.nz);
+  day.format=RedFormat;day.unpackAlignment=1;
+  day.magFilter=day.minFilter=LinearFilter;
+  day.needsUpdate=true;
+  // Lamps hang within a hand's breadth of one height in most rooms. Their
+  // pools on desks and their reflections are read from that level.
+  // Galleries repeat theirs on every storey.
+  const heights=lamps.map(p=>p[1]).sort((a,b)=>a-b),n=heights.length;
+  const storeys=new Set(heights.map(h=>Math.round((h-heights[0])/3.6))).size;
+  const rig=new Vector3(n?storeys>1?heights[0]:heights[n>>1]:-1,storeys>1?3.6:99,
+    Math.min(.7,1.33*n/Math.max(1,storeys*d.x*d.z)));
   const dir=new Vector3(dx?-dx:.32,.62,dz?-dz:.32).normalize();
   const normal=new Vector3(-dx,0,-dz),centre=new Vector3(),span=new Vector3(0,0,1);
   if(windows.length){
@@ -137,14 +154,24 @@ function volume(meshes,compact,boxes,lamps,windows){
     centre.set(dx?x:mid,y+h/2,dz?z:mid);
     span.set((b-a+w)/2,h/2,(b-a+w)/row.length);
   }
-  return {texture,low,dir,normal,centre,span,extent:new Vector3(1/(size*nx),1/(size*ny),1/(size*nz)),size};
+  return {texture,day,rig,low,dir,normal,centre,span,extent:new Vector3(1/(size*nx),1/(size*ny),1/(size*nz)),size};
 }
 
 const varying='varying vec3 schoolP,schoolN,schoolEye; varying vec2 schoolUV;';
 const light=`
-uniform highp sampler3D roomVolume;
+uniform highp sampler3D roomVolume,roomWash;
 uniform vec3 roomMin,roomInv,roomSun,windowN,windowCentre,windowSpan;
-uniform float roomStep,polish,roomDay;
+uniform vec3 sunTone,skyTone,shadeTone,lampTone,lampRig;
+uniform float roomStep,polish,roomWindow;
+// Fittings seen from p along r, on the storey above p. Each is a soft
+// patch in the light volume, cut off outside the room.
+float fitting(vec3 p,vec3 r){
+  float level=lampRig.x+lampRig.y*max(0.,ceil((p.y-lampRig.x)/lampRig.y));
+  float t=(level-p.y)/r.y;
+  vec3 q=((p+r*t)-roomMin)*roomInv;
+  vec2 edge=min(q.xz,1.-q.xz);
+  return t>0.&&t<40.?texture(roomVolume,q).a*step(0.,min(edge.x,edge.y)):0.;
+}
 float square(float x){return x*x;}
 // Grain is anchored to the material. Fade before it becomes subpixel.
 float tooth(vec3 p){
@@ -171,20 +198,36 @@ vec3 bounceLight(vec3 base){
   vec3 p=(schoolP-roomMin)*roomInv,d=n*(roomStep*roomInv);
   vec4 local=texture(roomVolume,p+d*1.05);
   vec4 broad=texture(roomVolume,p+d*2.33);
-  float ao=max(.275,1.06-1.19*local.r-1.035*broad.g);
+  // A ceiling is its own overhang. Leave only the shade of what touches it.
+  float overhead=smoothstep(-.5,-.9,n.y)*smoothstep(.5,.72,p.y);
+  float ao=max(.275,1.06-1.19*local.r*(1.-.6*overhead)-1.035*broad.g*(1.-.8*overhead));
   float scale=length(fwidth(schoolP));
   float coarse=tooth(schoolP*90.)*(1.-smoothstep(.006,.022,scale));
   float fine=tooth(schoolP*324.)*(1.-smoothstep(.001,.006,scale));
-  vec3 light=mix(vec3(.69,.732,.816),vec3(1.485,1.428,1.372),broad.a);
+  // Window light fades and reddens through the evening. The fittings
+  // stay on, and after dark they alone shape the room.
+  float wash=min(broad.a,texture(roomWash,p+d*2.33).r);
+  float lit=broad.a-wash*(1.-roomWindow);
+  vec3 light=mix(shadeTone,vec3(1.485,1.428,1.372),lit);
+  light+=skyTone*wash*(1.-roomWindow)*.34;
+  if(lampTone.r>0.){
+    float level=lampRig.x+lampRig.y*max(0.,ceil((schoolP.y-lampRig.x)/lampRig.y));
+    float drop=max(0.,level-schoolP.y);
+    vec3 above=vec3(schoolP.x+n.x*.7,schoolP.y,schoolP.z+n.z*.7);
+    float pool=mix(lampRig.z,fitting(above,vec3(0.,1.,0.)),1./(1.+.16*drop*drop));
+    light+=lampTone*pool*(.64+.36*n.y)*(1.-.5*overhead);
+  }
   light*=1.+coarse*.067+fine*.094;
-  float direct=roomDay*local.b*(.26+.74*max(0.,dot(n,roomSun)));
-  light+=vec3(1.1,.923,.7)*direct;
+  float direct=local.b*(.26+.74*max(0.,dot(n,roomSun)));
+  light+=sunTone*direct;
   // The floor and the lacquer on horizontal furniture catch a soft
   // reflection of the window bank. This is computed in local metres.
-  float shine=0.;
+  float shine=0.,lamps=0.;
   if(n.y>.86&&polish>0.){
     vec3 r=reflect(-eye,n);
-    shine=roomDay*polish*transom(schoolP,r)*(.31+square(1.-abs(dot(eye,n))));
+    float grazing=square(1.-abs(dot(eye,n)));
+    shine=polish*transom(schoolP,r)*(.31+grazing);
+    lamps=polish*smoothstep(.3,.86,fitting(schoolP,r))*(.1+grazing);
   }
   // A thin catchlight on exposed casework edges. Keep it under a pixel
   // on distant desks and do not bevel the small triangles in cylinders.
@@ -195,20 +238,52 @@ vec3 bounceLight(vec3 base){
     rim=(1.-smoothstep(0.,.81,min(edge.x,edge.y)))*max(n.y*.7+.3,0.);
     rim*=smoothstep(.0007,.0016,min(stepUV.x,stepUV.y))*(1.-smoothstep(.08,.31,max(stepUV.x,stepUV.y)));
   }
-  vec3 shade=base*light+vec3(.84,.938,1.08)*shine+rim*vec3(.157,.164,.189);
+  vec3 shade=base*light+skyTone*shine+vec3(1.02,.99,.93)*lamps+rim*vec3(.157,.164,.189);
   return shade*ao;
 }
 `;
+const withRoom=vertex=>vertex.replace('#include <common>','#include <common>\n'+varying)
+  .replace('#include <begin_vertex>','#include <begin_vertex>\nschoolP=position;schoolN=normal;schoolUV=uv;')
+  .replace('#include <project_vertex>','#include <project_vertex>\nschoolEye=transpose(mat3(modelViewMatrix))*(-mvPosition.xyz);');
+// The panes carry no normals of their own in this unlit material.
+const mirror=`
+if(roomWindow<.9){
+  vec3 n=normalize(cross(dFdx(schoolP),dFdy(schoolP))),eye=normalize(schoolEye);
+  if(dot(n,eye)<0.)n=-n;
+  vec3 r=reflect(-eye,n);
+  float fresnel=.06+.94*pow(1.-abs(dot(n,eye)),5.);
+  float tubes=r.y>.01?smoothstep(.26,.7,fitting(schoolP,r)):0.;
+  // Pale walls and ceiling above, darker furniture below.
+  vec3 room=mix(vec3(.1,.095,.085),vec3(.34,.325,.29),smoothstep(-.35,.25,r.y));
+  outgoingLight+=(1.-roomWindow)*fresnel*(room+vec3(4.2,4.,3.5)*tubes);
+}`;
 export function roomLighting(){
-  const boxes=[],lamps=[],windows=[],daylight={value:1};
+  const boxes=[],lamps=[],windows=[];
+  // [morning, sunset, night]. Values are linear. Rain greys the first two.
+  const tones={
+    sunTone:[[1.1,.923,.7],[1.12,.66,.34],[.03,.045,.07]],
+    skyTone:[[.84,.938,1.08],[.92,.62,.4],[.02,.032,.055]],
+    shadeTone:[[.69,.732,.816],[.66,.675,.735],[.55,.56,.6]],
+    lampTone:[[0,0,0],[.42,.39,.34],[1.12,1.04,.9]]
+  };
+  const sky={roomWindow:{value:1}};
+  for(const k in tones)sky[k]={value:new Color(...tones[k][0])};
   // Tint the exterior view separately from printed artwork, room lamps
   // and screens. The shared light field keeps its baked contact shadows.
-  const panes=[];
-  function setSky(time,rain){
+  const panes=[],followers=[];
+  function setSky(time,rain,court=false){
     const wet=1-rain*.33;
-    daylight.value=[1,.64,.04][time]*wet;
+    for(const k in tones){
+      sky[k].value.setRGB(...tones[k][time]);
+      if(k==='sunTone'||k==='skyTone')sky[k].value.multiplyScalar(wet);
+    }
+    // Courtyards are lit by their gallery fittings alone.
+    if(court)sky.lampTone.value.multiplyScalar(1.9);
+    sky.roomWindow.value=[1,.58,.05][time]*wet;
+    for(const m of followers)m.userData.setSky(time,wet);
     for(const m of panes){
-      if(time===2)m.color.setRGB(.044,.09,.166);
+      // Drawn curtains catch the room light. Bare glass shows the sky.
+      if(time===2)m.userData.cloth?m.color.setRGB(.43,.415,.385):m.color.setRGB(.026,.05,.1);
       else if(time===1)m.color.setRGB(1,.68,.41);
       else m.color.setRGB(1,1,1);
       m.color.multiplyScalar(wet);
@@ -234,19 +309,35 @@ export function roomLighting(){
     windows.push([x,y,z,w,h,Math.round(Math.sin(yaw)),Math.round(Math.cos(yaw))]);
   }
   function apply(meshes,compact,mats){
-    for(const name of [...glass,'gymWindow','gardenGlass','sash','cloth','hallPanes'])
+    for(const name of [...glass,'gymWindow','gardenGlass','sash','cloth','hallPanes','garden'])
       if(mats[name]?.color)panes.push(mats[name]);
-    if(!boxes.length)return;
-    const {texture,low,dir,normal,centre,span,extent,size}=volume(meshes,compact,boxes,lamps,windows);
+    if(mats.cloth)mats.cloth.userData.cloth=true;
+    for(const m of Object.values(mats))if(m.userData.setSky)followers.push(m);
+    if(!boxes.length)return [];
+    const {texture,day,rig,low,dir,normal,centre,span,extent,size}=volume(meshes,compact,boxes,lamps,windows);
     boxes.length=lamps.length=windows.length=0;
     const materials=new Set(meshes.map(mesh=>mesh.material));
+    // After dark the glass holds a faint image of the lit room.
+    for(const m of panes){
+      if(!m.isMeshBasicMaterial||m.userData.cloth||!materials.has(m))continue;
+      m.customProgramCacheKey=()=>'room-glass';
+      m.onBeforeCompile=s=>{
+        Object.assign(s.uniforms,sky);
+        s.uniforms.roomVolume={value:texture};s.uniforms.lampRig={value:rig};
+        s.uniforms.roomMin={value:low};s.uniforms.roomInv={value:extent};
+        s.vertexShader=withRoom(s.vertexShader).replace('schoolN=normal;schoolUV=uv;','schoolN=vec3(0.);schoolUV=uv;');
+        s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+varying+light)
+          .replace('#include <opaque_fragment>',mirror+'\n#include <opaque_fragment>');
+      };
+    }
     for(const m of materials){
       if(m.isMeshBasicMaterial||m.transparent)continue;
       const finish=m===mats.plain ? .16 : m===mats.metal ? .23 :
         polished.some(k=>mats[k]===m) ? .42 : 0;
       m.customProgramCacheKey=()=>'room-volume';
       m.onBeforeCompile=s=>{
-        s.uniforms.roomDay=daylight;
+        Object.assign(s.uniforms,sky);
+        s.uniforms.roomWash={value:day};s.uniforms.lampRig={value:rig};
         s.uniforms.windowN={value:normal};
         s.uniforms.windowCentre={value:centre};
         s.uniforms.windowSpan={value:span};
@@ -254,9 +345,7 @@ export function roomLighting(){
         s.uniforms.roomVolume={value:texture};
         s.uniforms.roomMin={value:low};s.uniforms.roomInv={value:extent};
         s.uniforms.roomSun={value:dir};s.uniforms.roomStep={value:size};
-        s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+varying)
-          .replace('#include <begin_vertex>','#include <begin_vertex>\nschoolP=position;schoolN=normal;schoolUV=uv;')
-          .replace('#include <project_vertex>','#include <project_vertex>\nschoolEye=transpose(mat3(modelViewMatrix))*(-mvPosition.xyz);');
+        s.vertexShader=withRoom(s.vertexShader);
         s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+varying+light)
           .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=bounceLight(diffuseColor.rgb);')
           .replace('#include <opaque_fragment>',`
@@ -265,7 +354,7 @@ export function roomLighting(){
             #include <opaque_fragment>`);
       };
     }
-    return texture;
+    return [texture,day];
   }
   // Turn the emitters, pane normals and occluder extents with the walls.
   function turn(x,z,quarter){

@@ -2,6 +2,7 @@
 // This view has its own local axes. The gallery does not date the planting,
 // and the contemporary sports deck remains on the outdoor campus map.
 import {DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
+import {yardWindows} from './school-yard-windows.js';
 
 export const gardenViews=[
   [-4.38,1.2,10.44,31,9,54],
@@ -274,14 +275,18 @@ function architecture(W,{q,fern},r){
     const p=(u,y,d)=>[x+c*u+s*d,y,z-s*u+c*d];
     const block=(u,y,d,w,h,depth,col,m='plain')=>box(m,...p(u,y,d),w,h,depth,col,yaw);
     const wall=(u,y,d,w,h,col,m='plain')=>panel(m,...p(u,y,d),w,h,yaw,col);
+    const glass=(u,y,d,w,h)=>{
+      const a=u-w/2,b=u+w/2;
+      if(!W.classroomPane([p(a,y,d),p(b,y,d),p(b,y+h,d),p(a,y+h,d)],[s,0,c]))wall(u,y,d,w,h,'#eee9df','gardenGlass');
+    };
     const window=(u,y,d,width,tall,k)=>{
       // In the covered-corner photograph three pale lights adjoin
       // three dark ones beneath a narrow rail, above the right hedge.
       if(x===9&&u===3&&y<H){
         wall(u-width/4,y,d,width/2,tall,'#a2a79f');
-        wall(u+width/4,y,d,width/2,tall,'#686f71','gardenGlass');
+        glass(u+width/4,y,d,width/2,tall);
         wall(u+width/4,y+tall-.154,d+.028,width/2,.041,sash);
-      }else wall(u,y,d,width,tall,'#eee9df','gardenGlass');
+      }else glass(u,y,d,width,tall);
       for(let j=0;j<=k;j++)wall(u+width*(j/k-.5),y,d+.022,.054,tall,sash);
       for(const a of [0,1])wall(u,y+a*tall,d+.028,width+.081,.052,sash);
       if(y<H)block(u,y-.089,d+.052,width+.14,.089,.153,shadow);
@@ -434,6 +439,7 @@ function architecture(W,{q,fern},r){
 }
 
 export function makeSchoolGarden(W){
+  W={...W,classroomPane:yardWindows(W,'rooms',.38)};
   let seed=539;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   finishes(W,random);

@@ -82,7 +82,8 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
       assert.ok(Math.abs(x)<.62&&z>=11.05,'Missed the exit near '+[x,z]);
     }
     assert.equal(gymExit(0,10.8),undefined);
-    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<18300);
+    // One batch holds the window glass, which follows the sky at night.
+    assert.ok(meshes.length===9&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<18300);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;

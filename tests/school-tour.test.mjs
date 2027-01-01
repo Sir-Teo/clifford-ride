@@ -252,14 +252,14 @@ test('indoor windows follow the outdoor sky without reloading the light volume',
   const room=build(schoolRooms.find(r=>r[0]==='library')[3],true,'library');
   try{
     const m=room.scene.children.find(o=>o.isMesh&&!o.material.isMeshBasicMaterial).material;
-    const {roomVolume,roomDay}=lightUniforms(m),texture=roomVolume.value;
-    assert.equal(roomDay.value,1);
+    const {roomVolume,roomWindow}=lightUniforms(m),texture=roomVolume.value;
+    assert.equal(roomWindow.value,1);
     room.setSky(2);
-    assert.ok(roomDay.value<.1);
+    assert.ok(roomWindow.value<.1);
     room.setSky(0,1);
-    assert.ok(roomDay.value>.5&&roomDay.value<1);
+    assert.ok(roomWindow.value>.5&&roomWindow.value<1);
     room.setSky(0);
-    assert.equal(roomDay.value,1);
+    assert.equal(roomWindow.value,1);
     assert.equal(lightUniforms(m).roomVolume.value,texture);
   }finally{room.dispose()}
 });
