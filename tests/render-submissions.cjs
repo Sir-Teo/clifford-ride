@@ -28,7 +28,7 @@ async function profile(browser,mobile) {
     await page.waitForFunction(n=>window.ride.S.children.filter(
       mesh=>mesh.geometry?.attributes?.iF).length>=n,mobile?6:13,{timeout:30000});
   }
-  const positions=await page.evaluate(()=>{
+  const positions=await page.evaluate(async ()=>{
     const {R,tick,render,bike}=window.ride;
     const positions=[],draw=R.renderBufferDirect.bind(R);
     let shadow=0;
@@ -46,11 +46,13 @@ async function profile(browser,mobile) {
       positions.push({name,calls,triangles,shadow,at:[bike.x,bike.z]});
     }
     take('Map');
-    const places=[...document.querySelectorAll('#pins button')];
+    const W=await import('./world.js'),{mapPlaces}=await import('./navigation.js');
+    const places=mapPlaces(W.D,W.roads);
     for(const name of ['Clifford Avenue','Main gate','Clifford School','Clifford Lake','Clifford Hospital',
       'Mall and towers','Metro, Line 22','Zone A villas','Lakeside towers']){
-      if(window.ride.mode==='ride'){document.getElementById('bMap').click();tick(.05);tick(.05)}
-      places.find(el=>el.textContent.includes(name)).click();
+      if(window.ride.mode==='ride'){dispatchEvent(new KeyboardEvent('keydown',{key:'v'}));tick(.05);tick(.05)}
+      const pin=places.find(p=>p.en.includes(name));
+      window.ride.land(pin.x,pin.z);
       take(name);
     }
     return positions;

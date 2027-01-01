@@ -30,7 +30,7 @@ async function run(touch){
     });
     await p.goto(url.href);
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:150000});
-    if(touch)await p.tap('#bRideHere');else await p.click('#bRideHere');
+    if(touch)await p.tap('#bLand');else await p.click('#bLand');
     const result=await p.evaluate(async({poses,save})=>{
       const W=await import('./world.js');
       const {key,player:b,tick,render,R,surveyFoot,siteLook,placePlayer}=ride;

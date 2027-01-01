@@ -1,6 +1,6 @@
 # A区 and the 福祥 streets
 
-[Ride from 福祥八街 to 福祥十街](https://teozeng.dev/clifford-ride/#aqu) · [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#aqu)
+[Ride from 福祥八街 to 福祥十街](https://teozeng.dev/clifford-ride/#aqu)
 
 The ride passes the old green A区 marker on the right, turns onto 福宁路, returns west along 福祥九街 and doubles back at 福临路. On the final approach, look left for the blue plate and the potted palm. The route covers 865 m at up to 7.5 km/h.
 

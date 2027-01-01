@@ -69,10 +69,12 @@ test('one scene owns the open classroom only while approaching the school',()=>{
     assert.equal(S.children.length,1);
     const room=S.children[0];
     assert.ok(room.children.find(m=>m.isMesh));
-    const lights=room.children.find(m=>m.isGroup);
-    assert.ok(!lights.visible);
+    // Lamp light is part of the room's material, by day and night.
+    const lamps=()=>{let n=0;S.traverse(o=>{n+=!!o.isLight});return n};
+    assert.equal(lamps(),0);
     d.update(x,-128,2);
-    assert.ok(lights.visible);
+    assert.equal(lamps(),0);
+    assert.equal(S.children[0],room);
     let y=0;
     for(let i=0;i<250;i++){
       const Z=-126.24+i*.025;

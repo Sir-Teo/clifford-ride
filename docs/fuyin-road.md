@@ -56,7 +56,7 @@ Search **福荫路 · 便利店** or **Fuyin Road · Convenience store**. The bu
 
 Search **翠湖居巴士站** or **Cuihu bus stop** to start beside the centre canopy. On foot the stop name appears below 福荫路 or Fuyin Road along all five bays. The extra 36 cm on the road side of the roof includes the outer edge of the walking strip. This is a gameplay allowance. Compare the [end of the planting](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021607503859B&from=PC) and [shelter columns](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800121705021607503859B&from=PC). The five roof symbols follow the estimated spacing of the 3D shelters.
 
-The [two pavement lines](../tools/pages/fuyin-walks.mjs) use the road survey and the existing C区 pedestrian turns. The walking strips define the selectable range of the player centre. They follow the available clearance in the game. They do not measure real pavement widths. Both ends cross on the existing zebras. The [packed map checks](../tests/academy-street-map.cjs) verify the switch to 3D and the [walking checks](../tests/campus-paths.cjs) cover both directions and sample the edges.
+The [two pavement lines](../tools/pages/fuyin-walks.mjs) use the road survey and the existing C区 pedestrian turns. The walking strips define the selectable range of the player centre. They follow the available clearance in the game. They do not measure real pavement widths. Both ends cross on the existing zebras.
 
 ### South end of the 翠湖居 shelter
 

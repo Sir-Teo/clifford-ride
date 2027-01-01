@@ -72,7 +72,7 @@ async function launch(browser,view,quality,night){
     assert.equal(result.mode,'air');
     assert.ok(Math.hypot(result.eye[0]-x,result.eye[2]-z)<(view==='convention'?.2:.05));
     if(y!==null)assert.ok(Math.abs(result.eye[1]-y)<.05);
-    await page.click('#gardenRide');
+    await page.click('#bLand');
     const bike=await page.evaluate(()=>{
       for(let i=0;i<8;i++)ride.tick(.05);
       return [ride.mode,ride.bike.x,ride.bike.z];

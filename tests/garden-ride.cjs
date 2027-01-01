@@ -1,5 +1,5 @@
 // CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs
-// Check direct street bookmarks and the switches from the viewpoint menu.
+// Check direct street bookmarks and landing from the photo views.
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 
@@ -49,71 +49,10 @@ async function run(browser,label){
   await page.waitForFunction(()=>!document.getElementById('load')||
     document.getElementById('load').classList.contains('failed'));
   assert.equal(await page.locator('#load').count(),0,errors.join('\n')||'Boot failed');
-  if(label==='#pan18'){
-    const play=page.locator('#panPlay'),slider=page.locator('#panTime');
-    const advance=seconds=>page.evaluate(s=>ride.tick(.01,s),seconds);
-    assert(await slider.isVisible());
-    await advance(1);
-    assert.equal(await slider.inputValue(),'0');
-    const yaw=()=>page.evaluate(()=>ride.lk.yaw);
-    const initial=await yaw();
-    await play.click();
-    await advance(3.75);
-    assert.ok(await yaw()<initial-.4);
-    assert.equal(await slider.inputValue(),'3.75');
-    const filmed=()=>page.evaluate(()=>({
-      bank:ride.lk.roll,rotation:ride.cam.quaternion.toArray(),eye:ride.cam.position.toArray(),
-      caster:ride.S.children.some(o=>o.name==='18th Street photographer'&&o.visible)
-    }));
-    const captured=await filmed();
-    assert.ok(captured.caster&&Math.abs(captured.bank)>.01);
-    await play.click();
-    await advance(2);
-    assert.equal(await slider.inputValue(),'3.75');
-    assert.deepEqual(await filmed(),captured);
-    await slider.press('End');
-    assert.equal(await slider.inputValue(),'8.73');
-    await advance(.01);
-    assert.ok((await filmed()).eye[2]<captured.eye[2]-.2);
-    await play.click();
-    await advance(1);
-    assert.equal(await slider.inputValue(),'1');
-    await slider.evaluate(e=>{e.value=3.75;e.dispatchEvent(new Event('input'))});
-    await advance(.02);
-    assert.deepEqual(await filmed(),captured);
-    await slider.evaluate(e=>{e.value=1;e.dispatchEvent(new Event('input'))});
-    await play.click();
-    await page.mouse.move(165,300);
-    await page.mouse.down();
-    await page.mouse.move(235,300);
-    await page.mouse.up();
-    await advance(2);
-    assert.equal(await slider.inputValue(),'1');
-    await play.click();await advance(10);
-    assert.equal(await slider.inputValue(),'8.73');
-    await advance(1);
-    assert.equal(await slider.inputValue(),'8.73');
-    await page.selectOption('#gardenFacing','#street18');
-    assert(await slider.isHidden());
-    assert.equal(new URL(page.url()).hash,'#street18');
-    assert.equal((await filmed()).caster,false);
-    await page.selectOption('#gardenFacing','#pan18');
-    assert.equal(new URL(page.url()).hash,'#pan18');
-    assert.equal(await yaw(),initial);
-    assert.equal(await slider.inputValue(),'0');
-    for(const [width,height] of [[320,640],[844,390],[390,844]]){
-      await page.setViewportSize({width,height});
-      const bounds=await page.locator('#gardenStop').boundingBox();
-      assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>height*.6);
-      assert(await slider.isVisible());
-    }
-    await play.click();await advance(2);
-  }
   const choices={'#pan18':'#ride18','#garden':'#ride18','#yuzheng':'#yuzhengride','#kangyifront':'#kangyi'};
   const expected=choices[label]||label;
   if(choices[label]){
-    assert(await page.locator('#gardenFacing').isVisible());
-    await page.locator('#gardenRide').click();
+    await page.locator('#bLand').click();
     assert.equal(new URL(page.url()).hash,expected);
   }
   const snapshot=()=>page.evaluate(()=>({
@@ -148,13 +87,14 @@ async function run(browser,label){
     '#aqu':99,'#fuxiang10':40,'#bqu':105,'#fulin11':51,'#cqu':116,'#fuhua22':55,'#equ':82,
     '#shelters':108,'#depotlane':118,'#huoliwalk':41}[label];
   if(distance){
-    const {pace}=await import('../foot-move.js');
+    // The enclosed yard keeps the indoor pace.
+    const {pace}=await import('../foot-move.js'),yard=label==='#yardride';
     await page.keyboard.down('w');
     await step(8);
-    assert.ok(Math.abs((await snapshot()).speed-pace.jog)<1e-5,label+' jogging speed');
+    assert.ok(Math.abs((await snapshot()).speed-(yard?pace.walk*.9:pace.jog))<1e-5,label+' jogging speed');
     await page.keyboard.down('Shift');
     await step(8);
-    assert.ok(Math.abs((await snapshot()).speed-pace.sprint)<1e-5,label+' sprinting speed');
+    assert.ok(Math.abs((await snapshot()).speed-(yard?pace.jog:pace.sprint))<1e-5,label+' sprinting speed');
     const leg=await page.evaluate(({start,distance})=>{
       let advance=0,drift=0;
       const dx=Math.sin(start.h),dz=-Math.cos(start.h);

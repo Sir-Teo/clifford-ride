@@ -8,7 +8,7 @@ Temporary figures use fewer segments around the shoes and small facial details. 
 
 ## Safari startup and riding
 
-The default page opens the 3D aerial view. Choose **2D** to open the searchable Qifu map. Panning, zooming, route planning and **2D walk** load no WebGL world, models or surface textures. **3D walk** and the aerial **3D** control load compact graphics at the selected location. Switching between the map and 3D replaces the current history entry. If a killed tab retains session storage, it can reopen on the map near the last checkpoint. When WebGL is unavailable a walk launched from the map continues in 2D.
+The default page opens on the estate map while the streets are built behind it.
 
 The 3D builder packs repeated vertices, uses smaller storage for eligible material attributes and releases arrays after GPU upload. On iOS it limits spare capacity as buffers grow. The renderer skips occluded geometry, shares shader programs, coalesces resize events and leaves the drawing buffer alone when only the viewpoint changes. Compact mode retains the existing 800,000 pixel ceiling and adapts resolution while riding.
 
@@ -61,7 +61,6 @@ export RIDE_URL=http://127.0.0.1:8796/
 BASELINE_URL=http://127.0.0.1:8797/ node tests/webkit-startup.cjs
 RIDE_TOUR=1 BASELINE_URL=http://127.0.0.1:8797/ node tests/webkit-startup.cjs
 node tests/render-submissions.cjs
-WEBKIT=1 RIDE_CHECK=1 node tests/explorer.cjs
 WEBKIT=1 node tests/device.cjs
 node tests/tablet.cjs
 ```

@@ -31,6 +31,3 @@ export function gestureAir(view,from,to,other,screen,box){
   moveAir(view,[x+ax/2,y+ay/2],[x+bx/2,y+by/2],a/b,
     Math.atan2(ax*by-ay*bx,ax*bx+ay*by),screen,box);
 }
-export function northYaw(yaw){
-  return Math.round(yaw/(Math.PI*2))*Math.PI*2;
-}

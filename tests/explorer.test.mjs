@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {catalogue,districtNames,streetName} from '../explore-places.js';
-import {parsePosition,ridePoint,transformView,viewHash} from '../explore-position.js';
+import {parsePosition,ridePoint,viewHash} from '../explore-position.js';
 import {restoreMap} from '../map-snapshot.js';
 import {compactMode} from '../graphics.js';
 import {rideable} from '../navigation.js';
@@ -48,16 +48,6 @@ test('ride starts honor road direction and keep away from the endpoints',()=>{
   assert.deepEqual([start.x,start.z,start.h],[-1,96,Math.PI]);
   const reverse=ridePoint([{...r,one:0}],0,99);
   assert.deepEqual([reverse.x,reverse.z],[1,96]);
-});
-test('pinch and pointer zoom preserve the world point even at the scale limit',()=>{
-  const view={x:6,z:55,s:.42},a=[44,62],b=[47,72];
-  for(const factor of [.001,1,2,150]){
-    const next=transformView(view,a,b,factor,.16,box);
-    assert.ok(next.s>=.16&&next.s<=14);
-    assert.ok(Math.abs(next.x+b[0]/next.s-view.x-a[0]/view.s)<1e-8);
-    assert.ok(Math.abs(next.z+b[1]/next.s-view.z-a[1]/view.s)<1e-8);
-  }
-  assert.equal(transformView(view,[0,0],[5000,0],1,.16,box).x,box[0]);
 });
 test('map links stay bounded and graphics stay compact on desktop-mode iPad',()=>{
   for(const hash of ['#bike/NaN/7/0','#air//0/0','#explore/4/0/Infinity','#bike/44444/0/0','#air/1/2/3/4'])

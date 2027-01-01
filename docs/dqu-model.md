@@ -1,6 +1,6 @@
 # District D in the ride
 
-Open [the 3D viewer](../dqu.html) on the local server to inspect the D区 models. The viewer and the ride use the same geometry, façade materials, entrances and fittings. The viewer isolates each section on a small terrain sample, with adjustable light and a camera that can orbit the building. It shows party walls that the adjacent building normally covers. The viewer uses studio lighting and a local light over the gate. Shadows, exposure and the surrounding scene differ in the ride.
+The ride builds every section of D区 from these records, with shared façade materials, entrances and fittings.
 
 ## What is reconstructed
 
@@ -9,7 +9,7 @@ The [photographic review](dqu-evidence.md) compares street signs, balcony elevat
 - The [site model](dqu-site.md) checks each edge before adding doors or air conditioners. It leaves solid party walls and places drainpipes, condenser stacks, weather marks and vents on exposed end walls. The white returns facing the park retain the photographed plain finish.
 - [Garden walls and gates](dqu-doors.md) fit the terrain. The 271 entrances include 257 fenced gardens and 14 shallower porches. The paths continue to the pavement where space allows.
 - [Front and rear façades](../dqu-elevation.js) have 8,417 recessed openings. The sill, jambs and soffit meet the inset glass. Beside the stair are solid balcony fronts, narrow railings, drying racks and [potted plants](../dqu-plants.js). Some balconies have been modelled with sliding enclosures. On four-storey buildings, the fourth level has shallower platforms with a mix of covered and open terraces. The roof has drainage grates, a stair head and occasional shade frames. Planting, additions and pot colours vary by record.
-- The numbered outlines correspond to the [export](footprint-sources.md). A search for a record brings up the shared section when the record belongs to a pair. Add a fragment such as `#1211` to the viewer URL to open that section.
+- The numbered outlines correspond to the [export](footprint-sources.md). A search for a record brings up the shared section when the record belongs to a pair.
 
 ## Looking through a window
 
@@ -19,14 +19,9 @@ The methods draw on Joost van Dongen’s [Interior Mapping paper](https://www.pr
 
 ## Checks
 
-Run `node --test tests/dqu-*.test.mjs` for site, opening, roof, clearance and mesh checks. For the downloadable study use the following commands with Playwright and Chromium installed.
+Run `node --test tests/dqu-*.test.mjs` for site, opening, roof, clearance and mesh checks.
 
-```sh
-python3 -B tools/standalone.py --district-d /tmp/dqu.html
-CHROMIUM_PATH=/usr/bin/chromium node tests/dqu-viewer.cjs /tmp/dqu.html
-```
-
-The offline browser test builds each of the 265 models, checks the record count, visits the five cameras, switches lighting and uses the map at phone width. With the local server on port 8791, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs` checks all building batches in the ride.
+With the local server on port 8791, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs` checks all building batches in the ride.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 

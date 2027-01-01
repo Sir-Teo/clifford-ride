@@ -41,7 +41,7 @@ See [city research, map updates and checks](city-methods.md) for the New York an
 
 - For future aerial checks, start with [中山珠海Andy仔房產 on Bilibili](https://space.bilibili.com/1601899458). The [video reference index](bilibili-references.md) links to useful timestamps and explains what the previews show.
 - [青怡居, 绿怡居 and 翠怡居](qinglu-model.md) cover 588 entrance models across 662 exported outlines. The [photographs and sales records](qinglu-evidence.md) explain the paired northern blocks and the four- and five-storey rows.
-- [The 160 walk-ups](diewu-model.md) include the five building plans in 蝶舞轩 and 康怡居. Select **Kangyi homes** in **Places** to explore the neighbourhood. The [photo and sales review](diewu-evidence.md) explains the six-storey estimate.
+- [The 160 walk-ups](diewu-model.md) include the five building plans in 蝶舞轩 and 康怡居. [Start here](../index.html#kangyi) to explore the neighbourhood. The [photo and sales review](diewu-evidence.md) explains the six-storey estimate.
 - [Clifford Wonderland](wonderland-model.md) covers the 24 towers, commercial floors, covered bridges and the nine illuminated flowers on the north plaza. [Evidence and photographs](wonderland-evidence.md) explain the height assumptions.
 - [Distant hills](ridges.md) describes the elevation, land cover and building heights beyond the playable streets.
 - [Tower elevations](tower-elevations.md) describes 95 numbered entrances, the mall roof and the [lakeside photographs](lakeside-evidence.md). [Clifford Hotel](clifford-hotel.md) documents the rebuilt façade and east approach.

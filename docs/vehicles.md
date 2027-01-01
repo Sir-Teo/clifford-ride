@@ -38,7 +38,7 @@ The close body has about 11,000 triangles with seats, dashboard, steering wheel,
 | Far body | 150 m | 150 m, one shape |
 | Silhouette | 420 m | 155 m |
 
-The car bands follow the camera every 3 m. Other layers still wait for 14 m. Moving cars switch from the close to the middle body 26 m from the camera, or 14 m on a phone. Their nose dips under braking and the body leans out of a bend, while the wheels stay on the road.
+The car bands follow the camera every 3 m. Other layers still wait for 14 m. Moving cars switch from the close to the middle body 26 m from the camera, or 14 m on a phone. Their nose dips under braking and the body leans out of a bend, while the wheels stay on the road. Moving cars, the player's car and cars left behind share one draw of the soft contact shade that parked cars have.
 
 ## Driving one
 

@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,Group,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {internationalWalk,teachingLayer} from '../school-international.js';
-import {roomFilms} from '../school-film-links.js';
 import {wellViews} from '../school-well.js';
 
 for(const compact of [true,false])test('International lightwell, lift round trip and balcony clearance, compact='+compact,()=>{
@@ -32,7 +31,6 @@ for(const compact of [true,false])test('International lightwell, lift round trip
     assert.equal(lifts.geometry.index.count,2*2*6);
     assert.ok(art(768,768).material.map.image.labels.some(t=>t.includes('class of 2019')));
     assert.equal(wellViews.length,6);
-    assert.deepEqual(Object.values(roomFilms.well).map(v=>v[1]),[206,207,213,212,214,755]);
     scene.updateMatrixWorld();
     const at=(x,y,z)=>court.localToWorld(new Vector3(x,y,z));
     for(const [i,[x,y,z]] of wing.branches.well.slice(0,2).entries()){

@@ -9,7 +9,7 @@
 | Walk, drive or adjust graphics | [Player guide](player-guide.md), [entering cars](car-entry.md) and [who you can play as](people.md) |
 | Find a classroom or revisit the anniversary | [Clifford School](school-guide.md) |
 | Visit the lake, main gate or residential streets | [Estate walks and drives](estate-guide.md) |
-| Compare routes or revisit a viewpoint | [Route planner](route-planner.md) and [street review](street-review.md) |
+| Revisit a viewpoint | [Street review](street-review.md) and [photo views](photo-views.md) |
 
 ## Check a reconstruction
 

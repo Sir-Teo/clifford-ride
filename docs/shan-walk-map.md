@@ -1,6 +1,6 @@
 # 山泉居 · Riding the garden paths from the map
 
-Start on [the climb above 八街](../index.html#explore/-1308.73/285/4.1), [the stream promenade](../index.html#explore/-1263/163/5.5) or [the tiled circle](../index.html#explore/-1292.88/264/5.7). Choose **2D ride** to cycle over the map, or **3D ride** to start on the paving. Search for **山泉居九街** or **Shanquan 9** to choose between the two signed walks. The east and west suffixes distinguish the two results. They describe the sides of the drive.
+Start on [the climb above 八街](../index.html#explore/-1308.73/285/4.1), [the stream promenade](../index.html#explore/-1263/163/5.5) or [the tiled circle](../index.html#explore/-1292.88/264/5.7). Search for **山泉居九街** or **Shanquan 9** to choose between the two signed walks. The east and west suffixes distinguish the two results. They describe the sides of the drive.
 
 ## Reading the map
 
@@ -12,4 +12,4 @@ The 64 map lines total about 1.88 km, including [the rear walk on 三街](shan-t
 
 The [path generator](../shan-walk-map.js) reads the same rows and bends used by the 3D model. The explorer, the map bike and the handlebar map share the layout. The street signs are searchable in Chinese and English. These additions leave the traffic and fixed-stop route graph unchanged.
 
-The [tests](../tests/shan-walk-map.test.mjs) check widths at 20 cm intervals against both boundaries, every door connection and starts on every through walk. The [mobile explorer test](../tests/explorer.cjs) selects the western 九街 match and checks the actual map-bike coordinates.
+The [tests](../tests/shan-walk-map.test.mjs) check widths at 20 cm intervals against both boundaries, every door connection and starts on every through walk.

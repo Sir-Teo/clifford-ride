@@ -83,6 +83,7 @@ export function closestCar(p,things,traffic,own,reachable,hit){
 // attributes and paint across pages. Allocate no GPU objects on a walk.
 function returnedCars(S,CARS,compact,proxy,near){
   const groups=new Map(),pageSize=16,far={pages:[],count:0};
+  const meshes=[];
   let paint,pane;
   function page(k){
     let m,glass;
@@ -110,7 +111,7 @@ function returnedCars(S,CARS,compact,proxy,near){
     }
     m.receiveShadow=true;
     m.name='Returned cars';
-    S.add(m);
+    S.add(m);meshes.push(m);
     return {m,glass,slots:[],dirty:false};
   }
   function insert(batch,t,k){
@@ -163,7 +164,7 @@ function returnedCars(S,CARS,compact,proxy,near){
     if(!groups.has(k))groups.set(k,{rows:new Set(),pages:[]});
     groups.get(k).rows.add(t);
   }
-  return {add,remove:t=>groups.get(t.spec.k)?.rows.delete(t),update};
+  return {add,meshes,remove:t=>groups.get(t.spec.k)?.rows.delete(t),update};
 }
 
 export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,parked,locals,refresh,reachable,playerBody}){
@@ -269,5 +270,5 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     saved.add(t);
     refresh();
   }
-  return {available,nearby,take,leave,starter,reachable,update:saved.update};
+  return {available,nearby,take,leave,starter,reachable,returned:saved.meshes,update:saved.update};
 }

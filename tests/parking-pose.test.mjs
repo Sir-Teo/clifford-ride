@@ -363,7 +363,8 @@ test('Two silver covers clear every indexed roof, window and mirror vertex on bo
         assert.ok(h>y+.003,[id,x,y,z,h].join());
         checks++;
       }
-      assert.ok(checks>100);
+      // The street-length level has far fewer corners to check.
+      assert.ok(checks>(g===cars[id][2]?30:100),id+" "+checks);
     }
     cover.geometry.dispose();cover.material.dispose();
     if(id===0)mat.dispose();

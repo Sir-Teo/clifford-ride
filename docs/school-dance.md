@@ -2,7 +2,7 @@
 
 [Face the mirror](https://teozeng.dev/clifford-ride/#school/dance/1) and open **Bilibili · 8:10** to compare the 2019 Clifford International School graduation film. Drag to look around the room. Press **P** or close the camera to walk along the barre.
 
-To see your character in the mirror, open the [Recreation Center](https://teozeng.dev/clifford-ride/#campus/sports). Walk up the steps and use the far door on the right, or press **E** and select **Rooms → Dance studio**. Walk into the open floor and turn back toward the green door. The windows should be on your left. Move sideways to see the reflection pass behind the seams of the mirror.
+To see your character in the mirror, open the [Recreation Center](https://teozeng.dev/clifford-ride/#campus/sports). Walk up the steps and use the far door on the right, or search the map for **Dance studio**. Walk into the open floor and turn back toward the green door. The windows should be on your left. Move sideways to see the reflection pass behind the seams of the mirror.
 
 Follow the tiles from [the street entrance](school-sports-foyer.md), past the lime seats and through the open door. The trolley is on the left as you enter. From the studio, turn back to face the foyer. The chair is between the door and the mirror. Look across the hall for the badminton hall sign.
 

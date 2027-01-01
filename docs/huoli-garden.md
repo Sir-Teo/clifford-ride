@@ -1,6 +1,6 @@
 # 活力花园 · Dynamic Garden
 
-[Ride to the south gate](https://teozeng.dev/clifford-ride/#huoli) · [Compare the gardens](https://teozeng.dev/clifford-ride/layout.html#huoli) · [Eastern towers](huoli-layout.md)
+[Ride to the south gate](https://teozeng.dev/clifford-ride/#huoli) · [Eastern towers](huoli-layout.md)
 
 The [ride](../huoli-ride.js) follows the southbound road from the eastern pair, turns onto 鸿福路 and stops beside the two canopies. The [south entrance](../huoli-gate.js) lines up with the opening between towers 1 and 13. The initial 368 metres use the existing street network. Take manual control to explore the courtyard. Pass to the right of the guard booth and look for the palm on the island. The path behind it leads north to the bridge.
 

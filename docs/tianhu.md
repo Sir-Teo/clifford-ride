@@ -19,7 +19,7 @@ Both quality levels use the same island layout and building footprint. The low b
 
 ## From the marker to the circle
 
-The sign view opens just north of the stone. Choose **Walk nearby** to face south on 687, with the marker on the right. Follow the road downhill and turn west around the fountain onto [祈福天湖一街](../index.html#tianhu). The entrance and curved glass views still start near the circle.
+The sign view opens just north of the stone. Choose **Land here** to face south on 687, with the marker on the right. Follow the road downhill and turn west around the fountain onto [祈福天湖一街](../index.html#tianhu). The entrance and curved glass views still start near the circle.
 
 The [approach test](../tests/tianhu-approach.cjs) uses the gallery action, walks through the junction and joins the existing start on 241. Desktop Chromium and touch WebKit both covered 133.62 m with the same walker. The largest height change per tick was 2.91 cm. The [gallery launch test](../tests/gallery-launch.cjs) also checks the camera eye and destination offline.
 

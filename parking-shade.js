@@ -1,4 +1,4 @@
-import {DataTexture,PlaneGeometry,MeshBasicMaterial,LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
+import {DataTexture,InstancedMesh,DynamicDrawUsage,PlaneGeometry,MeshBasicMaterial,LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
 
 // Indirect contact under parked vehicles, even when the sun is hidden.
 // This layer inherits the fitted wheel plane. Fade out before the body
@@ -21,4 +21,26 @@ export function parkingShade(){
   const shade=new MeshBasicMaterial({map,transparent:true,depthWrite:false,
     polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   return [plane,shade];
+}
+
+// The same contact under cars that move and under those the player has
+// left. Rows are copied from the drawn cars, so nothing is posed twice.
+export function movingShade([plane,shade],max=48){
+  const mesh=new InstancedMesh(plane,shade,max),to=mesh.instanceMatrix;
+  to.setUsage(DynamicDrawUsage);
+  mesh.name='Moving car shade';
+  mesh.frustumCulled=false;mesh.renderOrder=1;mesh.count=0;
+  const add=(from,i,eye)=>{
+    const o=16*i;
+    if(mesh.count===max||from[o+5]<.1||Math.hypot(from[o+12]-eye.x,from[o+14]-eye.z)>60)return;
+    for(let j=0;j<16;j++)to.array[16*mesh.count+j]=from[o+j];
+    mesh.count++;
+  };
+  return {mesh,update(eye,player,...groups){
+    mesh.count=0;
+    if(player.visible)add(player.matrixWorld.elements,0,eye);
+    for(const meshes of groups)for(const m of meshes)for(let i=0;i<m.count;i++)add(m.instanceMatrix.array,i,eye);
+    mesh.visible=mesh.count>0;
+    if(mesh.count)to.needsUpdate=true;
+  }};
 }

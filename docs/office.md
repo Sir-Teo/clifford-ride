@@ -1,6 +1,6 @@
 # Clifford Group Centre · 祈福集团中心
 
-[Ride west on 迎福路](../index.html#office) from the hotel. Pass under the covered footbridge and look right for the dark glass wing. [Look up from the fountain](https://teozeng.dev/clifford-ride/#leaf), [see the site from above](https://teozeng.dev/clifford-ride/#headquarters) or [move the divider](https://teozeng.dev/clifford-ride/layout.html#office) to compare the two plans.
+[Ride west on 迎福路](../index.html#office) from the hotel. Pass under the covered footbridge and look right for the dark glass wing. [Look up from the fountain](https://teozeng.dev/clifford-ride/#leaf) or [see the site from above](https://teozeng.dev/clifford-ride/#headquarters).
 
 ## The tower and lower wing
 
