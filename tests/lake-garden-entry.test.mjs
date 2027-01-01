@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {segmentDistance} from '../navigation.js';
-import {boothCycle,boothStep,boothVerge,gardenEntry,gardenApron} from '../lake-garden-entry.js';
+import {boothCycle,boothStep,boothVerge,gardenEntry,gardenApron,gardenBridge} from '../lake-garden-entry.js';
 
 W.setData(data);
 W.prepRoads();
@@ -127,5 +127,24 @@ test('parked cycle sits between the marker and booth with both tyres on the gras
       min=Math.min(min,Math.hypot(P[k]-X,P[k+1]-Y,P[k+2]-Z));
     }
     assert.ok(min<.017,'tyre contact '+min);
+  }
+});
+
+test('717 infill follows the kerbs, meets the bright rails and leaves the drive clear',()=>{
+  const bars=new W.Buf(false),walls=[],posts=[];
+  gardenBridge({...W,walls,details:{batch:m=>{assert.equal(m,'metal');return bars}},
+    box:(m,x,y,z,w,h)=>{if(w===.081)posts.push([x,y+h,z])},
+    beam(){},V:(...p)=>p,cyl(){}});
+  assert.equal(posts.length,32);
+  for(const [x,y,z] of posts)assert.ok(y>W.ground(x,z)+1.3);
+  assert.equal(bars.nv,60*8);
+  assert.equal(bars.ni/3+posts.length*12,624);
+  for(let i=0;i<bars.nv;i++){
+    const [x,y,z]=bars.P.slice(3*i,3*i+3);
+    const line=walls[i<bars.nv/2?0:2];
+    assert.ok(segmentDistance(x,z,line.slice(0,2),line.slice(2))<.015);
+    const height=y-W.ground(x,z);
+    if(i%4<2)assert.ok(height>.135&&height<.15);
+    else assert.ok(Math.abs(height-1.221)<.02);
   }
 });

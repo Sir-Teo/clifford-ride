@@ -54,7 +54,7 @@ test('the raised lanes clear their water polygons in both directions, open water
 
 test('both bridge rails climb with the deck and end before the path landing',()=>{
   const beams=[],posts=[],walls=[];
-  gardenBridge({ground:W.ground,box(){},walls,V:(...v)=>new Vector3(...v),
+  gardenBridge({ground:W.ground,lin:W.lin,buf:()=>new W.Buf(),box(){},walls,V:(...v)=>new Vector3(...v),
     beam:(m,a,b)=>beams.push([a,b]),cyl:(m,x,y,z)=>posts.push([x,z])});
   assert.equal(walls.length,4);
   assert.equal(beams.length,4);

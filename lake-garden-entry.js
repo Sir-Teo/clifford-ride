@@ -146,9 +146,9 @@ export function gardenEntry({ground,box,cyl,sign,solid,buf,lin}){
 
 // Looking west past booth 55, the rail rises behind the truck.
 // Leave the central part of the line of control posts open for play.
-export function gardenBridge({ground,box,cyl,beam,V,walls}){
+export function gardenBridge({ground,box,cyl,beam,V,walls,details,Buf,buf,lin}){
   const yaw=Math.atan2(63.5,-9.4),u=Math.sin(yaw),v=Math.cos(yaw);
-  const rail='#555550',dark='#333c39';
+  const rail='#555550',dark='#333c39',iron=lin(dark),uv=[[0,0],[1,0],[1,1],[0,1]];
   function point(d,o){
     const x=495+d*u-o*v,z=607.2+d*v+o*u;
     return [x,z,ground(x,z)];
@@ -160,8 +160,19 @@ export function gardenBridge({ground,box,cyl,beam,V,walls}){
     // Straight run along the uniform grade. Keep the opening at path 713.
     for(let i=0;i<=15;i++){
       const [a,b,y]=point(8+i*2,lateral);
-      box('metal',a,y+.135,b,.068,1.084,.068,dark,yaw);
-      box('metal',a,y+.176,b,.141,.078,.141,rail,yaw);
+      box('metal',a,y+.135,b,.081,1.218,.081,dark,yaw);
+      // Tall posts break the bright top rail. Two slim bars reach the
+      // underside in each gap. Crossed faces keep them visible end-on.
+      if(i===15)break;
+      for(const offset of [2/3,4/3]){
+        const [x,z,h]=point(8+i*2+offset,lateral);
+        const mesh=details?details.batch('metal',x,z,Buf):buf('metal',x,z);
+        for(const [dx,dz] of [[u,v],[-v,u]]){
+          const p=(r,H)=>[x+r*dx,h+H,z+r*dz];
+          mesh.quad(p(-.014,.144),p(.014,.144),p(.014,1.206),p(-.014,1.206),
+            [-dz,0,dx],uv,iron);
+        }
+      }
     }
     for(const h of [.57,1.221]){
       const end=d=>{
