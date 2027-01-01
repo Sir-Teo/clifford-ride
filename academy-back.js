@@ -7,7 +7,7 @@ import {studyWindows} from './school-windows.js';
 import {skew,northEnd,southEnd,fenceX,kerbX,paveX,bayLift,gate,nursery,terrace,drum,dock,
   annex,pumps,lane,path,inGate,inNursery,backLift} from './academy-back-plan.js';
 
-const ivory='#e9e6dd',cap='#c9c5b8',iron='#1f2422',blue='#bdd1e3',white='#eeece6';
+const ivory='#e9e6dd',cap='#c9c5b8',iron='#1f2422',blue='#b3cbe4',white='#eeece6';
 const green=[.47,.69,.38],low=[.4,.58,.32],up=[0,1,0];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -108,9 +108,11 @@ function paving(W){
     const Z=Math.min(z+3.9,-56.8),[a]=lane(z+.01),[c]=lane(Z-.01),b=lane((z+Z)/2)[1],m=lane((z+Z)/2)[0];
     const nurse=z>-73;
     const l=Math.min(Math.abs(a-c)>3?Math.min(a,c):m,b-3);
-    const mid=(l+b)/2,tone=nurse?'#8e9ca6':concrete[i%3];
-    floor(W,nurse?'plain':'lane',l,mid,z,Z,.05,tone);
-    floor(W,nurse?'plain':'lane',mid,b,z,Z,.05,tone);
+    const tone=nurse?'#8e9ca6':concrete[i%3];
+    // Narrow strips follow the ground, so no turf shows through.
+    const n=Math.ceil((b-l)/2.6),h=(z+Z)/2;
+    for(let k=0;k<n;k++)for(const [u,v] of [[z,h],[h,Z]])
+      floor(W,nurse?'plain':'lane',l+(b-l)*k/n,l+(b-l)*(k+1)/n,u,v,.05,tone);
     // Construction joint. The longitudinal one follows the middle.
     if(!nurse)floor(W,'plain',l,b,z,z+.035,.064,'#75726a');
   }
@@ -140,7 +142,10 @@ function gatehouse(W){
   for(const d of [-.8,0,.8])box('metal',e+.07,y+.95,zc+d,.05,1.48,.045,'#8c9492');
   // The side towards the wicket has a door and the guard's wall light.
   panel(W,'foyer',[e-.45,n-.012],[e-1.35,n-.012],y-.02,y+2.06,'#86948f',1);
-  box('plain',cx,y+.84,s+.02,1.3,.05,.06,cap);
+  // Yard side: a high strip window and a service box. Not seen in 2017.
+  panel(W,'foyer',[w-.02,cz-.75],[w-.02,cz+.75],y+1.5,y+2.3,'#7f8f8a',1);
+  box('metal',w-.02,y+1.45,cz,.07,.05,1.6,'#8c9492');box('metal',w-.02,y+2.3,cz,.07,.05,1.6,'#8c9492');
+  box('metal',w-.06,y+.5,s-.6,.12,.6,.42,'#a9afad');
   // Deep fascia, widest at the top.
   const roof=buf('plain',cx,cz),under=lin('#c9c8be');
   const X=[w-.5,w-.95,e+.75,e+1.35],Z=[n-.45,n-1.0,s+.35,s+.9],b=y+2.98,t=y+3.66;
@@ -292,7 +297,7 @@ export function theatreBack(W,t){
   const S=[south,ring[1]],L=Math.hypot(S[1][0]-S[0][0],S[1][1]-S[0][1]);
   panel(W,'plain',...along(...S,.06),lo-.7,lo+12.75,white,1/3,[.72,.72,1,1]);
   for(const [u,v] of [[4.1,8.1],[8.75,L-.35]])
-    panel(W,'plain',...along(...S,.082,u,L-v),lo+.1,lo+11.6,'#cbd6df',1/3,[.84,.84,1,1]);
+    panel(W,'plain',...along(...S,.082,u,L-v),lo+.1,lo+11.6,'#bdd1e5',1/3,[.84,.84,1,1]);
   panel(W,'metal',...along(...S,.1,11,L-12.3),lo+5.1,lo+5.7,'#9aa1a3');
   for(let j=0;j<4;j++)panel(W,'metal',...along(...S,.12,11.05,L-12.25),lo+5.17+j*.13,lo+5.23+j*.13,'#dde0de');
   panel(W,'plain',ring[1],step,lo-.3,rim,white);
