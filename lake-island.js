@@ -59,7 +59,9 @@ export function beach(site,level){
   const strand=z=>2.83+1.31*Math.cos(.133*(z-532))+.38*Math.sin(.36*z);
   const colours=['#907450','#bda273','#dac298','#a79168'].map(lin);
   function sand(x,z,d){
-    const wet=Math.min(1,d/2.5),line=Math.max(0,1.1-Math.abs(d-strand(z))*1.39);
+    // The dark strand pinches at the west tip, then broadens on the returns.
+    const wet=Math.min(1,d/2.5),width=.54+.37*Math.min(1,Math.abs(z-554)/18);
+    const line=Math.max(0,1.1-Math.abs(d-strand(z))/width);
     const shade=Math.min(1,Math.max(0,(x-345)/8))*.86;
     const grain=.057*Math.sin(x*57+Math.cos(73*z))+.052*Math.cos(.89*z+1.6*x)+.061*Math.sin(.57*x+.27*z);
     return colours[0].map((_,k)=>{
@@ -68,17 +70,23 @@ export function beach(site,level){
       return (base+(edge-base)*shade)*(1+grain-.58*line);
     });
   }
+  // Adjacent triangles share the grain and slope at each grid point.
+  // Keep fractional shoreline cuts separate from the 25 × 53 grid.
+  const grid=new Int32Array(25*53).fill(-1);
   function face(p){
     const q=clip(clip(p,(x,z)=>x-beachWidth(z)[0]),(x,z)=>beachWidth(z)[1]-x);
     if(q.length<3)return;
-    const k=sheet.nv;
-    for(const [x,z] of q){
+    const ids=q.map(([x,z])=>{
+      const k=Number.isInteger(x)&&Number.isInteger(z)?(z-526)*25+x-330:-1;
+      if(k>=0&&grid[k]>=0)return grid[k];
       const d=x-beachWidth(z)[0],y=height(x,z);
       const a=height(x-.74,z)-height(x+.74,z),b=height(x,z-.74)-height(x,z+.74);
       const len=Math.hypot(a,1.48,b);
-      sheet.v(x,y,z,a/len,1.48/len,b/len,x*.72,z*.72,...sand(x,z,d));
-    }
-    for(let i=2;i<q.length;i++)sheet.tri(k,k+i-1,k+i);
+      const id=sheet.v(x,y,z,a/len,1.48/len,b/len,x*.72,z*.72,...sand(x,z,d));
+      if(k>=0)grid[k]=id;
+      return id;
+    });
+    for(let i=2;i<ids.length;i++)sheet.tri(ids[0],ids[i-1],ids[i]);
   }
   for(let z=526;z<578;z++){
     for(let x=330;x<354;x++){
@@ -111,9 +119,9 @@ export function beach(site,level){
     for(let j=0;j<12;j++){
       const a=tau*j/12,b=tau*(j+1)/12,m=(a+b)*.5;
       const c=lin(j%2?'#e3d5b2':col);
-      fan.quad(P(a,.042,2.64),P(a,1.61,2.11),P(b,1.61,2.11),P(b,.042,2.64),
+      fan.quad(P(a,.042,2.64),P(b,.042,2.64),P(b,1.61,2.11),P(a,1.61,2.11),
         [.32*Math.cos(m),.947,.32*Math.sin(m)],uv,c);
-      fan.quad(P(a,1.61,2.11),P(a,1.61,1.98),P(b,1.61,1.98),P(b,1.61,2.11),
+      fan.quad(P(a,1.61,2.11),P(b,1.61,2.11),P(b,1.61,1.98),P(a,1.61,1.98),
         [Math.cos(m),0,Math.sin(m)],uv,c);
     }
   }
@@ -171,9 +179,15 @@ function shelter({ground,box,cyl,buf,lin,beam,V,solid},[x,z,w,d,yaw],small,heigh
     const C=p(Math.sign(U)*ridge,0,eave+rise),D=p(Math.sign(u)*ridge,0,eave+rise);
     const normal=D.clone().sub(A).cross(B.clone().sub(A)).normalize();
     const span=A.distanceTo(B),run=C.distanceTo(D),slant=Math.hypot(rise,Math.abs(u-U)<.001?a-ridge:b);
-    tile.quad(...[A,D,C,B].map(q=>q.toArray()),normal.toArray(),
-      [[-span,0],[-run,2*slant],[run,2*slant],[span,0]].map(([u,v])=>[u/4.15,v/4.15]),
-      lin(small?['#b99885','#dbb89d','#c99480'][j%3]:'#edad88'));
+    // At the small peak and the ends of the long ridge, the two
+    // upper corners coincide. Close each hip with one triangle.
+    const col=lin(small?['#b99885','#dbb89d','#c99480'][j%3]:'#edad88'),k=tile.nv;
+    for(const [q,u,v] of [[A,-span,0],[D,-run,2*slant],[C,run,2*slant],[B,span,0]]){
+      if(!run&&q===C)continue;
+      tile.v(q.x,q.y,q.z,normal.x,normal.y,normal.z,u/4.15,v/4.15,...col);
+    }
+    tile.tri(k,k+1,k+2);
+    if(run)tile.tri(k,k+2,k+3);
     beam('white',A,D,.127,.097,cap);
     beam('plain',p(u,v,eave-.073),p(U,F,eave-.073),.108,.155,wood);
     beam('plain',p(u*.69,v*.69,eave-.165),p(U*.69,F*.69,eave-.165),.244,.26,'#604536');

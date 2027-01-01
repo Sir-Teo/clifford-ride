@@ -5,3 +5,11 @@ The [beach tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imag
 [Guangzhou Daily](https://huacheng.gz-cmc.com/pages/2022/01/10/218139d174f84cc5b2d6809d9202fabb.html) describes dense island woods and egret habitat. [Historic property information](https://m.focus.cn/xtopic/TURBd09EVXlOakl4) describes an artificial beach at the lake. The aerial shows no clear row of sunshades, so only two muted canvas parasols from the earlier reconstruction remain. The dark strand is interpreted as damp sand and scattered stones. Six sides for the small shelter, timber columns, low stone plinths, roof heights, tile finishes and small warm pendant lights are estimates. These details do not establish public access.
 
 The island keeps the existing water cutout and terrain mesh. Both profiles share the same roof geometry, foliage clearances and evening cycle. Run `node --test tests/lake-island.test.mjs tests/lake-recreation.test.mjs` to check the fit of both roofs, the clearance above the slope and the sand surface.
+
+## Looking across the water
+
+From [the island beach view](../index.html#islandbeach), the darker line follows the curve of the sand. On the two adjacent Esri tiles above it narrows at the western tip. The model varies the width of its shading along that curve. The 54–91 cm falloff is an estimate. The photos do not identify what made the mark. The two existing parasols now face outward along the valance and upward across the canvas.
+
+The [sand mesh](../lake-island.js) shares integer grid points between triangles, retaining the clipped shoreline and all 2,187 original triangles. The sand and edge buffer falls from 6,169 to 1,724 vertices. This saves 142,240 bytes of vertex data before packing and avoids 22,225 ground queries during construction, using a temporary 5,300-byte index. Closing the shelter hips with single triangles removes eight collapsed faces without altering the two roof outlines. The source module adds 338 bytes gzipped.
+
+Desktop Chromium and mobile WebKit rendered the beach and switched via **Walk nearby** to the west bank. Both moved 1.11 m with forward input and reported no WebGL errors. The island remains separate from the bank walk.

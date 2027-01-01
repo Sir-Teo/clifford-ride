@@ -39,7 +39,7 @@ test('both roofs clear the grove and have uncullable supports inside the island'
       assert.ok(y>W.ground(x,z));
     }
     for(const {x,z} of items)assert.ok(!islandShelter(x,z,1));
-    assert.equal(tile.nv,40);
+    assert.equal(tile.nv,32);
     for(let i=0;i<tile.nv;i++){
       const [x,y,z]=tile.P.slice(i*3,i*3+3);
       assert.ok(islandShelter(x,z,.001)&&y>W.ground(x,z)+2);
@@ -59,4 +59,25 @@ test('the long east roof has a 4.62 metre ridge rising northward in plan',()=>{
   const [x,,z]=end[0],[X,,Z]=end.at(-1);
   assert.ok(Math.abs(Math.hypot(X-x,Z-z)-4.62)<.001);
   assert.ok(Math.abs(Math.atan2(z-Z,X-x)-.209)<.001);
+});
+
+test('the roof hips have no collapsed faces and the parasols face up and out',()=>{
+  const {buffers:{tile,white}}=draw(false);
+  assert.equal(tile.ni,12*3);
+  assert.equal(white.ni,96*3);
+  for(const {P,N,I,ni} of [tile,white])for(let i=0;i<ni;i+=3){
+    const [a,b,c]=[I[i],I[i+1],I[i+2]].map(j=>new Vector3().fromArray(P,j*3));
+    const n=new Vector3().fromArray(N,I[i]*4);
+    assert.ok(b.sub(a).cross(c.sub(a)).normalize().dot(n)>126);
+  }
+});
+
+test('the sand shares interior grid samples and retains both shoreline cuts',()=>{
+  const {buffers:{plain:{P,I,nv,ni}}}=draw(true);
+  assert.equal(ni/3,2187);
+  assert.ok(nv<1800);
+  const centre=[];
+  for(let i=0;i<nv;i++)if(P[i*3]===340&&P[i*3+2]===555)centre.push(i);
+  assert.equal(centre.length,1);
+  assert.equal(I.subarray(0,ni).filter(j=>j===centre[0]).length,6);
 });
