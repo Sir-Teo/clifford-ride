@@ -1,3 +1,4 @@
+import {depthShadow,sealEnvironment} from './shadow-depth.js';
 import {drawDormWalk} from './dorm-map.js';
 import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance,drawFieldWalk} from './academy-entrance-map.js';
@@ -694,7 +695,7 @@ const step=async p=>{
 const resolution=resolutionController();
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;W.setAniso(Math.min(compact?2:8,R.capabilities.getMaxAnisotropy()));
 const S=new T.Scene();S.matrixAutoUpdate=false;S.fog=new T.FogExp2(0xc8d6dc,.0005);
-const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:touch?2048:4096);sun.shadow.bias=-.0004;S.add(sun,sun.target);const hemi=new T.HemisphereLight(0xffffff,0x6f7350,.6);S.add(hemi);
+const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:touch?2048:4096);sun.shadow.bias=-.0004;depthShadow(R,sun);S.add(sun,sun.target);const hemi=new T.HemisphereLight(0xffffff,0x6f7350,.6);S.add(hemi);
 // Draw the sky at far depth after solid geometry. The depth test skips
 // cloud and haze shading behind buildings, roads and tree silhouettes.
 const weather=shower(),drops=rainField(S,reduced),impact={value:0};
@@ -907,6 +908,7 @@ function environment(){
   SU.rain.value=Number(weather.enabled);
   env?.dispose();
   env=PM.fromScene(envS,0,.1,100);
+  sealEnvironment(R,PM,env);
   S.environment=env.texture;
   envKey=key;
   SU.rain.value=r;
