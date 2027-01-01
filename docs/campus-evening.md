@@ -13,7 +13,7 @@ These films were shot in daylight. None shows the grounds at night.
 ## Inferred
 
 - Which lamps are on, their colour and brightness, and every pool of light on the paving.
-- Recessed lamps in the gate ceiling, under the pergola beams and below the long International fascia. Low strips in the lawn coping. Ground spots at the palms, the flag and the broad trees. Bulkhead lamps above the bus walk.
+- Recessed lamps in the gate ceiling, under the pergola beams and below the long International fascia. Low strips in the lawn coping. Ground spots at the palms, the flag and the broad trees. Bulkhead lamps above the bus walk. The square panels in the porch of 体艺综合楼. Spots at the saplings on the pink path and the trees of the dormitory oval. Ceiling lamps under the first gallery of the kindergarten.
 - Underwater lamps along both long walls of the pool.
 - Students walking to evening study and the moths at one Gate 1 lamp.
 

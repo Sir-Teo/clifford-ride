@@ -54,8 +54,8 @@ uniform float yardLamp;`)
   W.mats[name]=m;
   // Four corners anticlockwise from the lower left. Returns false for a
   // pane too narrow or too low to hold a room.
-  return (points,n)=>{
-    const r=roomBehind(points,n,study);
+  return (points,n,given)=>{
+    const r=given??roomBehind(points,n,study);
     if(!r)return false;
     W.buf(name).quad(...points,n,r.uv,[r.width/16,r.l/16,r.w/16],r.seed);
     return true;

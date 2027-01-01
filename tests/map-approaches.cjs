@@ -67,6 +67,9 @@ async function review(browser,quality){
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
   await page.goto(url.href);
+  // A plain visit opens on the map. Go on to the view from the air.
+  await page.click('#startMap .qfAir');
+  await page.waitForSelector('#startMap',{state:'detached',timeout:180000});
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
   assert.equal(await page.evaluate(()=>ride.quality),quality);
   for(const [k,[i,...way]] of paths.entries()){
@@ -151,7 +154,7 @@ async function review(browser,quality){
     assert.ok(result.stage===way.length-1&&result.error<.45&&result.speed<.28,detail);
     assert.ok(result.driven>12&&Math.abs(result.driven-result.length)<6,detail);
     console.log(name,result.label,result.driven.toFixed(1)+' m');
-    await page.click('#bMap');
+    await page.keyboard.press('v');
     await page.evaluate(()=>{for(let k=0;k<6;k++)ride.tick(.05)});
   }
   if(dir)writeFileSync(join(dir,quality+'.json'),JSON.stringify(routes));

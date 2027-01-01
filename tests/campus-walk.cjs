@@ -784,7 +784,7 @@ const walk=2.2,sprint=5.4;
     for(const id of ['lab','science','secondary','dining','ca'])assert.ok(visits.includes(id),id);
     await p.click('#campusButton');
     await p.click('#campusClose');
-    await p.click('#bMap');await tick(4,true);
+    await p.keyboard.press('v');await tick(4,true);
     assert.equal(await p.evaluate(()=>ride.mode),'air');
     // From the sports hall on 学院路, turn through the north arm of
     // the drive. Walk back the same way without changing scenes.

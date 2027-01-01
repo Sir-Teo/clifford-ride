@@ -1,6 +1,6 @@
 // The two ends of building 5776 face opposite plazas. Keep each
 // furnished classroom in its original metres and turn the entire group.
-import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
+import {Box3,Frustum,Group,Matrix4,Vector3} from './lib/three.module.min.js';
 import {secondaryWalk} from './school-secondary-walk.js';
 import {readingWalk} from './school-reading.js';
 import {makeSchoolRoom} from './school-room.js';
@@ -42,25 +42,20 @@ export function teachingWalk(S,ground,compact,layer){
     S.add(group);
     return {room,group};
   }
-  let landing,space,lamps;
+  let landing,space,loaded=false;
   function release(p){
     if(p){S.remove(p.group);p.group.clear();p.room.dispose()}
   }
   function update(x,z,eye=base+1.6,time,rain){
     const range=(x-X)**2+(z-front)**2,t=(z-front)*sign;
-    if(!lamps){
+    if(!loaded){
       if(eye>y+12||(range>39**2||t< -1)&&!inside(x,z))return;
       if(high)landing=mount(secondaryStair,'Secondary stairs · 中学楼梯',base,front,true);
       else space=mount(makeClassroom,'Upper Elementary · 高年级教学楼',y,Z,true);
-      lamps=new Group();
-      for(let i=0;i<2;i++){
-        const bulb=new PointLight(0xfff2d9,33,12,1.45);
-        bulb.layers.enable(layer);lamps.add(bulb);
-      }
-      (landing||space).group.add(lamps);
+      loaded=true;
     }else if(range>54**2||eye>y+24){
       release(space);release(landing);branch.clear();
-      space=landing=lamps=null;
+      space=landing=null;loaded=false;
       return;
     }
     // The stair core hides the entire upper floor from the plaza.
@@ -76,30 +71,6 @@ export function teachingWalk(S,ground,compact,layer){
       space.group.visible=visible;
       space.room.setSky(time,rain);
     }
-    lamps.visible=visible&&time===2&&(high||z< -156.5);
-    if(lamps.visible){
-      const [l,r]=lamps.children;
-      if(!high){
-        const u=x-X,k=Math.max(0,Math.min(1,(Math.abs(u)-1.85)/4,( -t-3)/3));
-        const special=t< -21,at=special?u:u*k;
-        l.position.set(at,2.93,special?t:-5-k*2.8);
-        r.position.set(special?u-1:2.8+(u-2.8)*k,2.93,special?t+3:-14.36+k*Math.min(6,t+12));
-      }
-      else if(x>X+2.4){
-        const k=Math.min(1,(x-X-2.4)/4);
-        l.position.set(k*(X-x),rise+2.83,-2.78+k*(Z-z-5.22));
-        r.position.set((1-k)*5.14+k*(X-x+1.34),rise+2.83,-5+k*(Z-z-5.12));
-        l.intensity=r.intensity=33;
-      }
-      else{
-        // Ease between the stair and classroom lights across the landing.
-        const k=Math.min(1,Math.max(0,(-t-5)/3.4));
-        l.intensity=r.intensity=15+18*k;
-        l.position.set(0,2.78+3.74*k,-2.88-9.12*k);
-        r.position.set(5.14+1.86*k,5.36+1.21*k,-5-12*k);
-      }
-    }
-    return lamps.visible;
   }
   function inside(x,z){
     const u=(x-X)*sign,v=(z-Z)*sign;
@@ -144,12 +115,12 @@ export function teachingWalk(S,ground,compact,layer){
   }
   function pass(x,z,eye){
     const u=(x-X)*sign,v=(z-Z)*sign,camera=eye!=null;
-    if(lamps&&(high?(u< -1.91||u<1.95&&v< -10.28)&&u> -27&&v<6.92&&v> -29.3:v<=-5.66&&v> -32.1&&u> -23&&u<24)){
+    if(loaded&&(high?(u< -1.91||u<1.95&&v< -10.28)&&u> -27&&v<6.92&&v> -29.3:v<=-5.66&&v> -32.1&&u> -23&&u<24)){
       if(camera&&(eye<y+.09||eye>y+3.14))return false;
       const ok=branch.pass(u,v,eye);
       if(ok!=null)return ok;
     }
-    if(!lamps||v>(high?hallDepth:0)+.69||v< -19.24||u< -2.6||u>(high?12.42:8.12))return;
+    if(!loaded||v>(high?hallDepth:0)+.69||v< -19.24||u< -2.6||u>(high?12.42:8.12))return;
     if(v>-.43){
       if(Math.abs(u)>2.35&&v>(high?hallDepth:0)+.02)return;
       if(high)return stairPass(u,z-front,camera?eye-base:null);
@@ -164,11 +135,11 @@ export function teachingWalk(S,ground,compact,layer){
   const top=high&&new Box3(new Vector3(X-1,y-.08,Z-.46),new Vector3(X+1,y+2.58,Z+.06));
   function enclosed(cam){
     const {x,z}=cam.position,depth=(front-z)*sign;
-    if(!lamps||depth<.34)return false;
+    if(!loaded||depth<.34)return false;
     cam.updateMatrixWorld();
     view.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     if(high){
-      // Keep the lights when looking away from the stair opening.
+      // Keep the stair when looking away from its opening.
       if(space)space.group.visible=depth>4.8||x<X-5.6;
       // Looking diagonally through the CA doorway can reveal the far
       // side of the stair wall even after crossing the burgundy jamb.

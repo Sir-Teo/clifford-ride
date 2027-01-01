@@ -362,6 +362,15 @@ function architecture(W,{q,fern},r){
 
   // The centre row on the round bay has several outward-tilting vents.
   const bay=(t,h,r=3.52)=>[-8.98+r*Math.cos(t),h,.4+r*Math.sin(t)];
+  // Unrolled, the bay is two broad rooms on each storey. The facets share
+  // curtains in groups, like the straight windows across the court.
+  const pane=(a,b,h,k)=>{
+    const s=t=>(pi/2-t)*3.52,u=(a+b)/2,half=s(u)>5.53?1:0,left=half*5.53;
+    const l=s(b)-left,r=s(a)-left,w=5.53/3,y=3.02-1.879;
+    return W.classroomPane([bay(b,h),bay(a,h),bay(a,h+1.879),bay(b,h+1.879)],[Math.cos(u),0,Math.sin(u)],
+      {width:5.53,l:Math.floor((l+r)/2/w)*w,w,seed:917+half*613+k*271+(!k||(half+k)%2?4096:0),
+        uv:[[l,y],[r,y],[r,3.02],[l,3.02]]});
+  };
   // Consecutive roof wedges share the centre and arc vertices.
   const roof=W.buf('plain'),paint=W.lin(ivory);
   const vertex=p=>roof.v(...p,0,1,0,0,0,...paint);
@@ -385,7 +394,7 @@ function architecture(W,{q,fern},r){
         face(h+1.44,.439,'#e7e4d8','gardenGlass');
         q('metal',[bay(a,h+.665),bay(b,h+.665),bay(b,h+.665,3.608),bay(a,h+.665,3.608)],
           [0,1,0],sash);
-      }else face(h,1.879,'#e7e4d8','gardenGlass');
+      }else if(!pane(a,b,h,k))face(h,1.879,'#e7e4d8','gardenGlass');
       face(h+1.879,H-1.879,ivory);
       face(h+.616,.055,sash,'metal',3.56);
       face(h+1.41,.055,sash,'metal',3.56);
@@ -439,6 +448,7 @@ function architecture(W,{q,fern},r){
 }
 
 export function makeSchoolGarden(W){
+  W.openSky();
   W={...W,classroomPane:yardWindows(W,'rooms',.38)};
   let seed=539;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);

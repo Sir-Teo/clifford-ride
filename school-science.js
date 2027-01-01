@@ -1,7 +1,7 @@
 // Clifford Science Lab. The entrance, display cases and glimpse through
 // the door follow the school photograph. The reverse wall is illustrative.
 // The railway study follows a separate open-day photograph.
-import {turned} from './school-details.js';
+import {turned,switches} from './school-details.js';
 import {scienceWorkshop} from './school-workshop.js';
 import {westernRailway,railwayPaint} from './school-railway.js';
 import {DoubleSide,MeshPhongMaterial} from './lib/three.module.min.js';
@@ -675,11 +675,12 @@ const oakBrown='#815238';
 export function makeScience(W){
   const b=(x,y,z,w,h,d,c,m='plain',a=0)=>W.box(m,x,y,z,w,h,d,c,a);
   W.mats.clear=new MeshPhongMaterial({
-    side:DoubleSide,forceSinglePass:true,transparent:true,opacity:.138,
+    side:DoubleSide,forceSinglePass:true,transparent:true,opacity:.055,
     depthWrite:false,vertexColors:true,shininess:48,specular:0x545d66
   });
   plaques(W);
   displays(W,b);
+  switches(W,doorX-doorHalf-.42,back,pi,3,{top:height});
   shell(W,b);
   sideBoards(W,b);
   facade(W,b);

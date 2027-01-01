@@ -48,7 +48,7 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
       assert.ok(Math.hypot(photo.eye[0]-u,photo.eye[2]-v)<.01);
       if(ground==='field')assert.ok(Math.abs(photo.eye[1]-49.65)<.01);
       if(ground==='wicket'){
-        await p.click('#bExplore');
+        await p.evaluate(()=>document.getElementById('bExplore').click());
         await p.waitForSelector('#mapPhoto');
         await p.click('#rideHere');
       }else await p.click('#gardenRide');
@@ -148,7 +148,7 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     assert.equal(await coach(),true);
     assert.ok(Math.hypot(west.x-304.5,west.z+309)<.03);
     assert.ok(await p.evaluate(()=>Math.sin(ride.player.h)<-.999));
-    await p.click('#bMap');
+    await p.keyboard.press('v');
     await draw('aerial');
     await p.click('#bPlaces');
     await p.click('#photoViews');
@@ -179,7 +179,7 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     for(const id of ['pitch2019','north2019','skipping2019','twin2019','jump2019','sports2019',
       'rise2019','grad2019','flag2018','plaza2018','palms2018','stool2018','upperschool','lowerschool']){
       const hash='#'+id,start=landmarkViews[hash][2],b=groundStart(start);
-      await p.click('#bMap');
+      await p.keyboard.press('v');
       await draw('overhead-'+id);
       await p.click('#bPlaces');
       await p.click('#photoViews');

@@ -36,16 +36,16 @@ export function secondaryWing(W){
   leaf(.535,.015,0,1.067,2.307,.063,'#167e89');
   leaf(.535,.019,0,1.052,.188,.069,metal,'metal');
   leaf(.751,1.289,0,.231,.704,.073,'#cebe9b');
-  leaf(.751,1.302,0,.21,.678,.08,'#dae7dc','glow');
+  leaf(.751,1.302,0,.21,.678,.08,'#a7bab4');
   for(const side of [-1,1]){
     for(const [v,r,h] of [[.039,.037,.074],[.076,.019,.031],[.108,.026,.072],[.108,.036,.044]]){
       const u=.971;
       cyl('metal',X(u)+side*v*s,.978-h/2,Z(u)+side*v*c,r,h,'#c9b792',9);
     }
   }
-  for(let i=0;i<19;i++){
-    const u=.828+.164*Math.sin(i*17),y=1.035+.192*Math.cos(i*12.9);
-    panel('plain',X(u)+.034*s,y,Z(u)+.034*c,.006+.024*Math.abs(Math.cos(i)),.009,a,'#d5c8a9');
+  for(let i=0;i<14;i++){
+    const u=.858+.114*Math.sin(i*17),y=1.0+.14*Math.cos(i*12.9);
+    panel('plain',X(u)+.034*s,y,Z(u)+.034*c,.004+.011*Math.abs(Math.cos(i)),.004,a,i%3?'#3f949b':'#8fb3ae');
   }
   // 00:19.87–20.68. The open leaf rests against a black stop beside
   // the tiled return. Its entire projection stays behind the door.
@@ -63,6 +63,6 @@ export function secondaryWing(W){
     panel('plain',2.281,h,-6.017+u,.008,.012,left,'#473c35');
   for(let i=0;i<22;i++){
     const z=-6.335+.027*Math.sin(i*17),h=.06+.29*(i/22)**2;
-    panel('plain',2.245,h,z,.006+i%4*.003,.009+i%3*.005,left,i%3?'#d2b9a5':'#a66d59');
+    panel('plain',2.245,h,z,.004+i%4*.002,.005+i%3*.004,left,i%3?'#a06c62':'#925048');
   }
 }

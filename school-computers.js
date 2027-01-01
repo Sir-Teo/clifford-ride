@@ -1,6 +1,6 @@
 // Bilingual elementary computer room. Inward-facing LCDs on individual
 // pale desks, vents in the side units and headsets on the tables.
-import {sockets,switches} from './school-room-fittings.js';
+import {sockets,switches} from './school-details.js';
 import {roomShell,pearl,steel,ink,pi,trim} from './school-fittings.js';
 
 export const computerViews=[

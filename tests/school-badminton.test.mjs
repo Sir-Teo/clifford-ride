@@ -110,8 +110,8 @@ for(const compact of [true,false])test('the hall fits inside 5773 and releases a
 test('open truss ends and selected lamp caps leave the next fitting intact',()=>{
   const {scene,dispose}=makeSchoolRoom(W=>{
     W.beam('metal',W.V(1,2,3),W.V(4,5,6),.1,.1,'#fff',true);
-    for(let caps=0;caps<4;caps++)W.cyl('metal',caps,0,0,.1,1,'#fff',6,.1,caps);
-    W.box('metal',5,0,0,.3,1,.3,'#fff');
+    for(let caps=0;caps<4;caps++)W.cyl('metal',caps,1,0,.1,1,'#fff',6,.1,caps);
+    W.box('metal',5,1,0,.3,1,.3,'#fff');
   },true);
   try{
     const g=scene.children.find(m=>m.isMesh).geometry,{uv,position:p,normal}=g.attributes;

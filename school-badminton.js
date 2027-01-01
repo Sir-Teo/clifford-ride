@@ -1,5 +1,6 @@
 // Clifford School gym, inside the vault on 5773. Survey fit, gallery links
 // and limits of the reconstruction are in docs/badminton.md.
+import {switches,firePoint} from './school-details.js';
 import {DoubleSide,MeshLambertMaterial,RepeatWrapping,Vector3} from './lib/three.module.min.js';
 import {graduationHall} from './school-hall-film.js';
 
@@ -43,8 +44,8 @@ function floor(g,w,h){
     g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore();
   };
   for(const x of windows){
-    light(x,-17,6.9,16,'#e7f8ffac');
-    light(x,-17,3.9,8,'#faffff81');
+    light(x,-17,6.9,16,'#e7f8ff38');
+    light(x,-17,3.9,8,'#faffff16');
   }
   for(let i=-20;i<24;i+=5)for(let j=-16;j<=16;j+=5.4)light(i,j,4.8,5.4,'#ffffda2b');
   for(const s of [-1,1]){
@@ -369,7 +370,7 @@ function shell({box,rect}){
     rect('gymTile',[[-25,0,z],[25,0,z],[25,14,z],[-25,14,z]],
       [0,0,-s],'#ece9e4',[[0,0],[36,0],[36,10],[0,10]],[.66,.66,.53,.53]);
     panels(rect,s);
-    box(0,0,s*19.965,49.96,2.14,.07,'#d8cbb1');
+    rect('plain',[[s*25,0,s*19.93],[-s*25,0,s*19.93],[-s*25,2.14,s*19.93],[s*25,2.14,s*19.93]],[0,0,-s],'#d8cbb1');
     const lengths=s<0?[[-20,westGap[0]],[westGap[1],20]]:[[-20,20]];
     // Keep the inner finish just proud of the landing's 90 mm wall.
     for(const [a,b] of lengths)box(s*24.95,0,(a+b)/2,.1,2.14,b-a,'#d8cbb1');
@@ -504,6 +505,12 @@ export function makeBadminton(W){
   shell(room);
   equipment(room);
   trusses(room);
+  // By the double doors from the stair. Positions inferred.
+  const wall={};
+  for(const k of ['box','panel'])wall[k]=(m,x,y,z,...p)=>W[k](m,...point(x,y,z),...p);
+  const u=westGap[1]+.62;
+  switches(wall,-24.9,u,Math.PI/2,4,{y:1.34});
+  firePoint(wall,-24.87,u+1.4,Math.PI/2,{alarm:false});
   games(room);
   graduationHall(W,room);
 }

@@ -37,6 +37,7 @@ import {broadHip} from './garden-block.js';
 import {compactGardenVilla} from './garden-compact.js';
 import {westRing} from './wonderland-west-plan.js';
 import {roofMaterial,slabVertices} from './compact-roof.js';
+import {skylit} from './compact-skylight.js';
 import {tileRepair,terraceColour} from './cqu-roofs.js';
 import {hujingCompactRoof} from './hujing-apron.js';
 import {frontageIndex,frontage,frontagePaint,hujingWall} from './compact-frontages.js';
@@ -169,7 +170,7 @@ function windows(high,night){
   if(!high)m.alphaTest=.41;
   compactRooms(m,high);
   night?.push([m,.82]);
-  return m;
+  return skylit(m);
 }
 
 // North and south roof colours use the same aerial survey as terrace-roofs.
@@ -305,7 +306,7 @@ export function compactBlocks(tops,env){
   bindShopRows(tops,D);
   mats.compactHome=windows(false,night);
   mats.compactTower=windows(true,night);
-  mats.compactRoof=roofMaterial();
+  mats.compactRoof=skylit(roofMaterial());
   for(const t of tops){
     if(t.fuyi||westRowShell(t,D)||isOffice(t,D)||isTerminal(t,D)||wenxingShell(t,D)||showroomShell(t,D)||
         warehouseShell(t,D)||loadingShell(t,D)||warehouseWestShell(t,D)||logisticsShell(t,D))continue;

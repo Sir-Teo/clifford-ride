@@ -8,7 +8,7 @@ The [map](../school-pool-map.js) uses the same [lane centres and seat banks](../
 
 ## Redrawing while turning
 
-[Road paths](../mini-paths.js) are grouped by paint width for the current 24 m cell. Each starts a fresh subpath. The lake islands and roof holes use the same even-odd fill as before. The [checks](../tests/mini-paths.test.mjs) cover negative cell boundaries, disconnected streets, the narrowing lane, holes, starting blocks and stair openings.
+The [estate map](../estate-map.js) supplies the streets, grouped by width in 320 m tiles. Roof holes use an [even-odd fill](../mini-paths.js). The [checks](../tests/mini-paths.test.mjs) cover holes, starting blocks and stair openings.
 
 At the south deck, 100 stationary heading changes of 0.03 radians each produced 500 calls to the minimap canvas stroke method, down from 8,100 at commit 50e3225. The counts agreed in desktop Chromium and touch WebKit. This measures canvas calls only. Timing in WebKit was unchanged at the available timer resolution.
 

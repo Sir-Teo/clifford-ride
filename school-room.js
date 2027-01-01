@@ -62,7 +62,9 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     const b=buf(m),col=color(c),p=[];
     const rotation=ry||rx||rz?new T.Euler(rx,ry,rz,'YXZ'):null;
     light.box(m,x,y,z,w,h,d,rotation&&matrix.makeRotationFromEuler(rotation));
-    (openEnds?openEdges:edges)[m]?.push(b.nv);
+    // Nobody sees the underside of what stands on the floor.
+    const grounded=!rx&&!rz&&y>-.002&&y<.013,sheet=openEnds?sides:faces;
+    (openEnds?openEdges:edges)[m]?.push(grounded?-1-b.nv:b.nv);
     for(let i=0;i<8;i++){
       const a=V(i&1?w/2:-w/2,i&2?h/2:-h/2,i&4?d/2:-d/2);
       if(rotation)a.applyEuler(rotation);
@@ -71,7 +73,8 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     // A wall is paler towards the ceiling. The piece over a doorway picks
     // up the tone its neighbours have at that height.
     const low=y>1.9?.8+.2*y/(y+h):.8;
-    for(const [[i,j,k,l],n] of openEnds?sides:faces){
+    for(let f=0;f<sheet.length-grounded;f++){
+      const [[i,j,k,l],n]=sheet[f];
       const normal=rotation?V(...n).applyEuler(rotation).toArray():n;
       const shade=m!=='glow'&&n[1]===0&&h>.24?[low,low,1,1]:undefined;
       b.quad(p[i],p[j],p[k],p[l],normal,uv,col,undefined,shade);
@@ -84,6 +87,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
   function cyl(m,x,y,z,r,h,c,n=12,r1=r,caps=3){
     light.box(m,x,y,z,r+r1,h,r+r1);
     const b=buf(m),col=color(c);
+    if(y>-.002&&y<.013)caps&=2;
     // Index two rings and the two flat caps separately. Share the cap
     // centres and rim vertices instead of padding every wedge to a quad.
     const v=(dx,dy,dz,nx,ny,nz)=>b.v(x+dx,y+dy,z+dz,nx,ny,nz,0,0,...col);
@@ -133,7 +137,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     }
     light.turn(x,z,quarter);
   }
-  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn,frosted:light.view.material});
+  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn,openSky:light.openSky,frosted:light.view.material});
   const sky=new T.HemisphereLight(0xfffbf4,0xd5d1d0,2.25);
   const sun=new T.DirectionalLight(0xfffbf6,1.38);
   sun.position.set(7,9,4);
@@ -155,8 +159,9 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     // without highlighting the triangulation of textiles or curved surfaces.
     if((edges[m]?.length||openEdges[m]?.length)&&!material.map){
       const g=mesh.geometry,c=new Uint8Array(2*g.attributes.position.count);
-      for(const i of edges[m])c.set(corners,2*i);
-      for(const i of openEdges[m])c.set(sideCorners,2*i);
+      // A negative start marks a box without its underside.
+      const mark=(list,full)=>{for(const i of list)i<0?c.set(full.subarray(8),-2-2*i):c.set(full,2*i)};
+      mark(edges[m],corners);mark(openEdges[m],sideCorners);
       g.setAttribute('uv',new T.BufferAttribute(c,2).onUpload(dropUploadedArray));
     }
     meshes.push(mesh);

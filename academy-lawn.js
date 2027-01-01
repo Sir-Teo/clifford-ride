@@ -1,6 +1,6 @@
 // The central beds and the climbing vine follow the school gallery views.
 // The paving decal remains below the coping, even at the downhill ends.
-import {vineClump} from './xueyuan-planting.js';
+import {vineClump,clippedGlobe,leafy} from './xueyuan-planting.js';
 const X=307.65,Z=-152.45,TAU=Math.PI*2;
 export function clippedLawns({buf,ground,lin}){
   const turf=buf('academyTurf',X,Z),rim=buf('plain',X,Z);
@@ -181,7 +181,9 @@ export function galleryGarden(W,x,z,sx,sz){
   W.solid(X,Z,1.13,5.34,-sx*sz*Math.PI/4);
   for(let k=0;k<5;k++){
     const [X,h,Z]=pos(a,-2.12+1.06*k,.13);
-    creeper(W,X,h,Z,.672,.746+.063*Math.sin(k),.662,W.rng(Math.round(z*139+k)));
+    if(leafy(W))clippedGlobe(W,X,h+.3,Z,.56+.05*Math.sin(k*2.1+z),.78,
+      {panels:8,courses:4,shoots:W.compact?26:64,leaf:W.compact?1.5:1.15,tint:[.16,.345,.07]});
+    else creeper(W,X,h,Z,.672,.746+.063*Math.sin(k),.662,W.rng(Math.round(z*139+k)));
   }
   const corner=(i,t,y)=>pos(w*i,d*t,y);
   const n=sz>0&&sx<0?4:2;

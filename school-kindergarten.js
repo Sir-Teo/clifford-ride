@@ -350,7 +350,7 @@ export function makeKindergarten(W){
       if(inner&&r>5.41){
         vec2 t=(q-1.411)/.5,j=abs(fract(t+.5)-.5)*.5;
         // Short fingers lock each tile into the next.
-        float key=.006*sign(sin(q.x*78.5)*sin(q.y*78.5))*resolved(.04,px);
+        float key=.006*sign(sin(q.x*78.5)*sin(q.y*78.5))*resolved(.012,px);
         vec2 cut=vec2(paintLine(j.x+key,.004,w.x),paintLine(j.y+key,.004,w.y));
         diffuseColor.rgb*=(.94+.12*cellHash(floor(t)))*(1.-.42*max(cut.x,cut.y));
       }

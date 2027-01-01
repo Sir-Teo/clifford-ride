@@ -13,14 +13,13 @@ const limit=x=>Math.min(1,Math.max(0,x));
 // Two tent filters at different scales. The depth of clear air above each
 // surface is sampled separately for overhangs and the undersides of desks.
 function filter(a,b,nx,ny,k){
-  const slab=nx*ny;
-  function axis(src,out,stride){
-    for(let i=stride;i<src.length-stride;i++)
-      out[i]=.5*src[i]+.25*(src[i-stride]+src[i+stride]);
+  const n=a.length;
+  function axis(src,out,s){
+    for(let i=s;i<n-s;i++)out[i]=.5*src[i]+.25*(src[i-s]+src[i+s]);
   }
   axis(a,b,k);
   axis(b,a,k*nx);
-  axis(a,b,k*slab);
+  axis(a,b,k*nx*ny);
 }
 
 // Transfer daylight one slice at a time. Each slice receives a bilinear
@@ -119,20 +118,24 @@ function volume(meshes,compact,boxes,lamps,windows){
   if(dx||dz)transmit(ray,solid,nx,ny,nz,size,dx,dz);
   filter(solid,soft,nx,ny,1);
   for(let i=0;i<len;i++){
-    data[4*i]=Math.round(255*soft[i]);
-    data[4*i+2]=Math.round(255*ray[i]);
-    data[4*i+3]=Math.round(255*limit(ambient[i]));
+    const k=4*i,glow=ambient[i];
+    data[k]=255*soft[i]+.5;
+    data[k+2]=255*ray[i]+.5;
+    data[k+3]=glow>=1?255:255*glow+.5;
   }
   // Fade down through open air. Overhead surfaces have a much softer
   // influence on the floor than a nearby book on a desk.
   const fade=Math.exp(-size*2.26);
   for(let k=0;k<nz;k++)for(let j=ny-2;j>=0;j--){
     const row=nx*(j+k*ny);
-    for(let i=row;i<row+nx;i++)soft[i]=Math.max(soft[i],fade*soft[i+nx]);
+    for(let i=row;i<row+nx;i++){
+      const above=fade*soft[i+nx];
+      if(above>soft[i])soft[i]=above;
+    }
   }
   filter(soft,solid,nx,ny,2);
   filter(solid,soft,nx,ny,1);
-  for(let i=0;i<len;i++)data[4*i+1]=Math.round(255*soft[i]);
+  for(let i=0;i<len;i++)data[4*i+1]=255*soft[i]+.5;
   const texture=new Data3DTexture(data,nx,ny,nz);
   texture.magFilter=texture.minFilter=LinearFilter;
   texture.needsUpdate=true;
@@ -142,8 +145,9 @@ function volume(meshes,compact,boxes,lamps,windows){
   day.needsUpdate=true;
   // Lamps hang within a hand's breadth of one height in most rooms. Their
   // pools on desks and their reflections are read from that level.
-  // Galleries repeat theirs on every storey.
-  const heights=lamps.map(p=>p[1]).sort((a,b)=>a-b),n=heights.length;
+  // Galleries repeat theirs on every storey. A pair of exit signs low in
+  // a sports hall is not a storey.
+  const heights=lamps.map(p=>p[1]).sort((a,b)=>a-b).slice(Math.floor(lamps.length*.08)),n=heights.length;
   const storeys=new Set(heights.map(h=>Math.round((h-heights[0])/3.6))).size;
   const rig=new Vector3(n?storeys>1?heights[0]:heights[n>>1]:-1,storeys>1?3.6:99,
     Math.min(.7,1.33*n/Math.max(1,storeys*d.x*d.z)));
@@ -164,7 +168,7 @@ const varying='varying vec3 schoolP,schoolN,schoolEye; varying vec2 schoolUV;';
 const light=`
 uniform highp sampler3D roomVolume,roomWash;
 uniform vec3 roomMin,roomInv,roomSun,windowN,windowCentre,windowSpan;
-uniform vec3 sunTone,skyTone,shadeTone,lampTone,lampRig;
+uniform vec3 sunTone,skyTone,shadeTone,lampTone,lampRig,roomLevel;
 uniform float roomStep,polish,roomWindow;
 // Fittings seen from p along r, on the storey above p. Each is a soft
 // patch in the light volume, cut off outside the room.
@@ -232,8 +236,17 @@ vec3 bounceLight(vec3 base){
     vec3 r=reflect(-eye,n);
     float grazing=square(1.-abs(dot(eye,n)));
     shine=polish*transom(schoolP,r)*(.31+grazing);
-    lamps=polish*smoothstep(.3,.86,fitting(schoolP,r))*(.1+grazing);
+    // A lamp high over a court spreads into a faint, soft patch.
+    float high=max(0.,lampRig.x-schoolP.y);
+    lamps=polish*smoothstep(.3-.02*min(high,12.),.86+.03*min(high,12.),fitting(schoolP,r))*(.1+grazing)/(1.+.016*high*high);
   }
+#ifdef PHONG
+  // Steel and brass mirror the nearest tubes from any side.
+  else if(polish>0.){
+    vec3 r=reflect(-eye,n);
+    if(r.y>.02)lamps=smoothstep(.26,.8,fitting(schoolP,r))*.42;
+  }
+#endif
   // A thin catchlight on exposed casework edges. Keep it under a pixel
   // on distant desks and do not bevel the small triangles in cylinders.
   float rim=0.;
@@ -244,9 +257,21 @@ vec3 bounceLight(vec3 base){
     rim*=smoothstep(.0007,.0016,min(stepUV.x,stepUV.y))*(1.-smoothstep(.08,.31,max(stepUV.x,stepUV.y)));
   }
   vec3 shade=base*light+skyTone*shine+vec3(1.02,.99,.93)*lamps+rim*vec3(.157,.164,.189);
+#ifdef ROOM_LIGHT
+  // Light bounced from the floor and ceiling, and a slight turn between
+  // neighbouring walls. Nothing outside the room can change its level.
+  shade*=roomLevel*(.94+.06*n.y+.03*n.x-.02*n.z+.07*roomWindow*dot(n,windowN));
+#endif
   return shade*ao;
 }
 `;
+// Roofed rooms carry their whole light in the volume. The estate's sun
+// would pass through their walls, and its lamps follow the walker.
+const sealed=s=>{
+  s.fragmentShader='#define ROOM_LIGHT\n'+s.fragmentShader
+    .replace('#include <lights_fragment_begin>','').replace('#include <lights_fragment_maps>','')
+    .replace('#include <lights_fragment_end>','reflectedLight.indirectDiffuse=diffuseColor.rgb;');
+};
 const withRoom=vertex=>vertex.replace('#include <common>','#include <common>\n'+varying)
   .replace('#include <begin_vertex>','#include <begin_vertex>\nschoolP=position;schoolN=normal;schoolUV=uv;')
   .replace('#include <project_vertex>','#include <project_vertex>\nschoolEye=transpose(mat3(modelViewMatrix))*(-mvPosition.xyz);');
@@ -269,8 +294,10 @@ export function roomLighting(){
     sunTone:[[1.1,.923,.7],[1.12,.66,.34],[.03,.045,.07]],
     skyTone:[[.84,.938,1.08],[.92,.62,.4],[.02,.032,.055]],
     shadeTone:[[.69,.732,.816],[.66,.675,.735],[.55,.56,.6]],
-    lampTone:[[0,0,0],[.42,.39,.34],[1.12,1.04,.9]]
+    lampTone:[[0,0,0],[.42,.39,.34],[1.12,1.04,.9]],
+    roomLevel:[[.89,.875,.84],[.96,.855,.74],[1.08,1.035,.96]]
   };
+  let sunlit=false;
   const sky={roomWindow:{value:1}};
   for(const k in tones)sky[k]={value:new Color(...tones[k][0])};
   // Tint the exterior view separately from printed artwork, room lamps
@@ -283,7 +310,7 @@ export function roomLighting(){
       if(k==='sunTone'||k==='skyTone')sky[k].value.multiplyScalar(wet);
     }
     // Courtyards are lit by their gallery fittings alone.
-    if(court)sky.lampTone.value.multiplyScalar(1.9);
+    if(court&&sunlit)sky.lampTone.value.multiplyScalar(1.9);
     sky.roomWindow.value=[1,.58,.05][time]*wet;
     view.setSky(time,rain);
     for(const m of followers)m.userData.setSky(time,wet);
@@ -344,7 +371,8 @@ export function roomLighting(){
       if(m.isMeshBasicMaterial||m.transparent)continue;
       const finish=m===mats.plain ? .16 : m===mats.metal ? .23 :
         polished.some(k=>mats[k]===m) ? .42 : 0;
-      m.customProgramCacheKey=()=>'room-volume';
+      const roofed=!sunlit;
+      m.customProgramCacheKey=()=>roofed?'room-volume':'yard-volume';
       m.onBeforeCompile=s=>{
         Object.assign(s.uniforms,sky);
         s.uniforms.roomWash={value:day};s.uniforms.lampRig={value:rig};
@@ -362,6 +390,7 @@ export function roomLighting(){
             float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z)),knee=.35,span=.52;
             if(peak>knee)outgoingLight*=(knee+span*(1.-exp(-(peak-knee)/span)))/peak;
             #include <opaque_fragment>`);
+        if(roofed)sealed(s);
       };
     }
     return [texture,day];
@@ -381,5 +410,6 @@ export function roomLighting(){
       }
     }
   }
-  return {box,pane,apply,setSky,turn,view};
+  // Courtyards keep the estate's sun, sky and night lights.
+  return {box,pane,apply,setSky,turn,view,openSky(){sunlit=true}};
 }

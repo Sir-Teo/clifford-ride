@@ -79,7 +79,7 @@ async function school(browser,quality){
   await page.keyboard.up('w');
 
   // Enter the other walk from Places, without setting player coordinates.
-  await page.click('#bMap');
+  await page.keyboard.press('v');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
   await page.click('#bPlaces');
   await page.click('#streetMode');
@@ -94,7 +94,7 @@ async function school(browser,quality){
   assert.ok(Math.abs(straight.z-718.04)<.12);
   await page.keyboard.up('w');
   // Cross the villa garden path, over the apron to the edge of the lane.
-  await page.click('#bMap');
+  await page.keyboard.press('v');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
   await page.click('#bPlaces');
   await page.click('#streetMode');

@@ -313,15 +313,16 @@ function plantRow(W,axis,trees,alongZ=false){
       for(let j=0;j<n;j++){
         const angle=phase+(j+rand()*.47)*Math.PI*2/n,c=Math.cos(angle),s=Math.sin(angle);
         const r=radius*(.69+.38*rand()),h=Y+rand()*.86-.43,rise=-.07+.84*rand();
-        const col=.65+.38*t+.25*rand();
+        // Vertex colour holds at most twice the sheet.
+        const col=.9+.36*t+.24*rand();
         for(const sign of [-1,1]){
           const w=sign*r*(.37+.31*rand()),drop=.22+.59*rand();
           const side=(v,d)=>[x+c*v-s*w,h+d-drop,z+s*v+c*w];
           const root=[x,h,z],end=[x+c*r,h+rise,z+s*r],normal=[-s*sign*.6,.8,c*sign*.6];
           if(sign>0)b.quad(root,side(0,0),side(r,rise),end,normal,
-            [[.5,0],[1,0],[1,1],[.5,1]],[col,col,col]);
+            [[.5,0],[1,0],[1,1],[.5,1]],[col,col,col*.86],undefined,[.42,.62,1.2,1.3]);
           else b.quad(side(0,0),root,end,side(r,rise),normal,
-            [[0,0],[.5,0],[.5,1],[0,1]],[col,col,col]);
+            [[0,0],[.5,0],[.5,1],[0,1]],[col,col,col*.86],undefined,[.62,.42,1.3,1.2]);
         }
         // A smaller upright spray breaks up the flat edge of each fan.
         const along=(t,v)=>[x+c*r*t,h+rise*t+v,z+s*r*t],lift=.37+.31*leaf();
@@ -633,13 +634,15 @@ function westPortico(W){
     W.solid(264.893-depth/2,z+s*7.01,depth,1.128);
     block(s*5.27,3.188,1.982,.894,.91,.164,stone);
     for(const h of [2.423,3.032])block(s*7.14,h,h>2.8?1.959:.135+depth,.083,.22,.064,'#b44531','metal');
-    block(s*5.26,2.748,1.004,3.998,.132,1.806,'#c6c3b8');
+    block(s*5.26,2.748,1.004,3.998,.132,1.806,[1,.86,.8]);
     block(s*5.26,2.715,1.014,.828,.046,.337,'#f9f9f1','white');
     block(s*5.728,4.471,1.742,3.669,.13,.47,stone);
   }
   block(0,2.796,.991,15.313,1.687,1.904,white);
   block(0,2.734,1.533,7.84,2.316,1.052,white);
-  block(0,2.695,1.551,7.901,.084,1.092,stone);
+  // The white ceiling takes its light from the pale landing.
+  W.buf('plain',265,z).quad(p(-3.1,2.729,.33),p(3.1,2.729,.33),p(3.1,2.729,1.01),p(-3.1,2.729,1.01),[0,-1,0],uv,[1.42,1.24,1.15]);
+  block(0,2.695,1.551,7.901,.084,1.092,[1.22,1.06,.98]);
   for(const s of [-1,1]){
     const front=W.buf('plain',262.925,z);
     const face=[p(0,5.041,2.06),p(s*3.92,5.041,2.06),p(s*3.92,5.175,2.06),p(0,6.061,2.06)];
@@ -729,7 +732,8 @@ function teachingForecourt(W,t){
   }
   for(let j=1;j<t.floors;j++){
     const h=t.lo-y+j*3.6;
-    block(0,h-.38,3.78,7.51,.321,7.59,stone);
+    // Pale tiles lift the whole ceiling. The sky probe has only lawn below.
+    block(0,h-.38,3.78,7.51,.321,7.59,[1.3,1.23,1.2]);
     block(0,h-.214,7.48,7.43,1.037,.296,white);
     block(0,h+.794,7.48,7.46,.103,.343,plinth);
     block(0,h+.897,7.48,7.31,.059,.197,sash,'metal');

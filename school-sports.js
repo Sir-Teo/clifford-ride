@@ -5,7 +5,7 @@ import {lightCourt} from './court-lighting.js';
 import {schoolDeckHeight} from './school-garage.js';
 import {groundFinish} from './school-ground.js';
 import {creeper} from './academy-lawn.js';
-import {vergeSprays} from './xueyuan-planting.js';
+import {vergeSprays,clippedGlobe} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
 import {skippingStation,shadeStation} from './school-skipping.js';
@@ -970,18 +970,14 @@ function courtEdge(env,y){
       }
       cyl('metal',x,y+1.915,u,.098,.077,steel,8);
       if(!leafy)continue;
-      const b=env.buf('vergeSprays',x,u);
-      for(let i=0;i<17;i++){
-        const a=i*2.4+.15,c=Math.cos(a),s=Math.sin(a),w=.55+.279*rnd(),high=i>10;
-        const r=high?.52+.174*rnd():.82+.311*rnd(),height=high?1.24+.44*rnd():.41+.56*rnd();
-        const base=y+h-(high?.28:.62),U=i%2?.505:.005;
-        const point=(d,k,e)=>[x+c*d+s*e,base+k,u+s*d-c*e];
-        const light=.88+rnd()*.31;
-        if(i%3===1)rod(env,point(0,-.14,0),point(.62*r,.53*height,0),.037,'#625c3f');
-        b.quad(point(.012,-.125,-w),point(.07,-.087,w),point(r,height,w),point(r,height+.17,-w),
-          [.8*c,.6,.8*s],[[U,.506],[U+.49,.506],[U+.49,.994],[U,.994]],
-          [.192*light,.38*light,.077*light],undefined,[.22,.38,.98,1]);
-      }
+      // A loose, upright crown. Two side branches of unequal height keep
+      // it from reading as a clipped ball.
+      const crown=(dx,dy,dz,r,sy,plan)=>clippedGlobe(env,x+dx,y+h+dy,u+dz,r,sy,plan);
+      const turn=6.28*rnd(),lean=.3+.1*rnd(),few=env.compact;
+      const green=[.17+.05*rnd(),.37+.05*rnd(),.075];
+      crown(0,.5,0,.56+.07*rnd(),1.45,{panels:7,courses:4,shoots:few?24:64,leaf:few?1.9:1.5,tint:green});
+      for(const s of [-1,1])crown(s*lean*Math.cos(turn),.18+.26*s*rnd(),s*lean*Math.sin(turn),.37+.06*rnd(),1.05,
+        {panels:6,courses:3,shoots:few?12:34,leaf:few?2:1.6,tint:green});
       for(const k of [-1,1]){
         const Z=u+1.24*k;
         creeper(env,x,y+.399,Z,.338,.442,.591,rnd);

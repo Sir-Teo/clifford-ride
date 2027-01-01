@@ -83,16 +83,18 @@ export function gardenMini(D,tops,mall,villas=villaWalks(D)){
     add(Array.from({length:16},(_,i)=>[x+w*Math.cos(i*Math.PI/8),z+d*Math.sin(i*Math.PI/8)]),'#4a8fa6');
   }
 
-  let lastX,lastZ;
+  let lastX,lastZ,lastFar;
   const visible=[];
-  return (g,x,z)=>{
+  // reach is how far the picture extends. The default is the small disc.
+  return (g,x,z,reach=158)=>{
     const i=Math.round(x/24),j=Math.round(z/24);
-    if(i!==lastX||j!==lastZ){
-      lastX=i;lastZ=j;
+    const far=reach+16;
+    if(i!==lastX||j!==lastZ||far!==lastFar){
+      lastX=i;lastZ=j;lastFar=far;
       visible.length=0;
-      // 158 m to the far edge, 12 m to the cell boundary and 3 m of stroke.
+      // Past the far edge, 12 m to the cell boundary and 3 m of stroke.
       for(const a of layers){
-        if(a.l>i*24+174||a.r<i*24-174||a.t>j*24+174||a.b<j*24-174)continue;
+        if(a.l>i*24+far||a.r<i*24-far||a.t>j*24+far||a.b<j*24-far)continue;
         if(!a.path){
           const path=a.path=new Path2D();
           for(const p of a.lines){
