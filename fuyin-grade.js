@@ -7,7 +7,7 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const clamp=t=>Math.max(0,Math.min(1,t));
 const ease=t=>{t=clamp(t);return t*t*(3-2*t)};
 // Fall below the original tiles at the road, north to south.
-const fall=[[-724,0],[-640,2.5],[-604,3.1],[-592,3.5],[-568,4.1],[-520,4.45],
+const fall=[[-640,0],[-628,1.2],[-604,3.1],[-592,3.5],[-568,4.1],[-520,4.45],
   [-472,4.5],[-448,4.3],[-436,4.2],[-424,3.72],[-412,3.42],[-400,3.5],[-388,3.15],[-364,1.7],[-340,.35],[-328,0]];
 export function fuyinDrop(x,z){
   let i=1;
@@ -16,7 +16,8 @@ export function fuyinDrop(x,z){
   const [a,f]=fall[i-1],[b,g]=fall[i];
   const d=mix(f,g,(z-a)/(b-a));
   // The mall front returns to its level sooner than the houses.
-  if(x>424)return d*(1-ease((x-424)/(z< -610?58:164)));
+  if(z< -610&&x>412)return d*clamp((530-x)/118);
+  if(x>424)return d*(1-ease((x-424)/164));
   // The south courts and the ramp keep their level behind the bank.
   if(z>-406)return x>=404?d:0;
   // Saved views above the field measure from the ground beneath it.
