@@ -444,7 +444,10 @@ import {dashboard} from './player-dashboard.js';
 import {directions} from './school-directions.js';
 import {createWalker} from './foot-avatar.js';
 import {peopleSource} from './model-pack.js';
-import {followCamera,locomotion,stickAxes} from './third-person.js';
+import {followCamera,stickAxes} from './third-person.js';
+import {mover,push,met,land as touchdown,bodyTop,clears} from './foot-move.js';
+import {controls} from './controls.js';
+import {gear} from './handling.js';
 import {createDeck} from './campus-deck.js';
 import {standLook} from './school-track-stand.js';
 import {schoolWeight,campusLenses,bakeCampus,lightCampus} from './campus-light.js';
@@ -511,7 +514,7 @@ import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
 import {gardenMini} from './garden-mini.js';
-import {mapControls} from './controls.js';
+import {mapControls} from './map-menu.js';
 import {spatialHash,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
@@ -2339,6 +2342,11 @@ const driving=driver({access,apronSurface:(x,z)=>D.dquCourts&&tianhuBayLift(x,z)
   D.yuxiu&&yuxiuDrive(x,z)||D.yuxian&&yuxianDrive(x,z)||
   D.yiyunCourt&&yiyunDrive(x,z)||D.xiaofeng&&xiaofengDrive(x,z)||
   D.west&&(westYardDrive(x,z)||onWestGate(x,z)),
+  // Lawns, forecourts and yards: how loose the ground is, or -1 to refuse.
+  roam(x,z){
+    if(x<D.box[0]+4||x>D.box[1]-4||z<D.box[2]+4||z>D.box[3]-4||door?.inside(x,z))return -1;
+    return surf(x,z)-ground(x,z)>.035?.08:.62;
+  },
   trunk(x,z,branches=false){
     // A palm crown is above the chase camera. Only low branches
     // need the extra clearance on either side of the initial view.
@@ -2430,7 +2438,7 @@ function slide(x,z){
     const dx=x-p.x,dz=z-p.z;
     if(p.k===4){
       const width=1.14,length=p.halfLength??2.49;
-      if(dx*dx+dz*dz>length*length+width*width)continue;
+      if(dx*dx+dz*dz>length*length+width*width||hop>.3&&clears(player.y+hop,carTop(x,z,p,p.s,p.spec?.k??p.parkModel,.3)))continue;
       const c=Math.cos(p.s),s=Math.sin(p.s),u=dx*c-dz*s,v=dx*s+dz*c;
       // Round the clearance around bumpers so a diagonal approach can
       // slide along the end of the car instead of catching its corner.
@@ -2451,7 +2459,7 @@ function slide(x,z){
     }
   }
   if(W.inWater(x,z)&&!onPier(x,z)&&!(player.on?.e<.5))return [player.x,player.z];
-  if(driving.actor){
+  if(driving.actor&&!(hop>.3&&clears(player.y+hop,carTop(x,z,driving.car,Math.PI-driving.car.h,driving.car.k,.3)))){
     const hit=vehicleContact(x,z,driving.actor);
     if(hit)[x,z]=hit;
   }
@@ -2469,8 +2477,38 @@ function afternoonWalk(on){
   afternoon=on;
   setTime(time);
 }
-const pace=locomotion();
-let walkDistance=0;
+// Running, jumping and falling. hop is the height above the floor below.
+const legs=mover();
+let walkDistance=0,hop=0,eyeY=0,bailing=false;
+const eyeBody={};
+// Everything the avatar, the HUD and the sound need, refreshed each tick.
+const motion={kind:'foot',speed:0,air:false,vy:0,landed:0,lean:0,sprint:false,wind:1,
+  gear:1,revs:0,slip:0,hit:0,vehicle:null};
+function stand(){
+  legs.vx=legs.vz=legs.vy=legs.landed=legs.lean=0;legs.air=false;legs.h=player.h;
+  hop=0;eyeY=player.y;
+}
+const bodyHeights=[1.46,1.75,1.44,1.89,1.51,1.48,1.81,1.34];
+// The bonnet or roof under a point, in metres above the datum. s is the
+// body's yaw with its nose along +Z. Null when the point is not over it.
+function carTop(x,z,car,s,k,edge=0){
+  const dx=x-car.x,dz=z-car.z,c=Math.cos(s),n=Math.sin(s);
+  const length=(car.halfLength??2.49)-.15,width=.92;
+  let u=dx*c-dz*n,v=dx*n+dz*c;
+  if(Math.abs(u)>width+edge||Math.abs(v)>length+edge)return null;
+  u=clamp(u,-width,width);v=clamp(v,-length,length);
+  const top=bodyTop(u,v,{width,length,roof:bodyHeights[k]??1.5});
+  return top==null?null:top+(car.y??surf(car.x,car.z));
+}
+function perch(x,z,y){
+  let top=-Infinity;
+  const consider=h=>{if(clears(y,h))top=Math.max(top,h)};
+  for(const p of thingH.get(x,z,emptyContacts))
+    if(p.k===4)consider(carTop(x,z,p,p.s,p.spec?.k??p.parkModel));
+  const own=driving.car;
+  if(own&&!driving.active)consider(carTop(x,z,own,Math.PI-own.h,own.k));
+  return top;
+}
 function snap(resumeDeck=false){
   // Refresh the distance too. A jump from a dock to the bank can
   // leave the same nearest road ID in the minimap cache.
@@ -2482,12 +2520,13 @@ function snap(resumeDeck=false){
   door?.update(player.x,player.z,time,weather.rain.value,player.y+1.62,player);
   player.y=feet(player.x,player.z);
   player.v=player.dx=player.dz=walkDistance=0;
+  stand();
   follow.reset(player.h);
 }
 function walkCam(P,Q,dt){
   if(driving.active){
     const v=driving.camera(dt,cam.aspect,zoom);
-    const fov=54+Math.min(9,Math.abs(driving.car.v)*.48);
+    const fov=54+(calm?3:17)*(1-Math.exp(-Math.abs(driving.car.v)/21));
     if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
     P.set(v.x,v.y,v.z);v0.set(v.tx,v.ty,v.tz);
     mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
@@ -2522,7 +2561,9 @@ function walkCam(P,Q,dt){
   const shoulder=upstairs&&body.x<256&&body.z>=-549&&body.z<=-433?clamp((body.x-254)/1.8,0,1):
     door?.lower.inYard(body.x,body.z)?
     clamp((9.47-Math.abs(body.x-305.2))/2.1,0,1):1;
-  const view=follow.follow(body,dt,walkDistance,indoor,slope?{y:look.y+slope}:look,cam.aspect,zoom,framing,calm,play,shoulder);
+  // The view rides a jump more softly than the walker does.
+  Object.assign(eyeBody,{x:body.x,y:eyeY,z:body.z,h:body.h,dx:body.dx,dz:body.dz});
+  const view=follow.follow(eyeBody,dt,walkDistance,indoor,slope?{y:look.y+slope}:look,cam.aspect,zoom,framing,calm,play,shoulder);
   if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
   P.set(view.x,view.y,view.z);
   const rise=framing*clamp((10-Math.hypot(player.x-318.5,player.z+153.28))/6,0,1);
@@ -2531,7 +2572,8 @@ function walkCam(P,Q,dt){
   // Keep the sound on the animation's alternating foot plants while the
   // stride grows from a careful analogue step into a full sprint.
   stepPhase+=walkDistance/avatar.stepLength;
-  if(stepPhase>=1){
+  if(legs.air)stepPhase=.9;
+  else if(stepPhase>=1){
     stepPhase%=1;
     footfall(player.v>3);
   }
@@ -2730,6 +2772,7 @@ addEventListener('keydown',e=>{
   if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
   if(e.repeat)return;
   if(k==='f'||driving.active)audio();
+  if(k===' '&&!driving.active)controls.jump();
   if(k==='f')toggleDrive();
   if(k==='e')nearby();
   if(k==='m')mode==='air'?back():toAir();
@@ -2740,7 +2783,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
 function resetInput(){
   dash.reset();
-  pace.reset();
+  controls.release();
   for(const k in key)key[k]=0;
   ptr.clear();joy=null;pinch=0;
   $('stick').hidden=true;
@@ -3033,10 +3076,19 @@ function settleDoor(){
 }
 function walk(dt){
   if(driving.active){
-    const steer=joy?joy.a:(key.d||key.arrowright||0)-(key.a||key.arrowleft||0);
-    const gas=dash.gas||(joy?joy.b:(key.w||key.arrowup||0)-(key.s||key.arrowdown||0));
-    driving.move(player,dt,{gas,steer,brake:!!(dash.brake||key[' ']),wet:weather.wet.value},headlights());
-    dash.update(driving.car);
+    const steer=controls.steer||(joy?joy.a:(key.d||key.arrowright||0)-(key.a||key.arrowleft||0));
+    let gas=controls.gas-controls.brake||dash.gas||(joy?joy.b:(key.w||key.arrowup||0)-(key.s||key.arrowdown||0));
+    // Nobody steps out of a car at speed. Ask, and it pulls up first.
+    if(bailing){
+      if(Math.abs(driving.car.v)<1.4){bailing=false;toggleDrive();return}
+      gas=0;
+    }
+    driving.move(player,dt,{gas,steer,brake:!!dash.brake||bailing,
+      handbrake:!!(controls.handbrake||key[' ']),wet:weather.wet.value},headlights());
+    const car=driving.car,g=gear(car.v,driving.handling);
+    motion.kind='car';motion.speed=Math.abs(car.v);motion.gear=g.gear;motion.revs=g.revs;
+    motion.slip=car.slip;motion.hit=car.hit;motion.vehicle=driving.kind;motion.air=motion.sprint=false;
+    dash.update(car);
     return;
   }
   const turn=(key.arrowright||0)-(key.arrowleft||0);
@@ -3044,11 +3096,19 @@ function walk(dt){
   look.y=clamp(look.y+((key.arrowup||0)-(key.arrowdown||0))*dt*1.28,-.74,.84);
   let forward=(key.w||0)-(key.s||0),side=(key.d||0)-(key.a||0);
   if(joy){forward=joy.b;side=joy.a}
-  const running=run||key.shift||key[' '];
-  const {dx,dz}=pace.move(player.h,side,forward,running,dt);
+  if(controls.touch){forward=controls.move.y;side=controls.move.x}
+  const hurry=run||key.shift||controls.sprint,indoors=door?.inside(player.x,player.z)||skywalk?.active;
+  // Indoors an easy walk fits between the desks, and Shift breaks into a jog.
+  const size=indoors?(hurry?1:.62):1;
+  const [mx,mz]=push(legs,dt,{side:side*size,forward:forward*size,yaw:player.h,
+    sprint:hurry&&!indoors,walk:indoors&&!hurry,jump:controls.takeJump()});
+  const dx=dt?mx/dt:0,dz=dt?mz/dt:0;
   walkOutside(dx,dz,dt);
   player.v=walkDistance/(dt||1);
   player.dist+=walkDistance;
+  motion.kind='foot';motion.speed=player.v;motion.air=legs.air;motion.vy=legs.vy;
+  motion.landed=legs.landed;motion.lean=legs.lean;motion.wind=legs.wind;motion.vehicle=null;
+  motion.sprint=player.v>4.6;motion.hit=0;
   if(walkDistance){
     const hash=currentBookmark();
     if(hash==='#school/lower'&&(player.z< -125.1||player.z> -115.5))bookmark('#walkschool');
@@ -3066,7 +3126,9 @@ function walk(dt){
   if(walkDistance&&door&&player.z< -341&&door.wing.lift(player))return settleDoor();
 }
 function walkOutside(dx,dz,dt){
-  const X=player.x,Z=player.z;
+  const X=player.x,Z=player.z,height=player.y;
+  // Doors, stairs and storeys go by the floor underfoot, even in mid-air.
+  player.y-=hop;
   player.on=player.tunnel?{r:W.tunnel.link,e:0}:nearRoad(X,Z);
   // Resolve each axis separately to slide past jambs. Even at a sprint
   // the longest substep is shorter than half a floor-mask cell.
@@ -3084,7 +3146,12 @@ function walkOutside(dx,dz,dt){
   [player.x,player.z]=constrainBike(player.x,player.z,D.box);
   player.dx=player.x-X;player.dz=player.z-Z;
   walkDistance=Math.hypot(player.dx,player.dz);
-  player.y+=(feet(player.x,player.z)-player.y)*(1-Math.exp(-dt*32));
+  met(legs,dt,player.dx,player.dz);
+  const floor=feet(player.x,player.z),top=perch(player.x,player.z,height);
+  const under=Math.max(floor,top);
+  player.y=touchdown(legs,dt,height,under);
+  hop=player.y-floor;
+  eyeY+=(player.y-eyeY)*(1-Math.exp(-dt*(legs.air?9:22)));
 }
 // ---------- sound
 let AC,snd=true,passing,engine,showerSound,ambient;
@@ -3239,6 +3306,8 @@ function leaveCar(){
 function toggleDrive(pickRay,origin){
   if(paused||fly||lens.active||mode==='ride'&&skywalk?.active||$('bDrive').hidden)return;
   if(driving.active){
+    if(Math.abs(driving.car.v)>3){bailing=!bailing;return}
+    bailing=false;
     if(!leaveCar())return;
   }else{
     const requireCar=mode==='ride'&&$('bDrive').hasAttribute('data-car');
@@ -4265,7 +4334,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
     },750);
   },30);
 };
-window.ride={driving,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={driving,motion,controls,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

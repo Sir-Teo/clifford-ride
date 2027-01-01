@@ -5,9 +5,9 @@ import {motorRoad} from './traffic-turns.js';
 import {canReverse} from './road-direction.js';
 import {movingPose} from './wheels.js';
 import {vehicleContact,segmentDistance} from './navigation.js';
+import {classes,drive,fleet,launch,settle} from './handling.js';
 
 export const schoolDrive={x:238.11,z:-307.5,h:Math.PI+.0023};
-const toward=(x,y,d)=>x+clamp(y-x,-d,d);
 const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Survey class 7 covers service streets and short links between them.
 // Residents can drive here without admitting through traffic or buses.
@@ -33,45 +33,6 @@ const street=drivingStreet;
 const startRoad=r=>street(r)&&r.len>19;
 const close=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
-// The steering rack has less lock at speed. Integrate at the rear axle
-// so turns pivot behind the driver and reversing changes the yaw sign.
-export function driveStep(car,dt,{gas,steer,brake,wet},clear,rear=1.35){
-  car.throttle=gas;
-  // With both axles at rest the steering limit stays constant. Advance
-  // the rack once even while the brake holds against the accelerator.
-  if(car.v===0&&(brake||!gas)){
-    car.brake=!!brake;
-    car.steer=toward(car.steer,clamp(steer,-1,1)*.225,dt*(steer?.79:1.21));
-    return 0;
-  }
-  let travel=0;
-  const steps=Math.max(1,Math.ceil(dt*120)),t=dt/steps;
-  for(let i=0;i<steps;i++){
-    const old=car.v,speed=Math.abs(old);
-    const opposed=old*gas<0,traction=1-.24*wet;
-    car.brake=brake||opposed;
-    if(brake||opposed)car.v=toward(old,0,(brake?11:8.7)*traction*t);
-    else if(gas){
-      const top=(gas>0?19:6.4)*(1-.17*wet)*Math.abs(gas);
-      car.v=toward(old,Math.sign(gas)*top,(speed>top?3:5.1-.114*speed)*traction*t);
-    }else car.v=toward(old,0,(1.39+.008*speed*speed)*t);
-    const lock=Math.min(.225,6.75*traction/(speed*speed+14));
-    car.steer=toward(car.steer,clamp(steer,-1,1)*lock,t*(steer?.79:1.21));
-    const d=.5*(old+car.v)*t;
-    if(!d)continue;
-    const h=car.h+d*car.steer,mid=(h+car.h)/2;
-    const x=car.x+d*Math.sin(mid)+rear*(Math.sin(h)-Math.sin(car.h));
-    const z=car.z-d*Math.cos(mid)-rear*(Math.cos(h)-Math.cos(car.h));
-    if(!clear(x,z,h)){
-      car.v=0;car.brake=true;
-      break;
-    }
-    travel+=d;
-    car.h=h;car.x=x;car.z=z;
-  }
-  return travel;
-}
-
 // Test the two vehicles' side and longitudinal axes. Their heading
 // conventions differ because the AI models face +Z.
 export function overlaps(x,z,s,c,w,l,other){
@@ -84,10 +45,10 @@ export function overlaps(x,z,s,c,w,l,other){
     Math.abs(a*dx+b*dz)<L+l*cos+w*sin&&Math.abs(b*dx-a*dz)<W+w*cos+l*sin;
 }
 
-export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,surf,veh,trafficOffset,access,trunk,apronSurface}){
+export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,surf,veh,trafficOffset,access,trunk,apronSurface,roam}){
   let car,active=false,orbit=0,tilt=0,hold=0,arm=7.65,yaw=0;
   let width=model.halfWidth,length=model.halfLength,offsets=[0,length-.78,.78-length];
-  let spec,apron,departure,underTree=false;
+  let spec,apron,departure,underTree=false,kind=fleet[0],handling=classes.saloon;
   function nearby(p,ray){
     if(active)return;
     const target=access?.nearby(p,car,ray);
@@ -121,11 +82,16 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
         // A turn within the parking court can cross the bay line more
         // than once. Release the starting clearance on the street.
         inLane=false;
-        if(!apronSurface?.(X,Z)&&(!apron||(X-apron.x)**2+(Z-apron.z)**2>apron.range))return false;
+        if(!apronSurface?.(X,Z)&&(!apron||(X-apron.x)**2+(Z-apron.z)**2>apron.range)&&!(roam?.(X,Z)>=0))return false;
       }
       // The circular probes should end at the bumper, not beyond it.
       const radius=apron&&o!==0?Math.min(width,.91):width+.043;
       if(blocked(X,Z)||inWater(X,Z)||!clearFoot(X,Z,radius,i))return false;
+    }
+    // Grass banks and kerbed lawns are fine. Steps and walls are not.
+    if(!inLane&&roam){
+      const o=offsets[1],rise=ground(x+o*s,z-o*c)-ground(x-o*s,z+o*c);
+      if(Math.abs(rise)>.8*o)return false;
     }
     for(const f of traffic)if(f.x!=null&&overlaps(x,z,s,c,width+.065,length+.075,f))return false;
     if(inLane&&advance&&apron&&(x-apron.x)**2+(z-apron.z)**2>9)apron=null;
@@ -206,7 +172,10 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
       }
     }
     model.lighting.parked=!active;
-    model.update({...car,travel,night,dt});
+    // The body leans on its springs. The wheels want curvature, not angle.
+    const span=(model.axles?.front??1.35)+(model.axles?.rear??1.35);
+    model.update({...car,steer:Math.tan(car.steer)/span,
+      pitch:car.pitch+car.dive,bank:car.bank+car.roll,travel,night,dt});
   }
   function enter(player,pos,night,ray,requireCar=false){
     if(active)return false;
@@ -236,7 +205,8 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
         apron={x:spot.x,z:spot.z,range:Math.max(22,(n?.d??34)+12)**2};
       }
     }
-    car={x:spot.x,z:spot.z,h:spot.h,k:spec?.k??0,v:spot.v??0,steer:0,throttle:0,brake:false};
+    car=launch({x:spot.x,z:spot.z,h:spot.h,k:spec?.k??0},spot.v??0);
+    kind=fleet[car.k]??fleet[0];handling=classes[kind.class];
     active=model.root.visible=true;
     orbit=tilt=hold=0;arm=7.65;yaw=car.h;underTree=false;
     if(target&&trunk){
@@ -264,7 +234,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   }
   function park(){
     if(!active)return;
-    car.brake=false;car.v=car.steer=car.throttle=0;
+    settle(car);
     active=false;pose(0,0,0);
   }
   function exit(player){
@@ -292,8 +262,9 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   const canAdvance=(x,z,h)=>clear(x,z,h,true,candidates);
   function move(player,dt,axes,night){
     const rear=model.axles?.rear??1.35;
+    const front=model.axles?.front??1.35;
     if(car.v||axes.gas){
-      const reach=10+dt*(Math.abs(car.v)+5.1*dt)*(1+.225*rear);
+      const reach=10+dt*(Math.hypot(car.vx,car.vz)+10*dt)*1.4;
       let n=0;
       for(const f of veh){
         const x=f.x;
@@ -301,9 +272,10 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
       }
       candidates.length=n;
     }
-    const d=driveStep(car,dt,axes,canAdvance,rear);
+    axes.rough=insideRoad(car.x,car.z,margins[0])?0:Math.max(0,roam?.(car.x,car.z)??0);
+    const d=drive(car,dt,axes,canAdvance,handling,front,rear);
     pose(d,night,dt);
-    if(!d&&player.v===car.v){player.dx=player.dz=0;return}
+    if(!d&&!car.dive&&!car.roll&&player.v===car.v){player.dx=player.dz=0;return}
     const dx=car.x-player.x,dz=car.z-player.z;
     Object.assign(player,{x:car.x,z:car.z,h:car.h,y:car.y,v:car.v,dx,dz,on:nearRoad(car.x,car.z,street)});
     player.dist+=Math.abs(d);
@@ -320,7 +292,8 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     if(!hold&&Math.abs(car.v)>.3){
       orbit*=Math.exp(-dt*3.6);tilt*=Math.exp(-dt*3.6);
     }
-    yaw+=turn(car.h-yaw)*(1-Math.exp(-dt*8.8));
+    // Look where the car is going, which in a slide is not where it points.
+    yaw+=turn(car.h+(car.v>4?car.slip*.55:0)-yaw)*(1-Math.exp(-dt*(4.6+Math.min(3,Math.abs(car.v)*.16))));
     const a=yaw+orbit,s=Math.sin(a),c=Math.cos(a);
     // If every open angle was leafy, start below the canopy. Release
     // the arm through its usual spring when the driver pulls away.
@@ -328,7 +301,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     // A narrow screen needs the full arm to fit the rear bumper.
     const portrait=Math.max(0,1-aspect);
     const tuck=underTree?2.5*Math.max(0,1-2*portrait):0;
-    const desired=(7.65-tuck+Math.abs(car.v)*.092+portrait*3.1)*zoom;
+    const desired=(7.65-tuck+Math.min(2.3,Math.abs(car.v)*.092)+portrait*3.1)*zoom;
     if(car.x!==eyeX||car.y!==eyeY||car.z!==eyeZ||a!==eyeAngle||desired!==eyeRange){
       eyeX=car.x;eyeY=car.y;eyeZ=car.z;eyeAngle=a;eyeRange=limit=desired;
       let treeAt=5.6;
@@ -349,5 +322,6 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     return {x,y,z,tx:car.x+s*3.3,ty:car.y+1.1,tz:car.z-c*3.3};
   }
   return {enter,nearby,move,park,exit,orbitBy,camera,clear,speedLimit,get active(){return active},get car(){return car},
+    get kind(){return kind},get handling(){return handling},
     get actor(){return car&&model.lighting}};
 }

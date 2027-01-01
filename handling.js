@@ -20,6 +20,14 @@ export const classes={
   scooter:{...base,power:5.6,top:24,stop:8.5,grip:1.05,tail:1,lock:.5,quick:5,lean:-3.2,mass:190}
 };
 
+// The eight bodies in models/cars.json, in order.
+export const fleet=[
+  {class:'saloon',en:'Saloon',zh:'轿车'},{class:'suv',en:'SUV',zh:'城市越野车'},
+  {class:'hatch',en:'Hatchback',zh:'两厢车'},{class:'van',en:'People carrier',zh:'商务车'},
+  {class:'hatch',en:'City car',zh:'小车'},{class:'saloon',en:'Estate',zh:'旅行车'},
+  {class:'suv',en:'Off-roader',zh:'越野车'},{class:'sport',en:'Coupe',zh:'轿跑'}
+];
+
 export function settle(car){
   car.vx=car.vz=car.spin=car.v=car.slip=car.scrape=car.hit=0;
   car.roll=car.rollV=car.dive=car.diveV=0;
