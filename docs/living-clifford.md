@@ -81,7 +81,7 @@ Same cameras before and after in the compact version, at the lake plaza, the sch
 | 07:50 | +0.3 % to +14 %, at most 92,000 | -5 to +28 |
 | 20:00 | -2 % to +7 %, at most 36,000 | -4 to +1 |
 
-Textures do not change. The morning rise comes from the low sun, which makes more objects cast into view, and from the timed groups. After this measurement the live crowd was cut by 15 % in return. At noon there are fewer walkers, cars and parked cars than under the fixed morning light. The new modules add about 40 KB before compression and no media.
+Textures do not change. The morning rise comes from the low sun, which makes more objects cast into view, and from the timed groups. After this measurement the live crowd was cut by 15 % in return. At noon there are fewer walkers, cars and parked cars than under the fixed morning light. The new modules add about 31 KB before compression and no media.
 
 ## The residents
 
