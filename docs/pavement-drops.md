@@ -16,3 +16,5 @@ In the full game we compared walking height with the highest drawn surface at th
 Run `node --test tests/pavement-drops.test.mjs`. It draws 福华路 with its side streets in both modes and checks the height at 50, 110 and 190 cm from the lane, the closed ends, the west bank and the zebra.
 
 The position of each opening follows the mapped roads and bays. The abrupt step and the plain concrete ends are how the game already models these corners. We have no street-level source for the individual kerbs.
+
+The drawn slabs end square. Walking height eases over the first 20 cm past each edge so that the feet step down instead of falling within one tick. The length of the step is a movement choice, not a measurement.

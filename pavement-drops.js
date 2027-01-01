@@ -12,13 +12,21 @@ export function dropPavement(list,from,to,depth){
   else list.push(from,0,from,depth,to,depth,to,0);
 }
 
+const stepLength=.2;
 export function dropAt(list,d){
   if(!list?.length)return 0;
   let lo=0,hi=list.length/2;
   while(lo<hi){const mid=lo+hi>>1;if(list[2*mid]<d)lo=mid+1;else hi=mid}
   if(!lo||2*lo===list.length)return 0;
-  const i=2*lo-2;
-  return list[i+1]+(list[i+3]-list[i+1])*(d-list[i])/(list[i+2]-list[i]);
+  const i=2*lo-2,a=list[i],b=list[i+2];
+  const depth=list[i+1]+(list[i+3]-list[i+1])*(d-a)/(b-a);
+  // Take the square end of a slab as a step, not a fall within one tick.
+  // The feet come down just past its edge, from either direction.
+  const before=i>1&&list[i-2]===a?list[i-1]:depth;
+  const after=i+5<list.length&&list[i+4]===b?list[i+5]:depth;
+  const left=before+Math.max(0,depth-before)*Math.min(1,(d-a)/stepLength);
+  const right=after+Math.max(0,depth-after)*Math.min(1,(b-d)/stepLength);
+  return Math.min(depth,before<depth?left:depth,after<depth?right:depth);
 }
 
 export function dropsWithin(list,from,to){

@@ -66,7 +66,7 @@ test('openings interpolate in both modes and join up along the kerb',()=>{
   const list=[];
   dropPavement(list,3,4.5,.2);dropPavement(list,4.5,6,.2);dropPavement(list,20,21,.2);
   assert.deepEqual(list,[3,0,3,.2,6,.2,6,0,20,0,20,.2,21,.2,21,0]);
-  for(const [d,h] of [[-1,0],[2.9,0],[3.1,.2],[5.9,.2],[6.1,0],[13,0],[20.5,.2],[22,0]])
+  for(const [d,h] of [[-1,0],[2.9,0],[3.3,.2],[5.7,.2],[6.1,0],[13,0],[20.5,.2],[22,0]])
     assert.equal(dropAt(list,d),h,'at '+d);
   assert.ok(Math.abs(dropAt([0,0,3,.2,6,0],1.5)-.1)<1e-9);
   assert.equal(dropAt(undefined,2),0);
@@ -152,4 +152,15 @@ test('pavement stops square at the last point of a street and a rebuild clears o
     }finally{W.roads.splice(0,W.roads.length,...all)}
     assert.deepEqual(fuhua.drops,once);
   }
+});
+
+test('a step down at the end of a slab spreads over 20 cm in both directions',()=>{
+  const list=[];
+  dropPavement(list,10,14,.195);
+  assert.equal(dropAt(list,9.99),0);
+  assert.ok(Math.abs(dropAt(list,12)-.195)<1e-9);
+  assert.ok(Math.abs(dropAt(list,10.1)-.0975)<1e-9);
+  assert.ok(Math.abs(dropAt(list,13.9)-.0975)<1e-9);
+  // No walking step of 4 cm changes the height by more than a stair riser.
+  for(let d=9.5;d<14.5;d+=.04)assert.ok(Math.abs(dropAt(list,d+.04)-dropAt(list,d))<.06,d);
 });
