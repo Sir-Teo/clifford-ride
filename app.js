@@ -1402,7 +1402,7 @@ const surf=(x,z)=>{
     const streetLift=fifteenLift(x,z)||sixteenLift(x,z)||seventeenLift(x,z)||tenthLift(x,z);if(streetLift)return ground(x,z)+streetLift;
     if(D.cuiyiEast){const h=cuiyiEastLift(x,z);if(h)return ground(x,z)+h}
   }
-  if(D.lakeviewPassage&&x>80&&x<280&&z>480&&z<900){const h=passageLift(x,z);if(h)return ground(x,z)+h}
+  if(D.lakeviewPassage&&x>80&&x<280&&z>430&&z<900){const h=passageLift(x,z);if(h)return ground(x,z)+h}
   if(x> -260&&x< -60){
     if(D.avenuePalms){const h=eightLift(x,z)||palmRowLift(x,z)||gardenPlayLift(x,z);if(h)return ground(x,z)+h}
     if(D.qifuTurn){const h=crossingLift(x,z);if(h)return ground(x,z)+h}
@@ -1525,7 +1525,7 @@ const surf=(x,z)=>{
       if(D.cqu&&x>418&&x<600&&z> -575)bump(cquLift(x,z,D.cqu.sites,ground));
       if(dquLift&&x>850&&x<1380&&z> -85)bump(dquLift(x,z,W.inside));
     }else{
-      if(x>500&&x<1200&&z<120)bump(fuhuaLift(x,z));
+      if(x>500&&x<1200&&z<300)bump(fuhuaLift(x,z));
       if(D.yuxian&&x>1080&&z>140&&z<260)bump(funingLip(x,z));
       if(D.aqu&&D.bqu&&x>700&&x<780&&z>70&&z<165)bump(nineteenthLift(x,z));
       if(D.academy&&x>200&&x<460&&z<120){

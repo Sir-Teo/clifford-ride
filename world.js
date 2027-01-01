@@ -2294,10 +2294,9 @@ export function flush(scene){
     'kerb','paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
     'lakeTurf','gateGrass','schoolPool','yzPool','clubWater','haiqingRound','yueBasin',
     'yueShallows','pondMirror','poolImage','northPool',
-    'gardenLeaf','gardenSpray','qianseLeaves','kettleLeaves','vergeSprays','dquFoliage','lakeLeaves','walkBlade',
     'blockNumber','qingyiNumber','dquPane','foyer','clinicHall','shopProduce']);
-  const unshadowedMats=new Set();
-  for(const name of unshadowed)if(mats[name])unshadowedMats.add(mats[name]);
+  // Go by batch name. Several names share one material, such as the shop
+  // produce and every white wall, post and railing in the estate.
   // Combine sparse 500 m cells into 1000 m super-cells while keeping
   // vertex counts <= 50,000 so indices stay 16-bit even after ramp cuts.
   // Transparent decals with depthWrite=false (e.g. cracks) don't need per-cell depth sorting.
@@ -2332,7 +2331,7 @@ export function flush(scene){
       if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
     pack(m.geometry,material);
-    m.castShadow=!unshadowed.has(b.m)&&!unshadowedMats.has(material)&&(!material.transparent||material.shadowSide!=null);
+    m.castShadow=!unshadowed.has(b.m)&&(!material.transparent||material.shadowSide!=null);
     m.receiveShadow=true;
     staticRange(m,b.m,work,lightStorage);
     m.matrixAutoUpdate=false;
