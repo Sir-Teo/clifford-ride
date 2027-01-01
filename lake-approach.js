@@ -114,30 +114,37 @@ export function paveApproach({buf,lin,ground},floor,sources){
   // Overlap beneath the main path to avoid a seam
   // between surfaces with different sampling intervals.
   const point=(x,z,dy=0)=>[x,floor(x,z)+dy+.008-.021*ease(x,274.6,275.4),z];
-  for(let i=1;i<stations.length;i++){
-    const a=stations[i-1],b=stations[i];
-    const panel=(p,q,tint,batch=kerb,shade)=>{
-      const A=p(a),B=p(b),C=q(b),D=q(a);
-      if(D[2]>A[2])flat(batch,[A,D,C,B],tint,shade&&[shade[0],shade[3],shade[2],shade[1]]);
-      else flat(batch,[A,B,C,D],tint,shade);
-    };
-    for(const dir of [-1,1]){
-      const at=(x,w=0,h=0)=>point(x,edges(x)[dir>0?1:0]-dir*w,h);
-      const band=w=>x=>at(x,w);
-      retaining(at(a),at(b),dir);
-      panel(band(0),band(.22),lip,kerb,[.67,.67,.93,.93]);
-      panel(band(.22),band(.31),trim);
-      panel(band(.31),band(.39),lip);
+  // Keep the shade against the trees as the paving fans out. Share the
+  // surface across stations but retain hard colour breaks at the inlays.
+  const vertex=(batch,[x,y,z],tint,f=1)=>batch.v(x,y,z,...up,.43*x,.43*z,
+    tint[0]*f,tint[1]*f,tint[2]*f);
+  const prev=[],cols=14;
+  for(const [i,x] of stations.entries()){
+    const [n,s]=edges(x),a=n+.39,b=s-.39;
+    const ends=[point(x,a),point(x,b)];
+    for(let j=0;j<=cols;j++){
+      const p=j===0?ends[0]:j===cols?ends[1]:point(x,mix(a,b,j/cols));
+      const f=.69+.32*ease(Math.min(p[2]-a,b-p[2]),0,1.15);
+      const k=vertex(pave,p,pavers[(i+Math.floor(j/2))%5],f),l=k-cols-1;
+      if(i&&j)pave.tri(l-1,l,k,l-1,k,k-1);
     }
-    const row=(t,dy=0)=>x=>{
-      const [n,s]=edges(x);
-      return point(x,mix(n+.39,s-.39,t),dy);
-    };
-    const cols=14;
-    for(let j=0;j<cols;j++){
-      const u=j/cols,v=(j+1)/cols;
-      const f=.69+.32*ease(Math.min(j,cols-j-1),0,3);
-      panel(row(u),row(v),pavers[(i+Math.floor(j/2))%5],pave,[f,f,f,f]);
+    for(const side of [0,1]){
+      const dir=side?1:-1;
+      const row=[0,.22,.31].map(w=>point(x,(side?s:n)-dir*w));
+      row.push(ends[side]);
+      const base=kerb.nv;
+      for(let j=0;j<3;j++){
+        const col=j===1?trim:lip;
+        const k=vertex(kerb,row[j],col,j?1:.67);
+        vertex(kerb,row[j+1],col,j?1:.93);
+        if(i){
+          const l=prev[side].base+2*j;
+          if(side)kerb.tri(l,k,k+1,l,k+1,l+1);
+          else kerb.tri(l,l+1,k+1,l,k+1,k);
+        }
+      }
+      if(i)retaining(prev[side].edge,row[0],dir);
+      prev[side]={base,edge:row[0]};
     }
   }
   for(const [x,dir] of [[246,1],[249,-1],[252,1],[255,-1],[258.5,1],
