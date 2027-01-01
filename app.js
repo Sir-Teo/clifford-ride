@@ -3089,6 +3089,11 @@ function settleDoor(){
   miniKey='';hud();
 }
 function walk(dt){
+  // The car waits while someone gets in or out.
+  if(boards.active){
+    if(driving.active)driving.car.v=driving.car.vx=driving.car.vz=0;
+    return;
+  }
   if(driving.active){
     const steer=controls.steer||(joy?joy.a:(key.d||key.arrowright||0)-(key.a||key.arrowleft||0));
     let gas=controls.gas-controls.brake||dash.gas||(joy?joy.b:(key.w||key.arrowup||0)-(key.s||key.arrowdown||0));
@@ -3310,8 +3315,13 @@ function syncDriveUI(near=mode==='ride'&&!driving.active&&access.available(playe
   $('openLens').hidden=active;
   dash.show(active&&!paused,zh);
 }
-function leaveCar(){
+const boardPose=()=>({...driving.car,halfWidth:playerModel.halfWidth,halfLength:playerModel.halfLength});
+// Which side of a car a point is on: -1 the driver's door, 1 the kerb side.
+const doorSide=(car,p)=>(p.x-car.x)*Math.cos(car.h)+(p.z-car.z)*Math.sin(car.h)<0?-1:1;
+function leaveCar(walks=false){
+  const pose=boardPose();
   if(!driving.exit(player))return false;
+  if(walks)boards.leave(pose,doorSide(pose,player),null,{place:{x:player.x,y:player.y,z:player.z,h:player.h},mesh:playerModel.root});
   look.x=look.y=0;
   snap();
   bookmark(viewHash('bike',player.x,player.z,player.h));
@@ -3319,15 +3329,25 @@ function leaveCar(){
 }
 function toggleDrive(pickRay,origin){
   if(paused||fly||lens.active||mode==='ride'&&skywalk?.active||$('bDrive').hidden)return;
+  if(boards.active){boards.skip();return}
+  if(!driving.active&&!avatar.resident.drives)return;
+  const near=mode==='ride'&&!driving.active?driving.nearby(player,pickRay):null;
+  const from={x:player.x,y:player.y,z:player.z,h:legs.h??player.h};
   if(driving.active){
     if(Math.abs(driving.car.v)>3){bailing=!bailing;return}
     bailing=false;
-    if(!leaveCar())return;
+    if(!leaveCar(true))return;
   }else{
     const requireCar=mode==='ride'&&$('bDrive').hasAttribute('data-car');
     if(!driving.enter(player,origin??(mode==='air'?goal:player),headlights(),pickRay,requireCar)){
       if(requireCar&&!pickRay){miniKey='';syncDriveUI(false)}
       return;
+    }
+    if(near&&Math.hypot(from.x-driving.car.x,from.z-driving.car.z)<7){
+      const pose=boardPose(),side=doorSide(pose,from);
+      driving.car.v=driving.car.vx=driving.car.vz=0;
+      boards.enter(pose,side,null,{place:from,mesh:playerModel.root});
+      if(near.traffic)boards.stepOut(pose,-side,{mesh:playerModel.root});
     }
     releaseView();
     mode='ride';placed=true;
