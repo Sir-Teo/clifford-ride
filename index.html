@@ -426,7 +426,9 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
 .qfCard{display:grid;justify-items:center;align-content:start;flex:0 0 112px;padding:0 6px 10px;border-radius:18px;text-align:center;line-height:1.2;border:2px solid transparent;background:#fff6e20f!important}
 .qfCard .qfFace{width:84px;height:84px;margin:6px 0 5px;border-radius:50%;overflow:hidden;background:#2a5c45}
 .qfFace :is(svg,img){width:100%;height:100%;display:block;object-fit:cover}
-.qfCard b{font-size:15px;font-weight:600}.qfCard small{font-size:13px;color:var(--soft);margin-top:2px}
+.qfRole{grid-column:1/-1;grid-row:2;margin:-6px 2px 0;font-size:15px;color:var(--soft);min-height:1.5em}
+.qfSheet .qfCard small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.qfCard b{font-size:15px;font-weight:600;line-height:1.15}.qfCard small{font-size:13px;color:var(--soft);margin-top:2px}
 .qfCard:hover{background:#fff6e224!important}
 .qfCard[aria-checked=true]{background:var(--lamp)!important;color:#10302a}
 .qfCard[aria-checked=true] small{color:#3b4a35}
@@ -435,6 +437,7 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
 .qfAir{padding:0 14px;font-size:15px;font-weight:500;color:var(--soft)!important;border-radius:14px;white-space:nowrap}
 .qfAir:hover{color:var(--paper)!important;text-decoration:underline;text-underline-offset:4px}
 .qfStart{position:relative;min-width:190px;height:60px;border-radius:18px;overflow:hidden;background:#b98f4c!important;color:#10302a!important;font-size:21px;font-weight:700}
+#startMap:not(.keys) .qfStart:focus-visible{outline:none}
 .qfStart i{position:absolute;inset:0;background:var(--lamp);transform-origin:left;transform:scaleX(var(--load,0));transition:transform .5s linear}
 .qfStart span{position:relative}
 .qfStart:hover i{background:#ffe0a6}
@@ -456,6 +459,7 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
   .qfWhere{display:flex;align-items:center;gap:12px;order:-1}
   .qfWhere>div{flex:1}.qfWhere strong{font-size:22px}.qfWhere :is(small,span){font-size:14px}
   .qfOpen{display:block;flex:none;padding:0 18px;border-radius:22px;font-weight:600;font-size:15px;background:#2a5c45!important}
+  .qfRole{grid-row:auto;margin:-6px 0 0;font-size:14px}
   .qfPeople{grid-row:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}
   .qfCard{flex-basis:92px;padding-bottom:8px}.qfCard .qfFace{width:64px;height:64px}.qfCard b{font-size:14px}.qfCard small{font-size:12px}
   .qfGo{justify-content:space-between}.qfStart{flex:1;height:56px}.qfAir{padding:0 8px;font-size:14px}
@@ -470,7 +474,9 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
   .qfSheet .qfPeople{margin-right:calc(-1*max(16px,env(safe-area-inset-right)))}
 }
 #pause{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;z-index:25}
-#pause[data-tab=sky]{background:linear-gradient(90deg,#0c1f1c 30%,#0c1f1ce6 46%,#0c1f1c33 78%)}
+#pause[data-tab=sky]{background:linear-gradient(90deg,#0c1f1c 0,#0c1f1cf0 890px,#0c1f1c1a 1080px)}
+.paused :is(#hud,#corner,#driveMeter,#prompt,#pad,#pins,#airTools,#airAim,#walkSchool,#gardenStop){visibility:hidden}
+#pause:not(.keys) #resume:focus-visible{outline:none}
 .pzTabs{display:flex;flex-direction:column;gap:4px;padding:max(28px,env(safe-area-inset-top)) 14px 14px max(18px,env(safe-area-inset-left));overflow-y:auto}
 .pzTabs button{display:flex;align-items:center;gap:13px;min-height:52px;padding:0 14px;border-radius:14px;font-size:18px;line-height:1.15;font-weight:600;text-align:left;color:var(--soft)}
 .pzTabs svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -494,8 +500,8 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
 .pzPeople{flex-wrap:wrap}
 .pzPeople .qfCard{flex-basis:138px;padding-bottom:13px}.pzPeople .qfFace{width:108px;height:108px}
 .pzTime{display:flex;gap:12px;max-width:620px;margin-bottom:22px}
-.pzTime button{flex:1;padding:6px 6px 12px;border-radius:18px;font-size:17px;font-weight:600;background:#fff6e214}
-.pzTime svg{display:block;width:100%;border-radius:13px;margin-bottom:9px}
+.pzTime button{flex:1;padding:6px 6px 12px;border-radius:18px;font-size:17px;font-weight:600;background:#21443a}
+.pzTime svg{display:block;width:100%;height:96px;border-radius:13px;margin-bottom:9px}
 .pzTime button[aria-checked=true]{background:var(--lamp);color:#10302a}
 .pzRow{display:flex;align-items:center;gap:18px;max-width:620px;min-height:68px;border-top:1px solid #fff6e226;padding:10px 0}
 .pzRow>:first-child{flex:1}.pzRow b{font-size:18px;font-weight:600}.pzRow small{display:block;font-size:15px;color:var(--soft)}
@@ -527,13 +533,14 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
 }
 @media(max-width:899px) and (orientation:portrait){
   #pause{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
-  #pause[data-tab=sky]{background:linear-gradient(180deg,#0c1f1c 52%,#0c1f1ccc 66%,#0c1f1c22 90%)}
+  #pause[data-tab=sky]{background:linear-gradient(180deg,#0c1f1c 0,#0c1f1cf0 410px,#0c1f1c22 500px,#0c1f1c22 calc(100% - 90px),#0c1f1c calc(100% - 70px))}
   #pause #resume{grid-row:1;justify-self:end;margin:max(12px,env(safe-area-inset-top)) 14px 10px;height:44px;padding:0 20px;font-size:16px;border-radius:22px}
   .pzBody{grid-column:1;grid-row:2}
   .pzTabs{grid-row:3;flex-direction:row;gap:0;padding:6px 6px max(8px,env(safe-area-inset-bottom));border-top:1px solid #fff6e226}
   .pzTabs button{flex:1;flex-direction:column;gap:3px;justify-content:center;min-height:54px;padding:4px 1px;font-size:12px;line-height:1.1;text-align:center;border-radius:12px}
   .pzSpot{left:10px;right:10px;bottom:10px;flex-wrap:wrap;padding:12px 12px 12px 16px;gap:8px}
-  .pzSpot>div{flex:1 0 100%}.pzSpot button{flex:1;padding:0 8px;font-size:15px;min-height:46px}
+  .pzSpot>div{flex:1 0 100%}#pause::before{content:attr(aria-label);grid-row:1;grid-column:1;align-self:center;padding:2px 18px 0;font-size:22px;font-weight:600}
+  .pzSpot button{flex:1 1 auto;padding:0 8px;font-size:15px;min-height:46px}
 }
 @media(max-height:559px) and (orientation:landscape){
   #pause{grid-template-columns:150px minmax(0,1fr)}
@@ -541,7 +548,9 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
   .pzTabs button{min-height:44px;font-size:14px;gap:9px;padding:0 9px;line-height:1.1}.pzTabs svg{width:20px;height:20px}
   #pause #resume{height:46px;font-size:16px;margin:0 6px 10px max(8px,env(safe-area-inset-left))}
   .pzSpot{left:8px;right:8px;bottom:8px;min-height:56px;padding:6px 8px 6px 14px}.pzSpot strong{font-size:16px}.pzSpot small{font-size:13px}.pzSpot button{padding:0 11px;font-size:14px;min-height:44px}
-  .pzTime svg{max-height:84px}
+  .pzTime svg{height:76px}
+  .pzTime,[data-panel=sky] .pzRow{max-width:400px}
+  #pause[data-tab=sky]{background:linear-gradient(90deg,#0c1f1c 0,#0c1f1cf0 580px,#0c1f1c26 700px)}
 }
 .starting #load:not(.failed){visibility:hidden}
 .starting :is(#pins,#tools,#corner,#airTools,#airAim,#walkSchool,#gardenStop){visibility:hidden}
@@ -712,7 +721,7 @@ body.driving:not(.touching):not(.slow) #prompt{opacity:0;pointer-events:none}
     </div>
     <div data-panel="people"><h2 data-w="who"></h2><div class="pzPeople"></div></div>
     <div data-panel="sky"><h2 data-w="when"></h2>
-      <div class="pzTime" role="radiogroup"><button type="button" role="radio"><svg viewBox="0 0 80 48" aria-hidden="true"><path fill="#8fc7d8" d="M0 0h80v48H0z"/><circle cx="56" cy="15" r="7" fill="#fff3cf"/><path fill="#2a5c45" d="M0 48V35l14-6 16 7 18-10 32 11v11Z"/></svg><span></span></button><button type="button" role="radio"><svg viewBox="0 0 80 48" aria-hidden="true"><path fill="#f0a063" d="M0 0h80v48H0z"/><circle cx="24" cy="30" r="9" fill="#ffe2a0"/><path fill="#4a3a38" d="M0 48V35l14-6 16 7 18-10 32 11v11Z"/></svg><span></span></button><button type="button" role="radio"><svg viewBox="0 0 80 48" aria-hidden="true"><path fill="#14233f" d="M0 0h80v48H0z"/><path d="M56 8a8 8 0 1 0 7 12 7 7 0 0 1-7-12Z" fill="#fff3cf"/><path fill="#0c1f1c" d="M0 48V35l14-6 16 7 18-10 32 11v11Z"/><path d="M20 39h3M33 40h3M52 36h3M66 40h3" stroke="#ffcf7a" stroke-width="3"/></svg><span></span></button></div>
+      <div class="pzTime" role="radiogroup"><button type="button" role="radio"><svg viewBox="0 0 80 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#8fc7d8" d="M0 0h80v48H0z"/><circle cx="56" cy="15" r="7" fill="#fff3cf"/><path fill="#2a5c45" d="M0 48V35l14-6 16 7 18-10 32 11v11Z"/></svg><span></span></button><button type="button" role="radio"><svg viewBox="0 0 80 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#f0a063" d="M0 0h80v48H0z"/><circle cx="24" cy="30" r="9" fill="#ffe2a0"/><path fill="#4a3a38" d="M0 48V35l14-6 16 7 18-10 32 11v11Z"/></svg><span></span></button><button type="button" role="radio"><svg viewBox="0 0 80 48" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#14233f" d="M0 0h80v48H0z"/><path d="M56 8a8 8 0 1 0 7 12 7 7 0 0 1-7-12Z" fill="#fff3cf"/><path fill="#0c1f1c" d="M0 48V35l14-6 16 7 18-10 32 11v11Z"/><path d="M20 39h3M33 40h3M52 36h3M66 40h3" stroke="#ffcf7a" stroke-width="3"/></svg><span></span></button></div>
       <div class="pzRow"><div><b data-w="rain"></b><small data-w="rainNote"></small></div><button type="button" id="bRain" class="pzSwitch" aria-pressed="false" aria-keyshortcuts="R"><i></i><span class="screenReader" data-w="rain"></span></button></div>
     </div>
     <div data-panel="photo">

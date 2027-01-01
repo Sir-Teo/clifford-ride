@@ -3597,6 +3597,7 @@ function pause(v,tab) {
   else if(AC)AC.resume();
   else if(mode==='ride')audio();
   for(const id of ['view','tools','pins','gardenStop','airTools','hud','walkSchool','corner','prompt','pad'])$(id).inert=v;
+  document.body.classList.toggle('paused',v);
   v?screen.open(tab):screen.close();
   $('tools').hidden=v||mode!=='air'||!!(atGarden||stopHash);
   schoolShortcut();
@@ -3631,7 +3632,11 @@ const drawGardens=gardenMini(D,W.tops,mall,villaLines.concat(gardenLines,rowLine
 const academyTops=W.tops.filter(t=>t.academy);
 // The finished streets and roofs, shared by the little map and the pause map.
 let plan;
-const estatePlan=()=>plan??=estateMap({D,pts:W.pts,roads:W.roads,roofs:mapFootprints(W)});
+function estatePlan(){
+  if(plan)return plan;
+  const tall=new Set(W.tops.filter(t=>t.top-t.lo>22||t.floors>6).map(t=>t.p));
+  return plan=estateMap({D,pts:W.pts,roads:W.roads,roofs:mapFootprints(W).map(p=>({p,tall:tall.has(p)}))});
+}
 // One sheet of the street map in world metres, drawn when the last runs out.
 function paintSheet(g,px,pz,zoom){
   const school=miniSchool,guide=miniGuide,m=sheetSize/2/zoom,map=estatePlan();

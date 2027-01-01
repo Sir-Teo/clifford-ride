@@ -8,7 +8,7 @@ import {residentCards} from './portraits.js';
 const words={
   en:{title:'Paused',map:'Map',people:'Resident',sky:'Time and weather',photo:'Photos and walks',set:'Settings',keys:'Controls',
     resume:'Resume',find:'Find a street, school or garden',here:'You are here',go:'Go there now',mark:'Set as destination',unmark:'Clear destination',
-    air:'View from the air',flat:'Street map',car:'Bring me a car',away:m=>m<950?m+' m away':(m/1000).toFixed(1)+' km away',
+    air:'Aerial view',flat:'Street map',car:'Drive from here',away:m=>m<950?m+' m away':(m/1000).toFixed(1)+' km away',
     outside:'That is outside the estate.',none:'No place by that name',mapLabel:'Map of the estate. Arrow keys move the pin.',
     who:'Who are you today?',time:['Morning','Sunset','Night'],when:'Time of day',rain:'Rain',rainNote:'A summer shower over the whole estate',
     photos:'Photo views',photosNote:'Modelled from photographs and film of the estate',routes:'Walking routes',routesNote:'Plan a walk with its distance and climbs',
@@ -17,12 +17,12 @@ const words={
     credits:'Credits',zoomIn:'Zoom in',zoomOut:'Zoom out',all:'Centre on me',list:'Places',close:'Close',
     k:[['On foot',[['W A S D','Walk'],['Shift','Run'],['Space','Jump'],['F','Get in a nearby car'],['E','School guide, near the school'],['P','Camera']]],
       ['In a car',[['W / S','Gas, brake and reverse'],['A / D','Steer'],['Space','Handbrake'],['F','Get out']]],
-      ['Anywhere',[['Drag or arrows','Look around'],['M','Map'],['V','View from the air'],['T','Time of day'],['R','Rain'],['Esc','Pause']]]],
+      ['Anywhere',[['Drag or arrows','Look around'],['M','Map'],['V','Aerial view'],['T','Time of day'],['R','Rain'],['Esc','Pause']]]],
     touch:['On a phone','Slide your left thumb anywhere on the left half to walk or steer. Drag on the right half to look. Tap a car to get in. Tap Run to keep running.'],
     pad:['With a gamepad','Left stick moves, right stick looks. A jumps or pulls the handbrake, B runs, Y gets in and out, the triggers are gas and brake, Start pauses.']},
   zh:{title:'已暂停',map:'地图',people:'人物',sky:'时间与天气',photo:'照片与步行',set:'设置',keys:'操作',
     resume:'继续',find:'搜索街道、学校或花园',here:'你在这里',go:'现在就去',mark:'设为目的地',unmark:'取消目的地',
-    air:'从空中看',flat:'街道地图',car:'给我一辆车',away:m=>m<950?'距离 '+m+' 米':'距离 '+(m/1000).toFixed(1)+' 公里',
+    air:'俯瞰',flat:'街道地图',car:'从这里开车',away:m=>m<950?'距离 '+m+' 米':'距离 '+(m/1000).toFixed(1)+' 公里',
     outside:'这里在小区外面。',none:'没有找到这个地点',mapLabel:'小区地图。方向键移动图钉。',
     who:'今天你是谁？',time:['早晨','日落','夜晚'],when:'时间',rain:'下雨',rainNote:'全小区下一场夏天的阵雨',
     photos:'实景视角',photosNote:'对照小区照片和影片搭建',routes:'步行路线',routesNote:'规划路线，查看距离和坡度',
@@ -31,7 +31,7 @@ const words={
     credits:'制作与来源',zoomIn:'放大',zoomOut:'缩小',all:'回到我的位置',list:'地点',close:'关闭',
     k:[['步行',[['W A S D','行走'],['Shift','奔跑'],['空格','跳跃'],['F','上附近的车'],['E','校园指南（学校附近）'],['P','拍照']]],
       ['开车',[['W / S','油门、刹车和倒车'],['A / D','转向'],['空格','手刹'],['F','下车']]],
-      ['随时',[['拖动或方向键','环顾四周'],['M','地图'],['V','从空中看'],['T','时间'],['R','下雨'],['Esc','暂停']]]],
+      ['随时',[['拖动或方向键','环顾四周'],['M','地图'],['V','俯瞰'],['T','时间'],['R','下雨'],['Esc','暂停']]]],
     touch:['手机','左手拇指在左半屏滑动即可行走或转向，在右半屏拖动可环顾四周。点一下车就能上车。点一下“奔跑”会一直跑。'],
     pad:['手柄','左摇杆移动，右摇杆环顾。A 跳跃或手刹，B 奔跑，Y 上下车，扳机是油门和刹车，Start 暂停。']}
 };
@@ -76,7 +76,7 @@ export function pauseMenu({$,map,people,lang,calm,budget,state,act,waypoint,plac
   function say(s){note=s;clearTimeout(timer);timer=setTimeout(()=>{note='';caption()},3600);caption()}
   function caption(){
     const {player}=state(),p=pick||player,where=act.describe(p.x,p.z,lang());
-    q('.pzSpot strong').textContent=pick?.[lang()]||where.street||where.zone;
+    q('.pzSpot strong').textContent=pick?.[lang()]?.replace(' ·','\u00a0·')||where.street||where.zone;
     q('.pzSpot small').textContent=note||(pick?T('away')(Math.round(Math.hypot(pick.x-player.x,pick.z-player.z))):T('here'));
     $('pzGo').hidden=!pick;$('pzMark').hidden=!pick&&!waypoint.goal;
     $('pzMark').textContent=!pick?T('unmark'):T('mark');
@@ -118,7 +118,7 @@ export function pauseMenu({$,map,people,lang,calm,budget,state,act,waypoint,plac
   };
   search.oninput=fill;
   q('.qfShut').onclick=()=>{search.value='';fill();root.classList.remove('listing');canvas.focus({preventScroll:true})};
-  $('pzList').onclick=()=>{root.classList.add('listing');search.focus({preventScroll:true})};
+  $('pzList').onclick=()=>{root.classList.add('listing');(matchMedia('(pointer:coarse)').matches?q('.qfShut'):search).focus({preventScroll:true})};
   q('.qfZoom').onclick=e=>{const k=e.target.closest('button')?.dataset.z,{player}=state();
     if(k==='all'){pick=null;caption();pane.focus(player.x,player.z,1)}else if(k)pane.zoom(k==='in'?1.6:1/1.6)};
   $('pzGo').onclick=()=>{const p=pick;pick=null;act.go(p)};
