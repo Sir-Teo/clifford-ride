@@ -32,6 +32,8 @@ The barrier moved between the two sets of pictures. [luyi-gate.js](../luyi-gate.
 * The south side was photographed against a low sun. Shapes there come from several stops, and colours are estimates.
 * The school wall curves four to five metres closer to 学院路 than in the pictures, because the deck behind it stands there. The path that goes down along the wall is drawn level.
 * The front of the shopping centre stays about 16 m high. The pictures suggest ten to twelve. Its upper floors and the cornice need a pass of their own.
+* The linked row north of 0830549996P stands about 1.4 m nearer the kerb than in the picture. Traffic in the game keeps to the outer half of the lane and needs that space.
+* The northern floodlight mast of the school field moved seven metres to 259.6, −567.6, inside the rounded corner. It keeps its place in the film view `#schoolfield`.
 * The villas and towers keep the general wall colours of the estate. The pictures show cream render with stains.
 * The glass lift tower at the south end of the footbridge comes from other sources. 0952262516P shows only an open stair.
 * The gatehouse of 活力花园, west of x 50, has its older form. That part of the road has not been compared yet.
