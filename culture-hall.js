@@ -5,9 +5,13 @@ import * as T from './lib/three.module.min.js';
 
 const offwhite='#eeeae2',cream='#dfd6c6',stone='#afa597',dark='#332f2c',frame='#514d46';
 const landing=30.69;
-export const hallCourt=[[606.25,-487,646.85,-470],[606.25,-470,613,-394]];
+// The upper floor ends eleven bays down. A restaurant of one tall storey
+// carries on past the mapped ring, to the yard at 福华七街. Stops
+// 09004800121705021545574959B and 09004800121705021546032219B.
+export const hallStep=-410.3,hallEnd=-384.3,annexTop=35.5;
+export const hallCourt=[[606.25,-487,646.85,-470],[606.25,-470,613,hallEnd]];
 export const hallPalms=[-464.6,-459.5,-454.6,-449.4,-444.3,-439.5,-434,-427.9,
-  -423.1,-417.9,-412.1,-406.8,-401.1,-396.2].map((z,i)=>({
+  -423.1,-417.9,-412.1,-406.8,-401.1,-396.2,-391.4,-387.1].map((z,i)=>({
   x:608.91+.09*Math.sin(i*6.9),z,k:1,s:1.08+.09*Math.sin(i*2.81),lift:.498,
   crownPose:{stretch:.82+.068*Math.cos(i*5.25),azimuth:i*2.52}
 }));
@@ -15,8 +19,8 @@ export const hallPalms=[-464.6,-459.5,-454.6,-449.4,-444.3,-439.5,-434,-427.9,
 // The gallery sits on a shallow plinth. Interpolate between the nosings
 // so the wheel can follow both perpendicular flights and the outer corner.
 export function hallLift(x,z,ground){
-  if(x<606.25||x>646.85||z< -487||z> -394||z> -470&&x>613)return 0;
-  const run=Math.min(x-609.38,z+473.22,635.32-x,-394-z);
+  if(x<606.25||x>646.85||z< -487||z>hallEnd||z> -470&&x>613)return 0;
+  const run=Math.min(x-609.38,z+473.22,635.32-x,hallEnd-z);
   return run<=0?.089:.089+(landing-ground(x,z)-.089)*Math.min(1,run/1.16);
 }
 
@@ -62,7 +66,7 @@ function forecourt({ground,patch,box,cyl,solid,speck}){
   for(let i=0;i<4;i++){
     const step=i*.33,l=609.38+step,b=-473.22+step,r=635.32-step;
     const y=landing-(3-i)*.117;
-    box('pave',(l+613)/2,y-.48,(-470-394-step)/2,613-l,.48,76-step,'#d0c6b6');
+    box('pave',(l+613)/2,y-.48,(-470+hallEnd-step)/2,613-l,.48,hallEnd+470-step,'#d0c6b6');
     box('pave',(l+r)/2,y-.48,(b-470)/2,r-l,.48,-470-b,'#d0c6b6');
   }
   for(const [i,{x,z}] of hallPalms.entries()){
@@ -95,7 +99,7 @@ function frameOpening({panel,block},u,y,w,h,n,door=false){
 }
 
 function westFacade(wall){
-  const {L,block,panel}=wall,n=14,step=L/n;
+  const {block,panel}=wall,L=470+hallStep,n=11,step=L/n;
   block(L/2,29.86,.182,L,.83,.396,stone);
   block(L/2,38.08,-.125,L,.343,.25,offwhite);
   block(L/2,34.17,.166,L,.224,.754,dark,'metal');
@@ -119,6 +123,39 @@ function westFacade(wall){
       for(const d of [-1,1])panel(x+d*(step/2-.31),34.51,.79,.06,.904,dark,'metal');
     }
   }
+}
+
+// Brick piers and red boards under a pent roof of cream sheet, with a plain
+// white parapet above. The boards carry no names.
+function annex(env,wall){
+  const {box,buf,lin,solid,walls}=env,{block,panel,pos}=wall;
+  const a=470+hallStep,b=470+hallEnd,L=b-a,m=(a+b)/2,n=5,step=L/n,z=(hallStep+hallEnd)/2;
+  box('plain',623.5,29.51,z,21,annexTop-29.51,L,offwhite);
+  box('plain',623.5,annexTop,z,20.4,.05,L-.6,'#837e75');
+  for(const x of [613.15,633.85])box('plain',x,annexTop,z,.3,.32,L,offwhite);
+  for(const q of [hallStep+.15,hallEnd-.15])box('plain',623.5,annexTop,q,20.4,.32,.3,offwhite);
+  block(m,29.86,.182,L,.83,.396,stone);
+  const P=(u,y,v)=>pos(u,y,v),tone=lin('#e6e1cb'),under=lin('#8c897c');
+  for(let j=0;j<n;j++){
+    const u=a+j*step,w=u+step,B=buf('plain',613,z);
+    B.quad(P(u,34.08,2.1),P(w,34.08,2.1),P(w,34.66,.05),P(u,34.66,.05),[-.27,.96,0],[[0,0],[1,0],[1,1],[0,1]],tone);
+    B.quad(P(w,34.02,2.1),P(u,34.02,2.1),P(u,34.02,.05),P(w,34.02,.05),[0,-1,0],[[0,0],[1,0],[1,1],[0,1]],under);
+    for(let k=0;k<4;k++)block(u+(k+.5)*step/4,34.36,1.08,.035,.05,2.1,'#cfcab4');
+    block(w-(j===n-1?.45:0),landing,.401,1.05,3.34,.838,j%2?'#f7faf7':'#ecf1ef','cultureBrick');
+    frameOpening(wall,u+step/2,landing+.014,step-1.02,2.62,4,j===1);
+    panel(u+step/2,landing+2.68,.3,step-1.05,.62,'#7d2528','plain');
+  }
+  block(m,34,2.1,L,.11,.07,'#8f8b7c','metal');
+  // Its south wall has not been seen closely. Two louvres are inferred.
+  box('plain',623.5,29.67,hallEnd+.03,21,.92,.1,stone);
+  for(const x of [619,627.5])box('metal',x,31.9,hallEnd+.03,1.5,.9,.09,'#8b8d88');
+  for(const s of [[613,-394,613,hallEnd],[613,hallEnd,634,hallEnd],[634,hallEnd,634,-394]])walls.push(s);
+  // Diagonal lattice barrier beside the yard.
+  const y=env.ground(621.5,-381.3);
+  for(const d of [-1.05,1.05])box('plain',621.5+d,y,-381.3,.09,1.15,.09,'#a8674c');
+  for(const h of [.1,1.03])box('plain',621.5,y+h,-381.3,2.1,.07,.05,'#a8674c');
+  for(const t of [-1,1])for(let k=0;k<7;k++)box('plain',620.63+k*.29,y+.1,-381.3+t*.015,.05,1,.02,'#b0705a',0,0,t*.5);
+  solid(621.5,-381.3,2.2,.2);
 }
 
 function northFacade(env,wall){
@@ -165,5 +202,6 @@ export function cultureHall(env,west,north){
   finishes(env);
   forecourt(env);
   westFacade(west);
+  annex(env,west);
   northFacade(env,north);
 }

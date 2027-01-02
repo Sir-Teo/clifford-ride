@@ -8,6 +8,7 @@ import {looseStrip,smallTree,climber,tones} from './loose-planting.js';
 import {card} from './cqu-corners.js';
 import {gardenIron} from './cqu-gardens.js';
 import {domedBin} from './cqu-lawn.js';
+import {makeYard} from './cqu-mouths.js';
 
 export const footwayAtKerb=run=>run.side<0&&run.n<=5;
 // Distance of the planted line from the road centre.
@@ -187,11 +188,6 @@ export function fuhuaEdge(W,runs){
   oddments(W,first.axis);
 }
 
-// Paved yard south of the last shop, where cars stand in 1546032219B. Its
-// depth is not visible and is inferred.
-const yard=[609.1,626.6,-384.3,-376.6];
-export const inFuhuaYard=(x,z,pad=0)=>x>yard[0]-pad&&x<yard[1]+pad&&z>yard[2]-pad&&z<yard[3]+pad;
-
 // Single things along the road, each placed from the bearing and rough
 // distance in its view, so give or take a metre. Ending digits of the stops:
 // 1546136809B lean-to, hedge and bay. 1546226939B lean-to and gate.
@@ -230,16 +226,7 @@ function oddments(W,axis){
     }
     for(const h of [.12,1.05,1.85])box('metal',x+.03,y+h,z,.035,.05,1.86,'#191817');
   }
-  {
-    const [l,r,a,b]=yard,B=buf('lane',617,-380),c=lin('#b3b7b8'),P=(x,z)=>[x,ground(x,z)+.045,z];
-    for(let i=0;i<9;i++)for(let j=0;j<4;j++){
-      const x=l+(r-l)*i/9,X=l+(r-l)*(i+1)/9,z=a+(b-a)*j/4,Z=a+(b-a)*(j+1)/4,q=[P(x,z),P(x,Z),P(X,Z),P(X,z)];
-      B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.31,z*.31]),c);
-    }
-    for(const z of [a,b])for(let i=0;i<9;i++){
-      const x=l+(r-l)*(i+.5)/9;box('kerb',x,ground(x,z)-.1,z,(r-l)/9,.22,.14,'#8d908d');
-    }
-  }
+  makeYard(W);
   // Pale sealed patch in the southbound lane.
   {
     const a=-229.3,b=-226.9,y=(W.roadY?.(5)??.15)+.008,P=(d,z)=>{const x=axis(z)+d;return [x,ground(x,z)+y,z]};
@@ -252,15 +239,17 @@ function oddments(W,axis){
     box('plain',x,y+.75,z,.84,1.3,.05,'#54382a',Math.PI/4);
     for(const f of [-1,1])for(let k=0;k<4;k++)box('plain',x-.03*f*.7,y+1.72-k*.25,z-.03*f*.7,.5-.06*(k&1),.07,.006,'#d8cfbd',Math.PI/4);
   }
-  // White square parasols behind a stone planter with a hedge, by the last
-  // shop. The other two stand where the game has the shop's steps.
-  {
-    const a=-391.2,b=-384.4,m=(a+b)/2,x=z=>axis(z)+8.1;
-    box('plain',x(m),ground(x(m),m)-.1,m,.42,.58,b-a,'#a89a7d');
-    looseStrip(W,t=>[x(a+t),ground(x(a+t),a+t)+.42,a+t],b-a,[-1,0],{h:.62,w:.5,tone:tones.dark,seed:23,both:true});
+  // White square parasols behind two stone planters with a hedge, in front
+  // of the restaurant.
+  for(const [a,b] of [[-410.2,-405.4],[-403.3,-384.7]]){
+    const m=(a+b)/2,x=()=>608.55;
+    box('plain',x(m),ground(x(m),m)-.1,m,.86,.62,b-a,'#b8ab8e');
+    looseStrip(W,t=>[x(a+t),ground(x(a+t),a+t)+.46,a+t],b-a,[-1,0],{h:.5,w:.8,tone:tones.dark,seed:23,both:true});
     W.walls.push([x(a),a,x(b),b]);
-    for(const z of [-389.6,-386]){
-      const u=axis(z)+10.5,y=ground(u,z)+.05,B=buf('plain',u,z),c=lin('#eceae2'),d=lin('#c9c8c0');
+  }
+  {
+    for(const z of [-407.9,-398.4,-393.9,-389.4,-386]){
+      const u=611.1,y=30.69,B=buf('plain',u,z),c=lin('#eceae2'),d=lin('#c9c8c0');
       cyl('metal',u,y-.1,z,.03,2.7,'#8c8f8d',6);
       for(const [r,h,R,H,tint] of [[1.45,2.12,1.45,2.3,d],[1.45,2.3,.42,2.66,c],[.55,2.66,0,2.86,c]])for(let i=0;i<4;i++){
         const p=(k,q,v)=>{const s=[[-1,-1],[1,-1],[1,1],[-1,1]][k&3];return [u+s[0]*q,y+v,z+s[1]*q]},n=[[0,0,-1],[1,0,0],[0,0,1],[-1,0,0]][i];

@@ -494,7 +494,7 @@ import {fuhuaSurface} from './fuhua-paving.js';
 import {inJunction,junctionLevel,blocksFuhuaJunction} from './fuhua-junction.js';
 import {fuhuaLighting} from './fuhua-light.js';
 import {fuhuaTrees,fuhuaWalk} from './fuhua-courts.js';
-import {inFuhuaYard} from './fuhua-edge.js';
+import {inFuhuaYard} from './cqu-mouths.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
 import {danceLamps} from './living-places.js';
 import {streetLighting,lensPosition} from './street-lighting.js';

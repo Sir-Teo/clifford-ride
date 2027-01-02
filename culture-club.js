@@ -6,7 +6,7 @@ import {lightCourt} from './court-lighting.js';
 import {atClubBay,atClubThreshold,clubBays,clubEntries,clubParking,clubShade,clubThresholds} from './culture-approach.js';
 import {courtEdges,coveredRow,baselineSeats} from './culture-fittings.js';
 import {wallSeed} from './architecture.js';
-import {cultureHall,hallCourt,hallLift,hallPalms} from './culture-hall.js';
+import {cultureHall,hallCourt,hallEnd,hallLift,hallPalms,hallStep} from './culture-hall.js';
 
 const hash=a=>Array.isArray(a)?a.reduce((h,n)=>Math.imul(31,h)+n|0,0):null;
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
@@ -47,7 +47,7 @@ const trees=[[617,-479],[623,-483],[630,-483],[639,-480],[644,-472],
   [638.2,-442.5],[637.1,-431],[637.7,-410],[637.1,-397.2],
   [677.8,-454.6],[690,-461],[699,-457.4],[706,-450.9],[707.4,-445.2],
   [716,-441.4],[720,-437.8],[724,-434.7],[710,-434.5],[702.9,-433.1],
-  [674.4,-434.6],[620,-389.4],[630,-387.8],[640,-387.2],[649,-387],
+  [674.4,-434.6],[625.8,-381.4],[640,-387.2],[649,-387],
   [659,-387.8],[669,-386.6],[679,-386.4],[688,-386.6],
   [709,-387.6],[718,-387.2],[739,-387.4],[749,-386.7],[756,-397.8],[756,-407]]
   .map(([x,z],i)=>({x,z,k:i>=5&&i<=9?1:0,s:.76+(i*7%6)*.057})).concat(hallPalms);
@@ -64,7 +64,7 @@ export function cultureClubBlocked({x,z,k}){
   // Preserve the existing cars, lights and trees across the diagonal road.
   if(k<3&&(atClubBay(x,z,.51)||atClubThreshold(x,z)))return true;
   if(k===4||x<606.1||x>758.5||z< -487||z> -374.96)return false;
-  if(x<611)return z>=-487&&z<=-394;
+  if(x<611)return z>=-487&&z<=hallEnd;
   if(z> -383.2)return x>693&&x<705||x>726.4&&x<735.6;
   return z>Math.max(-486,.78945*x-1016.6);
 }
@@ -103,7 +103,8 @@ function hall(env,b,i){
   for(let j=0;j<b[4].length;j+=2)p.push([b[4][j]/10,b[4][j+1]/10]);
   // West source is wound in the other direction. Preserve the original
   // ring for downstream navigation, use outward-facing sides for relief.
-  const x=i?664:623.5,z=i?-466.3:-432,w=i?34:21,d=i?16.6:76;
+  // The west hall keeps two storeys down to hallStep only.
+  const d=i?16.6:470+hallStep,x=i?664:623.5,z=i?-466.3:-470+d/2,w=i?34:21;
   const edges=rect(x-w/2,z-d/2,x+w/2,z+d/2);
   const lo=i?30.345:30.235,roof=lo+(i?8.25:7.76);
   box('plain',x,29.51,z,w,roof-29.51,d,ivory);
@@ -121,7 +122,7 @@ function hall(env,b,i){
     for(let k=0;k<n;k++){
       const u=(k+.5)*span;
       const entry=i?j===1&&(k===3||k===4):
-        (j===0||j===2)&&(k===8||k===(j===0?14:2));
+        (j===0||j===2)&&(k===8||k===2);
       block(u-span/2+.18,lo,.095,.37,roof-lo-.29,.24,ivory);
       for(let f=0;f<2;f++){
         const door=entry&&!f,a=span-(entry?.81:1.16),y=lo+f*4+(door?.015:f?.86:.71);
@@ -156,12 +157,12 @@ function hall(env,b,i){
     cultureHall(env,wallFace(env,edges[0],edges[1]),wallFace(env,edges[3],edges[0]));
     // Two staggered white strips and a wider southern cover.
     box('plain',x,roof+.009,z,w-.55,.043,d-.58,'#837e75');
-    for(const [X,Z,W,D] of [[617.7,-432,6.55,24],[630.7,-435,4.12,29],
-      [620,-418,11,3.65],[623.5,-398.8,18.72,7.9]]){
+    for(const [X,Z,W,D] of [[617.7,-433,6.55,24],[630.7,-435,4.12,29],
+      [620,-418,11,3.65]]){
       box('plain',X,roof+.052,Z,W,.76,D,white);
       for(let q=1;q<D/1.75;q++)box('metal',X,roof+.81,Z-D/2+q*1.75,W,.064,.045,'#c8c1b4');
     }
-    for(const X of [618,624,630])for(const Z of [-463,-455,-410]){
+    for(const X of [618,624,630])for(const Z of [-463,-455,-413.4]){
       box('metal',X,roof+.052,Z,3.33,1.06,2.48,'#b8b7aa');
       for(const off of [-.78,.78]){
         cyl('metal',X+off,roof+1.112,Z,.69,.084,iron,12);

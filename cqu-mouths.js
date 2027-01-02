@@ -15,6 +15,24 @@ for(const i of cquRoads.keys()){
 }
 const axis=z=>600.7+(z+575.4)*.00395;
 const edge=4.49,radius=1.5,back=6.6,line=5.06;
+// The yard south of the restaurant lies level with the east lane edge.
+const yard=[605.95,623.6,-384.3,-376.6];
+export const yardCut=z=>z>yard[2]&&z<yard[3];
+export const inFuhuaYard=(x,z,pad=0)=>x>yard[0]-pad&&x<yard[1]+pad&&z>yard[2]-pad&&z<yard[3]+pad;
+export function makeYard({ground,box,buf,lin}){
+  const [l,r,a,b]=yard,B=buf('lane',617,-380),c=lin('#b3b7b8'),P=(x,z)=>[x,ground(x,z)+.155,z];
+  for(let i=0;i<9;i++)for(let j=0;j<4;j++){
+    const x=l+(r-l)*i/9,X=l+(r-l)*(i+1)/9,z=a+(b-a)*j/4,Z=a+(b-a)*(j+1)/4,q=[P(x,z),P(x,Z),P(X,Z),P(X,z)];
+    B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.31,z*.31]),c);
+  }
+  // Low edging stones beside the grass, clear of the restaurant steps.
+  for(let i=1;i<9;i++){
+    const x=l+(r-l)*(i+.5)/9;box('kerb',x,ground(x,b)-.1,b,(r-l)/9,.3,.14,'#8d908d');
+  }
+  for(let j=0;j<4;j++){
+    const z=a+(b-a)*(j+.5)/4;box('kerb',r,ground(r,z)-.1,z,.14,.3,(b-a)/4,'#8d908d');
+  }
+}
 export const mouthCut=z=>mouths.some(([c,n,s])=>z-c>-n&&z-c<s);
 
 // The kerbside hedge from 七街 on follows the same curve at each end.
@@ -30,6 +48,7 @@ export function hedgeTurn(a,b){
 // Filled corners, for the walking height.
 export const corners=[];
 export function cornerLift(x,z){
+  if(inFuhuaYard(x,z))return .155;
   for(const c of corners)if(x>c.x0&&x<c.x1&&z>c.z0&&z<c.z1){
     const t=(x-c.x0)/(c.x1-c.x0),i=c.us.findIndex(u=>u>=t),j=Math.max(1,i);
     const k=c.ks[j-1]+(c.ks[j]-c.ks[j-1])*(t-c.us[j-1])/(c.us[j]-c.us[j-1]);
