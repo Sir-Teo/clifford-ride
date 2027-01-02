@@ -87,6 +87,13 @@ test('fifteen shared garden junctions and the avenue approach match the fitted n
     // A through street gains a vertex where the side arm meets it.
     const school=[278.014859437751,-152.3],fountain=[-300.6914691943128,478.9];
     if(i===409)expected.splice(4,0,school);
+    // 鸿福路 as measured against the street view. See hongfu-plan.js.
+    if(i===569)expected.splice(1,Infinity,[-97,-594.3],[99.9,-594],[181,-593.5]);
+    if(i===568)expected.splice(-2,2,[191.7,-599.3],[181,-593.5]);
+    if(i===11)expected.splice(0,2,[181,-593.5],[191.7,-589.8]);
+    if(i===570)expected.splice(-1,1,[191.7,-599.3]);
+    if(i===267)expected.splice(1,0,[317,-598],[333,-600.4]);
+    if(i===580)expected.splice(-1,1,[99.9,-594]);
     if(i===584)expected[1]=school;
     if(i===85)expected.splice(7,0,fountain);
     if(i===618)expected[1]=fountain;
