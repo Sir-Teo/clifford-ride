@@ -18,20 +18,24 @@ export function readPages(data,keyOf,into=new Map()){
   }
   return into;
 }
+// Rooms and the estate outside sit on the first layers. Each has a twin from
+// FEEDBACK on, so this pass leaves out whatever the main camera leaves out.
+const sides=63;
+export const asked=mask=>(mask&((1<<FEEDBACK)-1)|(mask&sides)<<FEEDBACK)>>>0;
 export function pageFeedback(renderer,cache,{every=3,scale=8}={}){
   const target=new T.WebGLRenderTarget(4,4,{depthBuffer:true,generateMipmaps:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
   const eye=new T.PerspectiveCamera(),clear=new T.Color(),empty=scan.scanDepth.value,wanted=new Map();
   eye.matrixAutoUpdate=eye.matrixWorldAutoUpdate=false;
-  eye.layers.set(FEEDBACK);
   let frame=0,data=null,turn=0;
   const spot=[[-.25,-.25],[.25,.25],[-.25,.25],[.25,-.25],[0,0]];
   function mark(scene){
     // Lights join too. Leaving them out would change every program.
-    scene.traverse(o=>{if(o.isLight||o.material?.userData?.scan)o.layers.enable(FEEDBACK)});
+    scene.traverse(o=>{if(o.isLight||o.material?.userData?.scan)o.layers.mask=asked(o.layers.mask)});
   }
   function draw(scene,camera,main){
     const w=Math.max(1,Math.ceil(main.width/scale)),h=Math.max(1,Math.ceil(main.height/scale));
     if(target.width!==w||target.height!==h){target.setSize(w,h);data=null}
+    eye.layers.mask=asked(camera.layers.mask)&~sides;
     eye.near=camera.near;eye.far=camera.far;eye.position.copy(camera.position);
     eye.matrixWorld.copy(camera.matrixWorld);eye.matrixWorldInverse.copy(camera.matrixWorldInverse);
     eye.projectionMatrix.copy(camera.projectionMatrix);
