@@ -14,7 +14,7 @@ import {clippedHedge} from './street-hedge.js';
 const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
 const paint={
   pearl:[.96,.96,.91],silver:[.57,.59,.61],ink:[.021,.027,.036],ruby:[.326,.055,.047],
-  rose:[.71,.288,.32],ash:[.182,.194,.211],champagne:[.512,.442,.323],bronze:[.147,.084,.067],navy:[.03,.06,.15]
+  rose:[.71,.288,.32],ash:[.182,.194,.211],champagne:[.512,.442,.323],bronze:[.147,.084,.067],navy:[.03,.06,.15],steel:[.12,.21,.26]
 };
 // Pairs of stalls interleaved with the beds in the 2017 views. Positive
 // indices face into the school, negative ones face the road. Zero is vacant.
@@ -27,21 +27,38 @@ const courts=[
     [-387,2,'bronze',1,'silver'],[-377.8,1,'champagne',2,'pearl'],[-372.08,1,'silver',1,'bronze'],
     [-366.36,1,'silver',1,'ink',1.35],[-359.29,4,'champagne',2,'ash'],[-346.6,1,'ink',2,'navy'],
     [-338.2,1,'silver',1,'champagne'],[-332,2,'pearl',1,'silver']]},
-  {lo:-265,hi:-197,pairs:[
-    [-260.1,-1,'silver',0],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'silver',0],
-    [-230.1,1,'ash',4,'pearl'],[-219.5,0,null,-1,'ink'],[-210.3,1,'pearl',-2,'silver'],
-    [-201.5,3,'silver',0]]},
+  // The three pairs north of −265 and the colours follow the circles at
+  // z −291, −274, −252 and −215.
+  {lo:-295.4,hi:-197,pairs:[
+    [-287.6,1,'ink',0],[-278.2,1,'ink',0],[-269.2,1,'bronze',4,'champagne'],
+    [-260.1,-1,'silver',1,'silver'],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'pearl',0],
+    [-230.1,1,'pearl',4,'silver'],[-219.5,0,null,-1,'ink'],[-210.3,1,'ink',-2,'ruby'],
+    [-201.5,3,'pearl',1,'pearl']]},
   {lo:-107,hi:-50,pairs:[
     [-102.1,0,null,-2,'ash'],[-93.2,0,null,1,'ink'],[-84.1,1,'silver',-1,'ink'],
-    [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',0],[-56.5,5,'silver',3,'pearl']]},
+    [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',1,'ash'],[-56.5,5,'silver',3,'pearl']]},
   // East side opposite the last villa gardens. Leave islands of shade
   // between groups, with empty slots opening to the path behind them.
-  {lo:pergolaYard.to,hi:56,pairs:[
-    [-31.1,-1,'pearl',0],[-22.9,-1,'pearl',1,'silver'],[-14.3,1,'ink',-1,'pearl'],
-    [-3.5,1,'ruby',1,'ink'],[6.3,-1,'silver',0],[17.9,0,null,-1,'ash'],
-    [28.6,1,'ash',1,'silver'],[39.1,-1,'pearl',1,'pearl'],[49.3,-1,'ink',0]]}
+  // Re-read from the circles at z −36, −14, 8 and 35. One bay stood empty.
+  {lo:pergolaYard.to,hi:56,gate:-12,pairs:[
+    [-31.1,-1,'pearl',0],[-23.9,-1,'pearl',0],[-1.8,1,'ruby',1,'ink'],[9.6,1,'steel',0],
+    [19.4,1,'champagne',0],[27.5,-1,'silver',0],[41,0,null,0],[51.3,-1,'pearl',1,'ink']]}
 ];
 const bedWidth=2.86;
+// Double iron gate between two grey piers. It stays shut.
+function ironGate(W,gate){
+  const {box,ground,solid}=W,x=252.9,iron='#25282a';
+  for(const s of [-1,1]){
+    const z=gate+s*1.7,y=ground(x,z);
+    box('white',x,y-.1,z,.5,2.35,.5,'#c3c0b8');box('white',x,y+2.25,z,.66,.12,.66,'#d3d0c8');solid(x,z,.5,.5);
+    for(let i=0;i<9;i++){
+      const u=gate+s*(.06+i*.168);
+      box('metal',x,ground(x,u)+.12,u,.03,i%8?1.85:2,i%8?.03:.06,iron);
+    }
+    for(const h of [.2,1.1,1.9])box('metal',x,ground(x,gate+s*.7)+h,gate+s*.72,.04,.05,1.4,iron);
+  }
+  solid(x,gate,.12,3);
+}
 // Relocate the surveyed trees from the wheel tracks into the dividers.
 // The new clipped hedges replace only shrubs on the two paved shoulders.
 export function schoolPlant(t){
@@ -113,11 +130,11 @@ export function schoolPlant(t){
   return false;
 }
 
-function court(W,{lo,hi,pairs},cars){
+function court(W,{lo,hi,pairs,gate},cars){
   const {ground,buf,lin,fence,solid}=W;
   const recreation=lo===-393;
   const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#bfd1df');
-  const stone=lin(recreation?'#bab6a0':'#dbd9bc');
+  const stone=lin(recreation?'#a39f87':'#9a9473');
   // The slabs of the road run on to the bays. There is no side walk.
   const apron=buf('lane',248,lo),concrete=lin('#d6cfc4'),earth=lin('#6d6a48');
   const point=(x,z)=>[x,ground(x,z)+.143,z];
@@ -127,7 +144,7 @@ function court(W,{lo,hi,pairs},cars){
     const uv=[[x,z],[x,Z],[X,Z],[X,z]].map(([a,b])=>[a*scale,b*scale]);
     B.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,uv,c);
   }
-  if(lo===-265)westRail(W,lo,hi);
+  if(hi===-197)westRail(W,lo,hi);
   else if(recreation){
     schoolRail(W,lo,hi,true);
     // The low hedge is visible above the bonnets and stops at the gap.
@@ -144,9 +161,13 @@ function court(W,{lo,hi,pairs},cars){
     // over one low hedge along the back of the bays. Seen at every stop
     // from z −106 to 35. The spacing is typical, not counted.
     const green=[.3,.46,.17],first=lo===-107?lo:-36.5;
-    clippedHedge(W,()=>252.03,lo+.1,hi-.1,.6,.6,[.4,.6,.22]);
-    solid(252.03,(lo+hi)/2,.6,hi-lo-.2);
+    for(const [a,b] of gate?[[lo,gate-1.6],[gate+1.6,hi]]:[[lo,hi]]){
+      clippedHedge(W,()=>252.03,a+.1,b-.1,.6,.6,[.4,.6,.22]);
+      solid(252.03,(a+b)/2,.6,b-a-.2);
+    }
+    if(gate)ironGate(W,gate);
     for(let z=first+.5,i=0;z<hi-1.6;i++){
+      if(gate&&Math.abs(z+.9-gate)<3.1)z=gate+2;
       const l=1.5+.8*Math.abs(Math.sin(i*2.13)),e=Math.min(hi-.3,z+l);
       clippedHedge(W,()=>252.78,z,e,.84,1.86+.14*Math.sin(i*1.7),green);
       solid(252.78,(z+e)/2,.84,e-z);
@@ -161,8 +182,13 @@ function court(W,{lo,hi,pairs},cars){
     const stop=recreation&&z===-346.6?end-2.26:end;
     if(stop-prev>1){
       const x=249.1;
-      parkingBorder(W,x,prev+.08,stop-.08);
-      solid(x,(prev+stop)/2,4.91,stop-prev-.16);
+      // The bed by the small school gate leaves a path open.
+      const inside=gate>prev&&gate<stop;
+      for(const [a,b] of inside?[[prev,gate-1.5],[gate+1.5,stop]]:[[prev,stop]]){
+        parkingBorder(W,x,a+.08,b-.08);
+        solid(x,(a+b)/2,4.91,b-a-.16);
+      }
+      if(inside)for(let j=0;j<6;j++)pave(P,246.575+j*1.1125,246.575+(j+1)*1.1125,gate-1.5,gate+1.5,grey,.41);
     }
     if(stop<end)for(let j=0;j<4;j++)
       pave(G,246.575+j*1.26625,246.575+(j+1)*1.26625,stop,end,stone,1.38);
@@ -173,7 +199,7 @@ function court(W,{lo,hi,pairs},cars){
       // apron overlapped the carriageway and surfaced through the iron.
       const lip=recreation?245.48-.2*(v+395.8)/90.3:244.58;
       pave(apron,lip,246.575,v,V,concrete,.175);
-      if(recreation||lo===-265)pave(P,251.64,253.25,v,V,grey,.41);
+      if(recreation)pave(P,251.64,253.25,v,V,grey,.41);
       else pave(buf('hedge',252,lo),251.64,253.25,v,V,earth,.8);
     }
     if(last===hi)break;

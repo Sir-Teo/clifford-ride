@@ -108,16 +108,18 @@ function span(W,x,z,dx,dz,flowers){
   }
 }
 
-export function schoolRail(W,lo,hi,flowers=false){
-  const count=16,d=(hi-lo)/count;
+export function schoolRail(W,lo,hi,flowers=false,{count=16,first=0,caps=false,ends=[lo,hi]}={}){
+  const d=(hi-lo)/count;
   for(let i=0;i<=count;i++){
     const z=lo+d*i;
-    pier(W,X,z);
+    if(i>=first)pier(W,X,z);
+    // Creepers are clipped to a cushion over every pier.
+    if(caps&&i>=first)clippedHedge(W,()=>X,z-.62-.12*Math.sin(z),z+.66+.1*Math.cos(z*2),.86,2.62+.08*Math.sin(z*3),[.3,.47,.17],1.72);
     if(i<count)span(W,X,z,0,d,flowers);
   }
   // Solid plinth follows the old collision line including both returns.
   W.solid(X,(lo+hi)/2,.344,hi-lo);
-  for(const z of [lo,hi]){
+  for(const z of ends){
     pier(W,returnX,z);
     span(W,returnX,z,X-returnX,0);
     W.solid((returnX+X)/2,z,X-returnX,.344);
@@ -228,7 +230,11 @@ function twenty(W){
 }
 
 export function westRail(W,lo,hi){
-  schoolRail(W,lo,hi);
+  // The row of bays north of −265 was seen from three stops.
+  const split=-265;
+  const more=lo<split;
+  schoolRail(W,split,hi,false,{caps:true,ends:more?[hi]:[lo,hi],first:more?1:0});
+  if(more)schoolRail(W,lo,split,false,{caps:true,ends:[lo],count:Math.round((split-lo)/4.25)});
   bicycle(W);
   treeBeds(W);
   // The bin sits on the grass blocks at the south edge of the next bed.

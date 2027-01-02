@@ -64,6 +64,12 @@ export function villaLane(W){
     for(const [z,s] of [[a,1],[b,-1]])pier(laneAxis(z)-4.8,z+s*.1,true);
     const mid=(a+b)/2;if(!built)pier(laneAxis(mid)-4.8,mid,false);
   }
+  // Clipped balls in clay pots on two piers of the taller hedge.
+  for(const z of [-378.1,-373.7]){
+    const x=laneAxis(z)-4.72,y=ground(x,z);
+    box('plain',x,y,z,.42,1.72,.42,stone);box('plain',x,y+1.72,z,.56,.1,.56,'#e9e5da');
+    cyl('plain',x,y+1.82,z,.2,.26,'#b5794f',compact?6:9,.26);ball('hedge',x,y+2.3,z,.32,[.3,.45,.14]);
+  }
   const post=(x,z,face,colour)=>{
     const y=ground(x,z);
     for(const s of [-1,1])cyl('metal',x,y-.1,z+s*.12,.03,2.25,'#2c2f31',5);
@@ -80,6 +86,10 @@ export function villaLane(W){
   },'#1f56a8');
 }
 
+const laneCars=[[-228.6,'#dcdcd8'],[-212.4,'#16181a'],[-202,'#1b1d20'],[-182,'#a9adaf'],[-176.5,'#e2e2de'],
+  [-163,'#b4b7b8'],[-157,'#6a5a4c'],[-119.5,'#17191c'],[-111.9,'#b2b5b6'],[-103.5,'#1c1e22'],[-92.5,'#4e4136'],
+  [-87,'#e0e0dc'],[-81.3,'#6d1f22'],[-63.4,'#e4e4e0'],[-35.9,'#17191b'],[-29.5,'#dedfdb'],[-9.4,'#25282b'],
+  [2.6,'#dcdcd8'],[24.3,'#8f9495'],[29.7,'#1b1d20'],[35.2,'#141618']];
 const rgb=c=>[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255)**2.2);
 
 // Shrubs and trees of the imported lane edge. The bushes give way to the
@@ -88,14 +98,15 @@ const rgb=c=>[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255)**2.2);
 export function laneItems(items,roads){
   if(!serviceLane(roads[635]))return;
   let n=0,write=0;
+  const south=t=>t.z>-234;
   const drop=new Set(),ghosts=[0,0,0];
   for(const t of items){
-    if(t.z<-500||t.z>46||t.x<216.6||t.x>229.6||t.y!==undefined)continue;
+    if(t.z<-500||t.z>(t.k===4?58:46)||t.x<216.6||t.x>229.6||t.y!==undefined)continue;
     const o=laneAxis(t.z)-t.x,open=mouths.some(z=>Math.abs(z-t.z)<7.2);
     if(t.k===2&&o<5.6||t.k===0&&o<1)drop.add(t);
     else if(t.k===0&&o<5.2){t.x=laneAxis(t.z)-6.3;delete t.crownPose}
     else if(t.k===4&&t.x>222&&!t.c&&!t.vehicle){
-      if(open||n++%2||items.some(q=>q!==t&&q.k===4&&q.c&&Math.abs(q.z-t.z)<6&&Math.abs(q.x-t.x)<4))t.gone=true;
+      if(south(t)||open||n++%2||items.some(q=>q!==t&&q.k===4&&q.c&&Math.abs(q.z-t.z)<6&&Math.abs(q.x-t.x)<4))t.gone=true;
       else{t.x=laneAxis(t.z)-1.62;delete t.lift}
     }
   }
@@ -106,7 +117,8 @@ export function laneItems(items,roads){
     items[write++]=t;
   }
   items.length=write;
-  // Three cars of the south end, which the moved lane had crowded out.
-  for(const [z,c] of [[2.6,'#c9ccca'],[-29,'#15171a'],[33.5,'#1a1c1f']])
-    items.push({x:laneAxis(z)-1.62,z,k:4,s:0,parkModel:1,c:rgb(c)});
+  // Cars seen through the gaps of the bushes from z −215 southwards. Those
+  // passing a mouth stood there in 2017 as well.
+  for(const [i,[z,c]] of laneCars.entries())
+    items.push({x:laneAxis(z)-1.62,z,k:4,s:i%3===1?Math.PI:0,parkModel:i%4===2?4:1,c:rgb(c)});
 }

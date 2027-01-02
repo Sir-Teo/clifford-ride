@@ -57,7 +57,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     assert.ok(Math.abs(y+radius-header[1][1])<1e-8);
     assert.ok(Math.abs(Math.abs(z+128.4)-header[0].parameters.height/2)<1e-8);
   }
-  for(const mid of [-359,-231])assert.ok(walls.some(([x,z,w,d])=>x===253.25&&z===mid&&d===68));
+  for(const [mid,len] of [[-359,68],[-231,68],[-280.2,30.4]])assert.ok(walls.some(([x,z,w,d])=>x===253.25&&Math.abs(z-mid)<1e-6&&Math.abs(d-len)<1e-6));
   assert.equal(labels.length,11);
   for(const [x,z,w,d] of walls){
     assert.ok(W.inside(estate,x,z)&&Math.min(...estate.map((a,i)=>seg(x,z,a,estate[(i+1)%estate.length])[0]))>365);
@@ -65,7 +65,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     else assert.ok(x+w/2<232.5||x-w/2>246.55);
   }
   const kept=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!schoolPlant(t));
-  assert.equal(cars.length,49);
+  assert.equal(cars.length,51);
   for(const t of cars){
     assert.ok(schoolParking(t.x,t.z)&&cut(245.2,t.z,r)&&cut(233.93,t.z,r));
     assert.ok(cars.every(q=>q===t||Math.abs(q.z-t.z)>2.85));

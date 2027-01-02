@@ -98,7 +98,7 @@ import {cuihuGates,cuihuTraffic,cuihuFit,cuihuVerge} from './cuihu-gates.js';
 import {dormGate,dormPlant} from './dorm-gate.js';
 import {schoolBack} from './academy-back.js';
 import {backLift,backPlant} from './academy-back-plan.js';
-import {schoolParking,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
+import {schoolParking,schoolSlab,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
 import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
 import {springStreet} from './spring-street.js';
 import {springLift,springClear} from './spring-lane.js';
@@ -1424,7 +1424,7 @@ const surf=(x,z)=>{
     if(atShade){const h=shadeLift(x,z);if(h)return ground(x,z)+h}
     if(atDormGate){const h=backLift(x,z);if(h)return ground(x,z)+h}
     if(atDormGate){const h=dormGateLift(x,z);if(h)return ground(x,z)+Math.max(h,martGround(x,z,ground))}
-    if(atSchoolVerge&&schoolParking(x,z))return ground(x,z)+.143;
+    if(atSchoolVerge&&(schoolParking(x,z)||schoolSlab(x,z)))return ground(x,z)+.143;
     if(atSchoolVerge&&D.academy&&noticeApron(x,z))return ground(x,z)+W.roadY(5)+.11;
     if(gardenEntry&&collegeApron(x,z))return ground(x,z)+.148;
     if(college&&collegePad(x,z))return ground(x,z)+.103;

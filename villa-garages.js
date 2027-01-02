@@ -10,23 +10,32 @@ export const villaGarages=[
 
 // South of 八街 a full ground-floor extension takes the whole yard. Read
 // off the circles at z −83, −61 and −36. The rest repeat the same plan.
-// [middle, upper part]. 'teal' is a tiled canopy, 'wall' a terrace parapet.
-export const yardWalls=[[-110.7,'wall'],[-83.6,'wall'],[-56.5,'teal'],[-28.9,'glass'],[1.5,'wall'],[29.6,'teal'],[57.7,'wall']];
+// [middle, upper part, its offset and length, glazed stretch at the north end].
+// 'teal' is a tiled canopy, 'wall' a terrace parapet.
+export const yardWalls=[[-110.7,'wall'],[-83.6,'wall'],[-56.5,'teal'],[-28.9,'glass'],[1.5,'teal',2.8,7.7,1.9],[29.6,'teal'],[57.7,'wall']];
 export const yardFront=222.5,yardHalf=7.6;
 function extensions(W){
   const {box,cyl,ball,beam,V,ground,solid,compact}=W,back=217.6,w=yardFront-back,mid=(yardFront+back)/2;
   const wall='#d6d5cf',cap='#bcb9b0';
-  for(const [z,kind] of yardWalls){
-    const a=z-yardHalf,b=z+yardHalf,y=Math.max(ground(yardFront,a),ground(yardFront,b))-.1,l=b-a;
+  for(const [Z,kind,at=-1.6,run=11.2,open=0] of yardWalls){
+    const z=Z+open/2,a=Z-yardHalf+open,b=Z+yardHalf,y=Math.max(ground(yardFront,a),ground(yardFront,b))-.1,l=b-a;
     const low=Math.min(ground(back,z),ground(back,a),ground(back,b))-.3;
     box('plain',mid,low,z,w,y+2.75-low,l,wall);
     box('plain',mid+.12,y+2.75,z,w+.3,.1,l+.3,'#cfcdc5');box('plain',mid+.2,y+2.85,z,w+.46,.16,l+.46,cap);
     solid(mid,z,w,l);
     if(kind==='teal'){
-      box('plain',mid-.3,y+3.01,z-1.6,w-.4,.42,l-4,'#1f7f78');box('plain',mid-.2,y+3.43,z-1.6,w-.1,.12,l-3.7,'#8db3ab');
-      box('plain',yardFront-.5,y+3.01,z+5.6,.16,.72,3.6,wall);
+      box('plain',mid-.3,y+3.01,Z+at,w-.4,.42,run,'#1f7f78');box('plain',mid-.2,y+3.43,Z+at,w-.1,.12,run+.3,'#8db3ab');
+      box('plain',yardFront-.5,y+3.01,at<0?Z+5.6:Z+at-run/2-1.9,.16,.72,3.6,wall);
     }else box('plain',yardFront-.3,y+3.01,z+(kind==='glass'?-2.3:0),.18,kind==='glass'?.55:.95,kind==='glass'?l-5:l-.4,'#c9c7bf');
     if(kind==='glass')for(let i=0;i<3;i++)box('metal',yardFront-.6,y+3.01,z+3.2+1.7*i,.9,.5,1.6,'#a9bfc0');
+    // A low wall with sheets of smoked glass runs on to the gate pier.
+    if(open){
+      const s=a-3.7,m=(a+s)/2;
+      box('plain',yardFront-.15,y-.3,m,.24,1,a-s,wall);box('metal',yardFront-.15,y+.7,m,.03,1.15,a-s-.1,'#6d7c7a');
+      for(let i=1;i<3;i++)box('metal',yardFront-.15,y+.7,s+(a-s)*i/3,.05,1.18,.05,'#d9d9d4');
+      box('plain',yardFront-.1,y-.3,s,.85,2.7,.85,'#e2e1db');box('plain',yardFront-.1,y+2.4,s,1.1,.16,1.1,cap);
+      solid(yardFront-.15,m,.3,a-s);solid(yardFront-.1,s,.85,.85);
+    }
     if(compact)continue;
     // Meters with their cable loops, a globe lamp, an outdoor unit.
     for(const [u,c] of [[-5.1,'#a8adac'],[-5.9,'#a9bcae']]){

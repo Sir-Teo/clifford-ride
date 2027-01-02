@@ -279,7 +279,7 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
-import {gardenGates,serviceLane,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
+import {gardenGates,serviceLane,collegeApron,schoolParking,schoolSlab,schoolVerge,dormFront,dormApron} from './college-road.js';
 import {gatePlaza,garageBay,edges as schoolEdges,wide as wideSlab,slabEdge,westCut,west as westSide,wideFrom,wideTo} from './xueyuan-edges.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
@@ -1337,7 +1337,7 @@ export function kerbCuts(bays){
   if(gates)on(192,(x,z)=>collegeApron(x,z));
   if(shade)on(4,(x,z)=>shadeApron(x,z));
   if(dorm)on(4,(x,z)=>dormApron(x,z));
-  if(front)on(192,(x,z)=>schoolParking(x,z)||westCut(x,z)||garageBay(x,z)||gatePlaza(x,z));
+  if(front)on(192,(x,z)=>schoolParking(x,z)||schoolSlab(x,z)||westCut(x,z)||garageBay(x,z)||gatePlaza(x,z));
   if(D?.yue)on(20,(x,z)=>yueParking(x,z,.16)||yueThroat(x,z));
   if(D?.yihuBend)on([5,19,622],(x,z,r)=>bendCut(x,z,r.i));
   if(D?.yihuEast)on([19,623],(x,z,r)=>eastCut(x,z,r.i));
@@ -1808,7 +1808,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   if(D.kornvilleEntry?.islandCars&&roads.some(r=>r.i===1099))islandFloor({buf,ground});
   if(D.kornvilleEntry?.innerCars&&roads.some(r=>r.i===1097))villaCourtFloor({buf,ground});
   const crossings=zebraCrossings(roads);
-  const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9'),blocks=lin('#a9a7a3');
+  const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9'),blocks=lin('#85807a');
   const tints=Object.fromEntries(Object.entries(streetTints).map(([k,v])=>[k,lin(v)]));
   causewayBanks(cause,buf,grid);
   if(D.ninthJunction)ninthSkirt({ground,buf});

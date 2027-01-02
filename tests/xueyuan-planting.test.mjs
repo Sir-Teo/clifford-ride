@@ -41,7 +41,8 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   const stretches=new Set();
   for(let i=0;i<b.nv;i++){
     const x=b.P[3*i],y=b.P[3*i+1],z=b.P[3*i+2],h=y-W.ground(x,z);
-    assert.ok(x>230&&x<252&&z> -579&&z<358&&h>-.1&&h<2.6);
+    const creeper=x<232.2&&z>-404&&z<-396; // over the eaves of booth 28
+    assert.ok(x>(creeper?227:230)&&x<252&&z> -579&&z<358&&h>-.1&&h<(creeper?3.5:2.6),[x,z,h].join());
     stretches.add(z< -400?'north':x>244&&z>=-175&&z<=-134?'school':z>300?'south':'other');
     // The gate walk is 3.48 m across. Allow another 20 cm free on each side.
     if(x>244&&z>=-175&&z<=-134)assert.ok(Math.abs(z-walkAxis(x))>1.94);

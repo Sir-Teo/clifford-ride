@@ -7,12 +7,12 @@ import {looseStrip,tones} from './loose-planting.js';
 import {edges,centre,west,westTrees,clumps,lowBeds,lamps} from './xueyuan-edges.js';
 import {matureTrees} from './garage-front.js';
 
-const leaf=[.30,.43,.13],bush=[.25,.38,.11],up=[0,1,0];
-const sunny=[.33,.47,.115],shady=[.21,.35,.08];
+const leaf=[.42,.57,.15],bush=[.32,.47,.13],up=[0,1,0];
+const sunny=[.45,.6,.14],shady=[.3,.46,.1];
 const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n)};
 
 function kerb(W){
-  const {buf,ground,lin,roads,roadY}=W,y=roadY(roads[192].c),tone=lin('#a9a59a'),face=lin('#8d897f');
+  const {buf,ground,lin,roads,roadY}=W,y=roadY(roads[192].c),tone=lin('#a9a59a'),face=lin('#d2cdc0');
   const {from,to,slab,kerb:back}=west;
   const edge=z=>5.5+(slab-5.5)*Math.max(0,Math.min(1,(z-from)/4,(to-z)/4));
   const run=(a,b)=>chunk(a,b,W.compact?6:3,(z,Z)=>{
@@ -54,14 +54,14 @@ function planting(W){
     if(!W.compact)looseStrip(W,line(8.3,.34)(a),b-a,[1,0],{h:.34,w:.3,tone:sunny,seed:Math.round(a)+720});
   });
   for(const [h,...row] of clumps)for(let i=0;i<row.length;i+=2){
-    const a=row[i],b=row[i+1],n=row[i]*12.9898,r=Math.abs(Math.sin(n)),o=9.12+.12*Math.sin(n*3),H=h*(.93+.13*r),w=.88+.2*r;
-    const tint=h>2?[.34,.43,.12]:r>.72?[.31,.41,.12]:bush,tone=r>.72||h>2?sunny:shady;
+    const a=row[i],b=row[i+1],n=row[i]*12.9898,r=Math.abs(Math.sin(n)),o=9.12+.12*Math.sin(n*3),H=h*(.97+.13*r),w=.88+.2*r;
+    const tint=h>1.9?[.34,.43,.12]:r>.72?[.31,.41,.12]:bush,tone=r>.72||h>2?sunny:shady;
     const clipped=b-a>4.2;
     (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);
     // Overlapping layers, so no dark band shows between them.
     const rows=clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.2,.5],[.56,.44]];
     for(const [i,[y,t]] of (W.compact?rows.slice(-1):rows).entries())
-      looseStrip(W,line(o-w*.34,H*y)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(-a*10)+i*5});
+      looseStrip(W,line(o-w*.34,H*y)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
   }
 }
 
@@ -134,10 +134,17 @@ function fittings(W){
     g.fillStyle='#1f7f6b';g.fillRect(0,0,w,h);g.strokeStyle='#e9f1ea';g.lineWidth=w*.03;g.strokeRect(w*.05,h*.06,w*.9,h*.88);
     g.fillStyle='#e9f1ea';g.fillRect(w*.2,h*.3,w*.6,h*.14);g.fillRect(w*.2,h*.58,w*.6,h*.1);
   });
-  plate(-533.3,8.9,2,1.05,.66,Math.PI,(g,w,h)=>{
+  const slow=(g,w,h)=>{
     g.fillStyle='#1d4f9a';g.fillRect(0,0,w,h);g.fillStyle='#f2f4f0';g.textAlign='center';g.textBaseline='middle';
     g.font='bold '+h*.3+'px "Noto Sans CJK SC",sans-serif';g.fillText('学校路段',w/2,h*.3);g.fillText('车辆慢行',w/2,h*.7);
-  });
+  };
+  plate(-533.3,8.9,2,1.05,.66,Math.PI,slow);
+  // The same board hangs from a green arm at −318 and reads from both ways.
+  {
+    const z=-318.4,[x,y]=pole(z,8.6,2.6,'#2f9a7c',.055);
+    beam('metal',V(x,y+2.56,z),V(x+1.1,y+2.56,z),.09,.09,'#2f9a7c');box('metal',x+.57,y+1.69,z,1.02,.76,.03,'#5b6a7c');
+    for(const s of [0,1])sign('',x+.57,y+2.07,z+(s?-.025:.025),s*Math.PI,.98,.72,{draw:slow,streetPlate:true,pixelsPerMetre:170,glow:.08});
+  }
   // Black camera notice on a green post and the blue board on the fence,
   // placed from two circles of December 2022. Neither text is legible.
   plate(-526.8,10.4,2.65,.56,.78,Math.PI*.75,(g,w,h)=>{
@@ -163,7 +170,22 @@ function fittings(W){
     box('metal',x+.05,y+1.12,z-.2,.02,.52,.34,'#dfe1dc');
     solid(x,z,.14,1.2);
   }
-  const [x,y]=foot(-300.4,8.1);cyl('metal',x,y-.05,-300.4,.05,1.1,white,7);
+  // White pipe frame from the kerb back to the wire, 2.05 m high, by the
+  // zebra of Gate 5. Its place is the crossing of two sight lines.
+  {
+    const z=-302.6,[x,y]=pole(z,8.4,2.05,white,.055),X=x-2.1;
+    beam('metal',V(x,y+2.03,z),V(X,y+2.03,z),.1,.1,white);cyl('metal',X,ground(X,z)-.1,z,.05,2.13,'#c9cbc6',7);
+  }
+  // A small green plate on a leaning stick, a figure above two fine lines.
+  {
+    const z=-303.9,[x,y]=foot(z,8.25);
+    beam('metal',V(x-.12,y-.05,z-.06),V(x+.06,y+1.2,z+.05),.03,.03,'#c8b9a2');
+    sign('',x+.06,y+1.05,z+.08,.25,.5,.42,{draw:(g,w,h)=>{
+      g.fillStyle='#21806a';g.fillRect(0,0,w,h);g.fillStyle='#eaf2ec';g.textAlign='center';g.textBaseline='middle';
+      g.font='bold '+h*.42+'px sans-serif';g.fillText('2',w*.34,h*.32);g.fillRect(w*.5,h*.24,w*.3,h*.15);
+      for(const k of [.62,.78])g.fillRect(w*.12,h*k,w*.76,h*.06);
+    },streetPlate:true,pixelsPerMetre:170,glow:.08});
+  }
 }
 
 export function westVerge(W){

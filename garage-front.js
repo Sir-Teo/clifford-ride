@@ -118,6 +118,9 @@ export function garageBays(W){
   border(west,-503.6,-489.9,.62);border(()=>249.75,-503.6,-489.9,.5);
   clippedHedge(W,z=>(west(z)+249.75)/2,-503.2,-490.2,1.1,.4,[.16,.06,.075]);
   clippedHedge(W,()=>247.9,-490.2,-489.6,4.3,.47,[.4,.56,.12]);
+  // Leaves over the clipped bodies: bright lime round a wine red middle.
+  const over=(o,h,tone,seed,w=.5)=>looseStrip(W,t=>{const v=-503.4+t,x=west(v)+o;return [x,ground(x,v)+h,v]},13.3,[-1,0],{h:.36,w,tone,seed});
+  over(-.18,.2,[.62,.78,.16],61);over(.62,.24,[.4,.1,.14],62,.6);over(1.1,.26,[.34,.08,.12],63,.6);over(1.55,.3,[.58,.74,.16],64);
   for(const [x,z,r] of [[249.1,-496.2,.5],[248.2,-492.3,.6]])looseCrown(W,x,ground(x,z)+.4,z,r,.75,tones.dark,Math.round(-z));
   solid(249.3,-499.5,1.9,8.2);solid(248.95,-492.3,2.6,5.4);
   cyl('metal',246.6,ground(246.6,-490.4)-.05,-490.4,.045,3.1,'#2f7a5c',8);solid(246.6,-490.4,.1,.1);
