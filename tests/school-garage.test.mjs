@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {gate} from '../gate-island.js';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
@@ -124,7 +125,7 @@ test('the two school-side railings follow the kerb and leave the garage open',()
   const rails=walls.filter(([x,z])=>x<247);
   const [a,b]=garageOpenings[0];
   assert.equal(rails.length,2);
-  assert.ok(rails[0][3]<a-.75&&rails[1][1]>b+.75);
+  assert.ok(rails[0][3]<a-.75&&rails[1][3]<a-.75);
   const posts=boxes.filter(([,x,,z,w])=>x<247&&w===.067);
   assert.equal(posts.length,9);
   for(const [,x,y,z,w,h] of posts){
@@ -174,13 +175,13 @@ test('the 学院路 island tree, glazing and notice artwork stay inside the prot
   }
   const [,a,b,,,n]=banner;
   assert.deepEqual(n,[0,0,-1]);
-  assert.ok(a[0]>240&&b[0]<230&&a[2]<-526.8);
+  assert.ok(a[0]>240&&b[0]<232&&a[2]<-520.1);
   for(let x=b[0];x<=a[0];x+=.2)assert.ok(a[1]-W.ground(x,a[2])>4.92);
-  const leaves=quads.filter(([m,a])=>m==='hedge'&&Math.abs(a[0]-240)<1);
+  const leaves=quads.filter(([m,a])=>m==='hedge'&&Math.abs(a[0]-gate.tree[0])<1);
   const p=leaves.concat(window).flatMap(q=>q.slice(1,5));
   assert.ok(leaves.length>100&&leaves.length<450);
   for(const [x,y,z] of p){
-    assert.ok(Math.abs(x-240.26)<.85&&Math.abs(z+523.45)<3.29);
+    assert.ok(x>gate.island[0]&&x<gate.island[1]&&z>gate.from&&z<-514.5);
     assert.ok(y>W.ground(x,z)+.15&&y<W.ground(x,z)+4.8);
   }
   const signs=boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x<247&&z< -541&&w===.045&&h===.98);

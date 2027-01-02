@@ -22,9 +22,11 @@ export function collegeGap(r,d,length){
 
 // Confirm both sides of the service road before drawing the gates.
 // See docs/college-gates.md for the through-fence link on 十三街.
+export const serviceLane=r=>r?.i===635&&r.p[1]?.join()==='222.8,71.6'&&
+  r.p[12]?.join()==='227.2,-305.4';
 export const gardenGates=roads=>collegeRoad(roads[192])&&roads[192].p[1]?.join()==='240,-395.8'&&
-  roads[192].p[2]?.join()==='239.8,-305.5'&&roads[630]?.p[1]?.join()==='221.1,-395.8'&&
-  roads[632]?.p.at(-1).join()==='221.4,-305.4'&&roads[635]?.p[12]?.join()==='221.4,-305.4';
+  roads[192].p[2]?.join()==='239.8,-305.5'&&roads[630]?.p[1]?.join()==='227.4,-395.8'&&
+  roads[632]?.p.at(-1).join()==='227.2,-305.4'&&roads[635]?.p[12]?.join()==='227.2,-305.4';
 // The grey flags widen into the footway at the zebra beside Gate 5.
 // Keep the curved return outside the samples used to cut the road kerb.
 export const gateCorner={x:250.3,z:-299.3,r:2.8,walk:247.37};
@@ -37,10 +39,14 @@ export function collegeApron(x,z){
 // Dropped parking shoulders in front of the playing fields. The two
 // driveway openings and the western footway stay at their existing grade.
 export const schoolVerge=roads=>gardenGates(roads)&&roads[409]?.p[0]?.join()==='239.4,-128.1'&&
-  roads[409].p.at(-1).join()==='239.5,-180.4'&&roads[635].p[8]?.join()==='222.1,-124.7'&&
+  roads[409].p.at(-1).join()==='239.5,-180.4'&&roads[635].p[8]?.join()==='226.79,-124.7'&&
   [629,637,639,638,641,640,643,642].every((i,j)=>roads[i]?.p?.some(p=>p.join()===roads[635].p[9-j]?.join()));
 export const schoolParking=(x,z)=>x>=244.58&&x<=253.25&&(
-  z>=-393&&z<=-325||z>=-265&&z<=-197||z>=-107&&z<=-50||z>=-43&&z<=56);
+  z>=-393&&z<=-325||z>=-295.4&&z<=-197||z>=-113.6&&z<=56);
+
+// Beside the main gate the slabs run on to the kerb of the planted beds.
+export const slabRuns=[[-197,-184.6],[-176,-133]];
+export const schoolSlab=(x,z)=>x>=244.58&&x<246.64&&slabRuns.some(([a,b])=>z>=a&&z<b);
 
 // South dormitory gate. Retain the footway clear of the angled stalls.
 export const dormFront=roads=>southRoad(roads[4])&&roads[9]?.n==='福荫路'&&roads[9].w===8.5&&

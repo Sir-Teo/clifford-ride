@@ -1,5 +1,6 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
+import {gate} from './gate-island.js';
 import {gateSigns} from './school-gate-signs.js';
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
 import {cornerDeck,cornerLine,cornerEnd,cornerSouth} from './school-corner.js';
@@ -27,7 +28,9 @@ export function fieldApproachY(x,z,g){
 // Approximate centre spacing from the two public Baidu access markers.
 // North to south. The northern opening serves outbound traffic only.
 export const garageOpenings=[[-541,-529],[-442,-420]];
-const bays=[[cornerSouth,-541,1],[-529,-442,13],[-420,-404,2]];
+// North of −505 see garage-front.js and school-corner.js. The louvres south
+// of it come from 2019 photographs of the building site.
+const bays=[[-505,-442,10],[-420,-404,2]];
 export const blocksSchoolGarage=({x,z,k})=>k<3&&(
   schoolEntryPlant(x,z)||eastPlantBlocked({x,z,k})||
   x>=250.9&&x<=356.2&&z>=-580.5&&z<=-403.5||
@@ -69,9 +72,9 @@ export function schoolGarageLift(x,z,ground){
 // Powder-coated pavement rails on either side of the northern exit. Each
 // section follows the kerb, with a local datum at the foot of each post.
 function schoolRails({ground,box,walls}){
-  const pale='#d4d6d1',silver='#abb2b4',post='#e4e5df';
+  const pale='#b4b9b9',silver='#8f9699',post='#b9bebe';
   const curb=z=>240.4-.4*(z+590.3)/194.5+5.95;
-  for(const [a,b,n] of [[-548.3,-541.88,3],[-528.05,-518.6,4]]){
+  for(const [a,b,n] of [[-548.3,-541.88,3]]){
     walls.push([curb(a),a,curb(b),b]);
     const pitch=(b-a)/n;
     for(let i=0;i<=n;i++){
@@ -177,10 +180,10 @@ export function schoolGarage(env){
   schoolEastFront(env,deck);
   if(env.ground(405,-400)<env.ground(398,-388)-1)schoolEastHedge(env);
   const z0=(north+south)/2;
-  boothPrint(env,centre,z0,north,soffitLevel(ground));
+  boothPrint(env,centre,boothZ,north,soffitLevel(ground));
   gateSigns(env,centre,z0,north,soffitLevel(ground));
   exitRailSigns(env);
-  boothTree(env,centre-.258,ground(centre,z0)+.22,z0-2.815);
+  boothTree(env,gate.tree[0],ground(...gate.tree)+.22,gate.tree[1]);
   for(const [a,b] of garageOpenings){
     const single=b-a<16,mid=(a+b)/2;
     // Dark aluminium cladding, pale soffit, square piers and canopy ribs.
@@ -277,7 +280,7 @@ export function schoolGarage(env){
   }
 
   // The east rail doubles as a divider except at the shared approach.
-  for(const [x,n,s] of [[251.57,cornerSouth,-404.4],[355.57,-579.6,deckPassage.n],[355.57,deckPassage.s,-404.4]]){
+  for(const [x,n,s] of [[251.57,-504.8,-404.4],[355.57,-579.6,deckPassage.n],[355.57,deckPassage.s,-404.4]]){
     const count=Math.ceil((s-n)/2.74);
     for(let j=0;j<=count;j++)box('metal',x,deck-.05,n+(s-n)*j/count,.064,1.31,.064,dark);
     for(const y of [.24,.72,1.24])box('metal',x,deck+y,(n+s)/2,.071,.067,s-n,slate);
@@ -303,26 +306,29 @@ export function schoolGarage(env){
 // estate aerial and around 01:15–01:20 of BV1nP4y1F7Xw. The roof outline is
 // estimated from overhead. The structural details are an interpretation.
 // The booth stays within a narrow island between the two travel paths.
-const west=228.5,east=250,north=-526.6,south=-520.3;
-const centre=240.26;
-const columns=[229.66,249.16],girders=[north+1.05,south-1.05],foot=.39;
-const readers=[{x:centre+.49,z:-525.63,side:-1},{x:centre-.49,z:-521.27,side:1}];
+const west=228.5,east=250,north=-520,south=-512.9;
+const centre=gate.booth,boothZ=-517.7;
+const columns=[229.66,249.16],girders=[north+1.6,south-1.1],foot=.39;
+const slim=[gate.kiosk,241,244.3];
+const readers=[{x:gate.kiosk,z:-516.9,side:1},{x:centre+1.72,z:-514.5,side:-1}];
 
 // Clicking the map or recovering from a blocked route can otherwise
 // put the bicycle on the centreline, inside the new traffic island.
 // Snapshot the travel direction on entry, with traffic keeping right.
 export function schoolLaneX(x,z,heading){
-  if(z<north-3.5&&(z<north-10.5||Math.cos(heading)>-.84))return approachLaneX(x,z,heading);
-  if(z>south+7.4)return dividerLaneX(x,z,heading);
-  if(Math.abs(x-centre)>1.65)return x;
-  return centre+(Math.cos(heading)<0?-2.2:2.2);
+  if(z<gate.from-1)return approachLaneX(x,z,heading);
+  if(z>gate.to+.8)return dividerLaneX(x,z,heading);
+  const [l,r]=gate.island,m=(l+r)/2;
+  if(z>gate.to+.8||Math.abs(x-m)>(r-l)/2+.9)return x;
+  return Math.cos(heading)<0?l-1.9:r+1.5;
 }
 
 export function blocksSchoolCanopy({x,z,k,s=1}){
   if(k>2)return false;
   if(k===2){
     // Clear the booth pad as well as the four support footings.
-    if(Math.abs(x-centre)<=.85+.78*s&&z>=north-1&&z<=south+1)return true;
+    if(x>=gate.island[0]-.78*s&&x<=gate.island[1]+.78*s&&z>=gate.from-1&&z<=gate.to+1)return true;
+    if(Math.abs(x-gate.kiosk)<=.45+.78*s&&z>=north-1&&z<=south+1)return true;
     if(readers.some(t=>Math.abs(t.x-x)<.34+.78*s&&Math.abs(t.z-z)<.8+.78*s))return true;
     const reach=foot+.78*s;
     return columns.some(X=>Math.abs(X-x)<reach)&&girders.some(Z=>Math.abs(Z-z)<reach);
@@ -364,6 +370,12 @@ export function schoolCanopy({ground,box,walls}){
     steel(x+sign*.92,-.514,z,Math.hypot(1.31,.85),.18,.25,aluminium,0,sign*angle);
     const p=[[x-foot,z-foot],[x+foot,z-foot],[x+foot,z+foot],[x-foot,z+foot]];
     for(let i=0;i<4;i++)walls.push([...p[i],...p[(i+1)%4]]);
+  }
+  for(const x of slim)for(const z of girders){
+    const y=ground(x,z);
+    box('white',x,y-.05,z,.26,soffit-y+.05,.3,cream);
+    for(const s of [-1,1])box('metal',x+s*.135,y+.2,z,.012,soffit-y-.4,.07,aluminium);
+    walls.push([x,z-.15,x,z+.15]);
   }
   for(const z of girders){
     steel(mid,0,z,w-.64,.075,.45,aluminium);
@@ -411,7 +423,7 @@ export function schoolCanopy({ground,box,walls}){
 
   // Portal frames project above and beyond the canopy. The north face
   // carries a red banner. Sloped top chords return to the ridge.
-  for(const x of [229.66,234.19,centre,245.92,249.16]){
+  for(const x of [columns[0],...slim,columns[1]]){
     for(const z of [north,south]){
       steel(x,.17,z,.23,1.63,.23,ivory);
       steel(x,1.80,z,.25,.038,.25,aluminium);
@@ -420,14 +432,14 @@ export function schoolCanopy({ground,box,walls}){
         Math.hypot(d/2,drop),ivory,Math.sign(z0-z)*Math.atan2(drop,d/2));
     }
   }
-  const band=(centre+229.66)/2;
-  steel(band,.245,north-.165,centre-229.66,1.127,.096,'#8b433e');
-  for(const h of [.218,1.372])steel(band,h,north-.166,centre-229.66+.072,.029,.118,aluminium);
-  // The street view shows a low tiled booth, black-framed glazing and
-  // barrier readers. Keep even the eaves inside the mirror clearance of
-  // opposing buses (2.53 m from centreline, 1.50 m including mirrors).
-  const X=centre,Y=ground(X,z0)+.22,tile='#d9cfb8',black='#26292b',glass='#384548';
-  const unit=(u,v,h,W,H,D,c,m='metal')=>box(m,X+.607*u,Y+h,z0+v,.607*W,H,D,c);
+  const band=(gate.banner[0]+gate.banner[1])/2,span=gate.banner[0]-gate.banner[1];
+  steel(band,.245,north-.165,span,1.127,.096,'#8b433e');
+  for(const h of [.218,1.372])steel(band,h,north-.166,span+.072,.029,.118,aluminium);
+  // A booth faced in white mosaic under its own flat slab, 3.4 by 4.3 m,
+  // read from the circles at z −511.7 and −493. Its island lies wholly on
+  // the school side of the painted centre line.
+  const X=centre,Y=ground(X,boothZ)+.22,tile='#e4e1d6',black='#26292b',glass='#384548';
+  const unit=(u,v,h,W,H,D,c,m='metal')=>box(m,X+gate.wide*u,Y+h,boothZ+gate.long*v,gate.wide*W,H,gate.long*D,c);
   unit(0,0,-.21,2.28,.43,3.36,'#97938a','plain');
   unit(0,0,.22,2.18,.051,3.26,tile,'pave');
   unit(0,0,.271,1.95,.886,2.92,tile,'plain');
@@ -461,26 +473,12 @@ export function schoolCanopy({ground,box,walls}){
     unit(s*.988,0,2.926,.071,.055,2.946,cream,'plain');
     unit(s*.88,0,1.165,.309,.041,2.94,'#4c4643');
   }
-  box('plain',X,Y-.32,z0,1.68,.45,6.58,'#8b887c');
-  for(const s of [-1,1]){
-    for(let i=0;i<13;i++)
-      box('white',X+.818*s,Y-.064,z0+(i-6)*.50,.057,.199,.50,i%2?'#2a2a25':'#cdb255');
-    const z=z0+s*2.15;
-    box('white',X,Y+.13,z,.32,soffit-Y-.13,.39,cream);
-    box('metal',X,Y+.15,z,.4,.54,.457,joint);
-    box('white',X,soffit-.28,z,.6,.28,.55,ivory);
-  }
-  // The evergreen grows against the north post, within the island
-  // collision boundary. Striped nosing returns across the entrance face.
-  box('plain',X-.258,Y+.123,z0-2.815,.894,.159,.836,'#655042');
-  box('plain',X-.258,Y+.234,z0-2.815,.112,3.51,.115,'#514334');
-  for(let i=0;i<6;i++)
-    box('white',X+(i-2.5)*.28,Y-.064,z0-3.272,.28,.199,.043,i%2?'#2a2a25':'#cdb255');
-  const pad=[[X-.85,z0-3.29],[X+.85,z0-3.29],[X+.85,z0+3.29],[X-.85,z0+3.29]];
+  // Kerbs, paving and planting of both islands are in gate-island.js.
+  const pad=[[X-1.75,boothZ-2.3],[X+1.75,boothZ-2.3],[X+1.75,boothZ+2.3],[X-1.75,boothZ+2.3]];
   for(let i=0;i<4;i++)walls.push([...pad[i],...pad[(i+1)%4]]);
 
   for(const {x,z,side} of readers){
-    const y=Y+.13;
+    const y=ground(x,z)+.35;
     const device=(u,v,h,W,H,D,c)=>box('metal',x-u*side,y+h,z+v*side,W,H,D,c);
     device(0,0,-.09,.49,1.23,.48,aluminium);
     device(0,0,1.14,.51,.072,.51,joint);

@@ -58,7 +58,12 @@ export function paintRect(target,{batch,first,stations,cols,field},a,b,l,r){
     for(let j=0;j<n-1;j++){
       const x=cols[j][0],width=cols[j+1][0]-x;
       const v=Math.max(0,(l-x)/width),V=Math.min(1,(r-x)/width);
-      if(V-v>1e-6)panel(target,batch.P,(first+i*n+j)*3,n,t,T,v,V);
+      // A repair can share the road's own batch. Grow it before its points
+      // are read, since the old array is emptied when the batch moves.
+      if(V-v>1e-6){
+        target.room?.(8);
+        panel(target,batch.P,(first+i*n+j)*3,n,t,T,v,V);
+      }
     }
   }
   if(field)clearCrests(target,start,field,.009);

@@ -6,6 +6,7 @@ const wave=(z,k)=>.5+.2*Math.sin(z*2.31+k)+.17*Math.sin(z*5.17+k*2.7)+.13*Math.s
 // Callers keep their own hue. Only the bright ones come down, unless the
 // colour was matched to a street picture.
 const shaded=c=>{
+  if(c.matched)return c;
   const k=Math.min(1,.43/c[1]);
   return [c[0]*k*.95,c[1]*k,c[2]*k];
 };

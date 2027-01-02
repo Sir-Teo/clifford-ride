@@ -87,7 +87,7 @@ test('the two pairs of leaves, kiosk and Lakeside Point sign stay inside Qifu an
 });
 
 test('the restored rows clear garage mouths, crossings, tables and traffic in both directions',()=>{
-  assert.equal(cars.length,36);
+  assert.equal(cars.length,38);
   const covers=cars.filter(c=>c.silverCover);
   assert.equal(covers.length,1);
   const [car]=covers;
@@ -101,7 +101,9 @@ test('the restored rows clear garage mouths, crossings, tables and traffic in bo
   for(const a of cars){
     const {corner}=extent(a);
     const xx=corner.map(([x,z])=>Math.abs(x-W.at(r,z+590.3)[0]));
-    assert.ok(Math.max(...xx)<5.405&&Math.min(...xx)>3.32);
+    // Two metres farther out on the villa side north of 绿怡南路.
+    const out=a.x<240&&a.z<84?2.13:0;
+    assert.ok(Math.max(...xx)<5.405+out&&Math.min(...xx)>3.32+out);
     assert.ok(humps.every(p=>Math.abs(p.z-a.z)>3.48),a.z);
     for(const [x,z] of corner){
       if(x>240)assert.ok(garageOpenings.every(([u,v])=>z<u-1||z>v+1));

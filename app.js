@@ -84,6 +84,12 @@ import {canReverse} from './road-direction.js';
 import {collegeVerges,vergeTraffic} from './college-verges.js';
 import {sixteenApproach} from './college-sixteen.js';
 import {collegeGates,gatePlant} from './college-gates.js';
+import {gateIsland} from './gate-island.js';
+import {garageBays,garageFront} from './garage-front.js';
+import {onSlab,garageBay,gatePlaza} from './xueyuan-edges.js';
+import {westVerge,vergeItems} from './xueyuan-verge.js';
+import {villaYards} from './villa-garages.js';
+import {villaLane,laneItems} from './villa-lane.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {schoolNotices,noticeApron} from './school-notices.js';
 import {shadeLift,southRow} from './luyi-east-parking.js';
@@ -92,7 +98,7 @@ import {cuihuGates,cuihuTraffic,cuihuFit,cuihuVerge} from './cuihu-gates.js';
 import {dormGate,dormPlant} from './dorm-gate.js';
 import {schoolBack} from './academy-back.js';
 import {backLift,backPlant} from './academy-back-plan.js';
-import {schoolParking,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
+import {schoolParking,schoolSlab,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
 import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
 import {springStreet} from './spring-street.js';
 import {springLift,springClear} from './spring-lane.js';
@@ -518,7 +524,7 @@ import {hongfuStreet,hongfuClear} from './hongfu-street.js';
 import {mallLift} from './hongfu-mall.js';
 import {gardenApproaches} from './garden-row-frontage.js';
 import {rowGardens,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
-import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
+import {schoolDeckHeight,schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {compactSite,compactLandmarks,freezeStatic,updateSigns,canopyLamps,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks-core.js';
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
@@ -1108,7 +1114,7 @@ if(W.tunnel){
 const hongfuItems=hongfuStreet(compactSite(S));
 parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
-if(schoolRoad)clippedHedges(W);
+if(schoolRoad&&!schoolVerge(W.roads))clippedHedges(W);
 qiansePlaza(W);
 if(D.hospitalNorth){hospitalAisle(compactSite(S));hospitalWalk(compactSite(S))}
 if(atYueStop)yueStop(compactSite(S));
@@ -1236,8 +1242,14 @@ const gardenEntry=collegeGates(compactSite(S));
 const sixteenItems=gardenEntry?sixteenApproach(compactSite(S)):[];
 const atSchoolVerge=schoolVerge(W.roads);
 if(atSchoolVerge){
-  const site=compactSite(S);
+  const site={...compactSite(S),compact};
+  garageFront(site,schoolDeckHeight(W.ground));
+  gateIsland(site);
   eastGarden.push(...academyFront(site),...schoolNotices(site));
+  westVerge(site);
+  villaYards(site);
+  villaLane(site);
+  eastGarden.push(...garageBays(site));
 }
 const atDormGate=D.academy&&dormFront(W.roads);
 if(atDormGate)eastGarden.push(...dormGate(compactSite(S)),...schoolBack(compactSite(S)));
@@ -1366,6 +1378,8 @@ const exitAFloor=(x,z)=>x>970&&x<1020&&z> -1005&&z< -958
 const gardenRamp=gardenApproaches(rowGardens,W.roadGap);
 const dquLift=compact?compactDquLift:blocksDquPath.lift;
 const surf=(x,z)=>{
+  if(onSlab(x,z))return ground(x,z)+.15;
+  if(x>245&&x<250.3&&z<-403&&(garageBay(x,z)||gatePlaza(x,z)))return ground(x,z)+.143;
   const ramp=gardenRamp(x,z);
   if(ramp)return ground(x,z)+ramp;
   if(D.qiNorthGate&&x> -195&&x< -192){const h=hongfuLift(x,z);if(h)return ground(x,z)+h}
@@ -1417,7 +1431,7 @@ const surf=(x,z)=>{
     if(atShade){const h=shadeLift(x,z);if(h)return ground(x,z)+h}
     if(atDormGate){const h=backLift(x,z);if(h)return ground(x,z)+h}
     if(atDormGate){const h=dormGateLift(x,z);if(h)return ground(x,z)+Math.max(h,martGround(x,z,ground))}
-    if(atSchoolVerge&&schoolParking(x,z))return ground(x,z)+.143;
+    if(atSchoolVerge&&(schoolParking(x,z)||schoolSlab(x,z)))return ground(x,z)+.143;
     if(atSchoolVerge&&D.academy&&noticeApron(x,z))return ground(x,z)+W.roadY(5)+.11;
     if(gardenEntry&&collegeApron(x,z))return ground(x,z)+.148;
     if(college&&collegePad(x,z))return ground(x,z)+.103;
@@ -1892,6 +1906,8 @@ items.push(...sixteenItems);
 if(D.kangyi)items.push(...approachCars(),...gatePalms());
 if(D.avenueApproach)items.push(avenueMoped());
 performance.mark('I-stand');
+vergeItems(items,W.roads);
+laneItems(items,W.roads);
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
 D.items=[];
@@ -1909,7 +1925,7 @@ types[4].push(...bendParking(W.roads[580]),...lateCars);
 // redundant car where a generated row overlaps a perpendicular bay.
 let skipped=0;
 types[4]=types[4].filter((t,i)=>{
-  if(duplicateBay(t.x*10,t.z*10)){skipped++;return false}
+  if(t.gone||duplicateBay(t.x*10,t.z*10)){skipped++;return false}
   if(skipped){t.samplePaint=(t.samplePaint||0)+skipped;skipped=0}
   t.parkModel=parkedModel(t,i);
   return true;
@@ -1937,6 +1953,7 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   const y=t.deckY??t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02));
   // Fit surveyed silhouettes after drawing the usual variation, keeping
   // the seeded placements on the rest of the map unchanged.
+  if(t.ghosts)for(let j=0;j<t.ghosts;j++)if(k===2){rv();if(rv()<.2)rv()}else for(let n=0;n<4;n++)rv();
   const ang=k<3?(t.azimuth??rv()*6.28):t.s;
   const stretch=t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1);
   mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang),
@@ -2305,7 +2322,7 @@ const laneOffset=(r,z,o,x,dir,bus,d)=>{
   // Fit both tangent points before interpolating a turn onto 湖景一街.
   if(D.fireStation&&r.i===647)return o-firstStreetShift(x,dir,bus);
   if(r!==schoolRoad)return W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
-  const offset=atCuihu&&z>0?cuihuTraffic(z,o):carriageOffset(z,o);
+  const offset=atCuihu&&z>0?cuihuTraffic(z,o):carriageOffset(z,o,dir);
   return collegeItems.length?vergeTraffic(z,offset):offset;
 };
 function traffic(dt,x,z){

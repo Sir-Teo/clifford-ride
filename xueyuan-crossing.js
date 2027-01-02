@@ -37,8 +37,9 @@ function approachPaint(batch,road){
   doubleArrow(3.944,1);
   // A separate straight arrow points into the southbound channel in
   // the gap after the last divider cone and just before the island.
-  strip(58.36,60.93,-2.52,-2.26);
-  strip(60.93,62.36,-2.853,-1.927,-2.403,-2.377);
+  // Its twin west of the small gate island is in gate-island.js.
+  strip(61.2,62.9,-2.5,-2.28);
+  strip(62.9,64,-2.79,-1.99,-2.403,-2.377);
 }
 
 // The original advertisement changes over time. Paint a new treetop

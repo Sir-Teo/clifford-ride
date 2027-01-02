@@ -60,6 +60,18 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
       custom++;
       continue;
     }
+    if(r.i===192||r.i===635){
+      // The wider villa side of 学院路 and the block paving of the lane
+      // behind its wire have their own columns. Check both road edges.
+      const paving=W.buf(r.i===635?'pave':m,...r.p[0]),d=r.len/2,[x,z,tx,tz]=W.at(r,d);
+      const edge=o=>{let best=9;for(let i=0;i<paving.nv;i++){
+        const [X,Y,Z]=paving.P.subarray(3*i,3*i+3),u=(X-x)*tx+(Z-z)*tz,v=(Z-z)*tx-(X-x)*tz;
+        if(Math.abs(u)<2&&Math.abs(Y-W.ground(X,Z)-W.roadY(r.c)-(r.i===635?.012:0))<.001)best=Math.min(best,Math.abs(v-o));
+      }return best};
+      for(const o of r.i===192?[-5.5,7.5]:[-2.75,2.75])assert.ok(edge(o)<.02,r.i+' edge '+o+' '+edge(o));
+      custom++;
+      continue;
+    }
     if(r.i===479){
       // This apron replaces a constant-width ribbon. Check the real
       // section widths and every concrete vertex, right into the circle.
@@ -115,7 +127,7 @@ for(const compact of [true,false])test('the '+(compact?'compact':'full')+' stree
     assert.ok(Math.abs(last-r.len)<=.051,label+' end '+last+' / '+r.len);
     if(walk)paths++;else main++;
   }
-  assert.deepEqual({paths,main,custom},{paths:191,main:922,custom:2});
+  assert.deepEqual({paths,main,custom},{paths:191,main:920,custom:4});
   W.flush(new T.Scene());
 });
 
