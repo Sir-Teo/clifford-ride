@@ -19,7 +19,7 @@ for c in CAST:
     nm.resize((w//2,h//2),Image.LANCZOS).save(O+i+'_near_n.jpg',quality=82)
     for q_ in(86,80,74,68,62,56): # a near figure stays under 410 kB
         im.save(O+i+'_near.webp',quality=q_,alpha_quality=75,method=5)
-        if os.path.getsize(O+i+'_near.webp')+os.path.getsize(O+i+'_near_n.jpg')<262e3:break
+        if os.path.getsize(O+i+'_near.webp')+os.path.getsize(O+i+'_near_n.jpg')<250e3:break
     print(q_,end=' ');nm.resize((w//4,h//4),Image.LANCZOS).save(O+i+'_n.jpg',quality=76);sm_=half(2)
     for q_ in(76,70,64,58):
         sm_.save(O+i+'.webp',quality=q_,alpha_quality=70,method=5)

@@ -25,6 +25,7 @@ import {fulinWalk} from './fulin-walk.js';
 import {kerbShift,gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
 import {insideWalk,insidePoint} from './tianhu-footway.js';
 import {movingRange} from './instance-view.js';
+import {passageLayer} from './school-layers.js';
 import {lakeFootway} from './lake-footways.js';
 import {estateWalkers} from './estate-life.js';
 import {whereIs} from './living-places.js';
@@ -312,6 +313,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // Detail follows the lens, which can be metres from the player.
   const eye=(a,b,x,z)=>camera?distanceSq(a-camera.position.x,b-camera.position.z)+(camera.position.y-p0.y-1.5)**2:distanceSq(a-x,b-z);
   function drawPerson(o,cnt,size,x,z,d2){
+      // Behind the closed walls of the lower classroom only the lesson shows.
+      if(notice.shut&&o.path?.area!=='lesson')return false;
       const K=kinds[o.w],c=cnt[o.w]++;
       if(folk){
         const f=o.frame=actFrame(o,o.who,time.value,o.am,sky);
@@ -399,7 +402,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       for(const o of candidates)if(nearby(o.path,x,z)){show=true;break}
     }
     for(const k of kinds)k.m.visible=show&&!folk;
-    if(folk){for(const l of folk.levels()){l.m.visible=show;l.m.count=0}folk.props.begin(show)}
+    if(folk){for(const l of folk.levels()){l.m.visible=show;l.m.count=0;l.m.layers.enable(passageLayer)}folk.props.begin(show)}
     for(const mesh of fleet)mesh.visible=!!on;
     boxes.draw(0);
     if(!on){
@@ -758,7 +761,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z,d2);
     }
     // neighbours at their gates; they stay where they are, and fewer are out at night
-    if(on&&folk)for(let j=0;j<gs.length;j++){
+    if(on&&folk&&!notice.shut)for(let j=0;j<gs.length;j++){
       const g=gs[j],d2=distanceSq(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
       if(d2<.6**2||(plan?.live?(g[4]*.618034)%1>.12+.88*plan.places.stroll:(n<30&&!touch||touch&&n<20)&&e%3))continue;
       const L=folk.adults,w=L[(g[4]*7+(g[4]>>3))%L.length];
