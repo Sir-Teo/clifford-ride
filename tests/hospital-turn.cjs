@@ -97,7 +97,7 @@ const {join}=require('node:path');
             const {x,z,y}=player,d=Math.hypot(u-x,v-z);
             if(d<.003)break;
             player.h=Math.atan2(u-x,z-v);
-            tick(Math.min(.05,d/5.4));
+            tick(Math.min(.05,d/7.1));
             distance+=Math.hypot(player.x-x,player.z-z);
             step=Math.max(step,Math.abs(player.y-y));
           }

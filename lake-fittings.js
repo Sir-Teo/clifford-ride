@@ -24,12 +24,14 @@ function turned(mesh,lin,x,y,z,n,rows){
   const top=first+(rows.length-1)*n;
   for(let i=1;i<n-1;i++)mesh.tri(top,top+i,top+i+1);
 }
-export function bollard(mesh,lin,x,y,z,k=0){
+export function bollard(mesh,lin,x,y,z,k=0,sides=16){
   const c=stone[k%4];
-  turned(mesh,lin,x,y,z,10,[
+  turned(mesh,lin,x,y,z,sides,[
     [.2,-.07,'#5d5343',1,0],[.2,.09,c,1,0],[.196,.69,c,1,0],
-    [.208,.69,iron,1,0,true],[.208,.918,iron,1,0],[.193,.935,'#2b3033',.6,.8],
-    [.193,.935,'#33383a',0,1,true]
+    [.208,.69,iron,1,0,true],...sides<12?
+      [[.208,.918,iron,1,0],[.193,.935,'#2b3033',.6,.8],[.193,.935,'#33383a',0,1,true]]:
+      // A softened shoulder reads as cast metal at arm's length.
+      [[.208,.9,iron,1,.1],[.196,.931,'#2b3033',.6,.8],[.165,.942,'#33383a',.12,1]]
   ]);
 }
 
@@ -51,7 +53,7 @@ export function bollardRun({buf,box,beam,V,compact,lin=colour},points,{pitch=1.2
   const body=buf(mesh,points[0].x,points[0].z),rings=buf('metal',points[0].x,points[0].z);
   const metal=lin(iron),lift=(p,h)=>V(p.x,p.y+h,p.z);
   posts.forEach((p,i)=>{
-    if((i||first)&&(i<n||last))bollard(body,lin,p.x,p.y,p.z,i*7+Math.round(p.x));
+    if((i||first)&&(i<n||last))bollard(body,lin,p.x,p.y,p.z,i*7+Math.round(p.x),compact?10:16);
     if(!i)return;
     const a=posts[i-1],d=Math.hypot(p.x-a.x,p.z-a.z),u=(p.x-a.x)/d,v=(p.z-a.z)/d;
     beam('metal',lift(a,.885),lift(p,.885),.044,.05,iron);

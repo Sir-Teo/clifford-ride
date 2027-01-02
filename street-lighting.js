@@ -24,8 +24,9 @@ export function bakeStreetLights(lenses,box,width=2048){
   const rows=Math.ceil(width*(south-north)/(east-west));
   const sx=width/(east-west),sz=rows/(south-north);
   const data=new Uint8Array(width*rows);
-  for(const {x,z,h=height,spread=.96} of lenses){
-    const radius=h*Math.tan(spread);
+  // A lamp gives its pool as a radius or as an angle from its height.
+  for(const {x,z,h=height,reach,spread=.96} of lenses){
+    const radius=reach??h*Math.tan(spread);
     const cx=(x-west)*sx-.5,cz=(z-north)*sz-.5;
     const i0=Math.max(0,Math.ceil(cx-radius*sx)),i1=Math.min(width-1,Math.floor(cx+radius*sx));
     const j0=Math.max(0,Math.ceil(cz-radius*sz)),j1=Math.min(rows-1,Math.floor(cz+radius*sz));
@@ -33,7 +34,9 @@ export function bakeStreetLights(lenses,box,width=2048){
       const d2=((i-cx)/sx)**2+((j-cz)/sz)**2;
       if(d2>=radius*radius)continue;
       const cos=h/Math.sqrt(h*h+d2);
-      const light=cos**3*smooth((radius-Math.sqrt(d2))/(radius*.4));
+      // A bare globe also throws light sideways, so its pool fades slowly.
+      const light=reach?1.2*cos**1.1*smooth((radius-Math.sqrt(d2))/(radius*.85)):
+        cos**3*smooth((radius-Math.sqrt(d2))/(radius*.4));
       const index=j*width+i;
       data[index]=Math.min(255,data[index]+Math.round(180*light));
     }
@@ -46,8 +49,8 @@ export function bakeStreetLights(lenses,box,width=2048){
 const emptyLamps=[];
 export function localLights(lenses,ground){
   const grid=spatialHash(40);
-  for(const {x,z,h=height} of lenses){
-    grid.put(x-34,z-34,x+34,z+34,{x,z,y:ground(x,z)+h,gain:Math.min(1,h*h/(height*height))});
+  for(const {x,z,h=height,reach} of lenses){
+    grid.put(x-34,z-34,x+34,z+34,{x,z,y:ground(x,z)+h,gain:reach?.6:Math.min(1,h*h/(height*height))});
   }
   const candidates=[];
   return (x,z,lights)=>{

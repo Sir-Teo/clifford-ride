@@ -16,7 +16,7 @@ require('./drive-fixture.cjs')('bike/1249.5/75/0',[async(p,q)=>{
         }
         const {x:a,z:b}=player;
         player.h=Math.atan2(x-a,b-z);
-        ride.tick(Math.min(.05,d/5.4));
+        ride.tick(Math.min(.05,d/7.1));
         walked+=Math.hypot(player.x-a,player.z-b);
       }
       throw Error('Walk blocked '+[x,z,player.x,player.z]);

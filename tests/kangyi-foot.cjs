@@ -59,7 +59,7 @@ async function run(touch){
           const d=Math.hypot(x-b.x,z-b.z);
           if(d<.01){distance+=start;key.w=key.shift=0;return}
           b.h=Math.atan2(x-b.x,b.z-z);
-          const y=b.y;tick(Math.min(d/5.4,.05));
+          const y=b.y;tick(Math.min(d/7.1,.05));
           step=Math.max(step,Math.abs(b.y-y));
         }
         throw Error('Blocked at '+[b.x,b.z]+' toward '+[x,z]);

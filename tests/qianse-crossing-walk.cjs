@@ -28,7 +28,7 @@ require('./drive-fixture.cjs')('bike/118.34/78.27/-1.795',[async(page,quality)=>
         if(d<.005)break;
         b.h=Math.atan2(x-b.x,b.z-z);
         const y=b.y,u=b.x,v=b.z;
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         maxStep=Math.max(maxStep,Math.abs(b.y-y));
         distance+=Math.hypot(b.x-u,b.z-v);
         drift=Math.max(drift,Math.abs((x-X)*(b.z-Z)-(z-Z)*(b.x-X))/L);

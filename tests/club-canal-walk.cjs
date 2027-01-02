@@ -38,7 +38,7 @@ async function check(p,quality){
         }
         const {x,y,z}=b;
         b.h=Math.atan2(X-x,z-Z);
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         if(blocked(b.x,b.z)||W.inWater(b.x,b.z)||[channelDeck,gardenDeck].some(p=>W.inside(p,b.x,b.z)))
           throw Error('Left dry ground '+[b.x,b.z]);
         if(Math.abs(y-b.y)>step){step=Math.abs(y-b.y);kerb=[b.x,b.z]}

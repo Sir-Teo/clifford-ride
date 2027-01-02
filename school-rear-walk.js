@@ -12,9 +12,9 @@ export function rearWalkLift(x,z){
   return 0;
 }
 export function rearWalkBlocked({x,z,k,s=1}){
-  if(k>2||x<303||x>371||z< -58||z>24)return false;
+  if(k>2||x<303||x>371||z< -60.5||z>24)return false;
   const r=s*(k===2?.8:1.55);
-  if(x>343-r&&x<364.4+r&&z< -16.8)return true;
+  if(x>338-r&&x<368.6+r&&z< -16.8)return true;
   if(x>331&&x<369&&z>=-16.8&&z<15)return true;
   return paving.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r);
 }
@@ -54,8 +54,9 @@ function floors(W){
 function passage(W,top){
   const {ground,box,cyl}=W,axis=362.45,roof=top.top,soffit=37.05;
   const lintel=(z,y,w,h,d,col=shell)=>box('plain',axis,y,z,w,h,d,col);
-  lintel(-24.4,soffit,3.91,roof-soffit,15.2);
-  box('white',axis,soffit-.016,-24.4,3.85,.03,15.18,'#f4f0e8');
+  // The bridge starts behind the south gallery of the blue court.
+  lintel(-22.3,soffit,3.91,roof-soffit,11);
+  box('white',axis,soffit-.016,-22.3,3.85,.03,10.98,'#f4f0e8');
   lintel(-16.8,roof-.21,4.05,.24,.6);
   for(const y of [soffit+.96,soffit+4.18]){
     lintel(-16.731,y-.59,3.86,.71,.16,jade);
@@ -95,9 +96,9 @@ function passage(W,top){
   for(const s of [-1,1]){
     const x=axis+s*1.917;
     // Tiled skirting, glazed top lights and narrow jambs on the inset doors.
-    box('plain',x,33.7,-24.4,.094,.21,15.2,grey);
-    box('plain',x,34.82,-24.4,.096,.087,15.2,jade);
-    for(const z of [-20.8,-27.95]){
+    box('plain',x,33.7,-22.3,.094,.21,11,grey);
+    box('plain',x,34.82,-22.3,.096,.087,11,jade);
+    for(const z of [-20.2,-25.6]){
       box('plain',x-s*.045,ground(x,z)+.06,z,.087,2.54,1.78,shell);
       box('plain',x-s*.105,ground(x,z)+.078,z,.048,2.39,1.62,'#215b52');
       for(const dz of [-.39,.39]){
@@ -107,11 +108,11 @@ function passage(W,top){
       box('plain',x-s*.141,33.85,z,.035,2.28,.024,grey);
     }
   }
-  for(const z of [-31.82,-26.87,-21.92,-16.98]){
+  for(const z of [-27.6,-24.06,-20.52,-16.98]){
     lintel(z,soffit-.24,3.87,.25,.34);
     if(z< -17){
-      cyl('metal',axis,soffit-.081,z+2.54,.168,.084,grey,8);
-      cyl('white',axis,soffit-.102,z+2.54,.143,.026,'#fff6de',8);
+      cyl('metal',axis,soffit-.081,z+1.77,.168,.084,grey,8);
+      cyl('white',axis,soffit-.102,z+1.77,.143,.026,'#fff6de',8);
     }
   }
 }

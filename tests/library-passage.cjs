@@ -13,7 +13,7 @@ require('./drive-fixture.cjs')('bike/290.300/-342.210/-1.57080',[async(page,qual
         if(d<.002)break;
         const y=b.y;
         b.h=Math.atan2(x-b.x,b.z-z);
-        tick(Math.min(.035,d/5.4));
+        tick(Math.min(.035,d/7.1));
         if(car&&Math.abs(b.y-y)>13)break;
       }
       key.w=key.shift=0;

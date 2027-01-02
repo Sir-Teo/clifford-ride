@@ -9,6 +9,7 @@ import {upperPortal,upperReception} from './upper-entry.js';
 import {forecourt} from './academy-forecourt.js';
 import {walkAxis} from './academy-drive-grade.js';
 import {theatreBounds} from './school-south-plan.js';
+import {treeSeat,portalNotice} from './school-front-fittings.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
 const treeX=20.97,treeNorth=21.24,treeSouth=19.93;
 // The Administration portal sits slightly north of the axis. Shorten
@@ -56,6 +57,7 @@ export function academyPlazaBlocked({x,z,k,s=1}){
   const corner=Math.hypot(Math.abs(x-X)-treeX,z-Z+(z<Z?treeNorth:-treeSouth));
   return Math.hypot(x-X,z-Z)<27.13+r||corner<2.5+r||
     (x>=297-r&&x<=318+r&&z>=-190&&z<=-125)||
+    (x>=281.6-r&&x<=326.4+r&&z>=-130.3-r)||
     (x>=327-r&&x<=342&&z>=-166-r&&z<=-142+r);
 }
 
@@ -154,6 +156,16 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
       const u=3.75+i*1.053;
       g.beginPath();g.moveTo(u,-2.17);g.lineTo(u+.32,-2.17);
       g.lineTo(u+.79,-1.73);g.lineTo(u+.47,-1.73);g.fill();
+    }
+    g.restore();
+    // Pink and grey blocks along the front of Lower Elementary and round
+    // the tree seat. The aerial shows the pale strip from end to end.
+    g.save();g.translate(x,z);
+    for(const [a,b] of [[-26,-8],[8,18.7]]){
+      g.fillStyle='#c7bead';g.fillRect(a,22.2,b-a,5.25);
+      g.fillStyle='#a35d506b';
+      for(let i=Math.ceil(a/2.2);i*2.2<b-.2;i++)g.fillRect(i*2.2-.2,22.2,.4,5.25);
+      for(const v of [22.4,24.6,26.8])g.fillRect(a,v-.2,b-a,.4);
     }
     g.restore();
     // Photo 1. The finer rose paving stops at the reception floor.
@@ -516,6 +528,8 @@ function lowerLanding({block},depth,clear){
 function schoolPrint(W,F,side,depth){
   const u=side*5.96,v=-depth+.58;
   F.block(u,-.31,v-.29,3.87,4.34,.517,'#e3dfd0');
+  // The 2025 photograph from the tree seat looks into the east bay.
+  if(side<0)return portalNotice(W,F,u,v);
   F.block(u,1.005,v,3.27,1.961,.123,'#97866e');
   W.sign('',...F.point(u,1.988,v+.072),F.yaw,3.186,1.878,{
     bg:'#e1c486',glow:.09,draw(g,w,h){
@@ -862,5 +876,5 @@ export function makeAcademyPlaza(W){
   portal(W,5776,X,-174.15,0,1,13.85);
   portal(W,767,X,lowerFront,0,-1,7.06);
   portal(W,5777,adminX,adminZ,-1,0,adminDepth);
-  return galleries(W);
+  return [...galleries(W),...treeSeat(W)];
 }

@@ -8,6 +8,7 @@ import {clearCircuit,benches,globes,play,paddle,knot} from '../lake-circuit-plan
 import {shoreField,shoreDistance} from '../lake-shore.js';
 import {lakeLife} from '../lake-life.js';
 import {lin} from '../mesh-buffer.js';
+import {beachWidth,sandHeight} from '../lake-island.js';
 import {onPier} from '../lake-pier.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
@@ -35,8 +36,8 @@ test('fittings are finite, on dry ground and clear of the roads',()=>{
       buf:m=>meshes[m]??=new W.Buf(),box:count,cyl:count,beam:count,put:count,at:count,sign:(...a)=>signs.push(a),solid:count,walls},lake,lake.y);
     for(const m of Object.values(meshes))assert.ok(m.P.subarray(0,m.nv*3).every(Number.isFinite));
     const sum=Object.values(meshes).reduce((n,m)=>n+m.ni/3,0);
-    assert.ok(sum<(compact?25000:47000),`${sum} triangles`);
-    assert.equal(signs.length,11);
+    assert.ok(sum<(compact?32000:80000),`${sum} triangles`);
+    assert.equal(signs.length,13);
     assert.ok(creeperWall.runs.every(([a,b])=>walls.some(w=>w[0]===a&&w[2]===b)));
   }
 });
@@ -50,6 +51,18 @@ test('plants leave the fittings room',()=>{
   const plants=items.filter(t=>t.k<3);
   for(const [p,r] of [[play,5],[paddle,3],[knot,3]])
     assert.ok(!plants.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<r));
+});
+test('环湖西路 has low fan palms on the west verge only',()=>{
+  const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
+  clearCircuit(items);
+  const verge=items.filter(t=>t.k===1&&t.z>=395&&t.z<=742&&t.x>225&&t.x<250);
+  assert.ok(verge.length>40&&verge.every(t=>t.fanBed&&t.x<228));
+});
+test('the island beach is low and slopes one way',()=>{
+  for(let z=532;z<574;z+=3)for(let x=beachWidth(z)[0]+.3;x<beachWidth(z)[1];x+=.5){
+    const y=sandHeight(x,z,W.ground,18.31);
+    assert.ok(y>18.33&&y<19.45,`${x},${z} ${y}`);
+  }
 });
 test('birds keep to open water for ten minutes',()=>{
   const added=[],life=lakeLife({add:m=>added.push(m)},lake,{compact:true});
