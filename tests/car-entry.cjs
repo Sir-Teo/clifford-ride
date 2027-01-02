@@ -35,7 +35,7 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
         if(ride.S!==window.scene||gl.isContextLost()||gl.getError()||!cam.position.toArray().every(Number.isFinite))
           throw Error('Scene, graphics or camera failure');
         const c=d.active?d.car:d.nearby(b);
-        return {active:d.active,x:b.x,z:b.z,h:b.h,v:b.v,label:document.querySelector('#bDrive').textContent,
+        return {active:d.active,x:b.x,z:b.z,h:b.h,v:b.v,label:document.querySelector('#bDrive:not([hidden])')?.textContent??'',
           car:c&&{x:c.x,z:c.z,h:c.h,k:c.k,v:c.v,traffic:!!c.traffic}};
       },n);
       if(name&&out)await p.screenshot({path:out+'/entry-'+quality+'-'+name+'.jpg',quality:85});
@@ -80,7 +80,7 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
       const t=await state(0);
       assert.ok(t.active&&gap(t,c)<.01&&Math.cos(t.h-c.h)>.999,JSON.stringify({s,t}));
       assert.equal(t.car.k,c.k);
-      assert.equal(t.label,'Exit car');
+      assert.equal(t.label,'Get out');
       if(c.traffic)assert.equal((await actor()).x,null);
       await state(3,name);
       return t.car;
@@ -125,7 +125,8 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     },spot);
 
     const first={x:-615.8,z:253.3},second={x:-616,z:242.2};
-    assert.equal((await state(8)).label,'Drive');
+    // The button is there only beside a car.
+    assert.equal((await state(8)).label,'');
     await walk([[-616.91,251.64]],first);
     await state(5,'approach');
     assert.equal(await parked(first),1);
@@ -169,7 +170,7 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     await p.evaluate(()=>{window.actor.z-=10});
     await toggle();
     const missed=await state(0);
-    assert.ok(!missed.active&&missed.label==='Drive'&&gap(missed,approach)<.01,JSON.stringify({missed,approach}));
+    assert.ok(!missed.active&&missed.label===''&&gap(missed,approach)<.01,JSON.stringify({missed,approach}));
     // Reset the scheduled car to the same mark and catch it in motion.
     await p.evaluate(()=>{window.actor.x=window.actor.z=window.actor.r=null;window.actor=null});
     await traffic(83.5,-1,1.8);
