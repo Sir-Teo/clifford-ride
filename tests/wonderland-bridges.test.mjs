@@ -96,7 +96,7 @@ test('the prawn relief sits over the red parapet, clear of the unlettered school
   for(const [x,y,z,[w,h,d],,angle,tilt] of blobs){
     assert.ok([x,y,z,w,h,d,angle,tilt].every(Number.isFinite));
     assert.ok(w>0&&h>0&&d>0);
-    assert.ok(x-w>363&&x+w<374&&y-h>38&&y+h<43.3&&z-d>=-621.35&&z+d<-620);
+    assert.ok(x-w>363&&x+w<374&&y-h>33.8&&y+h<39&&z-d>=-621.35&&z+d<-620);
   }
   assert.ok(signs.every(([,x,,z])=>x>570&&z<-829));
 });

@@ -53,7 +53,7 @@ test('the west stand start faces a clear route through the two booths',()=>{
       assert.ok(f(x,z),[x,z]);
     }
     // Continuous apron between the front of the stands and lane eight.
-    for(let z=-550;z<=-432;z+=.125)assert.ok(f(258,z));
+    for(let z=-525;z<=-432;z+=.125)assert.ok(f(258,z));
   }
 });
 
@@ -94,7 +94,7 @@ test('four flights reach all five rows without opening the booth or the guard be
 });
 
 test('from the last row the camera stays inside the pennants when turning to the track',()=>{
-  for(const z of [-547.8,-524,-462,-434.2])for(const aspect of [.46,1.7]){
+  for(const z of [-524,-462,-434.2])for(const aspect of [.46,1.7]){
     const x=254.112,y=deck.height(x,z),camera=followCamera(deck.clear);
     camera.reset(-Math.PI/2);
     for(let j=0;j<=90;j++){

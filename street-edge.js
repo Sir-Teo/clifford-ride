@@ -7,7 +7,7 @@ import {clippedHedge} from './street-hedge.js';
 
 export const paints={yellow:[.62,.37,.055],black:[.032,.032,.034],stone:[.58,.56,.52],
   plain:[.44,.43,.40],brown:[.31,.235,.175],white:[.72,.71,.67],
-  worn:[.5,.33,.08]};
+  worn:[.5,.33,.08],rose:[.5,.37,.29],grey:[.27,.27,.27]};
 
 export function walkLine(line,step){
   const out=[];
@@ -81,7 +81,7 @@ export function streetHedge(env,{a,b,z,width=.8,height=.9,colour=[.62,.72,.34],b
 // Ironwork between piers on a low wall. pitch is the pier spacing. The
 // uprights share the estate's railing material.
 export function ironFence({ground,buf,box,walls},{line,base=.55,wall='#dcd8cd',iron=1.5,
-  tint=[.03,.035,.032],pitch=8,pier=[.42,.42,2.3],stone='#dedacf',cap=true,emblem,courses}){
+  tint=[.03,.035,.032],pitch=8,pier=[.42,.42,2.3],stone='#dedacf',cap=true,emblem,courses,slot,wire}){
   for(const [j,e] of line.entries())if(j){
     const [a,b]=line[j-1],[c,d]=e,L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/pitch));
     const yaw=Math.atan2(b-d,c-a),nx=-(d-b)/L,nz=(c-a)/L;
@@ -90,6 +90,11 @@ export function ironFence({ground,buf,box,walls},{line,base=.55,wall='#dcd8cd',i
       const t=i/n,x=a+(c-a)*t,z=b+(d-b)*t,y=ground(x,z);
       if(pier&&(i||j===1)){
         box('plain',x,y-.2,z,pier[0],pier[2]+.2,pier[1],stone,yaw);
+        // Stone blocks with a dark slit down the face.
+        if(slot){
+          for(const s of [-1,1])box('plain',x+nx*s*pier[1]/2,y+pier[2]-1.75,z+nz*s*pier[1]/2,.14,1.45,.03,'#4a4238',yaw);
+          for(let h=.5;h<pier[2]-.1;h+=.45)box('plain',x,y+h,z,pier[0]+.01,.02,pier[1]+.01,'#a3998a',yaw);
+        }
         if(courses){
           // Small square tiles: joints every few courses, and a cap that
           // flares out in two steps.
@@ -109,6 +114,10 @@ export function ironFence({ground,buf,box,walls},{line,base=.55,wall='#dcd8cd',i
         if(base)box('plain',mx,Math.min(g,h)-.2,mz,l,base+.2+Math.abs(g-h),.2,wall,yaw);
         buf('rail',X,Z).quad([X,g+base,Z],[X,g+base+iron,Z],[U,h+base+iron,V],[U,h+base,V],
           [nx,0,nz],[[0,0],[0,1],[l/1.1,1],[l/1.1,0]],tint);
+        if(wire)for(const r of [.14,.3,.46])for(const s of [1,-1]){
+          const q=[[X,g+base+iron+r,Z],[U,h+base+iron+r,V],[U,h+base+iron+r+.022,V],[X,g+base+iron+r+.022,Z]];
+          buf('plain',X,Z).quad(...(s>0?q:q.reverse()),[nx*s,0,nz*s],[[0,0],[1,0],[1,1],[0,1]],[.16,.16,.15]);
+        }
         if(emblem&&k===(m>>1)){
           const x=(a+(c-a)*(i+.5)/n),z=(b+(d-b)*(i+.5)/n),y=ground(x,z)+base+iron*.52;
           // An open lozenge with a small crown, and two links either side.

@@ -24,7 +24,7 @@ const items=collegeVerges({...W,solid:(...args)=>walls.push(args),sign:(...args)
 const cars=items.filter(t=>t.k===4);
 
 test('the corner kiosk roof reaches all four fascia corners and its seams follow the slopes',()=>{
-  const x=248.75,z=-576.72,y=ground(x,z)+.096;
+  const x=250.9,z=-576.75,y=ground(x,z)+.096;
   const seams=[],legs=[];
   let roof;
   collegeVerges({...W,solid:noop,sign:noop,cyl:noop,box:noop,at:(...p)=>p,

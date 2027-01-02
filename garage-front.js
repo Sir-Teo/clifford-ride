@@ -3,16 +3,20 @@
 // square white columns under a tiled parapet with wire along the top.
 // Street view stops 09004800122212280820370606P, …546096P, …430466P and
 // …488436P. South of z = −505 no picture shows the front after 2019.
+// North of −526 the front stands seven metres further back, along the plan
+// in school-corner.js.
 import {terraceMosaic} from './abc-mosaic.js';
 import {clippedHedge} from './street-hedge.js';
 import {looseStrip,looseCrown,tones} from './loose-planting.js';
 import {kerbBin} from './cuihu-gates.js';
 import {schoolVerge} from './college-road.js';
 import {bayRuns} from './xueyuan-edges.js';
-import {cornerLine,cornerSouth,cornerX} from './school-corner.js';
+import {cornerLine,cornerSouth,cornerX,cornerEnd,openFront} from './school-corner.js';
 
-export const undercroft=[[cornerSouth,-541],[-529,-505]];
-const columns=[-549.2,-546.5,-528.6,-523.3,-518,-512.7,-507.4];
+export const undercroft=[[cornerSouth,-505]];
+const columns=[-523.3,-518,-512.7,-507.4];
+// Columns of the recessed part, read from three circles.
+const inner=[[260.8,-551.7],[260.1,-544.5],[259.7,-537.4],[259.7,-530.6]];
 const X=251.3,back=258.5,uv=[[0,0],[1,0],[1,1],[0,1]];
 
 export function garageFront(W,deck){
@@ -25,7 +29,7 @@ export function garageFront(W,deck){
   const west=(m,x,z,Z,y,Y,c,shade)=>buf(m,x,z).quad([x,y,z],[x,y,Z],[x,Y,Z],[x,Y,z],[-1,0,0],
     [[z/2.56,y/2.56],[Z/2.56,y/2.56],[Z/2.56,Y/2.56],[z/2.56,Y/2.56]],c,undefined,shade);
   // A steel door with a hood in the rounded wall.
-  const doorZ=-562.3,i=cornerLine.findIndex(([,z])=>z<doorZ),[ax,az]=cornerLine[i-1],[bx,bz]=cornerLine[i];
+  const doorZ=-561.7,i=cornerLine.findIndex(([,z])=>z<doorZ),[ax,az]=cornerLine[i-1],[bx,bz]=cornerLine[i];
   const L=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/L,uz=(bz-az)/L,yaw=Math.atan2(-uz,ux),foot=ground(cornerX(doorZ),doorZ)+.1;
   const onWall=(t,o)=>[cornerX(doorZ)+ux*t+uz*(o+.2),doorZ+uz*t-ux*(o+.2)];
   const put=(t,o,w,h,d,c)=>{const [x,z]=onWall(t,o);box('metal',x,foot,z,w,h,d,c,yaw)};
@@ -37,13 +41,14 @@ export function garageFront(W,deck){
     west(tile,X-.28,z,Z,ceiling-.05,top,white);
     west('plain',X-.3,z,Z,ceiling-.13,ceiling+.14,stain,[.8,.86,1,1]);
   }
-  buf('plain',X,-528).quad([X-.28,ceiling-.13,-505],[X-.28,ceiling-.13,cornerSouth],[X+.1,ceiling-.13,cornerSouth],[X+.1,ceiling-.13,-505],[0,-1,0],uv,soffit);
-  box('plain',X-.13,top,-527.5,.34,.07,45,'#c9c9c3');
+  buf('plain',X,-514).quad([X-.28,ceiling-.13,-505],[X-.28,ceiling-.13,cornerSouth],[X+.1,ceiling-.13,cornerSouth],[X+.1,ceiling-.13,-505],[0,-1,0],uv,soffit);
+  box('plain',X-.13,top,-514.5,.34,.07,19,'#c9c9c3');
   // Galvanised posts lean out over the road with five wires between them.
-  const n=W.compact?8:17,post=i=>-549.8+44.6*i/n;
+  const n=W.compact?4:8,post=i=>-523.8+18.6*i/n;
   for(let i=0;i<=n;i++)W.beam('metal',W.V(X-.1,top,post(i)),W.V(X-.34,top+1.28,post(i)),.05,.05,'#6f7574');
   for(let k=0;k<(W.compact?3:5);k++){const h=.24+.24*k*(W.compact?1.8:1);
-    box('metal',X-.1-.19*h,top+h,-527.5,.018,.018,44.6,'#8a908f')}
+    box('metal',X-.1-.19*h,top+h,-514.5,.018,.018,18.6,'#8a908f')}
+  recess(W,deck,low,ceiling,tile,stain,soffit);
   // Under the deck: floor, soffit, side walls, columns and a white downpipe.
   for(const [a,b] of undercroft){
     for(let z=a;z<b-.01;z+=4){
@@ -62,6 +67,41 @@ export function garageFront(W,deck){
     W.solid(X+.62,z,.72,.72);
   }
   W.cyl('white',X-.34,ceiling-.1,-522.6,.055,top-ceiling,'#eceee9',7);
+}
+
+// The recessed front: a tall tiled parapet on a stained drip edge, bare
+// columns behind it, and the dark hall under the deck.
+function recess(W,deck,low,ceiling,tile,stain,soffit){
+  const {box,buf,ground,lin,walls}=W,crown=deck+2.4,foot=ceiling-.16,warm=lin('#e3e1d8');
+  for(let i=1;i<=openFront;i++){
+    const [a,b]=cornerLine[i-1],[c,d]=cornerLine[i],L=Math.hypot(c-a,d-b),n=[(d-b)/L,0,(a-c)/L],m=Math.ceil(L/4.4),yaw=Math.atan2(b-d,c-a);
+    for(let k=0;k<m;k++){
+      const p=(t,y,o)=>[a+(c-a)*t/m+n[0]*o,y,b+(d-b)*t/m+n[2]*o],S=L/m;
+      const face=(B,y,Y,o,tint,u,shade)=>buf(B,a,b).quad(p(k+1,y,o),p(k,y,o),p(k,Y,o),p(k+1,Y,o),n,
+        [[S*(k+1)/u,y/u],[S*k/u,y/u],[S*k/u,Y/u],[S*(k+1)/u,Y/u]],tint,undefined,shade);
+      face(tile,foot,crown,.02,warm,2.56,[.86,.86,1,1]);
+      face('plain',foot-.05,foot+.2,.07,stain,3,[.78,.84,1,1]);
+      const [x,,z]=p(k+.5,0,-.1);
+      W.beam('metal',W.V(x,crown,z),W.V(x+n[0]*.2,crown+1.3,z+n[2]*.2),.06,.06,'#5b6160');
+    }
+    const at=(o)=>[(a+c)/2+n[0]*o,(b+d)/2+n[2]*o],[x,z]=at(-.1),[u,v]=at(-.22);
+    box('plain',x,crown,z,L+.2,.07,.36,'#bdbcb4',yaw);
+    box('plain',u,foot,v,L,crown-foot,.3,'#d5d3ca',yaw);
+    for(let k=0;k<4;k++){const [e,f]=at(.02+.045*k);box('metal',e,crown+.28+k*.3,f,L,.02,.02,'#7d8382',yaw)}
+  }
+  const e=cornerEnd-.02,N=-554.2,uv=[[0,0],[1,0],[1,1],[0,1]];
+  buf('plain',e,-540).quad([e,low,N],[e,low,cornerSouth],[e,ceiling,cornerSouth],[e,ceiling,N],[-1,0,0],uv,lin('#1d2122'));
+  buf('plain',262,N).quad([e,low,N],[259.9,low,N],[259.9,ceiling,N],[e,ceiling,N],[0,0,1],uv,soffit,undefined,[.35,.8,.8,.35]);
+  buf('plain',262,-526).quad([258.5,low,cornerSouth-.1],[e,low,cornerSouth-.1],[e,ceiling,cornerSouth-.1],[258.5,ceiling,cornerSouth-.1],[0,0,-1],uv,soffit,undefined,[.8,.35,.35,.8]);
+  for(let z=N;z<cornerSouth-.1;z+=4){
+    const Z=Math.min(cornerSouth,z+4),p=(x,v)=>[x,ground(261,v)+.175,v];
+    buf('plain',263,z).quad(p(259.4,z),p(259.4,Z),p(e,Z),p(e,z),[0,1,0],[[0,z/3],[0,Z/3],[2.3,Z/3],[2.3,z/3]],lin('#77766f'),undefined,[1,1,.3,.3]);
+  }
+  walls.push([e,N,e,cornerSouth]);
+  for(const [x,z] of inner){
+    const y=ground(x,z)+.1;
+    box('white',x,y,z,.78,ceiling-y,.78,'#dcdbd2');W.solid(x,z,.78,.78);
+  }
 }
 
 // The bays along the school fence, read off the 3 May 2017 circles

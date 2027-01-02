@@ -79,7 +79,7 @@ test('the paired ribs carry square tile courses around all four faces and share 
     const lip=[deck-.133,deck+.717].map(y=>Math.abs(uv[2][1]-(c[1]-y)*2));
     assert.ok(Math.min(...lip)<1e-8);
   }
-  const posts=boxes.filter(([m,,,z,w])=>m==='metal'&&z===-580.095&&w===.042);
+  const posts=boxes.filter(([m,,,z,w])=>m==='metal'&&z===-580.095&&w===.05);
   assert.equal(posts.length,52);
   assert.deepEqual(posts.filter(([,x])=>x===355.9).map(b=>b[5]),[1.82]);
 });

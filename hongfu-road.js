@@ -97,7 +97,11 @@ export function hongfuRoad({roads,at,ground,roadY,rng,buf,mats}){
     if(r!==east)stroke(r,d-3.52,.34,0,r.w-.42,.98);
   }
   run(west,548,300,0,.154,3.15,8.9,.89);
-  for(const o of [-1,2.6])run(west,296,252,o,.154,2.6,6.4,.84);
+  // One long worn line between the two lanes towards 学院路. The dashes
+  // beside it follow the kerb into the turning lane.
+  run(west,296,283,0,.154,2.6,6.4,.8);
+  run(west,281,252.4,0,.16,40,40,.7);
+  for(let x=294.6;x>262;x-=6.2)stroke(west,station(west,x),2.1,3.4+Math.max(0,278-x)*.16,.15,.72);
   run(east,347,406,0,.15,3.15,8.9,.86);
   run(east,423,547,0,.15,3.15,8.9,.83);
 

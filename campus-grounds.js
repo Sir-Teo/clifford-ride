@@ -55,7 +55,7 @@ export const campusStops=[
   {id:'bleachers',en:'Trackside stands',zh:'田径场看台',x:272.2,z:-491.5,h:west,rooms:['fitness','hall']},
   {id:'field',en:'Football field',zh:'足球场',x:305.5,z:-515,h:south,rooms:['fitness','hall']},
   {id:'tents',en:'Sports day shelters',zh:'运动会帐篷',x:359.22,z:-476.1,h:.09,rooms:['dining','hall','gym']},
-  {id:'startline',en:'Sprint start',zh:'短跑起点',x:260,z:-529,h:84*Math.PI/180,rooms:['fitness','hall']},
+  {id:'startline',en:'Sprint start',zh:'短跑起点',x:260.4,z:-524,h:84*Math.PI/180,rooms:['fitness','hall']},
   {id:'northbend',en:'North bend',zh:'北弯道',x:276,z:-555,h:29*Math.PI/180,rooms:['fitness','hall']},
   {id:'skipping',en:'Skipping area',zh:'跳绳区',x:300,z:-557,h:139*Math.PI/180,rooms:['fitness','hall']},
   {id:'goal',en:'Behind the goal',zh:'北球门后方',x:335.14,z:-543.9,h:274*Math.PI/180,rooms:['fitness','hall']},

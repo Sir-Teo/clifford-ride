@@ -10,7 +10,7 @@ import {eastLaneLift,eastPlantBlocked} from './school-east-plan.js';
 import {northWall} from './school-north-bend.js';
 import {dividerLaneX} from './school-divider.js';
 import {approachLaneX} from './school-approach.js';
-import {boothPrint,boothTree,exitRailSigns} from './xueyuan-booth.js';
+import {boothPrint,boothTree} from './xueyuan-booth.js';
 import {canopyEnds} from './canopy-ends.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
@@ -39,7 +39,12 @@ export const blocksSchoolGarage=({x,z,k})=>k<3&&(
 // The two ramps share a profile. The kerb crosses in front of the portals,
 // then the deck over the cut-and-cover garage constrains the crest height.
 const rampStart=245.85,cell=.45,columnsAcross=28;
+// The northern mouth stands behind the open undercroft of school-corner.js.
+const setBack=z=>z<cornerSouth?7.2:0;
 function rampY(ground,deck,x,z){
+  const shift=setBack(z);
+  // Flat asphalt leads from the street to the columns of that front.
+  if(shift)return ground(x,z)+Math.min(.3,.17+Math.max(0,x-shift-250)*.05);
   // Cross the pavement at its height. Limit the rise at the north
   // entrance, where the road sits lower than the southern approach.
   const toe=rampStart+3*cell,curb=ground(toe,z)+.282;
@@ -52,53 +57,23 @@ function rampY(ground,deck,x,z){
 
 export function schoolGarageLift(x,z,ground){
   if(x>396)return schoolEntryLift(x,z)||eastLaneLift(x,z);
-  if(x<rampStart||x>rampStart+columnsAcross*cell||z< -541||z> -420)return 0;
+  if(z< -541||z> -420)return 0;
+  const shift=setBack(z);
+  if(x<rampStart+shift||x>rampStart+shift+columnsAcross*cell)return 0;
   for(const [a,b] of garageOpenings){
     if(z<a+.1||z>b-.1)continue;
     // Use the same diagonal as the paving quads. In particular, the
     // crest falls between two samples just before the barrier.
     const deck=schoolDeckHeight(ground),step=(b-a-.2)/10;
-    const i=(x-rampStart)/cell,j=(z-a-.1)/step;
+    const i=(x-rampStart-shift)/cell,j=(z-a-.1)/step;
     const I=Math.min(columnsAcross-1,Math.floor(i)),J=Math.max(0,Math.min(9,Math.floor(j)));
     const u=i-I,v=j-J;
-    const at=(p,q)=>rampY(ground,deck,rampStart+(I+p)*cell,a+.1+(J+q)*step);
+    const at=(p,q)=>rampY(ground,deck,rampStart+shift+(I+p)*cell,a+.1+(J+q)*step);
     const h=u>v?(1-u)*at(0,0)+(u-v)*at(1,0)+v*at(1,1)
       :(1-v)*at(0,0)+(v-u)*at(0,1)+u*at(1,1);
     return h-ground(x,z);
   }
   return 0;
-}
-
-// Powder-coated pavement rails on either side of the northern exit. Each
-// section follows the kerb, with a local datum at the foot of each post.
-function schoolRails({ground,box,walls}){
-  const pale='#b4b9b9',silver='#8f9699',post='#b9bebe';
-  const curb=z=>240.4-.4*(z+590.3)/194.5+5.95;
-  for(const [a,b,n] of [[-548.3,-541.88,3]]){
-    walls.push([curb(a),a,curb(b),b]);
-    const pitch=(b-a)/n;
-    for(let i=0;i<=n;i++){
-      const z=a+i*pitch,x=curb(z),y=ground(x,z)+.26;
-      box('metal',x,y-.074,z,.15,.132,.16,silver);
-      box('white',x,y+.058,z,.067,1.038,.067,post);
-      box('metal',x,y+1.096,z,.083,.032,.083,silver);
-      if(i===n)continue;
-      const Z=z+pitch*.5,X=curb(Z);
-      const dy=ground(curb(z+pitch),z+pitch)+.26-y,Y=y+.5*dy;
-      const rx=-Math.atan2(dy,pitch),length=Math.hypot(pitch,dy)-.061;
-      box('white',X,Y+.146,Z,.04,.044,length,pale,0,rx);
-      box('white',X,Y+1.008,Z,.05,.053,length,pale,0,rx);
-      // Connect the pickets to the actual crossbars, even on a slope.
-      for(let j=1;j<13;j++){
-        const t=z+j*pitch/13;
-        box('white',curb(t),y+j*dy/13+.188,t,.032,.822,.032,'#aeb4b4');
-      }
-      for(const s of [-1,1]){
-        const t=s*(pitch*.5-.072);
-        box('metal',curb(Z+t),Y+1.002+t*dy/pitch,Z+t,.054,.061,.08,silver,0,rx);
-      }
-    }
-  }
 }
 
 function laneSigns({cv,tx,mats,night}){
@@ -143,9 +118,10 @@ export function schoolGarage(env){
   wall(fieldGate.l,-404,251.3,-404);
   for(const [a,b] of bays)wall(251.3,b,251.3,a);
   for(const [a,b] of garageOpenings){
-    wall(251.3,b,254.3,b);
-    wall(254.3,b,254.3,a);
-    wall(254.3,a,251.3,a);
+    const u=setBack(a);
+    wall(251.3+u,b,254.3+u,b);
+    wall(254.3+u,b,254.3+u,a);
+    wall(254.3+u,a,251.3+u,a);
   }
 
   // Pale tiled bays and horizontal ventilation blades along the field.
@@ -175,16 +151,15 @@ export function schoolGarage(env){
   }
 
   schoolHongfu(env,deck);
-  schoolRails(env);
   laneSigns(env);
   schoolEastFront(env,deck);
   if(env.ground(405,-400)<env.ground(398,-388)-1)schoolEastHedge(env);
   const z0=(north+south)/2;
   boothPrint(env,centre,boothZ,north,soffitLevel(ground));
   gateSigns(env,centre,z0,north,soffitLevel(ground));
-  exitRailSigns(env);
   boothTree(env,gate.tree[0],ground(...gate.tree)+.22,gate.tree[1]);
-  for(const [a,b] of garageOpenings){
+  northMouth(env,deck,ceiling);
+  for(const [a,b] of garageOpenings.slice(1)){
     const single=b-a<16,mid=(a+b)/2;
     // Dark aluminium cladding, pale soffit, square piers and canopy ribs.
     block(248.4,251.1,a,b,ceiling,deck-.24,white,'white');
@@ -300,6 +275,21 @@ export function schoolGarage(env){
   block(fieldGate.l,fieldGate.r,-405,fieldGate.z,deck-.052,deck,'#c9bdab');
   for(const x of [fieldGate.l,fieldGate.r])
     box('metal',x,deck-.05,-404.4,.082,1.31,.082,dark);
+}
+
+// The way out of the garage, seen from stop 0820488436P: a dark hall behind
+// the columns, one small plate and a yellow disc under the deck, and a white
+// arm. The reader is inferred.
+function northMouth({box,buf,ground,lin,walls},deck,ceiling){
+  const [a,b]=garageOpenings[0],mid=(a+b)/2,u=setBack(a),arm=ground(262.9,mid)+1.17;
+  box('metal',261.2,ceiling-.42,mid+1.2,.06,.34,3.1,'#22282b');
+  buf('schoolParking',261,mid).quad([261.16,ceiling-.38,mid-.2],[261.16,ceiling-.38,mid+2.6],[261.16,ceiling-.12,mid+2.6],[261.16,ceiling-.12,mid-.2],
+    [-1,0,0],[[.2,.53],[.8,.53],[.8,.97],[.2,.97]],[.8,.8,.8]);
+  box('metal',261.18,ceiling-.45,mid-.75,.04,.38,.38,'#a98a2c',0,.78);
+  box('metal',254.25+u,ground(262.9,a+1.6)+.1,a+1.6,.5,1.2,.5,'#b8b8b2');
+  box('white',254.25+u,arm,mid,.08,.11,b-a-3.6,'#e6e6e1');
+  for(let j=0;j<8;j++)box('white',254.25+u,arm-.004,a+2.6+j*1.1,.09,.118,.36,'#ba3f31');
+  for(const z of [a+2.2,mid,b-2.2])box('white',264.4,ceiling-.07,z,1.9,.05,.13,'#f3f1e2');
 }
 
 // Pale, transverse canopy opposite 十八街, visible above 学院路 in the

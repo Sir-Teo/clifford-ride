@@ -82,39 +82,6 @@ export function boothPrint(env,centre,z0,north,soffit){
   west(.567,.297,1.629,.316,.316,329,128,435,240);
 }
 
-// The two red discs above the railing face the school exit approach.
-// This small sign is represented as a conventional crossed-out P.
-export function exitRailSigns({buf,box,ground,lin}){
-  for(const z of [-544.245,-543.12]){
-    const x=240.4-.4*(z+590.3)/194.5+5.95;
-    const h=ground(x,z)+2.158;
-    box('metal',x,h-.964,z,.045,.98,.045,'#969999');
-    const disc=buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
-    const p=(x,r,i)=>[x,h+r*Math.cos(i*Math.PI/10),z+r*Math.sin(i*Math.PI/10)];
-    const red=lin('#bd272d'),white=lin('#f3eee2'),grey=lin('#959994');
-    for(let i=0;i<20;i++){
-      const a=(i+.5)*Math.PI/10;
-      disc.quad(p(x-.032,.293,i),p(x-.032,.293,i+1),p(x+.019,.293,i+1),
-        p(x+.019,.293,i),[0,Math.cos(a),Math.sin(a)],uv,grey);
-      disc.quad(p(x-.032,.293,i+1),p(x-.032,.293,i),p(x-.032,.236,i),
-        p(x-.032,.236,i+1),[-1,0,0],uv,red);
-    }
-    for(let i=1;i<19;i+=2){
-      disc.quad(...[0,i,i+1,i+2].map(j=>p(x-.032,.236,j)),[-1,0,0],uv,white);
-      disc.quad(...[0,i+2,i+1,i].map(j=>p(x+.019,.293,j)),[1,0,0],uv,grey);
-    }
-    // Flat ink on the west face, just ahead of the white centre.
-    const ink=(v,y,w,H,a,c)=>{
-      const point=(u,t)=>[x-(a?.04:.036),h+y+t*Math.cos(a)-u*Math.sin(a),z+v+u*Math.cos(a)+t*Math.sin(a)];
-      disc.quad(point(-w,0),point(w,0),point(w,H),point(-w,H),[-1,0,0],uv,lin(c));
-    };
-    for(const [v,y,w,H] of [[-.069,-.145,.038,.29],[.005,.107,.14,.038],
-      [.005,-.026,.14,.038],[.065,-.007,.041,.13]])
-      ink(v,y,w/2,H,0,'#243748');
-    ink(-.016,-.016,.256,.044,.79,'#be2829');
-  }
-}
-
 // Keep the conifer inside the northern kerb and beside the eastern
 // reader. Layer narrow, ragged tiers around a stem and a low planted bed.
 export function boothTree({buf},X,Y,Z){

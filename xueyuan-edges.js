@@ -17,8 +17,9 @@ export const inGateMouth=(x,z,e=0)=>x>gateMouth.x-e&&x<gateMouth.X+e&&z>gateMout
 const d=z=>z+590.3;
 export const wideFrom=d(west.from),wideTo=d(west.to);
 export const wide=s=>s>=wideFrom&&s<=wideTo;
-// Ease out from the old kerb over the first and last few metres.
-export const slabEdge=s=>5.5+(west.slab-5.5)*Math.max(0,Math.min(1,(s-wideFrom)/4,(wideTo-s)/4));
+// Ease out from the old kerb over the last few metres. At 鸿福路 the kerb
+// runs on into the rounded corner of hongfu-street.js.
+export const slabEdge=s=>5.5+(west.slab-5.5)*Math.max(0,Math.min(1,(wideTo-s)/4));
 export const westCut=(x,z)=>z>west.from-.4&&z<west.to+.4&&x<centre(z);
 export const onSlab=(x,z)=>{
   if(inGateMouth(x,z))return true;
@@ -29,7 +30,7 @@ export const onSlab=(x,z)=>{
 export const openMouth=z=>z>mouth[0]&&z<mouth[1];
 
 // Trunks in the bed, north to south.
-export const westTrees=[-570,-566.2,-561.9,-554.5,-550.5,-546.6,-542,-538,-534.3,
+export const westTrees=[-571,-567.4,-563.9,-559.6,-555,-550.5,-546.6,-542,-538,-534.3,
   -504.8,-501.2,-497,-492.7,-488.3,-482,-476.4,-471.7,-467.2,-458.5,-452,-447.2,-442.6,-437.2,-431.7,-427,-417.3,-410.5,-406,
   -385.6,-381.3,-376.5,-367.1,-360.5,-355.3,-350.4,-341.4,-335.6,-330.7,-325.6,-321,-318.6,-312.9,-307.2,-302.6,-299,
   -292.4,-287.1,-282,-276.5,-270.5,-266.3,-261.8,-252.7,-246.3,-239.7,-228.7,-217.6,-209.4,-202.9,-188.4,-179.3,-173.1,
@@ -39,7 +40,8 @@ export const westTrees=[-570,-566.2,-561.9,-554.5,-550.5,-546.6,-542,-538,-534.3
 // Separately clipped bushes, [height, from, to, from, to ...]. The gaps
 // between them show the wire and the lane behind.
 export const clumps=[
-  [2.35,-563,-551,-550.9,-547.1,-547,-543.7,-543.6,-538.5,-538.4,-534.4],
+  // One flat face beside the first villas, from the turn of the kerb.
+  [2.2,-558.6,-545.8,-545.7,-532.6],
   [1.85,-518,-513.9,-513.8,-512.4,-511.8,-510.8,-510.4,-508.9,-504,-503,-502.5,-497.8,-497.4,-494.7,-494.4,-492.5,-491.7,-490.4,-489.8,-484.2],
   [1.65,-484,-482.4,-481.2,-479.2,-478.3,-476.6,-476,-474.1,-473.6,-472.2,-471.4,-470.3,-469.9,-467.7,-466.9,-464.9],
   [1.9,-451.4,-448.6],[1.75,-448.5,-446.9,-446.6,-444.5,-443.3,-441.4,-441.2,-438.9],[1.5,-437.5,-434.7],
@@ -66,7 +68,7 @@ export const clumps=[
 ];
 
 // The bed of pointed light green leaves directly behind the kerb.
-export const lowBeds=[[-574,-563.4],[-533.4,-525],[-504.6,-465.4],[-452,-405],[-388.8,-301.25],[-299.3,-129.6],[-127.05,57.6]];
+export const lowBeds=[[-573.6,-525],[-504.6,-465.4],[-452,-405],[-388.8,-301.25],[-299.3,-129.6],[-127.05,57.6]];
 // Two ways through the bed and the wire, each a few steps from a zebra:
 // the pipe frame by Gate 5 and the gap south of the main gate.
 export const wireGaps=[[-301.2,-299.4],[-128.6,-127.1]];

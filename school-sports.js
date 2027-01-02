@@ -30,9 +30,9 @@ export function schoolSportsPlan(data){
     goals.push({x:305.5,z:-491.5+side*52.5,dx:0,dz:side,half:3.66,h:2.44,d:2.18,r:.058});
     for(const z of [-520,-463])goals.push({x:305.5+side*32,z,dx:side,dz:0,half:2.4,h:2,d:1.56,r:.045});
     // East masts sit in the planting strip, clear of the jump runways.
-    const stations=side<0?[-567.6,-510.5,-455.5]:[-560,-499,-420];
+    const stations=side<0?[-563.3,-510.5,-455.5]:[-560,-499,-420];
     // The northern one stands inside the rounded corner, still on the line of the film view #schoolfield.
-    for(const z of stations)masts.push([side>0?357.25:z===-567.6?259.6:253.1,z,-side]);
+    for(const z of stations)masts.push([side>0?357.25:z===-563.3?265.3:253.1,z,-side]);
   }
   return {old,courts,goals,masts,eastLights,terraces,jumps,serviceBlocks,backstops,westBanks};
 }
@@ -630,8 +630,9 @@ function flood(env,x,y,z,face){
 
 // The balcony photograph and the north approach on 学院路 show a tapered
 // carriageway light beside the outbound ramp. Its ring carries radial
-// fittings, in contrast to the straight two-tier racks on the field.
-export const roadMast={x:249.2,z:-543.77,height:28.98};
+// fittings, in contrast to the straight two-tier racks on the field. Two
+// street circles of December 2022 fix its foot beside the lamp at the wall.
+export const roadMast={x:256.5,z:-554.9,height:32.4};
 function approachLight({ground,box,cyl,beam,walls}){
   const {x,z,height}=roadMast,foot=ground(x,z)+.24,top=foot+height;
   const paint='#414541',seam='#62665c';
@@ -865,7 +866,7 @@ function westStand(env,y){
   standBins(env,y);
   for(const bank of westBanks){
     for(const [a,b] of bank.seats)seating(env,y,a,b);
-    standStairs(env,y,bank.stairs);
+    if(Math.abs(bank.stairs-bank.outer)>.1)standStairs(env,y,bank.stairs);
     standStairs(env,y,bank.outer,bank.side);
     standEnd(env,y,bank.edge+(bank.side<0?.2:0));
     standRail(env,y,bank);
@@ -1144,7 +1145,7 @@ function eastDeck(env,y){
 // Between lane eight and the lowest seat: a worn white kerb, a strip of
 // concrete dusted red by the track and heavy drain covers, each cast
 // with a row of rounded slots. School photographs, January 2022.
-export const standApron={l:257.24,r:259,n:-549,s:-433};
+export const standApron={l:257.24,r:259,n:-525.2,s:-433};
 const drainCovers=`
   {
     vec2 g=groundPoint,w=fwidth(g);

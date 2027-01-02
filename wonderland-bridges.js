@@ -1,6 +1,7 @@
 // The east and south crossings of 祈福缤纷世界. See docs/wonderland-bridges.md.
 // Intersect the actual exterior rings instead of embedding stairs and
 // supports in the shopping centre. Coordinates are in local metres.
+import {terraced} from './wonderland-terrace.js';
 function cut(p,axis,line,outer){
   let face=null;
   for(let i=0;i<p.length;i++){
@@ -153,7 +154,7 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
         block(L/2,roof+.13,d,L,.044,.067,'#d6c6af');
       if(buf)bridgePaving(buf,lin,ground);
       schoolLanding(bridge,block,pt,beam,solid,ground,angle);
-      prawnRelief(box,blob,beam,V);
+      prawnRelief(terraced({box,blob,beam,V},tops.find(t=>t.mall)?.top??42.08),V);
     }
   }
 }
@@ -161,7 +162,7 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
 // Three-dimensional rooftop relief behind the crossing in the school's
 // photograph. Ochre and coral shells, cream segment edges and swept tails.
 // The lettering below them is illegible in that image, so is left out.
-function prawnRelief(box,blob,beam,V){
+function prawnRelief({box,blob,beam},V){
   const x=369,y=40.69,z=-621.26;
   const broth='#6f3028',ivory='#ffe4c4';
   box('plain',x,y-2.66,z-.21,6.71,4.15,.42,broth);

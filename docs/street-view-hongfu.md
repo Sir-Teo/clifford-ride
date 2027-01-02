@@ -27,16 +27,24 @@ The carriageway is pale, slightly warm concrete with joints, cracks and patches.
 
 The barrier moved between the two sets of pictures. [luyi-gate.js](../luyi-gate.js) used to draw the islands and cabin of 2017 at z −574.6. [hongfu-mouth.js](../hongfu-mouth.js) now draws them as they stood in 2022, at z −570, from 0902583346P. The entrance to 千色园, its play terrace and the signs along the road stay as they were. The arms point up so that both lanes remain open, although they are down in the picture.
 
+## The corner of 学院路
+
+Four circles taken on 学院路 see the corner from the south: 0820370606P, 0820546096P, 0820430466P and 0820488436P. They show an undercroft with square white columns and one barrier, a railed path down to a steel door, one red disc on the railing island, five striped posts at the lamp and a tiled parapet with leaning posts and wires. [school-corner.js](../school-corner.js) holds the line of the wall and [garage-front.js](../garage-front.js) the undercroft. The north bank of seats beside the track was taken away, because nothing of it shows over the parapet.
+
+## The gate of 活力花园
+
+[huoli-gate.js](../huoli-gate.js) follows 0844231516P, 0902490836P and 0902537246P. A frame of two white beams with open slots spans the way in and ends on the tall booth, which has a brown plinth and black window frames. The roof over the way out climbs to the east on paired columns. The sign hangs under its edge. Yellow and black stones edge the oval bed and both corners of the mouth.
+
 ## Inferred or different on purpose
 
 * The south side was photographed against a low sun. Shapes there come from several stops, and colours are estimates.
-* The school wall curves four to five metres closer to 学院路 than in the pictures, because the deck behind it stands there. The path that goes down along the wall is drawn level.
-* The front of the shopping centre stays about 16 m high. The pictures suggest ten to twelve. Its upper floors and the cornice need a pass of their own.
+* The school wall at the corner of 学院路 and the front of the garage stand about nine metres back from their first place, after 0829521706P, 0820370606P, 0820546096P and 0820430466P. The surveyed running track behind them leaves no more room. South of z −528 the front is still about six metres nearer the road than in the pictures. The path that goes down along the wall is drawn level.
+* The front of the shopping centre between the corner and the footbridge is two storeys high, with the towers straight above it. Its height of 10 to 11 m comes from comparing floors with street signs and people.
 * The linked row north of 0830549996P stands about 1.4 m nearer the kerb than in the picture. Traffic in the game keeps to the outer half of the lane and needs that space.
-* The northern floodlight mast of the school field moved seven metres to 259.6, −567.6, inside the rounded corner. It keeps its place in the film view `#schoolfield`.
+* The northern floodlight mast of the school field stands at 265.3, −563.3, on the deck behind the corner. The tall ring light stands at 256.5, −554.9 by the wall, where 0820370606P and 0820546096P show a second dark mast beside the lamp. Its height follows the older balcony portrait.
 * The villas and towers keep the general wall colours of the estate. The pictures show cream render with stains.
 * The glass lift tower at the south end of the footbridge comes from other sources. 0952262516P shows only an open stair.
-* The gatehouse of 活力花园, west of x 50, has its older form. That part of the road has not been compared yet.
+* The back of the gate of 活力花园, the slope of its second roof and the depth of the canopy are estimates. The pictures show its street side.
 * The banyan roots, the spacing of the bicycles and the height of the house shafts are estimates.
 * Adverts are plain colour or redrawn without numbers. The vertical red boards at the corner carry strokes, not their text.
 * Parked and moving cars, pedestrians and vans in the pictures were not copied.

@@ -18,7 +18,7 @@ const openings=[[-378,-358],[-309,-295],[-178,-119],[-50,-38]];
 const open=z=>openings.some(([a,b])=>z>a&&z<b);
 
 export const greatFig={x:248.1,z:-381.7};
-export const banyan={x:248,z:-571};
+export const banyan={x:249.9,z:-572.2};
 
 export function fenceSpots(n){
   const halves=[];
@@ -99,7 +99,7 @@ export function plantRows(items,roads){
 // and grew together, two to three metres through, with a second pillar to
 // the north-west. Number and order of the roots are inferred.
 export function banyanRoots({buf,ground}){
-  const {x,z}=banyan,tau=Math.PI*2,bark=[[.2,.155,.115],[.27,.215,.165],[.155,.125,.1],[.24,.225,.18]];
+  const {x,z}=banyan,tau=Math.PI*2,bark=[[.155,.105,.078],[.2,.14,.1],[.115,.08,.06],[.17,.13,.095]];
   const root=(points,tint,sides=6)=>{
     const B=buf('plain',x,z),rings=points.map(([u,h,v,r],i)=>Array.from({length:sides+1},(_,k)=>{
       // The foot of a root widens and sinks into the bed.

@@ -56,7 +56,7 @@ export function vergeTraffic(z,o){
 }
 
 function crossingKiosk(W,items){
-  const x=248.75,z=-576.72,y=W.ground(x,z)+.096;
+  const x=250.9,z=-576.75,y=W.ground(x,z)+.096;
   const panel=(u,h,v,w,H,d,c=ivory,m='white')=>W.box(m,x+u,y+h,z+v,w,H,d,c);
   panel(0,-.21,0,1.455,.318,1.451,trim);
   panel(0,.104,0,1.421,2.32,1.426);
@@ -101,7 +101,7 @@ function crossingKiosk(W,items){
   }
   W.cyl('metal',a,h+.47,b,.195,.038,'#d9d8c6',12);
   W.solid(a,b,.31,.31);
-  items.push({x:247.1,z:-576.1,k:5,s:1.43,c:[.221,.327,.111]});
+  items.push({x:249.2,z:-576.3,k:5,s:1.43,c:[.221,.327,.111]});
   // Small laminated notice at the window. Its text is illegible.
   panel(-.266,1.848,-.757,.354,.192,.012,'#a6454d');
   const line=(u,h)=>[x+u,y+h,z-.767];

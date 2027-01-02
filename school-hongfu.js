@@ -46,7 +46,7 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box,walls},deck){
     // above a level that opens towards the underpass.
     const court=start>355,w=(stop-start)/n,top=deck+(court?1.39:2.4),sill=court?deck-1.04:deck-.3;
     lip=deck-.133+(court?0:.85);
-    const face=court?pale:'#ddd5c5';
+    const face=court?pale:'#c4bdad',recess='#77746b';
     // The first two bays are the rounded corner at 学院路.
     const from=court?0:2,west=start+from*w;
     if(!court)cornerWall({buf,box,ground,lin,walls},lip,top,face,white,steel);
@@ -57,7 +57,13 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box,walls},deck){
     if(court){
       block(vent,stop,sill,lip,-580.09,.162,'#212525','metal');
       block(vent,stop,sill,sill+.06,-580.16,.22,'#97968a');
-    }else block(west,stop,sill,lip,-580.19,.08,'#212525','metal');
+    }else{
+      // A shaded wall set back under the tiles, with three long openings.
+      block(west,stop,sill,lip,-580.19,.08,recess);
+      for(const [a,b] of [[274.7,281.3],[285.4,290],[291.6,297.9]])
+        block(a,b,lip-.98,lip-.02,-580.25,.05,'#2f3230');
+      block(west,stop,lip-.14,lip,-580.26,.12,'#4f4e49');
+    }
     for(let i=from;i<n;i++){
       const a=start+i*w,b=a+w,x=(a+b)/2;
       const low=Math.min(ground(a,-580),ground(b,-580))-.24;
@@ -75,8 +81,8 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box,walls},deck){
           // hoarding with dark frames in the two bays before the ramps.
           const closed=i<6?1.1+Math.max(0,1-i/5)*1.3:0,red=i===9||i===10;
           if(closed){
-            block(a,b,low,low+closed,-580.1,.34,'#bcb6a8');
-            block(a,b,low+closed,sill,-580.19,.08,'#212525','metal');
+            block(a,b,low,low+closed,-580.17,.2,'#8d897e');
+            block(a,b,low+closed,sill,-580.19,.08,recess);
           }else{
             block(a,b,low,i<11?lip:sill+.35,-580.21,.08,'#6d685e');
             if(red)block(a+.1*w,a+.8*w,low,lip-.1,-580.235,.05,'#641b2d');
@@ -88,9 +94,9 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box,walls},deck){
           block(a,b,sill+k*.128,sill+k*.128+.026,-580.214,.062,'#515455','metal');
       }
       if(!court&&i>=4||i>=3&&court){
-        box('plain',a,low,-580.24,.49,top-low,.19,'#9e9f98');
+        box('plain',a,low,-580.24,.49,top-low,.19,court?'#9e9f98':'#8b8b84');
         for(const side of [-1,1]){
-          const X=a+side*.162,L=X-.1,R=X+.1,H=top+.354;
+          const X=a+side*.162,L=X-.1,R=X+.1,H=top+.354,white=court?'#eeece5':'#a5a29a';
           tile(L,R,low,H,-580.58,white);
           tile(R,L,low,H,-580.146,white);
           tile(L,L,low,H,-580.146,white,-580.58);
@@ -99,7 +105,7 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box,walls},deck){
         }
       }
       // Reuse the spiral from the boundary visible across 学院路.
-      const base=top+.55;
+      const base=top+(court?.55:.9);
       if(mats.gardenCoil){
         const coil=buf('gardenCoil',x,-580);
         const p=(X,t)=>[X,base+.16*Math.sin(t),-580.108+.16*Math.cos(t)];
@@ -113,7 +119,7 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box,walls},deck){
     // At the join the taller court post already carries both rails.
     for(let j=from*3;j<n*3+Number(court);j++){
       const x=start+(stop-start)*j/(3*n);
-      box('metal',x,top,-580.095,.042,court?1.82:.74,.047,steel);
+      box('metal',x,top,-580.095,.05,court?1.82:1.3,.055,steel);
     }
     for(const h of [.135,.275,.407])block(west,stop,top+h,top+h+.024,-580.10,.038,steel,'metal');
     if(court){

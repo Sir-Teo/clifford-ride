@@ -3,8 +3,9 @@
 // what is inferred are in docs/street-view-hongfu.md.
 import {streetEdge,streetHedge,ironFence} from './street-edge.js';
 import {streetBarriers} from './street-barriers.js';
-import {paint,strip,arrow} from './street-marks.js';
+import {paint,strip,arrow,wornDouble} from './street-marks.js';
 import {denseTree} from './street-planting.js';
+import {looseStrip,tones} from './loose-planting.js';
 import {turnLift} from './hongfu-corner-plan.js';
 import {shareBike} from './hongfu-street.js';
 import {hongfuCorner} from './hongfu-corner.js';
@@ -35,12 +36,12 @@ const edges=[
 ];
 const clip=[.5,.66,.3];
 const hedges=[
-  {a:266.4,b:298.6,z:-583.95,width:1.05,height:.68,colour:clip},
+  {a:266.4,b:298.6,z:-583.95,width:.7,height:.34,colour:[.2,.28,.12]},
   {a:346.4,b:351.6,z:-582.2,width:1.3,height:.42,colour:clip},
   {a:371,b:389.5,z:x=>southZ(x)+3.1,width:.95,height:.62,colour:clip},
   {a:357.6,b:361.5,z:-582.4,width:.9,height:.75,colour:[.3,.42,.2]}
 ];
-const steel=[.42,.42,.39];
+const steel=[.13,.135,.13];
 // The railing round the path that descends along the school wall.
 const fences=[
   {line:[[266,-583.25],[298.8,-583.25]],base:0,iron:1.08,pier:null,tint:steel}
@@ -53,7 +54,7 @@ const barriers=[
   // Linked blocks hold the double yellow line back to 学院路, then follow
   // the edge of the brick forecourt.
   {type:'blocks',at:[[268.4,-595.7],[265.6,-595.6],[262.2,-595.5],[258.8,-595.4],[255.4,-595.3]],link:'bar'},
-  {type:'blocks',line:[[277.4,-604.1],[299.2,-607.3],[310.6,-609.35]],pitch:3.5,link:'bar'},
+  {type:'blocks',at:[[279.9,-604.1,2],[285.4,-605.25],[288.9,-605.75],[292.4,-606.25],[295.8,-606.8],[299.2,-607.3],[302.7,-607.95],[306.2,-608.6],[309.7,-609.2]],link:'bar'},
   {type:'frame',at:[[339.2,-597.75,.05]],width:.8,height:1.55,legs:[.72,.72,.69]},
   {type:'cone',at:[[343.6,-598.1],[253.6,-595.2]]}
 ];
@@ -81,12 +82,9 @@ function forecourt({buf,ground}){
 }
 
 function surface(env){
-  const {buf,ground,mats,cv,tx}=env,white=paint(env,[.68,.68,.65]),worn=paint(env,[.47,.47,.45]),yellow=paint(env,[.56,.36,.07],'white');
-  const along=(draw,line,shift,w)=>{
-    for(let i=1;i<line.length;i++)strip(draw,line[i-1][0],line[i-1][1]+shift,line[i][0],line[i][1]+shift,w);
-  };
-  const double=[[252,-595.2],...centre.slice(0,-1)];
-  along(yellow,double,.17,.12);along(yellow,double,-.17,.12);
+  const {buf,ground,mats,cv,tx}=env,white=paint(env,[.68,.68,.65]),worn=paint(env,[.47,.47,.45]);
+  // On the north side of the railing's west end, then along its south feet.
+  wornDouble(env,[[252,-595.2,0],[268,-595.75,0],...centre.slice(0,-1).map(([x,z],i)=>[x,z,i?.36:-.3])]);
   const dashes=(line,a,b,on,pitch)=>{
     for(let x=a;x<b;x+=pitch)strip(worn,x,lerp(line,x),x+on,lerp(line,x+on),.14);
   };
@@ -139,7 +137,7 @@ export function portalLamp({box,ground,canopyLamps,solid},x,z,dir){
 function furniture(env){
   const {box,cyl,ground,solid,walls}=env;
   for(const [x,z] of [[284.6,-583.2],[303,-583.9],[324.5,-584.9],[346,-585.4],[367,-585.6],[388,-586.8]])portalLamp(env,x,z,-1);
-  for(const [x,z] of [[258.3,-608.6],[284.6,-606],[321.2,-613.4],[339.4,-616.2]])portalLamp(env,x,z,1);
+  for(const [x,z] of [[251.2,-617],[284.6,-606],[321.2,-613.4],[339.4,-616.2]])portalLamp(env,x,z,1);
   const top=(x,z)=>ground(x,z)+.27;
   // Thin camera poles and the braced pole with its box behind the railing.
   for(const [x,z,h] of [[273.6,-583.2,3.4],[295.3,-584.2,4.4]])cyl('metal',x,top(x,z)-.1,z,.055,h,'#a7a69f',7);
@@ -199,7 +197,7 @@ function furniture(env){
 }
 
 function trees(){
-  const items=[],green=[.5,.64,.4],bright=[1.3,1.42,.56];
+  const items=[],green=[.5,.64,.4];
   const dense=(...a)=>items.push(...denseTree(...a));
   // Small round crowns in the hedge, then along the wall.
   // A stretch under 1.2 keeps the small ones out of the mature street crowns.
@@ -208,10 +206,10 @@ function trees(){
   for(const [i,x] of [371.8,378,384.6].entries())dense(x,-584.6,.6,green,{azimuth:i*2.9,n:3});
   // Forecourt: a dark round tree, a yellowing one, a terminalia in tiers
   // and a bright round crown beside it.
-  dense(270.6,-612.6,1.3,[.62,.78,.42],{azimuth:.4,n:6});dense(263.2,-612.4,1.05,[1.05,1.1,.48],{azimuth:2.1});
-  dense(266.8,-610.8,.6,green,{n:3});dense(273,-611,.6,green,{n:3});
-  items.push({k:0,x:283.1,z:-610.6,s:1.05,crown:3,c:[1.2,1.2,.5],azimuth:.9,stretch:1.05});
-  dense(288,-610.1,1.02,bright,{azimuth:1.9,n:5});dense(291.6,-609.8,.5,green,{n:3});
+  dense(269.6,-614.4,1.25,[.5,.64,.34],{azimuth:.4,n:6});dense(264.4,-614.3,1.05,[1.05,1.1,.48],{azimuth:2.1});
+  for(const [x,s] of [[266.6,2.4],[272,2.1],[263.6,1.9]])items.push({k:2,x,z:-614.6,s,lift:.5,c:[.5,.62,.34],azimuth:x*2,stretch:1.15});
+  items.push({k:0,x:284.4,z:-611.6,s:1.12,crown:3,c:[1.1,1.05,.46],azimuth:.9,stretch:1.15});
+  dense(288.6,-611.4,1.05,[.8,.95,.44],{azimuth:1.9,n:5});dense(291.8,-611.2,.5,green,{n:3});
   items.push({k:1,x:345.4,z:-617.6,s:1.05,azimuth:.7,c:[1.05,.95,.66]});
   return items;
 }
@@ -222,13 +220,16 @@ export function hongfuMall(env){
   const items=[],E={...env,items};
   for(const e of edges)streetEdge(env,{...e,walls:env.walls});
   for(const h of hedges)streetHedge(env,h);
+  // Loose, dark shrubs that nearly hide the railing round the path.
+  for(const [i,o,h] of [[0,-.1,.62],[1,.3,.5],[2,-.45,.34]])looseStrip(env,t=>[266.4+t,env.ground(266.4+t,-583.95)+.3,-583.95+o],32.2,[0,-1],
+    {h,w:.42,tone:i===1?tones.weed:tones.dark,seed:41+i,gaps:.16});
   for(const f of fences)ironFence(env,f);
   // Top tube of the steel railing.
   for(let i=1,p=fences[0].line;i<p.length;i++){
     const [a,b]=p[i-1],[c,d]=p[i],n=Math.ceil(Math.hypot(c-a,d-b)/6);
     for(let k=0;k<n;k++){
       const x=a+(c-a)*(k+.5)/n,z=b+(d-b)*(k+.5)/n;
-      env.box('metal',x,env.ground(x,z)+1.07,z,Math.hypot(c-a,d-b)/n,.06,.06,'#b9b7b0',Math.atan2(b-d,c-a));
+      env.box('metal',x,env.ground(x,z)+1.07,z,Math.hypot(c-a,d-b)/n,.045,.045,'#85857f',Math.atan2(b-d,c-a));
     }
   }
   forecourt(env);surface(env);

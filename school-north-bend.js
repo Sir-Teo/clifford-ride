@@ -5,7 +5,7 @@ import {topiary,vergeSprays} from './xueyuan-planting.js';
 export const northPalms=[277.8,284.2,290.9,319.2,325.6,332.1];
 const ivory='#ebeadd',coal='#302e28',silver='#bfc5ba';
 const gardens=[
-  [264.7,-571.62,4.7,5.77],[275.7,-573.48,8.3,3.53],
+  [269.7,-573.1,3,4.3],[275.7,-573.48,8.3,3.53],
   [336,-573.75,7.8,3.18],[347.65,-571.78,7.32,5.94]
 ];
 const lights=[271.9,274.2,286.9,296.8,314.3,323.6,336.23,345.06];
@@ -135,7 +135,6 @@ export function northBend(W,y){
   const leafy=W.mats?.hedge&&W.mats?.white&&W.rng;
   // The edge of the garage slab here is just below the painted track.
   box('plain',352.98,y-.052,-566.38,1.96,.051,23.24,'#c9bfad');
-  box('plain',258.02,y-.052,-558.6,1.96,.051,7.68,'#c9bfad');
   for(const [x,z,w,d] of gardens){
     box('plain',x,y-.019,z,w,.132,d,'#afac91');
     box('plain',x,y+.111,z,w-.184,.047,d-.184,'#584c38');
