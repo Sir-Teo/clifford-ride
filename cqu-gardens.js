@@ -226,15 +226,17 @@ function entrance(entry){
 // black door. Seen on 一街 to 二十五街, 2 May 2017. Which wall, the sheets on
 // it and the paper on the door vary by house and are illustrative.
 function porch({s,gate,quad,tile,surface,collision},door,pier){
-  const back=11.34,front=gate-.47,low=s.base-.5;
+  // Phones keep the open leaves, so only a short return stands by the house.
+  const back=11.34,front=pier===undefined?gate-.93:gate-.47,low=s.base-.5;
   if(front-back<.3)return;
-  const top=[s.base+2.02,pier],seed=wallSeed(s.seed,83);
+  const top=[s.base+2.02,pier??s.base+2.02],seed=wallSeed(s.seed,83);
   for(const sign of [-1,1]){
     const a=.965*sign,b=1.09*sign;
     const side=(u,c,shade)=>quad(tile,[[u,low,back],[u,low,front],[u,top[1],front],[u,top[0],back]],c,undefined,shade);
     side(a,cream,[.62,.74,.97,.86]);side(b,cream);
     quad(tile,[[a,top[0],back],[a,top[1],front],[b,top[1],front],[b,top[0],back]],'#d8d4c6');
-    collision(sign*.97,back,sign*.97,gate);
+    if(pier!==undefined)collision(sign*.97,back,sign*.97,gate);
+    else quad(tile,[[a,low,front],[b,low,front],[b,top[1],front],[a,top[1],front]],cream);
   }
   const white='#ffffff',h=Math.max(s.base,surface(0,(back+front)/2));
   // Read from left to right as seen from inside the passage.
@@ -243,8 +245,8 @@ function porch({s,gate,quad,tile,surface,collision},door,pier){
     const t=flip?[uv[1],uv[0],uv[3],uv[2]]:uv;
     quad('cquBoards',[[u,y,v],[u,y,V],[u,y+H,V],[u,y+H,v]],white,t);
   };
-  const left=-s.side*(seed%5?1:-1),w=Math.min(.8,front-back-.1);
-  wall(left,back+.06,w,h+1.14,w*.88,sheetUV(['board','board1','board2'][seed%3]));
+  const left=-s.side*(seed%5?1:-1),w=Math.min(.8,front-back-.06);
+  wall(left,back+.03,w,h+1.14,w*.88,sheetUV(['board','board1','board2'][seed%3]));
   wall(-left,back+.05,.13,h+1.22,.2,sheetUV('bell'));
   if((seed>>4)%5<3){
     const u=((seed>>7)%2?.33:-.36)+.05*((seed>>9)%3),v=door,t=sheetUV((seed>>4)%5?'pink':'red');
@@ -511,7 +513,7 @@ export function cquStreetDetails(env,sites){
     cquCompactEnds(local);
     if(!streetRelief(e.s))continue;
     compactLoggias(local);
-    porch(local,11.37,Math.max(e.s.base+1.85,e.surface(0,e.gate-.24)+2.04)-(e.s.pitched?.76:0));
+    porch(local,11.37);
     for(const side of [-1,1]){
       const u=side*1.56,U=side*e.s.width/2;
       const high=x=>local.at(x,e.gate)+.86;

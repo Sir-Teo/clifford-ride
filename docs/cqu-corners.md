@@ -43,8 +43,11 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Booths 25 and 26 | Certain, including the numbers. Plan size is scaled from the doors. The side with the door is inferred |
 | Ribbon, shrubs, cycads, benches, slabs, domed bin and green board in the corner garden | Certain. Plant counts are illustrative and the curve is fitted from three views |
 | Stone piers, beams, lanterns and bowed wickets at 二十五街 | Certain. Overall size is scaled from a car. The gates are moved about a metre apart to clear the mapped drive |
+| Chained cones, billboards and the red light strip at the north gate of 学院路 | Seen in 2019 to 2022 but not built. The mapped carriageway is too narrow for the cones beside both lanes |
 | Mirror and left arrow opposite | Certain. Height is estimated |
 | Second mirror on a red and white post, and the old fig with surface roots, where 二十五街 meets 福荫路 | Certain. The mirror stands a few metres north of its real place to clear the mapped junction |
+
+The compact model keeps its open gate leaves. There a short tiled return beside the door carries the notice board. The slimmer signs, lamps, booths, garden and gates are in both models. Cables and the coloured fronts are only in the full one.
 
 People, number plates and house numbers in the photographs were not copied.
 
