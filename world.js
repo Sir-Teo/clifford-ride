@@ -280,6 +280,7 @@ import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 import {gardenGates,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
+import {garageBay,edges as schoolEdges,wide as wideSlab,slabEdge,westCut,west as westSide,wideFrom,wideTo} from './xueyuan-edges.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {paveShanBay} from './shan-pavers.js';
@@ -1194,6 +1195,7 @@ function ribbonStations(r,a,b){
   const st=new Set([a,b]);
   for(const l of r.L)if(l>a&&l<b)st.add(l);
   for(let d=a;d<b;d+=3)st.add(d);
+  if(r.slab)for(const d of [wideFrom,wideFrom+.06,wideFrom+4,wideTo-4,wideTo-.06,wideTo])if(d>a&&d<b)st.add(d);
   // The one-way court meets the southbound kerb here. Its logical
   // centre line carries on to the east branch across the median.
   if(D.fuyiCourt&&r.i===461)st.add(267.71);
@@ -1231,6 +1233,7 @@ function ribbon(m,r,cols,yo,uv,shut){
   const ramp=m==='pave'&&cols[0][0]>0&&clubZebraRoad(r);
   const villa=shut&&cols[0][0]>0&&lakeviewStreet(r);
   const mouth=shut&&cols[0][0]>0&&stationRoad(r);
+  const h0=r.w/2;
   const all=ribbonStations(r,0,r.len),base=villa?thresholdSamples(r,all):ramp?clubZebraStations(r,all):mouth?stationSamples(r,all):all;
   const stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv,start=batch.ni;
@@ -1245,7 +1248,8 @@ function ribbon(m,r,cols,yo,uv,shut){
     const mi=Math.min(1.6,1/Math.max(.5,tx*e1[2]+tz*e1[3]));
     const east=surface&&D.eastArm&&r.i===78&&d<96?eastArmWear(d):null;
     const width=r.widths?laneWidth(q[0]):r.w,cut=(r.w-width)/2;
-    const profile=surface?(east?east[0]:roadProfile(r,d,false,width)):65535,row=batch.nv;
+    const slab=surface&&r.slab&&d>wideFrom&&d<wideTo?westSide.slab-h0:0;
+    const profile=surface?(east?east[0]:roadProfile(r,d,false,width+slab)):65535,row=batch.nv;
     // Compact pavements used to carry their tan tiles across side streets.
     // Lower both edges together ahead of each opening and through bay cuts.
     let y=yo;
@@ -1265,10 +1269,10 @@ function ribbon(m,r,cols,yo,uv,shut){
     const bend=bends&&bends.get(d),extra=shut?outerStep(r.i,d):0;
     for(const [o,c,drop=0] of cols){
       const fraction=.5+o/r.w;
-      const offset=verge?villaOffset(verge,o):cut?(surface?o*width/r.w:o-Math.sign(o)*cut):o>0?o+extra:o;
+      const offset=r.slab&&o>h0+1?slabEdge(d):verge?villaOffset(verge,o):cut?(surface?o*width/r.w:o-Math.sign(o)*cut):o>0?o+extra:o;
       const x=bend?bend[0][0]+fraction*(bend[1][0]-bend[0][0]):q[0]-tz*offset*mi;
       const z=bend?bend[0][1]+fraction*(bend[1][1]-bend[0][1]):q[1]+tx*offset*mi;
-      const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset:x*uv;
+      const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset-slab/2:x*uv;
       const i=batch.v(x,ground(x,z)-(villa&&y===yo?thresholdDrop(q[1]):ramp?clubZebraDrop(x,z):mouth&&y===yo?stationDrop(x):0)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
@@ -1333,7 +1337,7 @@ export function kerbCuts(bays){
   if(gates)on(192,(x,z)=>collegeApron(x,z));
   if(shade)on(4,(x,z)=>shadeApron(x,z));
   if(dorm)on(4,(x,z)=>dormApron(x,z));
-  if(front)on(192,(x,z)=>schoolParking(x,z));
+  if(front)on(192,(x,z)=>schoolParking(x,z)||westCut(x,z)||garageBay(x,z));
   if(D?.yue)on(20,(x,z)=>yueParking(x,z,.16)||yueThroat(x,z));
   if(D?.yihuBend)on([5,19,622],(x,z,r)=>bendCut(x,z,r.i));
   if(D?.yihuEast)on([19,623],(x,z,r)=>eastCut(x,z,r.i));
@@ -1836,6 +1840,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
     // The cross-slope transitions on these streets can hide the lane
     // surface under a terrain triangle if a single face spans its width.
     const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/(r.i===191?1.3:2.6)));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
+    // The villa side of 学院路 is concrete up to a kerb two metres farther out.
+    if(r.i===192&&schoolEdges(roads)){r.slab=true;cs.push([westSide.slab,c])}
     let surface;
     if(D.qiWest?.parallel&&r.i===224)parallelPaving({ground,buf,lin},(d,v)=>{
       const [x,z,tx,tz]=at(r,d);return [x-tz*v,z+tx*v];

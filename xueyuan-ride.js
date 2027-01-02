@@ -19,24 +19,18 @@ export function xueyuanView(d,remaining){
   return {pan:-1.31*fence+1.48*school,tilt:.08+.104*school+.048*fence};
 }
 
-// A long bus clears the median before moving inwards. Reach the target
-// before the front overhang gets alongside the first parked car.
-export function carriageOffset(z,usual){
-  if(z<=-514||z>=-435)return usual;
-  return usual+(1.70-usual)*smooth((z+514)/6)*smooth((-435-z)/9);
-}
+// The parked row keeps to the kerb two metres beyond the old one and the
+// school side parks off the carriageway, so nothing pushes traffic inwards.
+export const carriageOffset=(z,usual)=>usual;
 
 const silver=[.49,.51,.53],pearl=[.82,.83,.81],ink=[.023,.026,.029],
   grey=[.135,.144,.16],blue=[.022,.071,.124],wine=[.21,.029,.026];
 const west=[[-500.4,0,ink],[-494.2,2,pearl],[-488,5,silver],[-481.8,4,pearl],
   [-475.6,2,grey],[-469.4,0,wine],[-463.2,5,silver],[-457,2,pearl]];
-const east=[[-498.9,5,pearl],[-492.3,4,silver],[-486.3,0,blue],[-477.3,2,ink],
-  [-471.1,4,pearl],[-464.8,0,silver],[-458.9,2,grey]];
 export function xueyuanCars(){
-  return [west,east].flatMap((row,j)=>row.map(([z,parkModel,c],i)=>({
-    x:centre(z)+(j?4.37:-4.37),z,k:4,parkModel,c,
-    s:heading+(j||!i?Math.PI:0)
-  })));
+  return west.map(([z,parkModel,c],i)=>({
+    x:centre(z)-6.5,z,k:4,parkModel,c,s:heading+(i?0:Math.PI)
+  }));
 }
 
 // Follow the grade with a folded top and a dark lower edge. The existing

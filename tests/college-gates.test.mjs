@@ -58,8 +58,8 @@ test('both painted tables have wheel contact and both zebra ends keep their rais
       assert.ok(a>d+.94||b<d-.94);
   }
   assert.deepEqual(marks.get(main).filter(d=>d>=250&&d<320),[291.5]);
-  for(const side of [-1,1])assert.ok(warningStrip(main,291.5,side,cut,()=>false));
-  assert.ok(cut(245.5,-310,main)&&!cut(234.2,-305.5,main));
+  assert.deepEqual([-1,1].map(side=>!!warningStrip(main,291.5,side,cut,()=>false)),[true,false]);
+  assert.ok(cut(245.5,-310,main)&&cut(234.2,-305.5,main));
   assert.ok(collegeApron(249,-309)&&!collegeApron(249,-298.8));
 });
 
@@ -194,7 +194,6 @@ test('booth 28, yellow grid, hedge and concertina gate leave both travel lines c
     assert.ok(x+w/2<234.3||x-w/2>245.3);
     if(z< -380)assert.ok(Math.abs(z+395.8)-d/2>1.82);
   }
-  assert.ok(posts.some(([x,z,w,d])=>x===231.79&&d===32));
   assert.deepEqual(fences.map(f=>f.at(-1)),[[253.2,-315],[253.2,-302.27]]);
   assert.ok(labels.some(t=>t[0]==='5号门'));
   assert.ok(posts.some(([x,z,w,d])=>x===253.2&&d>4.8&&d<4.9));

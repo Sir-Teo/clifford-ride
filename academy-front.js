@@ -2,9 +2,9 @@
 // beside the sports fields. See docs/academy-front.md for source tiles.
 import {CylinderGeometry,SphereGeometry,TorusGeometry} from './lib/three.module.min.js';
 import {vanAxles,vanPail} from './xueyuan-van.js';
-import {wireHedge,discs} from './college-gates.js';
+import {discs} from './college-gates.js';
 import {schoolParking,schoolVerge} from './college-road.js';
-import {parkingBorder,topiary} from './xueyuan-planting.js';
+import {parkingBorder} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
 import {westRail,schoolRail} from './school-west-rail.js';
 import {schoolScooterBays} from './school-scooter-bays.js';
@@ -169,7 +169,7 @@ function court(W,{lo,hi,pairs},cars){
 
 function wicket(W){
   const {ground,box,solid,buf,lin}=W;
-  const x=231.52,z=-128.4,y=ground(x,z)+.092;
+  const x=229.45,z=-128.4,y=ground(x,z)+.092;
   const bar=(h,v,w,H,L,c=ivory)=>box('metal',x,y+h,z+v,w,H,L,c);
   // A white tube curves over the square leaf. Its open ends meet at
   // the two bends, clear of the hinge barrels on the north stile.
@@ -194,15 +194,8 @@ function wicket(W){
 }
 
 function garden(W){
-  wireHedge(W,231.52,-289.2,-129.1);
+  // Bushes and wire on either side of the small gate: xueyuan-verge.js.
   wicket(W);
-  wireHedge(W,231.52,-127.7,65.4);
-  // Higher islands of clipped foliage alternate with exposed wire.
-  for(let z=-280;z<62;z+=6.54){
-    if(Math.abs(z+128.4)<3)continue;
-    const r=.537+.065*Math.cos(z);
-    topiary(W,231.81,W.ground(231.81,z)+1.15,z,r);
-  }
   // The signed ends face the service lane inside the fence. They
   // identify the photographed approaches without changing routing.
   for(const [i,go] of [[629,false],[637,true],[639,false],[638,true],[641,false],[640,true],[643,false],[642,true]]){

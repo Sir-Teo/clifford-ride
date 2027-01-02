@@ -1,0 +1,132 @@
+// West front of the school garage as it stood in December 2022: a tiled
+// wall with a steel door to the north, then an open undercroft on square
+// white columns under a tiled parapet with wire along the top.
+// Street view stops 09004800122212280820370606P, …546096P, …430466P and
+// …488436P. South of z = −505 no picture shows the front after 2019.
+import {terraceMosaic} from './abc-mosaic.js';
+import {clippedHedge} from './street-hedge.js';
+import {looseStrip,looseCrown,tones} from './loose-planting.js';
+import {kerbBin} from './cuihu-gates.js';
+import {schoolVerge} from './college-road.js';
+import {bayRuns} from './xueyuan-edges.js';
+
+export const tiledWall=[-580,-553],undercroft=[[-553,-541],[-529,-505]];
+const columns=[-551.9,-546.5,-528.6,-523.3,-518,-512.7,-507.4];
+const X=251.3,back=258.5,uv=[[0,0],[1,0],[1,1],[0,1]];
+
+export function garageFront(W,{deck,ceiling,low}){
+  const {box,buf,ground,lin,walls}=W,tile=W.tx&&W.cv?terraceMosaic(W):'white';
+  const white=lin('#e9e9e4'),stain=lin('#b9bab2'),soffit=lin('#8f9291'),dark=lin('#33383a');
+  const top=deck+.84;
+  // Tile sheets repeat every 2.56 m. Long faces are cut at the columns.
+  const west=(m,x,z,Z,y,Y,c,shade)=>buf(m,x,z).quad([x,y,z],[x,y,Z],[x,Y,Z],[x,Y,z],[-1,0,0],
+    [[z/2.56,y/2.56],[Z/2.56,y/2.56],[Z/2.56,Y/2.56],[z/2.56,Y/2.56]],c,undefined,shade);
+  // The blank wall, its skirting of damp and the door with a hood.
+  for(let z=tiledWall[0];z<tiledWall[1];z+=5.4){
+    const Z=Math.min(z+5.4,tiledWall[1]);
+    west(tile,X-.02,z,Z,low,ceiling,white,[.72,.72,1,1]);
+  }
+  box('metal',X-.05,ground(X,-562.3)+.1,-562.3,.06,2.12,1.5,'#3a3532');
+  for(const z of [-563.1,-561.5])box('metal',X-.07,ground(X,-562.3)+.1,z,.09,2.2,.09,'#6c6a66');
+  // Parapet in front of the deck. The drip edge is streaked with grey.
+  for(let z=-580;z<-505;z+=5.36){
+    const Z=Math.min(z+5.36,-505);
+    west(tile,X-.28,z,Z,ceiling-.05,top,white);
+    west('plain',X-.3,z,Z,ceiling-.13,ceiling+.14,stain,[.8,.86,1,1]);
+  }
+  buf('plain',X,-540).quad([X-.28,ceiling-.13,-505],[X-.28,ceiling-.13,-580],[X+.1,ceiling-.13,-580],[X+.1,ceiling-.13,-505],[0,-1,0],uv,soffit);
+  box('plain',X-.13,top,-542.5,.34,.07,75,'#c9c9c3');
+  // Galvanised posts lean out over the road with five wires between them.
+  const n=W.compact?14:28,post=i=>-579.6+74.4*i/n;
+  for(let i=0;i<=n;i++)W.beam('metal',W.V(X-.1,top,post(i)),W.V(X-.34,top+1.28,post(i)),.05,.05,'#6f7574');
+  for(let k=0;k<(W.compact?3:5);k++){const h=.24+.24*k*(W.compact?1.8:1);
+    box('metal',X-.1-.19*h,top+h,-542.4,.018,.018,74.4,'#8a908f')}
+  // Under the deck: floor, soffit, side walls, columns and a white downpipe.
+  for(const [a,b] of undercroft){
+    for(let z=a;z<b-.01;z+=4){
+      const Z=Math.min(b,z+4),p=(x,v,h)=>[x,ground(X,v)+h,v];
+      buf('plain',X,z).quad(p(X,z,.2),p(X,Z,.2),p(back,Z,.2),p(back,z,.2),[0,1,0],[[0,z/3],[0,Z/3],[2.4,Z/3],[2.4,z/3]],lin('#8c8b86'),undefined,[1,1,.42,.42]);
+    }
+    buf('plain',X,a).quad([X,ceiling,b],[X,ceiling,a],[back,ceiling,a],[back,ceiling,b],[0,-1,0],uv,soffit,undefined,[1,1,.45,.45]);
+    west('plain',back-.03,a,b,low,ceiling,dark);
+    for(const [z,s] of [[a,1],[b,-1]])buf('plain',X,z).quad(...(s>0?[[back,low,z],[X,low,z],[X,ceiling,z],[back,ceiling,z]]:
+      [[X,low,z],[back,low,z],[back,ceiling,z],[X,ceiling,z]]),[0,0,s],uv,soffit,undefined,s>0?[.5,1,1,.5]:[1,.5,.5,1]);
+    walls.push([back-.1,a,back-.1,b],[X,a,back,a],[X,b,back,b]);
+  }
+  for(const z of columns){
+    const y=ground(X+.6,z)+.1;
+    box('white',X+.62,y,z,.72,ceiling-y,.72,'#e4e5e0');
+    W.solid(X+.62,z,.72,.72);
+  }
+  W.cyl('white',X-.34,ceiling-.1,-522.6,.055,top-ceiling,'#eceee9',7);
+}
+
+// The bays along the school fence, read off the 3 May 2017 circles
+// 09004800011705030930003149B to …930213189B. The garage came later and
+// its southern drive (z −442 to −420) replaces the bays that stood there.
+const lip=z=>240.4-.4*(z+590.3)/194.5+5.3,rear=250.28;
+// [z, model, colour, turn], noses to the fence unless turned.
+const silver=[.52,.54,.55],pearl=[.86,.87,.84],ink=[.022,.025,.03],slate=[.13,.145,.16],wine=[.24,.02,.03],
+  bronze=[.13,.1,.075],cream=[.62,.6,.52];
+const stalls=[[-478.9,0,ink],[-476.3,1,slate],[-473.9,1,silver],[-469.6,0,pearl,.12],[-466.9,0,ink,.1],[-463.9,0,pearl,.05],
+  [-458.9,1,wine],[-456.3,1,silver],[-453.8,0,cream],[-449.4,2,silver,.1],[-446.9,0,slate,.05],[-444.4,0,ink],
+  [-417.9,2,silver],[-415.1,2,bronze],[-409.2,0,pearl,.1],[-406.5,1,slate,.08],[-403.9,1,silver,.1]];
+// Planted islands [from, to] with a mature tree in most of them.
+const beds=[[-482.4,-480.6],[-472.6,-471.2],[-462.3,-460.4],[-452.4,-450.9],[-443.2,-442.9],[-411.9,-410.6]];
+const mature=[[-481.4,246.9,1.28],[-479.8,249.6,.86],[-475.5,249.7,.84],[-471.9,247.3,1.36],[-470.6,249.7,.8],[-461.5,247.6,1.12],
+  [-460.1,249.5,.86],[-455.3,249.7,.8],[-451.7,246.9,1.3],[-448.9,249.7,.82],[-443.1,246.9,1.2],[-418.9,249.5,.95],[-414.8,249.7,.8],
+  [-411.3,247,1.24],[-410.2,249.7,.84],[-402.3,247.2,1.2],[-508.3,249.4,1],[-495,249.3,1.05],[-487.8,249.5,.95]];
+const scooters=[[-490.9,249,1.9,slate],[-486.6,248.4,2.4,[.05,.16,.24]],[-485.5,248.7,1.2,ink],[-484.6,248.2,1.5,[.3,.32,.3]],[-483.6,248.9,1.7,[.05,.2,.33]]];
+
+export function garageBays(W){
+  if(!schoolVerge(W.roads))return [];
+  const {ground,buf,lin,box,cyl,solid}=W,items=[],up=[0,1,0];
+  const p=(x,z,h=.143)=>[x,ground(x,z)+h,z];
+  const brick=buf('westPaver',248,-470),clay=lin('#a79e88');
+  for(const [lo,hi] of bayRuns)for(let z=lo;z<hi-.01;z+=2){
+    const Z=Math.min(hi,z+2);
+    for(let k=0;k<3;k++){
+      const at=(t,v)=>lip(v)+(rear-lip(v))*t/3,c=clay.map(v=>v*(.9+.12*Math.sin(z*1.7+k*2)));
+      brick.quad(p(at(k,z),z),p(at(k,Z),Z),p(at(k+1,Z),Z),p(at(k+1,z),z),up,[[at(k,z),z],[at(k,Z),Z],[at(k+1,Z),Z],[at(k+1,z),z]].map(([a,b])=>[a*1.38,b*1.38]),c);
+    }
+    // Flush kerb stones along the carriageway.
+    const B=buf('kerb',lip(z),z),e=(v,o,h)=>p(lip(v)+o,v,h);
+    B.quad(e(z,-.1,.158),e(Z,-.1,.158),e(Z,.06,.165),e(z,.06,.165),up,[[0,0],[1,0],[1,.1],[0,.1]],lin('#9b978c'));
+  }
+  const green=[.26,.42,.11];
+  for(const [a,b] of beds){
+    clippedHedge(W,()=>247.9,a,b,4.5,.44,green);
+    looseStrip(W,t=>[245.9,ground(245.9,a+t)+.2,a+t],b-a,[-1,0],{h:.45,w:.4,tone:tones.weed,seed:Math.round(-a)});
+    solid(247.9,(a+b)/2,4.5,b-a);
+  }
+  // The long bed south of the gate: a lime border round dark red shrubs,
+  // two clipped balls, coming to a point towards the gate.
+  const border=(x,a,b,w)=>clippedHedge(W,typeof x==='function'?x:()=>x,a,b,w,.47,[.4,.56,.12]);
+  const west=z=>lip(z)+.55+Math.max(0,-497-z)*.34;
+  border(west,-503.6,-489.9,.62);border(()=>249.75,-503.6,-489.9,.5);
+  clippedHedge(W,z=>(west(z)+249.75)/2,-503.2,-490.2,2.2,.4,[.16,.06,.075]);
+  clippedHedge(W,()=>247.9,-490.2,-489.6,4.3,.47,[.4,.56,.12]);
+  for(const [x,z,r] of [[248.2,-496.2,.55],[247.6,-492.9,.62]])looseCrown(W,x,ground(x,z)+.4,z,r,.75,tones.dark,Math.round(-z));
+  solid(248,-496.6,4.2,14);
+  cyl('metal',246.6,ground(246.6,-490.4)-.05,-490.4,.045,3.1,'#2f7a5c',8);solid(246.6,-490.4,.1,.1);
+  // Blue rain canopy on one of the electric bikes.
+  const y=ground(248.4,-486.6)+.15,B=buf('white',248.4,-486.6),blue=lin('#1f86b5');
+  for(let i=0;i<5;i++){
+    const q=(t,s)=>[248.4+s*.42,y+1.78+.28*Math.sin(Math.PI*(.12+.8*t)),-487.5+1.85*t];
+    const a=i/5,b=(i+1)/5,o=[q(a,-1),q(b,-1),q(b,1),q(a,1)];
+    B.quad(...o,up,[[0,0],[1,0],[1,1],[0,1]],blue);B.quad(...o.slice().reverse(),[0,-1,0],[[0,0],[1,0],[1,1],[0,1]],blue.map(v=>v*.5));
+  }
+  for(const s of [-1,1])cyl('metal',248.4+s*.3,y+.9,-486.1,.012,1.05,'#8d9294',5);
+  kerbBin({...W,ground:(x,z)=>ground(x,z)+.143},246,-443.6,true);
+  // Creepers over the school fence, thickest along the top rail.
+  for(const [a,b] of [[-504.6,-442.6],[-419.4,-402.4]])for(let z=a;z<b;z+=8){
+    const l=Math.min(8,b-z),line=h=>t=>[250.42,ground(250.42,z+t)+h,z+t];
+    looseStrip(W,line(1.35),l,[-1,0],{h:.62,w:.42,tone:tones.lime,both:true,gaps:.2,seed:Math.round(-z)});
+    looseStrip(W,line(1.6),l,[-1,0],{h:.7,w:.34,tone:tones.dark,hang:true,gaps:.45,seed:Math.round(-z)+3});
+    looseStrip(W,line(.02),l,[-1,0],{h:.8,w:.4,tone:tones.dark,gaps:.25,seed:Math.round(-z)+5});
+  }
+  for(const [z,parkModel,c,turn=0] of stalls)items.push({x:247.95,z,k:4,parkModel,c,s:Math.PI/2+turn});
+  for(const [z,x,s,c] of scooters)items.push({x,z,k:5,s,c});
+  return items;
+}
+export const matureTrees=mature;

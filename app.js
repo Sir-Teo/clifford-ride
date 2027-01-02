@@ -84,6 +84,9 @@ import {canReverse} from './road-direction.js';
 import {collegeVerges,vergeTraffic} from './college-verges.js';
 import {sixteenApproach} from './college-sixteen.js';
 import {collegeGates,gatePlant} from './college-gates.js';
+import {garageBays} from './garage-front.js';
+import {onSlab,garageBay} from './xueyuan-edges.js';
+import {westVerge,vergeItems} from './xueyuan-verge.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {schoolNotices,noticeApron} from './school-notices.js';
 import {shadeLift,southRow} from './luyi-east-parking.js';
@@ -1101,7 +1104,7 @@ if(W.tunnel){
 }
 parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
-if(schoolRoad)clippedHedges(W);
+if(schoolRoad&&!schoolVerge(W.roads))clippedHedges(W);
 qiansePlaza(W);
 if(D.hospitalNorth){hospitalAisle(compactSite(S));hospitalWalk(compactSite(S))}
 if(atYueStop)yueStop(compactSite(S));
@@ -1231,6 +1234,8 @@ const atSchoolVerge=schoolVerge(W.roads);
 if(atSchoolVerge){
   const site=compactSite(S);
   eastGarden.push(...academyFront(site),...schoolNotices(site));
+  westVerge(site);
+  eastGarden.push(...garageBays(site));
 }
 const atDormGate=D.academy&&dormFront(W.roads);
 if(atDormGate)eastGarden.push(...dormGate(compactSite(S)),...schoolBack(compactSite(S)));
@@ -1359,6 +1364,8 @@ const exitAFloor=(x,z)=>x>970&&x<1020&&z> -1005&&z< -958
 const gardenRamp=gardenApproaches(rowGardens,W.roadGap);
 const dquLift=compact?compactDquLift:blocksDquPath.lift;
 const surf=(x,z)=>{
+  if(onSlab(x,z))return ground(x,z)+.15;
+  if(x>245&&x<250.3&&z<-403&&garageBay(x,z))return ground(x,z)+.143;
   const ramp=gardenRamp(x,z);
   if(ramp)return ground(x,z)+ramp;
   if(D.qiNorthGate&&x> -195&&x< -192){const h=hongfuLift(x,z);if(h)return ground(x,z)+h}
@@ -1884,6 +1891,7 @@ items.push(...sixteenItems);
 if(D.kangyi)items.push(...approachCars(),...gatePalms());
 if(D.avenueApproach)items.push(avenueMoped());
 performance.mark('I-stand');
+vergeItems(items,W.roads);
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
 D.items=[];
@@ -1929,6 +1937,7 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   const y=t.deckY??t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02));
   // Fit surveyed silhouettes after drawing the usual variation, keeping
   // the seeded placements on the rest of the map unchanged.
+  if(t.ghosts)for(let j=0;j<t.ghosts;j++)if(k===2){rv();if(rv()<.2)rv()}else for(let n=0;n<4;n++)rv();
   const ang=k<3?(t.azimuth??rv()*6.28):t.s;
   const stretch=t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1);
   mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang),

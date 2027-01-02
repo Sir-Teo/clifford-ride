@@ -5,6 +5,7 @@ import {straightAhead,speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
 import {gardenBorder,vergeSprays} from './xueyuan-planting.js';
 import {gardenGates} from './college-road.js';
+import {edges} from './xueyuan-edges.js';
 import {avenueTree,diagonalCone,gateFive,wicketPaving} from './gate-five.js';
 
 const ivory='#f4f1e5',yellow='#efb50d',red='#b73231',green='#2d5747',steel='#a6aeb0',ink='#263235';
@@ -245,6 +246,9 @@ export function wireHedge(W,x,Z,end,border=gardenBorder){
 function gardenFence(W){
   // Continue the diamond fence south from 十六街. The taller planting
   // behind the mesh is intermittent, leaving views through to the villas.
+  // The full street now has its clipped bushes and galvanised wire in
+  // xueyuan-verge.js. Keep this run for the older survey without them.
+  if(edges(W.roads)){discs(W,217.88,-308.51);slowBoard(W,230.9);return}
   wireHedge(W,231.52,-390.6,-321.29,(W,x,a,b)=>{
     clippedHedge(W,()=>x+.454,a,b,.872,.517,[.34,.734,.389]);
     // The low sprays show most clearly in the openings between crowns.
@@ -286,8 +290,8 @@ function clippedCrown({V,beam,ground,buf},z){
 
 // The green cantilever is visible from each direction. Both sides
 // carry the warning in the May 2017 views beside 十三街.
-function slowBoard({ground,sign,box,cyl,put,at}){
-  const x=232.18,z=-316.44,y=ground(x,z),blue='#18294e',paint='#23634e';
+function slowBoard({ground,sign,box,cyl,put,at},x=232.18){
+  const z=-316.44,y=ground(x,z),blue='#18294e',paint='#23634e';
   const arm=(u,r,w,c)=>put('metal',new CylinderGeometry(r,r,w,12),
     at(x+u,y+3.435,z,0,0,pi/2),c);
   cyl('metal',x,y-.03,z,.059,3.47,paint,12);

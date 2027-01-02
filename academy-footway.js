@@ -16,6 +16,9 @@ export function academyWalk(d,side){
     if(d<664)return widen(d,653,659,outer);
     return widen(d,674,722,crossing);
   }
+  // No side walk on the villa side: people keep to the edge of the lane,
+  // just clear of the parked cars.
+  if(d<674)return widen(d,20,668,lane(4.95));
   if(d<185)return widen(d,46,178,outer);
   if(d<270)return widen(d,238,242,outer);
   if(d<321)return widen(d,302,306,outer);

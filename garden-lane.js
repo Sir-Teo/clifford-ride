@@ -801,12 +801,13 @@ export function gardenLane(env){
   for(const h of [1.282,1.563])
     box('metal',212.882,postH+h,postZ+.342,2.375,.028,.034,'#343137');
   // Perimeter wall is separate from the oblique villa gate.
-  for(let i=0;i<32;i++){
+  for(let i=0;i<=16;i++){
     const a=-583+4*i,b=a+4,X=gardenFenceX(a),U=gardenFenceX(b),H=ground(X,a);
     if(a===-523)walls.push([X,a,U,b]);
-    else wall(X,a,U,b,.6,.27);
+    else if(i<16)wall(X,a,U,b,.6,.27);
     box('plain',X,H-.21,a,.38,2.41,.38,'#e3e0d3');
     box('plain',X,H+2.2,a,.49,.112,.49,'#dbd6c9');
+    if(i===16)break; // plain wire takes over here, xueyuan-verge.js
     if(a<=-527)boundaryCoil(env,a,b,X,U);
     if(a===-523){canopyMesh(env,a,b,X,U);continue}
     const A=H+.62,B=ground(U,b)+.62;

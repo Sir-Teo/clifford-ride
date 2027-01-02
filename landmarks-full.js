@@ -249,12 +249,13 @@ function cliffordSchool(site,sports){
     fence([[250.5,68],[250.5,56]]);
     fence([[250.5,-43],[250.5,-50]]);
   }else fence([[250.5,south+depth/2],[250.5,68]]);
-  let northEnd=-592;
-  for(const [a,b] of garageOpenings){
-    fence([[250.5,northEnd],[250.5,a]],2.4);
+  // The undercroft north of the canopy stands open to the road.
+  let northEnd=-505;
+  for(const [a,b] of garageOpenings.slice(1)){
+    fence([[250.5,northEnd],[250.5,a]],1.7,3.3);
     northEnd=b;
   }
-  fence([[250.5,northEnd],[250.5,-402]],2.4);
+  fence([[250.5,northEnd],[250.5,-402]],1.7,3.3);
   const academy=W.D.academy;
   // The return stops at the north wall of the shop. The south wall,
   // gate and railings are shared with compact in dorm-gate.js.

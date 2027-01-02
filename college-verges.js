@@ -5,6 +5,7 @@ import {CylinderGeometry} from './lib/three.module.min.js';
 import {speed20} from './aqu-corner.js';
 import {discs} from './college-gates.js';
 import {schoolVerge} from './college-road.js';
+import {edges} from './xueyuan-edges.js';
 import {cuihuFit,kerbBin} from './cuihu-gates.js';
 import {clippedHedge} from './street-hedge.js';
 import {vergeSprays} from './xueyuan-planting.js';
@@ -32,7 +33,7 @@ export function parallelRows(r){
   for(const [i,row] of [west,east].entries())for(const [z,parkModel,c,cover] of row){
     const j=r.p.findIndex(p=>p[1]>z);
     const [x,a]=r.p[j-1],[X,b]=r.p[j],s=(X-x)/(b-a);
-    const car={x:x+(z-a)*s+(i?4.37:-4.37),z,k:4,parkModel,s:Math.atan(s)+i*pi,c};
+    const car={x:x+(z-a)*s+(i?4.37:z<84?-6.5:-4.37),z,k:4,parkModel,s:Math.atan(s)+i*pi,c};
     if(z===-380.6)Object.assign(car,{vehicle:'darkPickup',axles:pickupAxles});
     if(z===-355.5)Object.assign(car,{vehicle:'lemonHatch',axles:hatchAxles});
     // A silver sheet with green mirror tape beside the final hump.
@@ -45,12 +46,8 @@ export function parallelRows(r){
 // Ease both directions inward well before an approaching bus's front
 // overhang reaches a parked bumper. Blend into the two existing runs.
 export function vergeTraffic(z,o){
-  if(z< -479||z>367)return o;
-  let a,b;
-  if(z< -250){a=-479;b=-251}
-  else if(z< -126){a=-171;b=-126}
-  else if(z<0){a=-77;b=-11}
-  else {a=260;b=366}
+  if(z<260||z>366)return o;
+  const a=260,b=366;
   if(z<=a||z>=b)return o;
   const t=Math.min(1,(z-a)/9,(b-z)/9);
   return Math.min(o,o+(1.69-o)*t*t*(3-2*t));
@@ -333,7 +330,7 @@ export function collegeVerges(W){
     {x:248.34,z:-345.05,k:5,s:1.65,c:W.lin('#242930')});
   // Lower foliage at the foot of the clipped runs beside the garage.
   // Stop short of the opening aligned with 十八街.
-  for(const [a,b] of [[-578.9,-541.1],[-513.9,-404.4]]){
+  if(!edges(W.roads))for(const [a,b] of [[-578.9,-541.1],[-513.9,-404.4]]){
     for(let z=a;z<b;z+=9){
       const x=231.95-.4*(z+590.3)/194.5;
       vergeSprays(W,x,z,Math.min(b,z+9),.51,.513,1);

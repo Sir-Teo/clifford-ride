@@ -1,6 +1,7 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
 import {gateSigns} from './school-gate-signs.js';
+import {garageFront,tiledWall} from './garage-front.js';
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
 import {schoolEastHedge} from './school-east-hedge.js';
 import {schoolEastFront} from './school-east-front.js';
@@ -26,7 +27,8 @@ export function fieldApproachY(x,z,g){
 // Approximate centre spacing from the two public Baidu access markers.
 // North to south. The northern opening serves outbound traffic only.
 export const garageOpenings=[[-541,-529],[-442,-420]];
-const bays=[[-580,-541,6],[-529,-442,13],[-420,-404,2]];
+// The louvres south of −505 come from 2019 photographs of the building site.
+const bays=[[-505,-442,10],[-420,-404,2]];
 export const blocksSchoolGarage=({x,z,k})=>k<3&&(
   schoolEntryPlant(x,z)||eastPlantBlocked({x,z,k})||
   x>=250.9&&x<=356.2&&z>=-580.5&&z<=-403.5||
@@ -68,9 +70,9 @@ export function schoolGarageLift(x,z,ground){
 // Powder-coated pavement rails on either side of the northern exit. Each
 // section follows the kerb, with a local datum at the foot of each post.
 function schoolRails({ground,box,walls}){
-  const pale='#d4d6d1',silver='#abb2b4',post='#e4e5df';
+  const pale='#b4b9b9',silver='#8f9699',post='#b9bebe';
   const curb=z=>240.4-.4*(z+590.3)/194.5+5.95;
-  for(const [a,b,n] of [[-570.25,-541.88,12],[-528.05,-518.6,4]]){
+  for(const [a,b,n] of [[-571,-561.5,4],[-549,-541.88,3]]){
     walls.push([curb(a),a,curb(b),b]);
     const pitch=(b-a)/n;
     for(let i=0;i<=n;i++){
@@ -127,13 +129,14 @@ export function schoolGarage(env){
   // Solid retaining walls support the pitch. The recessed driveway stops
   // at the back of the visible ramp and never opens into the terrain mesh.
   block(258.5,355.8,-580,-404,low,deck-.35,slate);
-  for(const [a,b] of bays)block(251.3,258.5,a,b,low,ceiling,slate);
+  for(const [a,b] of [tiledWall,...bays])block(251.3,258.5,a,b,low,ceiling,slate);
+  garageFront(env,{deck,ceiling,low});
   block(251.05,356,-580.15,-403.85,ceiling,deck-.28,white,'white');
   block(251.2,355.9,-580,-404,deck-.28,deck-.035,'#a49d91','pave');
   wall(251.3,-580,355.8,-580);wall(355.8,-580,355.8,-404);
   wall(355.8,-404,fieldGate.r,-404);
   wall(fieldGate.l,-404,251.3,-404);
-  for(const [a,b] of bays)wall(251.3,b,251.3,a);
+  for(const [a,b] of [tiledWall,...bays])wall(251.3,b,251.3,a);
   for(const [a,b] of garageOpenings){
     wall(251.3,b,254.3,b);
     wall(254.3,b,254.3,a);
@@ -272,7 +275,7 @@ export function schoolGarage(env){
   }
 
   // The east rail doubles as a divider except at the shared approach.
-  for(const [x,n,s] of [[251.57,-579.6,-404.4],[355.57,-579.6,deckPassage.n],[355.57,deckPassage.s,-404.4]]){
+  for(const [x,n,s] of [[251.57,-504.8,-404.4],[355.57,-579.6,deckPassage.n],[355.57,deckPassage.s,-404.4]]){
     const count=Math.ceil((s-n)/2.74);
     for(let j=0;j<=count;j++)box('metal',x,deck-.05,n+(s-n)*j/count,.064,1.31,.064,dark);
     for(const y of [.24,.72,1.24])box('metal',x,deck+y,(n+s)/2,.071,.067,s-n,slate);

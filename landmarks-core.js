@@ -818,7 +818,7 @@ function northernApproaches(site,items=lakeItems){
   if(W.D.cqu){
     const corner={...site,compact:!!site.compact,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid,lin,rng,walls,fits:W.fits};
     items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
-    hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
+    if(!schoolVerge(W.roads))hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
     bikeRows(corner,cornerBikes);
   }
   if(W.D.cqu)items.push(...fuyinRoad(site));
