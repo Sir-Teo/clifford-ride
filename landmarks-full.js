@@ -101,6 +101,7 @@ import {foodLane,wonderlandSouth} from './wonderland-south.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
+import {pergolaFence} from './school-pergola.js';
 import {schoolVerge,schoolParking,gardenGates} from './college-road.js';
 import {hongfuRoad} from './hongfu-road.js';
 import {hongfuGardens} from './hongfu-gardens.js';
@@ -238,23 +239,24 @@ function cliffordSchool(site,sports){
       fence([[250.5,-402],[250.5,-393]]);
       fence([[250.5,-325],[250.5,-321]]);
       fence([[250.5,north-depth/2],[250.5,-197]]);
-      fence([[250.5,-265],[250.5,-296]]);
+      fence([[250.5,-295.4],[250.5,-296]]);
     }else{
       fence([[250.5,-402],[250.5,-321]]);
       fence([[250.5,north-depth/2],[250.5,-296]]);
     }
   }else fence([[250.5,-402],[250.5,north-depth/2]]);
   if(schoolVerge(W.roads)){
-    fence([[250.5,south+depth/2],[250.5,-107]]);
+    fence([[250.5,south+depth/2],[250.5,-113.6]]);
     fence([[250.5,68],[250.5,56]]);
-    fence([[250.5,-43],[250.5,-50]]);
+    fence(pergolaFence);
   }else fence([[250.5,south+depth/2],[250.5,68]]);
-  let northEnd=-592;
-  for(const [a,b] of garageOpenings){
-    fence([[250.5,northEnd],[250.5,a]],2.4);
+  // The undercroft north of the canopy stands open to the road.
+  let northEnd=-505;
+  for(const [a,b] of garageOpenings.slice(1)){
+    fence([[250.5,northEnd],[250.5,a]],1.7,3.3);
     northEnd=b;
   }
-  fence([[250.5,northEnd],[250.5,-402]],2.4);
+  fence([[250.5,northEnd],[250.5,-402]],1.7,3.3);
   const academy=W.D.academy;
   // The return stops at the north wall of the shop. The south wall,
   // gate and railings are shared with compact in dorm-gate.js.

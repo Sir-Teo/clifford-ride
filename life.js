@@ -41,7 +41,7 @@ import {rng} from './world.js';
 import {zebraLimit,pedestrianCrossings} from './pedestrian-crossings.js';
 import {inJunction} from './fuhua-junction.js';
 import {atRefuge,fuhuaWalk} from './fuhua-walk.js';
-import {activities,actFrame,gaitOf,regard,wardrobe} from './folk-acts.js';
+import {activities,actFrame,gaitOf,manner,regard,shuffle,wardrobe} from './folk-acts.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
 import {scooterWheels} from './scooter-wheels.js';
@@ -245,6 +245,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // Their centres straddle d by 42 cm and other walkers sidestep
       // within 70 cm. A pair here can pin the final step indefinitely.
       if(o.chat&&sites.get(road)?.some(mark=>Math.abs(mark-d)<1.5))continue;
+      // One conversation to a spot, or two pairs stand inside one another.
+      if(o.chat&&all.some(u=>u.chat&&u.i!==o.i&&u.i!==o.i+1&&u.r===road&&Math.abs(u.d-d)<4))continue;
       if(!o.rider&&(!onFuyiArm(road.i,d,o.side)||!onFireWalk(road.i,d)))continue;
       if(!o.rider&&(road.i===12||road.i===13)&&!onShanLoop(road.i,d,o.side))continue;
       if(!o.rider&&outerRoad(road.i)&&!onOuterWalk(road.i,d,o.side))continue;
@@ -293,12 +295,13 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     const l=folk.level(w,d2,touch),n=l.m.count;
     if(n>=l.iF.count)return false;
     l.m.instanceMatrix.array.set(matrix,16*n);
-    const wear=o.wear?.who===w?o.wear:wardrobe(o,w),[g,t,b]=l.extra,f=o.frame;
-    const gaze=o.rider?0:regard(o,dx,dz,time.value,o.chat);
+    const wear=o.wear?.who===w?o.wear:wardrobe(o,w),[g,t,b,m]=l.extra,f=o.frame,how=manner(o,w,time.value);
+    const gaze=o.rider?0:regard(o,dx,dz,time.value,o.chat)+how[4];
     l.iF.setXYZW(n,f[0],f[1],f[2],o.rider?0:lead+gaze);
     g.setXYZW(n,wear.seed,o.voice,o.rider?0:o.tilt,wear.tone);
     t.setXYZW(n,wear.top[0],wear.top[1],wear.top[2],wear.top[3]);
     b.setXYZW(n,wear.low[0],wear.low[1],wear.low[2],wear.low[3]);
+    m.setXYZW(n,how[0],how[1],how[2],how[3]);
     l.m.count=n+1;
     if(o.prop==='dog')folk.props.lead(matrix,o.gone||0,o.stepping?1:0);
     else if(o.prop&&d2<2500)folk.props.add(o.prop,w.f,matrix,f,wear.carry);
@@ -588,7 +591,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         // Turn a pair slightly across the pavement so they face one
         // another without lining up exactly along the rider’s sightline.
         const v=o.i%7?1:-1,offset=inner?.025:footway?footway.turn:o.wall?0:.16;
-        const dx=tx*.42-tz*offset,dz=tz*.42+tx*offset;
+        const dx=tx*.52-tz*offset,dz=tz*.52+tx*offset;
         // On an unfitted pavement, test both feet of the conversation
         // together. Move the midpoint only on arrival, keeping the pair
         // aligned and leaving at least 60 cm to the traffic edge.
@@ -602,7 +605,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           }
         }
         X+=v*dx;Z+=v*dz;
-        o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);
+        o.h=Math.atan2(tx*.52-tz*offset,tz*.52+tx*offset)+(v>0?PI:0);
       }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link||!o.rider&&(!!fittedLanes[o.r.i]||o.r.i===12||o.r.i===13||o.r.i===474));
       if(terminal&&!o.rider&&!o.cross){
         const shift=stationWalk(o.r.i,X,Z);
@@ -707,7 +710,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(danced){o.x=path.x;o.z=path.z;o.h=0}
       else if(path.speed)positionOnPath(path,time.value,o);
       else{
-        o.x=path.x;o.z=path.z;o.h=path.h;
+        o.x=path.x;o.z=path.z;
+        o.h=folk&&!o.chat&&!o.act&&!path.sway?shuffle(o,o.who,path.h,time.value):path.h;
         o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):path.sway?.9+.5*Math.sin(time.value*.9):.15;
       }
       const d2=distanceSq(x-o.x,z-o.z);
@@ -747,8 +751,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       q0.setFromAxisAngle(UP,o.h+(o.rider?0:o.look||0)*.25);
       const travel=time.value*path.speed;
       o.ph=travel/o.s*4.6+o.i;
-      o.am=path.speed&&!danced?1:0;
-      if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31;
+      o.am=path.speed&&!danced?1:o.turning?.5:0;
+      if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31+(o.shuffles??0);
       o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z,d2);
     }
     // neighbours at their gates; they stay where they are, and fewer are out at night

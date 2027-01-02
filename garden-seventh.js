@@ -4,7 +4,7 @@
 const white=[.89,.87,.82],black=[.023,.028,.039],silver=[.39,.424,.44];
 export function seventhParking(roads){
   const lane=roads[638],back=roads[644];
-  if(lane?.p.join()!=='222.3,-68.6,139.7,-68.3'||back?.p[2]?.join()!=='139.7,-68.3')return [];
+  if(lane?.p.join()!=='226.66,-68.6,139.7,-68.3'||back?.p[2]?.join()!=='139.7,-68.3')return [];
   const cars=[];
   for(const [x,parkModel,c] of [[152,0,white],[161.5,1,black],[180.55,4,white],
       [190.25,0,[.43,.025,.033]],[199.65,1,[.82,.211,.035]],[209.3,0,silver]]){

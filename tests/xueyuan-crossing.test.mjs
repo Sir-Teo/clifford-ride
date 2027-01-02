@@ -24,7 +24,7 @@ for(const compact of [true,false])test('lane arrows, stop bar and solid to broke
   assert.ok(paint.ni/3<190);
   const check=([d,e,h])=>{
     if(e>0)assert.ok(d>16.5+.94&&d<46.5&&e>.30&&e<r.w/2-.25);
-    else assert.ok(d>58.35&&d<62.37&&e> -2.86&&e< -1.92);
+    else assert.ok(d>61.15&&d<64.05&&e> -2.83&&e< -1.95);
     const gap=h-surface(d,-e,0)[1];
     assert.ok(gap>.005&&gap<.019,'paint offset '+gap);
   };
@@ -45,9 +45,9 @@ for(const compact of [true,false])test('lane arrows, stop bar and solid to broke
   const divider=points.filter(([d,e])=>d>17.8&&e>=3&&e<3.2);
   for(let i=18;i<33;i++)assert.ok(divider.some(([d])=>Math.abs(d-i)<.5));
   const south=points.filter(([d,e])=>e<0);
-  assert.ok(south.some(([d,e])=>d>62.35&&Math.abs(e+2.39)<.02));
-  assert.ok(south.some(([d,e])=>d<58.37&&Math.abs(e+2.39)<.14));
-  assert.ok(south.some(([d,e])=>d>60.9&&e< -2.84));
+  assert.ok(south.some(([d,e])=>d>63.95&&Math.abs(e+2.39)<.02));
+  assert.ok(south.some(([d,e])=>d<61.25&&Math.abs(e+2.39)<.14));
+  assert.ok(south.some(([d,e])=>d>62.85&&e< -2.78));
 });
 
 test('portable sign ends at the first cone and the west billboard leaves the crossing clear',()=>{

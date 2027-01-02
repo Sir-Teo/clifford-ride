@@ -1,10 +1,10 @@
-// The white mosaic bed at the east end of the school crossing. The
-// existing roadside tree and two shrubs project through the clipped top.
+// The white mosaic bed between 学院路 and its turning lane, behind the
+// kiosk. A banyan stands in the clipped leaves. See hongfu-corner.js.
 import {terraceMosaic} from './abc-mosaic.js';
 
 export function xueyuanPlanter(env){
   const {ground,buf,lin,walls}=env;
-  const x=249.025,w=.995,north=-583.73,south=-578.10,r=.38;
+  const x=248.35,w=1.14,north=-575.45,south=-567.25,r=.55;
   const tile=buf(terraceMosaic(env),x,north),leaf=buf('hedge',x,north);
   // Sample both sides at matching stations. Turn the coping around each
   // corner and follow the change in grade near the end of the block.

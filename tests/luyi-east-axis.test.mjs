@@ -23,8 +23,10 @@ test('nine shared mouths align with the eastern road, preserving both district a
   assert.ok(eastSurvey(data));
   assert.equal(data.zones[34][0],'祈福新邨绿怡居');
   assert.deepEqual(road.p.slice(0,2),old.slice(0,2));
-  assert.deepEqual(road.p.slice(12),old.slice(11));
-  assert.ok(Math.abs(road.len-688.395)<.001);
+  // The north end stops at the line of 鸿福路 fitted to the street views.
+  assert.deepEqual(road.p.slice(12,-1),old.slice(11,-1));
+  assert.deepEqual(road.p.at(-1),[old.at(-1)[0],-594]);
+  assert.ok(Math.abs(road.len-684.895)<.001);
   for(const [i,id] of [588,586,587,591,589,590,592,593,594].entries()){
     const r=W.roads[id],line=W.pts(data.roads[id][5]);
     assert.deepEqual(r.p[0],line[0]);

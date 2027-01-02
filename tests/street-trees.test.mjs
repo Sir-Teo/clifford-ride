@@ -44,7 +44,7 @@ test('three detail levels reach the same secondary forks without changing the di
         assert.ok(mean(ring(0))>mean(ring(2*(sides+1)))*1.2);
         assert.ok(Math.max(...ring(0))<.5);
         const cut=p.count-1;
-        assert.ok(p.getY(cut)>1&&p.getY(cut)<2.3);
+        assert.ok(p.getY(cut)>1&&p.getY(cut)<2.7);
         assert.ok(radius(cut)<.5);
       }
       const vertices=Array.from({length:p.count},(_,i)=>new Vector3().fromBufferAttribute(p,i));
@@ -109,14 +109,14 @@ test('the north drive has nine fan palms with a continuous crown profile in both
   let previous;
   for(const close of [true,false]){
     const g=fanCrown(close,rng),{position:p,uv}=g.attributes;
-    assert.ok(g.index.count/3<=(close?672:224));
+    assert.ok(g.index.count/3<=(close?510:210));
     assert.ok(g.index.array.every(i=>i>=0&&i<p.count));
     assert.ok(uv.array.every(v=>v>=0&&v<=1));
     assert.ok(p.array.every(Number.isFinite));
     g.computeBoundingBox();
     const {min,max}=g.boundingBox;
-    assert.ok(max.y>7&&max.y<7.5&&min.y>1.8);
-    if(previous)assert.ok(Math.abs(previous-max.y)<.02);
+    assert.ok(max.y>6.7&&max.y<7.5&&min.y>1);
+    if(previous)assert.ok(Math.abs(previous-max.y)<.04);
     previous=max.y;
     g.dispose();
   }

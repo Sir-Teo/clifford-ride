@@ -6,24 +6,26 @@ import {streetTree,companionTree} from '../street-trees.js';
 import {laneTrees} from '../luyi-laneway.js';
 import {gardenBlocked,gardenDriveway,gardenTrees,villas} from '../garden-lane.js';
 import {gardenRowGateHalf,gardenRowGateX} from '../garden-row-frontage.js';
+import {laneItems} from '../villa-lane.js';
 import {onLuyiVerge} from '../luyi-verge.js';
 
 W.setData(data);
 W.prepRoads();
 const row=villas.filter(v=>v.row>=2&&v.row<18&&v.x>205);
 const trees=laneTrees.filter(t=>t.k===0);
-const other=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}))
-  .filter(t=>t.x>208&&t.x<226&&t.k===0&&!gardenBlocked(t));
+const mapped=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
+laneItems(mapped,W.roads);
+const other=mapped.filter(t=>t.x>208&&t.x<226&&t.k===0&&!gardenBlocked(t));
 const trunks=new Set([...other,...gardenTrees.filter(t=>t.k===0),...trees]);
 
 test('west verge planting is reproducible and keeps kerbs and villa approaches clear',()=>{
-  assert.equal(trees.length,19);
+  assert.equal(trees.length,17);
   assert.deepEqual(new Set(trees.map(t=>t.crown)),new Set([0,1]));
   for(const t of laneTrees){
     const {x,z,k,s,azimuth,stretch,c}=t;
     assert.ok(k===0||k===2);
     assert.ok([x,z,s,azimuth,...c].every(Number.isFinite)&&c.length===3);
-    assert.ok(z> -512&&z< -124&&x>215.9&&x<218);
+    assert.ok(z> -512&&z< -124&&x>219.8&&x<221.6);
     assert.ok(!gardenDriveway(x,z)&&!onLuyiVerge(x,z));
     assert.ok(W.roadGap(x,z)>(k===0?1:s*.95));
     for(const v of row){
@@ -33,7 +35,7 @@ test('west verge planting is reproducible and keeps kerbs and villa approaches c
     }
     if(k===0){
       assert.ok(Number.isFinite(stretch));
-      for(const u of trunks)if(u!==t)assert.ok(Math.hypot(x-u.x,z-u.z)>4.5);
+      for(const u of trunks)if(u!==t)assert.ok(Math.hypot(x-u.x,z-u.z)>4.5,[x,z,u.x,u.z].join());
     }
   }
 });

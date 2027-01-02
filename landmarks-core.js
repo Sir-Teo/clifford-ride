@@ -456,7 +456,13 @@ export const roadGap=W.roadGap;
 let BG=null,BN=0;export const inBld=(x,z)=>{if(!BG||BN!==tops.length){BG=new Map();BN=tops.length;for(const t of tops){const X=t.p.map(q=>q[0]),Z=t.p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/32);i<=Math.floor(Math.max(...X)/32);i++)for(let j=Math.floor(Math.min(...Z)/32);j<=Math.floor(Math.max(...Z)/32);j++){const k=i*8192+j;BG.has(k)?BG.get(k).push(t.p):BG.set(k,[t.p])}}}
   return(BG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]).some(p=>inside(p,x,z))};
 // iron railings between white piers, left open where a street passes
-let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle='#15191a';for(let i=0;i<16;i++)g.fillRect(i*16+5,10,5,246);for(const y of[24,120,236])g.fillRect(0,y,256,8);const t=tx(c);t.wrapS=T.RepeatWrapping;FM=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.5,metalness:.4})}
+let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle='#15191a';for(let i=0;i<16;i++)g.fillRect(i*16+5,10,5,246);for(const y of[24,120,236])g.fillRect(0,y,256,8);const t=tx(c);t.wrapS=T.RepeatWrapping;FM=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.5,metalness:.4});
+    // Past about fourteen metres the bars blend into less than the cut-off
+    // and used to vanish. Let their share of a pixel decide instead. Without
+    // multisampling every third column of pixels stands for the bars.
+    FM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',
+      '#ifdef ALPHA_TO_COVERAGE\nif(diffuseColor.a<.08)discard;\n#else\nfloat spread=fwidth(vMapUv.x)*64.;\nif(diffuseColor.a<(spread<1.?.4:mod(gl_FragCoord.x,3.)<1.?.15:.5))discard;\n#endif')};
+    FM.customProgramCacheKey=()=>'estate-fence'}
   mats.estateFence??=FM;
   for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/step)),q=i=>[a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m];const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,l=L/m/1.6;for(let i=0;i<m;i++){const s=q(i),e=q(i+1),c=[(s[0]+e[0])/2,(s[1]+e[1])/2];if(Math.min(roadGap(...s),roadGap(...e),roadGap(...c))<.6||inBld(...c))continue;const y=ground(...s),y1=ground(...e);buf('estateFence',c[0],c[1]).quad([s[0],y,s[1]],[e[0],y1,e[1]],[e[0],y1+h,e[1]],[s[0],y+h,s[1]],[nx,0,nz],[[0,0],[l,0],[l,1],[0,1]],[1,1,1]);walls.push([...s,...e]);box('white',s[0],y-.3,s[1],.42,h+.55,.42,WH);box('white',s[0],y+h+.25,s[1],.56,.12,.56,WH)}}}
 // a painted patch of ground: px pixels per metre
@@ -818,7 +824,7 @@ function northernApproaches(site,items=lakeItems){
   if(W.D.cqu){
     const corner={...site,compact:!!site.compact,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid,lin,rng,walls,fits:W.fits};
     items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
-    hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
+    if(!schoolVerge(W.roads))hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
     bikeRows(corner,cornerBikes);
   }
   if(W.D.cqu)items.push(...fuyinRoad(site));
@@ -1107,7 +1113,12 @@ function streets(compact=false){
       if(W.D.avenueApproach&&q.i===18&&x< -157&&Math.abs(z-707.707)<.1)continue;
       // 福华路 has hooded bins at its corners and no benches: fuhua-edge.js.
       if(W.D.cqu&&(q.i===230&&z<-235||q.i===698&&x<627))continue;
+      // No bin stands by the villa kerb in any circle of 2017. The ones on
+      // the school side were placed one by one.
+      if(q.i===192&&schoolVerge(RD)&&z> -576&&z<84)continue;
       if(q.i===192&&schoolVerge(RD)&&(schoolParking(x,z)||x<234&&z> -130&&z< -126))continue;
+      // None of the street views of 鸿福路 shows these bins or benches.
+      if((q.i===11||q.i===267||q.i===568||q.i===569)&&x<430)continue;
       if(bench){for(const v of[-.17,-.02,.13]){const p=L(0,v);box('plain',p[0],g+.42,p[1],1.6,.045,.125,'#8d6a45',ry)}for(const h of[.62,.78]){const p=L(0,-.27);box('plain',p[0],g+h,p[1],1.6,.11,.035,'#8d6a45',ry,-.15)}for(const u of[-.62,.62]){const p=L(u,-.02),b=L(u,-.25);box('metal',p[0],g,p[1],.06,.42,.42,'#2b3033',ry);box('metal',b[0],g+.4,b[1],.05,.5,.05,'#2b3033',ry,-.15)}walls.push([...L(-.8,.2),...L(.8,.2)])}
       else{[['#2f6e9e',-.27],['#3f4346',.27]].forEach(([c,u])=>{const p=L(u,0);box('metal',p[0],g+.12,p[1],.46,.78,.4,c,ry);box('metal',p[0],g+.9,p[1],.5,.06,.44,'#25292b',ry);const f=L(u,.205);box('metal',f[0],g+.7,f[1],.3,.1,.02,'#0c0e0f',ry)});for(const u of[-.5,.5]){const p=L(u,0);box('metal',p[0],g,p[1],.05,1.1,.05,'#6f7679',ry)}walls.push([...L(-.5,.2),...L(.5,.2)])}}}}
 export function makeDquDoors(homes,segments=walls){

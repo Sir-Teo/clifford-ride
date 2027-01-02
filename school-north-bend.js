@@ -5,19 +5,21 @@ import {topiary,vergeSprays} from './xueyuan-planting.js';
 export const northPalms=[277.8,284.2,290.9,319.2,325.6,332.1];
 const ivory='#ebeadd',coal='#302e28',silver='#bfc5ba';
 const gardens=[
-  [263.1,-571.62,7.7,5.77],[275.7,-573.48,8.3,3.53],
+  [264.7,-571.62,4.7,5.77],[275.7,-573.48,8.3,3.53],
   [336,-573.75,7.8,3.18],[347.65,-571.78,7.32,5.94]
 ];
-const lights=[265.94,274.2,286.9,296.8,314.3,323.6,336.23,345.06];
+const lights=[271.9,274.2,286.9,296.8,314.3,323.6,336.23,345.06];
 const borderZ=-578.98;
 // The first and last of the sixteen bays have the garage's open rail.
 const bay=(355.9-251.25)/16;
-export const northWall={left:251.25+bay,right:355.9-bay};
+// The curve at 学院路 takes the first three bays. See school-corner.js.
+const first=3,origin=251.25;
+export const northWall={left:origin+first*bay,right:355.9-bay};
 
 export function northBendBlocks(block){
   for(const x of northPalms)block(x,-578.81,1.25,1.18);
   for(const bed of gardens)block(...bed);
-  block(305.5,borderZ,93,1.08);
+  block(311.4,borderZ,81.2,1.08);
 }
 
 // Paving joints stay level with the deck. Bounds are in local metres,
@@ -132,7 +134,8 @@ export function northBend(W,y){
   const {box}=W,site={...W,ground:()=>y};
   const leafy=W.mats?.hedge&&W.mats?.white&&W.rng;
   // The edge of the garage slab here is just below the painted track.
-  for(const x of [258.02,352.98])box('plain',x,y-.052,-566.38,1.96,.051,23.24,'#c9bfad');
+  box('plain',352.98,y-.052,-566.38,1.96,.051,23.24,'#c9bfad');
+  box('plain',258.02,y-.052,-558.6,1.96,.051,7.68,'#c9bfad');
   for(const [x,z,w,d] of gardens){
     box('plain',x,y-.019,z,w,.132,d,'#afac91');
     box('plain',x,y+.111,z,w-.184,.047,d-.184,'#584c38');
@@ -152,15 +155,15 @@ export function northBend(W,y){
   for(const [i,x] of northPalms.entries())stake(W,x,y+.32,-578.81,i);
   for(const x of lights)lowLight(W,x,y);
   const z=-579.48;
-  for(let i=1;i<=14;i++){
-    const x=northWall.left+(i-.5)*bay;
+  for(let i=first;i<=14;i++){
+    const x=origin+(i+.5)*bay;
     box('plain',x,y-.05,z,bay,1.015,.162,ivory);
     // At 01:17.45 the pale sill rises between the two broad piers.
     for(const d of [-1,1]){
-      const end=i===1&&d<0||i===14&&d>0;
+      const end=i===first&&d<0||i===14&&d>0;
       box('plain',x+d*(bay/2-(end?.154:.264)),y+.96,z,.31,.514,.26,ivory);
     }
-    if(i>1)box('plain',x-bay/2,y+.96,z,.22,.178,.226,ivory);
+    if(i>first)box('plain',x-bay/2,y+.96,z,.22,.178,.226,ivory);
     box('metal',x,y+1.221,z,bay-.58,.046,.054,silver);
     // Cross two strips of the double-sided metal for each slim upright.
     const rail=W.buf('metal',x,z),tint=W.lin(silver);

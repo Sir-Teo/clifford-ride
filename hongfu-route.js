@@ -65,7 +65,7 @@ export function hongfuRoute(data,ground){
   function open(q){return q.s<=entry||q.s>=exit}
   function clear(x,z){
     if(x>475&&x<580&&z> -606.4&&z< -599.4)return true;
-    if(x>=300&&x<=378&&Math.abs(z+Math.min(602.12,591+(x-302.4)*.2177))<5.4)return true;
+    if(x>=300&&x<=378&&Math.abs(z+(x<317?591+(x-302.4)*.4795:x<333?598+(x-317)*.15:600.4+(x-333)*.039))<5.4)return true;
     const q=nearest(x,z);
     return !!q&&open(q)&&Math.abs(q.o)<4.55;
   }

@@ -13,7 +13,7 @@ function distanceAtZ(r,z) {
 
 export function schoolRoute(roads) {
   // Identify each turn by its shared node, independent of import order.
-  const nodes=[[-130.8,-578.4],[-111.5,-598.4],[165.1,-597.2],[240.4,-590.3]];
+  const nodes=[[-130.8,-578.4],[-111.5,-598.4],[181,-593.5],[240.4,-590.3]];
   const names=['祈福大道',null,null,'鸿福路','学院路'];
   const course=[], segments=[], turns=[];
   let length=0;

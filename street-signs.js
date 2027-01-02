@@ -109,6 +109,9 @@ export function signSites(roads,index,streetName=r=>r.n){
       const d=fuxiangPosts[r.i];
       if(d)corner(2,Math.abs(d),Math.sign(d)*3.75,'福祥');
     }
+    // The villa streets run five metres farther to the lane moved against the
+    // wire of 学院路. They still have one blade, except 十六街 at its gate.
+    const lane=r.i>=627&&r.i<=643&&r.i!==630&&r.n.startsWith('绿怡花园');
     const green=r.i!==4&&r.n.startsWith('福华')&&cquRoads.includes(r.i);
     for(const end of [false,true]){
       // C区 corners carry the green estate plates in cqu-corners.js.
@@ -139,7 +142,7 @@ export function signSites(roads,index,streetName=r=>r.n){
             x=-175.52;z=731.58;
           }
           // 十六街 has its bracket behind the two traffic discs, clear of booth 28.
-          if(!end&&r.i===630&&r.n==='绿怡花园十六街'&&r.p[1]?.join()==='221.1,-395.8'){
+          if(!end&&r.i===630&&r.n==='绿怡花园十六街'&&r.p[1]?.join()==='227.4,-395.8'){
             x=217.34;z=-399.76;
           }
           // Keep the 青怡六街 blade on the planted nose, outside the apron.
@@ -154,7 +157,7 @@ export function signSites(roads,index,streetName=r=>r.n){
           if(meadows)[x,z]=lake15?fifteenPole:qi?qiPole:east17?seventeenPole:sixteenPole;
           if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
           const name=streetName(r,x);
-          if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<70))
+          if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<(lane?80:70)))
             sites.push({x,z,name,meadows,...bladeAxis(tx,tz)});
           break placement;
         }

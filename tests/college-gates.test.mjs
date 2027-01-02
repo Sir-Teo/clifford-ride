@@ -35,19 +35,19 @@ test('十三街 still joins the service lane and only 十六街 opens onto 学�
     assert.ok(advance(f,6,allowed,()=>0,true));
     return f.r.i;
   };
-  assert.equal(run(thirteen,82,1,cruiseRoad),635);
+  assert.equal(run(thirteen,87,1,cruiseRoad),635);
   assert.equal(run(main,189,1,cruiseRoad),630);
   assert.equal(run(main,189,1,motorRoad),192);
   for(const dir of [1,-1])assert.equal(run(main,main.L[2]-dir*3,dir,cruiseRoad),192);
   const plates=signSites(roads,roadH);
   assert.ok(plates.some(t=>t.name===sixteen.n&&t.x===217.34));
-  assert.ok(!plates.some(t=>t.name===thirteen.n&&t.x>221.4));
+  assert.ok(!plates.some(t=>t.name===thirteen.n&&t.x>227.2));
 });
 
 test('both painted tables have wheel contact and both zebra ends keep their raised pavement',()=>{
   const cut=W.kerbCuts(D.bays);
-  for(const [r,d] of [[sixteen,22.9],[main,184.5]]){
-    const local=tables.filter(t=>t.r===r&&Math.abs(d-t.d)<8);
+  for(const [r,d] of [[sixteen,16.6],[main,184.5]]){
+    const local=tables.filter(t=>t.r===r&&!t.slab&&Math.abs(d-t.d)<8);
     assert.deepEqual(local.map(t=>[t.d,t.table]),[[d,true]]);
     const t=local[0];
     for(const side of [-1,1]){
@@ -58,8 +58,8 @@ test('both painted tables have wheel contact and both zebra ends keep their rais
       assert.ok(a>d+.94||b<d-.94);
   }
   assert.deepEqual(marks.get(main).filter(d=>d>=250&&d<320),[291.5]);
-  for(const side of [-1,1])assert.ok(warningStrip(main,291.5,side,cut,()=>false));
-  assert.ok(cut(245.5,-310,main)&&!cut(234.2,-305.5,main));
+  assert.deepEqual([-1,1].map(side=>!!warningStrip(main,291.5,side,cut,()=>false)),[true,false]);
+  assert.ok(cut(245.5,-310,main)&&cut(234.2,-305.5,main));
   assert.ok(collegeApron(249,-309)&&!collegeApron(249,-298.8));
 });
 
@@ -97,11 +97,11 @@ test('booth 28 has one continuous raised arm and outward-facing tape on both bar
     assert.ok(x+width/2>=232.26+.343);
     const arm=positions.filter(([x,,,w,h])=>x===232.26+.259&&w===.083&&h===4);
     assert.equal(arm.length,1);
-    assert.equal(bands.length,32);
+    assert.equal(bands.length,38);
     for(const side of [-1,1]){
       const faces=bands.filter(p=>p[4][0]===side);
       assert.equal(faces.filter(([[,,z]])=>z< -397).length,10);
-      assert.equal(faces.filter(([[,,z]])=>z> -395).length,6);
+      assert.equal(faces.filter(([[,,z]])=>z> -395).length,9);
       for(const [a,b,c,d] of faces){
         assert.ok(side*((b[1]-a[1])*(d[2]-a[2])-(b[2]-a[2])*(d[1]-a[1]))>0);
         assert.ok([a,b,c,d].every(([x])=>x===a[0]));
@@ -194,7 +194,6 @@ test('booth 28, yellow grid, hedge and concertina gate leave both travel lines c
     assert.ok(x+w/2<234.3||x-w/2>245.3);
     if(z< -380)assert.ok(Math.abs(z+395.8)-d/2>1.82);
   }
-  assert.ok(posts.some(([x,z,w,d])=>x===231.79&&d===32));
   assert.deepEqual(fences.map(f=>f.at(-1)),[[253.2,-315],[253.2,-302.27]]);
   assert.ok(labels.some(t=>t[0]==='5号门'));
   assert.ok(posts.some(([x,z,w,d])=>x===253.2&&d>4.8&&d<4.9));
@@ -231,10 +230,10 @@ test('the two markers sit on the west table and the parked row leaves the villa 
   const hem=cloth.filter(p=>p[1]<ground(a,b)+1.6);
   assert.equal(hem.length,32);
   assert.equal(hem.filter(p=>p[1]<ground(a,b)+1.5&&radius(p)<r-.03).length,16);
-  assert.ok(Math.hypot(bike.x-a,bike.z-b)<r&&bike.x>a+.4&&bike.x<229.2);
-  assert.ok(Math.hypot(a-228.47,b+400.41)>r+1.55);
+  assert.ok(Math.hypot(bike.x-a,bike.z-b)<r&&bike.x>a+.4&&bike.x<230.6);
+  assert.ok(Math.hypot(a-229.72,b+400.41)>r+1.55);
   assert.ok(covered.silverCover&&saloon.x+5<covered.x);
-  const west=tables.find(t=>t.r===sixteen&&t.d===22.9);
+  const west=tables.find(t=>t.r===sixteen&&t.d===16.6);
   for(const car of [covered,saloon]){
     const d=seg(car.x,car.z,sixteen.p[1],sixteen.p[2])[0];
     assert.ok(car.x+2.4<west.x-.94&&car.z>west.z);

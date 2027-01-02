@@ -75,7 +75,7 @@ export const leafGlow=`
     float green=smoothstep(.45,.95,diffuseColor.g/max(.004,diffuseColor.r));
     vec3 glow=source*pow(diffuseColor.rgb,vec3(.84))*vec3(1.16,.87,.25)*
       lobe*(.13+.87*open)*(.15+.85*green);
-    reflectedLight.directDiffuse+=lowSun*glow/(1.+.45*glow.r);
+    reflectedLight.directDiffuse+=lowSun*(1.-.35*sheer)*glow/(1.+.45*glow.r);
   }
   #endif`;
 
@@ -205,7 +205,7 @@ export function bakeStrip(lamps,trees,ground,step=.5){
       const cos=h/Math.hypot(h,r);
       const light=cos**3.1*smooth((range*.9-r)/(range*.7))*throughCrowns(lens,x,z,crowns);
       const k=j*width+i;
-      data[k]=Math.min(255,data[k]+Math.round(235*light));
+      data[k]=Math.min(255,data[k]+Math.round(235*light*(p.gain??1)));
     }
   }
   return {data,width,rows};

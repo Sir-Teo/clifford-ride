@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
-import {roadProfile} from '../road-wear.js';
+import {roadProfile,streetFinish} from '../road-wear.js';
 import {cornerCode,sawCrossing} from '../garden-concrete.js';
 import data from '../data/world.json' with {type:'json'};
 
@@ -28,7 +28,7 @@ test('width, end fade and forecourt flag survive normalized 16-bit colour storag
 
 for(const compact of [false,true])test('metre UVs through road bends, unmarked round caps and bespoke apron in '+(compact?'compact':'full'),()=>{
   for(const id of [192,649,568,628]){
-    const r=roads[id],key=r.c===4?'road':'lane',b=W.buf(key,...r.p[0]);
+    const r=roads[id],key=streetFinish(r)[0],b=W.buf(key,...r.p[0]);
     const first=b.nv;
     W.roads.splice(0,W.roads.length,r);
     W.makeRoads([],compact);

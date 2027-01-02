@@ -8,6 +8,8 @@ import pack from '../models/cars.json' with {type:'json'};
 import {gardenBlocked,fenceCars,gardenTrees,gardenCuts,gardenFenceX,gardenSpaces,gardenAprons} from '../garden-lane.js';
 import {luyiVerge,luyiCars,onLuyiVerge,luyiVergeLift} from '../luyi-verge.js';
 import {footprint,poseParkedCars,parkingHeights} from '../parking-pose.js';
+import {laneItems} from '../villa-lane.js';
+import {centre} from '../xueyuan-edges.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
 
 W.setData(data);
@@ -49,18 +51,23 @@ test('the balcony pair reaches the QX80 slab without a lip or painted bays',()=>
   assert.ok(matched>8);
 });
 
-test('all three groups stay completely off the lane and clear of one another',()=>{
+test('the north pair stays off the lane, the southern groups hug its garden kerb',()=>{
   assert.equal(road.w,5.5);
-  const vegetation=[...items,...gardenTrees].filter(t=>t.k<3&&t.x>220&&t.x<230);
+  const left=structuredClone([...items,...gardenTrees]);
+  laneItems(left,W.roads);
+  const vegetation=left.filter(t=>t.k<3&&t.x>220&&t.x<230);
   let last=-Infinity;
   for(const [i,car] of cars.entries()){
     const {x,z,s,parkModel}=car;
+    const paved=i<2;
     assert.ok(!blocksTravelLane(x,z,roadH,s));
     const {mn,s:span}=pack.head.cars[parkModel].geo;
     let min=Infinity,max=-Infinity;
     for(const a of [mn[0],mn[0]+span[0]])for(const b of [mn[2],mn[2]+span[2]]){
       const X=x+Math.cos(s)*a+Math.sin(s)*b,Z=z-Math.sin(s)*a+Math.cos(s)*b;
-      assert.ok(onLuyiVerge(X,Z)&&W.roadGap(X,Z)>.13&&X<gardenFenceX(Z)-1.5);
+      if(paved)assert.ok(onLuyiVerge(X,Z)&&W.roadGap(X,Z)>.13&&X<gardenFenceX(Z)-1.5);
+      // Inside the kerb, with more than three metres left to pass.
+      else assert.ok(!onLuyiVerge(X,Z)&&X>centre(Z)-12.6-2.75&&X<centre(Z)-12.6-.5,X-centre(Z));
       min=Math.min(min,Z);max=Math.max(max,Z);
     }
     assert.ok(min>last+.65&&(i<2?max< -538.73:min> -500));
@@ -84,15 +91,15 @@ test('the unpainted strips meet an open east kerb with the west kerb intact',()=
   let reach=0;
   for(let i=0;i<lane.nv;i++){
     const x=lane.P[3*i],z=lane.P[3*i+2];
-    assert.ok((z> -550.7&&z<= -538.729||z> -500&&z< -311)&&onLuyiVerge(x,z));
+    assert.ok(z> -550.7&&z<= -538.729&&onLuyiVerge(x,z));
     if(W.roadGap(x,z)>.06)continue;
     reach++;
     assert.ok(clear(x,z,road,-.05)&&!clear(x-road.w,z,road,-.05));
   }
-  assert.ok(reach>100);
+  assert.ok(reach>20);
 });
 
-for(const compact of [false,true])test('the packed tyre contacts follow all three shoulders, compact='+compact,()=>{
+for(const compact of [false,true])test('the packed tyre contacts follow the north shoulder, compact='+compact,()=>{
   const lane=new W.Buf();
   luyiVerge({ground:W.ground,buf:()=>lane},compact);
   if(compact)assert.ok(lane.ni/3<400);
@@ -103,7 +110,7 @@ for(const compact of [false,true])test('the packed tyre contacts follow all thre
   cars.forEach(({x,z,s},i)=>new T.Matrix4().makeRotationY(s).setPosition(x,0,z).toArray(m,16*i));
   poseParkedCars({a:cars,m},models,scene,mats,W.ground);
   const points=[];
-  for(const [i,car] of cars.entries()){
+  for(const [i,car] of cars.slice(0,2).entries()){
     const matrix=new T.Matrix4().fromArray(m,16*i);
     const {front,rear,half}=footprint(models[car.parkModel][0]);
     for(const u of [-half,half])for(const v of [front,rear])

@@ -12,19 +12,17 @@ xueyuanPlanter({...W,walls,mats:{bquTile:{}},buf:material=>({
   quad(a,b,c,d,n,uv,color){faces.push({material,q:[a,b,c,d],n,uv,color})}
 })});
 
-test('the rounded planter encloses the mapped tree and two shrubs behind both pavements',()=>{
+test('the rounded planter encloses the banyan between 学院路 and the turning lane',()=>{
   assert.ok(walls.length>8);
   for(const [i,[x,z,X,Z]] of walls.entries()){
     assert.deepEqual([X,Z],walls[(i+1)%walls.length].slice(0,2));
     const d=Math.hypot(X-x,Z-z);
-    for(const [a,b] of [[248.4,-583.3],[249.5,-583.2],[249.5,-578.9]]){
+    for(const [a,b] of [[248.3,-572.5],[248.3,-568.5],[248.3,-574.3]]){
       assert.ok(((a-x)*(Z-z)-(b-z)*(X-x))/d>.3);
     }
   }
-  const items=W.D.items.filter(([x,z,k])=>x>=2480&&x<=2501&&z>=-5837&&z<=-5781&&k<3);
-  assert.deepEqual(items.map(v=>v.slice(0,3)),[[2484,-5833,0],[2495,-5832,2],[2495,-5789,2]]);
   for(const {q} of faces)for(const [x,,z] of q){
-    assert.ok(W.roadGap(x,z)>2.1);
+    assert.ok(W.roadGap(x,z)>1.3);
     assert.ok(x<250.1); // School fence at 250.5, garage ribs beyond.
   }
 });

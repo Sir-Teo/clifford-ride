@@ -16,6 +16,7 @@ import {fuyiCrossings,middleStripe,schoolTurn,schoolStripe,westStripe} from './f
 import {zhongyunCrossings} from './zhongyun-verge.js';
 import {bendCrossings} from './mingwang-bend.js';
 import {spatialHash} from './navigation.js';
+import {hongfuCrossings} from './hongfu-plan.js';
 import {dropsWithin} from './pavement-drops.js';
 import {at,ground,roadY,kerbCuts,Buf} from './world.js';
 
@@ -118,6 +119,7 @@ export function zebraCrossings(roads){
       crossings.set(r,[...crossings.get(r)??[],schoolStripe].sort((a,b)=>a-b));
     }
   }
+  hongfuCrossings(roads,crossings);
   return crossings;
 }
 

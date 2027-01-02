@@ -1,9 +1,11 @@
 import test from 'node:test';
+import {gate} from '../gate-island.js';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {garageOpenings,blocksSchoolGarage,schoolGarage,schoolDeckHeight,schoolGarageLift} from '../school-garage.js';
 import {northWall} from '../school-north-bend.js';
+import {cornerEnd,cornerSouth} from '../school-corner.js';
 
 W.setData(data);
 W.prepRoads();
@@ -18,13 +20,16 @@ schoolGarage(env);
 test('the Clifford School track is fully supported at a common height above 学院路',()=>{
   assert.ok(Math.abs(deck-W.ground(240.3,-530)-W.roadY(5)-4.7)<1e-6);
   const [,west,north,east,south]=data.sport.find(([k,x])=>k==='track'&&x===259);
-  const support=boxes.filter(([,x,y,z,w,h,d])=>
-    x-w/2<=west&&x+w/2>=east&&z-d/2<=north&&z+d/2>=south);
-  assert.ok(support.some(([,x,y,z,w,h])=>Math.abs(y+h-deck+.035)<1e-7));
+  const support=boxes.filter(([,x,y,z,w,h,d])=>Math.abs(y+h-deck+.035)<1e-7);
+  // The rounded corner at 学院路 has its own slab, in school-corner.js.
+  for(let x=west;x<=east;x+=2)for(let z=north;z<=south;z+=2)
+    assert.ok(x<cornerEnd&&z<cornerSouth||support.some(([,X,,Z,w,,d])=>
+      Math.abs(x-X)<=w/2+1e-6&&Math.abs(z-Z)<=d/2+1e-6));
   for(let x=west;x<=east;x+=2)for(let z=north;z<=south;z+=2){
     const g=W.ground(x,z);
     assert.ok(g<deck-.45);
-    assert.ok(support.some(([,X,y,Z,w,h])=>y<=g&&y+h>g));
+    assert.ok(x<cornerEnd&&z<cornerSouth||boxes.some(([,X,y,Z,w,h,d])=>y<=g&&y+h>g&&
+      Math.abs(x-X)<=w/2+1e-6&&Math.abs(z-Z)<=d/2+1e-6));
   }
   for(const [,x,y,z,w,h,d] of boxes){
     assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&w>0&&h>0&&d>0);
@@ -116,13 +121,14 @@ test('only vegetation on the slab or in the driveway is filtered',()=>{
   assert.ok(!blocksSchoolGarage({x:248,z:-525,k:0}));
 });
 
-test('the two school-side railings follow the kerb and leave the garage open',()=>{
+test('the school-side railing follows the kerb and leave the garage open',()=>{
   const rails=walls.filter(([x,z])=>x<247);
   const [a,b]=garageOpenings[0];
-  assert.equal(rails.length,2);
-  assert.ok(rails[0][3]<a-.75&&rails[1][1]>b+.75);
+  // One run by the steel door. South of it the garage front is open.
+  assert.equal(rails.length,1);
+  assert.ok(rails[0][3]<a-.75);
   const posts=boxes.filter(([,x,,z,w])=>x<247&&w===.067);
-  assert.equal(posts.length,18);
+  assert.equal(posts.length,4);
   for(const [,x,y,z,w,h] of posts){
     assert.ok(Math.abs(y-.058-W.ground(x,z)-.26)<1e-5);
     assert.ok(W.roadGap(x,z)-w/2>.35);
@@ -170,13 +176,13 @@ test('the 学院路 island tree, glazing and notice artwork stay inside the prot
   }
   const [,a,b,,,n]=banner;
   assert.deepEqual(n,[0,0,-1]);
-  assert.ok(a[0]>240&&b[0]<230&&a[2]<-526.8);
+  assert.ok(a[0]>240&&b[0]<232&&a[2]<-520.1);
   for(let x=b[0];x<=a[0];x+=.2)assert.ok(a[1]-W.ground(x,a[2])>4.92);
-  const leaves=quads.filter(([m,a])=>m==='hedge'&&Math.abs(a[0]-240)<1);
+  const leaves=quads.filter(([m,a])=>m==='hedge'&&Math.abs(a[0]-gate.tree[0])<1);
   const p=leaves.concat(window).flatMap(q=>q.slice(1,5));
   assert.ok(leaves.length>100&&leaves.length<450);
   for(const [x,y,z] of p){
-    assert.ok(Math.abs(x-240.26)<.85&&Math.abs(z+523.45)<3.29);
+    assert.ok(x>gate.island[0]&&x<gate.island[1]&&z>gate.from&&z<-514.5);
     assert.ok(y>W.ground(x,z)+.15&&y<W.ground(x,z)+4.8);
   }
   const signs=boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x<247&&z< -541&&w===.045&&h===.98);

@@ -368,8 +368,10 @@ test('three southward street bearings locate the court at the north end of the s
 test('the whole mesh stays inside 千色园 past the gate, including both shoulders of the approach',async()=>{
   const {luyiGate}=await import('../luyi-gate.js');
   const gate=[],cells={},estate=W.pts(data.estate[0]),garden=W.pts(data.areas[135][1]);
-  luyiGate({...W,buf:m=>cells[m]??=new W.Buf(),solid:(...v)=>gate.push(v),box(){},cyl(){},sign(){}});
-  assert.ok(gate.some(([,z])=>z===-574.6));
+  const {streetMouth}=await import('../hongfu-mouth.js');
+  const site={...W,buf:m=>cells[m]??=new W.Buf(),solid:(...v)=>gate.push(v),box(){},cyl(){},sign(){},walls:[],items:[]};
+  luyiGate(site);streetMouth(site);
+  assert.ok(gate.some(([,z])=>z===-570));
   for(const b of Object.values(batches))for(let i=0;i<b.nv*3;i+=3){
     const x=b.P[i],z=b.P[i+2];
     assert.ok(z> -565.4&&W.inside(garden,x,z));

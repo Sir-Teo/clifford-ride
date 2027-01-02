@@ -9,7 +9,7 @@ const circle=(x,z,r,n=40)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i*tau/n),z
 const rect=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
 const ring=circle(37.5,-626,11.75),island=circle(37.5,-626,4.64);
 const roofs=[[34.75,-612.08,7.85,3.6],[42.04,-612.08,8.6,4.5]];
-const lane=[[31.71,-602.43],[31.06,-616.58],[45.34,-617.22],[45.99,-603.09]];
+const lane=[[31.63,-604.12],[31.06,-616.58],[45.34,-617.22],[45.94,-604.12]];
 const decks=[lane,ring,rect(37,-646.7,4.82,21.4)];
 const tracks=[[[26.9,-621.7],[7,-621.5],2.33],[[48,-621.7],[71,-621.9],2.3],
   [[37,-657.4],[37,-666],1.8]];
@@ -23,8 +23,8 @@ export function blocksHuoliGate({x,z,k}){
     (z< -635&&x>33&&x<41);
 }
 export function gateLift(x,z){
-  if(z> -602||z< -666||x<6||x>72)return 0;
-  if(z>=-616.9&&z<=-602.76&&Math.abs(x-38.85-(z+602.76)*.65/14.14)<7.15)return .143;
+  if(z> -603.5||z< -666||x<6||x>72)return 0;
+  if(z>=-616.9&&z<=-603.95&&Math.abs(x-38.85-(z+602.76)*.65/14.14)<7.15)return .143;
   if(Math.hypot(x-37.5,z+626)<11.75)return .134;
   if(z< -636&&Math.abs(x-37)<(z< -657.4?1.8:2.41))return z< -657.4?.115:.12;
   for(let i=0;i<2;i++){
@@ -97,7 +97,7 @@ export function huoliGate(env){
   }
   for(const [a,b,w] of tracks)path(a,b,w,.115);
   path([37,-636],[37,-657.4],2.41,.12);
-  path([38.85,-602.76],[38.2,-616.9],7.15,.143);
+  path([38.8,-603.95],[38.2,-616.9],7.15,.143);
   for(let i=0;i<ring.length;i++){
     const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length];
     const p=(x,z,r)=>[37.5+(x-37.5)*r,-626+(z+626)*r];

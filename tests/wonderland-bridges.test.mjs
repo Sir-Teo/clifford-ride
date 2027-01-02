@@ -47,14 +47,14 @@ test('bridge decks end on mapped faces with clearance over the road',()=>{
   }
 });
 
-test('bridge meshes have finite dimensions and all seven collision rectangles clear the streets',()=>{
+test('bridge meshes have finite dimensions and all nine collision rectangles clear the streets',()=>{
   assert.ok(beams.filter(([,a,b])=>Math.abs(a[1]-b[1])>3).length>=90);
   for(const [,a,b,w,h] of beams)assert.ok(a.concat(b).every(Number.isFinite)&&w>0&&h>0);
   for(const [,x,y,z,w,h,d,,angle=0] of boxes){
     assert.ok([x,y,z,w,h,d,angle].every(Number.isFinite));
     assert.ok(w>0&&h>0&&d>0);
   }
-  assert.equal(solids.length,7);
+  assert.equal(solids.length,9);
   for(const [x,z,w,d,angle] of solids){
     for(let i=-w/2;i<=w/2+.001;i+=w/8)for(let j=-d/2;j<=d/2+.001;j+=d/16){
       const u=x+i*Math.cos(angle)+j*Math.sin(angle),v=z-i*Math.sin(angle)+j*Math.cos(angle);
@@ -86,7 +86,9 @@ test('the school stair doubles back while both clubhouse rails reach the wall',(
       assert.ok(steps[0][1]<steps[1][1]&&steps.at(-1)[1]<steps.at(-2)[1]);
     }
   }
-  assert.ok(boxes.some(([m,x,,z,,h])=>m==='foyer'&&x>362&&x<365&&z>-586&&z<-583&&h>8));
+  // White columns and ribbed panels replaced the glass shaft by 2022.
+  assert.ok(!boxes.some(([m,x,,z])=>m==='foyer'&&x>360&&x<366&&z>-588&&z<-580));
+  assert.equal(boxes.filter(([m,x,,z,w,h])=>m==='plain'&&w===.5&&h>8&&x>361&&x<366&&z>-588&&z<-580).length,4);
 });
 
 test('the prawn relief sits over the red parapet, clear of the unlettered school bridge',()=>{

@@ -3,15 +3,17 @@
 // Shears leave shallow dips and a few loose shoulders, so the outline never
 // repeats. Dark leaves with paler new growth follow the 2017 street views.
 const wave=(z,k)=>.5+.2*Math.sin(z*2.31+k)+.17*Math.sin(z*5.17+k*2.7)+.13*Math.sin(z*9.73+k*1.9);
-// Callers keep their own hue. Only the bright ones come down.
+// Callers keep their own hue. Only the bright ones come down, unless the
+// colour was matched to a street picture.
 const shaded=c=>{
+  if(c.matched)return c;
   const k=Math.min(1,.43/c[1]);
   return [c[0]*k*.95,c[1]*k,c[2]*k];
 };
-export function clippedHedge({ground,buf,compact},axis,a,b,width,height,colour,bottom=-.14,alongX=false){
+export function clippedHedge({ground,buf,compact},axis,a,b,width,height,colour,bottom=-.14,alongX=false,mat='hedge',own=mat!=='hedge'){
   const across=(u,v)=>alongX?[v,u]:[u,v],normal=([x,y,z])=>alongX?[z,y,-x]:[x,y,z];
-  const count=Math.ceil((b-a)/(compact?1.4:.9)),m=(a+b)/2,B=buf('hedge',...across(axis(m),m));
-  const seed=axis(m)*.37+m*.11,slack=Math.min(.12,height*.17),dye=shaded(colour);
+  const count=Math.ceil((b-a)/(compact?1.4:.9)),m=(a+b)/2,B=buf(mat,...across(axis(m),m));
+  const seed=axis(m)*.37+m*.11,slack=Math.min(.12,height*.17),dye=own?colour:shaded(colour);
   const section=z=>{
     const x=axis(z),h=height+slack*(.27-wave(z,seed));
     const l=width/2+.014-.11*Math.min(1,width)*wave(z,seed+2.1),r=width/2+.014-.11*Math.min(1,width)*wave(z,seed+4.4);

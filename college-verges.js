@@ -5,22 +5,25 @@ import {CylinderGeometry} from './lib/three.module.min.js';
 import {speed20} from './aqu-corner.js';
 import {discs} from './college-gates.js';
 import {schoolVerge} from './college-road.js';
+import {edges} from './xueyuan-edges.js';
 import {cuihuFit,kerbBin} from './cuihu-gates.js';
 import {clippedHedge} from './street-hedge.js';
 import {vergeSprays} from './xueyuan-planting.js';
 import {pickupAxles,hatchAxles} from './xueyuan-parking.js';
-import {hongfuShelter} from './hongfu-shelter.js';
 import {laneScooters} from './school-apron.js';
 
 const pi=Math.PI,ivory='#eee9d7',trim='#c5bcaa',steel='#93999a',black='#262b2d',teal='#33705e';
 const dark=[.021,.029,.039],white=[.91,.89,.84],grey=[.518,.551,.589],red=[.374,.024,.032];
-const gold=[.897,.61,.04],blue=[.049,.078,.127],wine=[.186,.023,.024],jade=[.034,.094,.078];
+const gold=[.897,.61,.04],cream=[.62,.6,.52],blue=[.049,.078,.127],wine=[.186,.023,.024],jade=[.034,.094,.078];
+const mauve=[.13,.115,.18],slate=[.075,.07,.078],brown=[.05,.034,.027],plum=[.03,.014,.026];
 const west=[
-  [-450.8,0,grey],[-444.5,0,white],[-438.2,0,white],[-431.9,3,jade],[-421,1,dark],[-414.5,0,white],
-  [-380.6,1,dark],[-374.3,1,white],[-368,1,red],[-361.7,0,grey],[-355.5,4,gold],[-349.4,1,white],
-  [-343.2,2,grey],[-336.9,1,dark],[-330.6,1,grey],[-324.4,0,dark],[-318.2,1,white],[-312,0,white],
-  [-289.3,1,dark],[-282.9,1,wine],[-276.7,3,dark],[-270.4,0,dark],
-  [-152,0,gold],[-145.5,1,grey],[-58,0,blue],[-30.5,1,white],
+  // South of the sixteenth street the row was read off the 2017 circles
+  // at z −452.7 to −14.2. The stretch from −266 to −142 stood empty.
+  [-448.6,0,grey],[-443,0,grey],[-437.4,0,cream],[-431.6,0,white],[-424.6,2,dark],[-415.4,1,dark],[-409.3,0,white],
+  [-377.2,1,dark],[-371,1,white],[-362.8,1,red],[-354,0,mauve],[-347.8,4,gold],[-342.5,1,white],[-336.9,0,slate],
+  [-331.2,0,dark],[-324.9,2,grey],[-318.8,1,brown],[-312.6,1,white],[-306.2,0,white],
+  [-284.6,1,dark],[-278.5,1,brown],[-269.4,1,dark],[-138.8,0,gold],[-129.4,2,grey],[-114,0,dark],[-105.2,1,plum],
+  [-54.8,0,dark],[-24.2,1,white],
   [280.8,0,dark],[287.1,1,white],[293.5,0,dark],[300.1,0,grey]
 ];
 const east=[[282.1,0,dark],[288.4,0,grey],[313.2,3,grey],[319.42,2,grey,'lime'],[338.9,0,white],[345.3,1,dark]];
@@ -32,9 +35,9 @@ export function parallelRows(r){
   for(const [i,row] of [west,east].entries())for(const [z,parkModel,c,cover] of row){
     const j=r.p.findIndex(p=>p[1]>z);
     const [x,a]=r.p[j-1],[X,b]=r.p[j],s=(X-x)/(b-a);
-    const car={x:x+(z-a)*s+(i?4.37:-4.37),z,k:4,parkModel,s:Math.atan(s)+i*pi,c};
-    if(z===-380.6)Object.assign(car,{vehicle:'darkPickup',axles:pickupAxles});
-    if(z===-355.5)Object.assign(car,{vehicle:'lemonHatch',axles:hatchAxles});
+    const car={x:x+(z-a)*s+(i?4.37:z<84?-6.5:-4.37),z,k:4,parkModel,s:Math.atan(s)+i*pi,c};
+    if(z===-377.2)Object.assign(car,{vehicle:'darkPickup',axles:pickupAxles});
+    if(z===-347.8)Object.assign(car,{vehicle:'lemonHatch',axles:hatchAxles});
     // A silver sheet with green mirror tape beside the final hump.
     if(cover){car.silverCover=cover;car.s-=pi}
     cars.push(car);
@@ -45,19 +48,15 @@ export function parallelRows(r){
 // Ease both directions inward well before an approaching bus's front
 // overhang reaches a parked bumper. Blend into the two existing runs.
 export function vergeTraffic(z,o){
-  if(z< -479||z>367)return o;
-  let a,b;
-  if(z< -250){a=-479;b=-251}
-  else if(z< -126){a=-171;b=-126}
-  else if(z<0){a=-77;b=-11}
-  else {a=260;b=366}
+  if(z<260||z>366)return o;
+  const a=260,b=366;
   if(z<=a||z>=b)return o;
   const t=Math.min(1,(z-a)/9,(b-z)/9);
   return Math.min(o,o+(1.69-o)*t*t*(3-2*t));
 }
 
 function crossingKiosk(W,items){
-  const x=249.266,z=-584.68,y=W.ground(x,z)+.096;
+  const x=248.75,z=-576.72,y=W.ground(x,z)+.096;
   const panel=(u,h,v,w,H,d,c=ivory,m='white')=>W.box(m,x+u,y+h,z+v,w,H,d,c);
   panel(0,-.21,0,1.455,.318,1.451,trim);
   panel(0,.104,0,1.421,2.32,1.426);
@@ -79,7 +78,7 @@ function crossingKiosk(W,items){
   // Sliding sash and pressed lower panel facing the side crossing.
   for(const side of [-1,1]){
     const v=side*.723;
-    panel(0,1.088,v,1.044,1.081,.041,'#45555a','metal');
+    panel(0,1.088,v,1.044,1.081,.041,'#a5a18d','metal');
     for(const u of [-.549,0,.549])panel(u,1.041,v,.051,1.17,.079);
     for(const h of [1.023,2.156])panel(0,h,v,1.18,.071,.077,trim);
     panel(0,.257,v,1.061,.618,.033,trim);
@@ -102,47 +101,12 @@ function crossingKiosk(W,items){
   }
   W.cyl('metal',a,h+.47,b,.195,.038,'#d9d8c6',12);
   W.solid(a,b,.31,.31);
-  items.push({x:247.48,z:-584.297,k:5,s:1.43,c:[.221,.327,.111]});
+  items.push({x:247.1,z:-576.1,k:5,s:1.43,c:[.221,.327,.111]});
   // Small laminated notice at the window. Its text is illegible.
   panel(-.266,1.848,-.757,.354,.192,.012,'#a6454d');
   const line=(u,h)=>[x+u,y+h,z-.767];
   for(const h of [1.89,1.926,1.962])
     face.quad(line(-.404,h),line(-.404,h+.01),line(-.127,h+.01),line(-.127,h),[0,0,-1],uv,W.lin(ivory));
-}
-
-// The returning bus at 06:14.43 looks east along 鸿福路. Its 30 plate
-// faces drivers coming from the west, beyond the 学院路 corner kiosk.
-function hongfuCorner(W){
-  const r=W.roads[11];
-  if(r?.n!=='鸿福路'||r.w!==9||r.one!==1||r.p[3]?.join()!=='240.4,-590.3'||
-    r.p[4]?.join()!=='302.4,-591')return;
-  const slope=.7/62,edge=x=>-585.8-(x-240.4)*slope;
-  // Two clips under the existing trees. Keep the full width of the
-  // pavement open in front and the school garage grilles visible above.
-  for(const [a,b,offset,w,h,tint] of [[251.64,293.4,3.25,1.09,1.67,[.425,.647,.273]],
-    [251.41,293.62,2.39,.597,.587,[.534,.791,.374]]]){
-    clippedHedge(W,x=>edge(x)+offset,a,b,w,h,tint,-.08,true);
-  }
-  const centre=272.515;
-  W.solid(centre,edge(centre)+2.94,42.21,1.7,Math.atan(slope));
-  const x=257.31,z=edge(x)+2.051,y=W.ground(x,z),h=y+2.219,yaw=-pi/2-.133;
-  W.cyl('metal',x,y-.09,z,.046,2.558,'#828c89',12);
-  W.cyl('metal',x,y+.15,z,.077,.36,'#606965',12);
-  const mount=d=>[x+d*Math.sin(yaw),h,z+d*Math.cos(yaw)];
-  W.put('metal',new CylinderGeometry(.423,.423,.052,40),W.at(...mount(.098),yaw,pi/2),steel);
-  for(const dy of [-.164,.164]){
-    W.box('metal',x-.05,h+dy,z,.544,.043,.055,trim,yaw);
-    W.cyl('metal',x,h+dy-.031,z,.061,.062,trim,10);
-  }
-  W.sign('',...mount(.128),yaw,.836,.836,{streetPlate:true,glow:.12,pixelsPerMetre:183,draw(g,w,h){
-    g.scale(w/128,h/128);
-    for(const [r,c] of [[64,'#edece5'],[62,'#b72a23'],[53,'#f9f7ed']]){
-      g.beginPath();g.arc(64,64,r,0,2*pi);g.fillStyle=c;g.fill();
-    }
-    g.font='bold 71px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle='#181a19';g.fillText('30',64,68);
-  }});
-  W.solid(x,z,.155,.155);
 }
 
 function mirror(W,x,z,ry){
@@ -329,19 +293,17 @@ export function collegeVerges(W){
   const items=parallelRows(W.roads[192]);
   for(const [x,z,s,c] of laneScooters)items.push({x,z,s,c:W.lin(c),k:5});
   // A red scooter by the hedge and a dark one slightly farther in.
-  items.push({x:247.72,z:-346.01,k:5,s:1.48,c:W.lin('#9d2937')},
-    {x:248.34,z:-345.05,k:5,s:1.65,c:W.lin('#242930')});
+  items.push({x:247.72,z:-351.18,k:5,s:1.48,c:W.lin('#9d2937')},
+    {x:248.34,z:-350.22,k:5,s:1.65,c:W.lin('#242930')});
   // Lower foliage at the foot of the clipped runs beside the garage.
   // Stop short of the opening aligned with 十八街.
-  for(const [a,b] of [[-578.9,-541.1],[-513.9,-404.4]]){
+  if(!edges(W.roads))for(const [a,b] of [[-578.9,-541.1],[-513.9,-404.4]]){
     for(let z=a;z<b;z+=9){
       const x=231.95-.4*(z+590.3)/194.5;
       vergeSprays(W,x,z,Math.min(b,z+9),.51,.513,1);
     }
   }
   crossingKiosk(W,items);
-  hongfuCorner(W);
-  hongfuShelter(W,items);
   southernVerge(W,items);
   return items;
 }
