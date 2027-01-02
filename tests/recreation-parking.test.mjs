@@ -14,7 +14,7 @@ const cars=academyFront({...W,box:noop,put:noop,beam:noop,at:noop,cyl:noop,ball:
 const run=cars.filter(c=>c.z>-381&&c.z< -356),gap=-365.685;
 
 test('five cars face the school with the light van beyond the gap',()=>{
-  assert.equal(cars.length,12);
+  assert.equal(cars.length,16);
   assert.deepEqual(run.map(c=>c.parkModel),[0,1,0,0,0,0,3,1]);
   assert.ok(run.every(c=>Math.sin(c.s)>.999));
   assert.ok(run[1].c.every(v=>v>.9)&&run[5].c.every(v=>v<.04));
@@ -22,7 +22,7 @@ test('five cars face the school with the light van beyond the gap',()=>{
     assert.ok(Math.abs(run[i].z-run[i-1].z-(i===5?4.21:2.86))<.001);
   const trees=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>
     !schoolPlant(t)&&t.k===0&&t.x>246.57&&t.x<251.64&&t.z>-393&&t.z< -325);
-  assert.equal(trees.length,10);
+  assert.equal(trees.length,8);
   for(const t of trees)assert.ok(t.z< -381||t.z> -356);
 });
 

@@ -24,6 +24,7 @@ export function bakeStreetLights(lenses,box,width=2048){
   const rows=Math.ceil(width*(south-north)/(east-west));
   const sx=width/(east-west),sz=rows/(south-north);
   const data=new Uint8Array(width*rows);
+  // A lamp gives its pool as a radius or as an angle from its height.
   for(const {x,z,h=height,reach,spread=.96} of lenses){
     const radius=reach??h*Math.tan(spread);
     const cx=(x-west)*sx-.5,cz=(z-north)*sz-.5;
@@ -144,24 +145,6 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
           }`);
     };
     mat.customProgramCacheKey=()=>key+(green?'-street-light-green':'-street-light');
-  }
-  // Lawns and verges only need the pools.
-  const turf=mats.terrain;
-  if(turf){
-    const prepare=turf.onBeforeCompile,key=turf.customProgramCacheKey();
-    turf.onBeforeCompile=(shader,renderer)=>{
-      prepare.call(turf,shader,renderer);
-      shader.uniforms.streetField={value:field};
-      shader.uniforms.streetTransform={value:transform};
-      shader.uniforms.streetStrength=strength;
-      shader.vertexShader='uniform vec4 streetTransform; varying vec2 vStreetUv;\n'+shader.vertexShader
-        .replace('#include <begin_vertex>',`#include <begin_vertex>
-          vStreetUv=(position.xz-streetTransform.xy)*streetTransform.zw;`);
-      shader.fragmentShader='uniform sampler2D streetField; uniform float streetStrength; varying vec2 vStreetUv;\n'+shader.fragmentShader
-        .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
-          if(streetStrength>0.0)irradiance+=vec3(1.5,1.,.5)*texture2D(streetField,vStreetUv).r*streetStrength;`);
-    };
-    turf.customProgramCacheKey=()=>key+'-pools';
   }
   const update=localLights(lenses,ground);
   let lastX=NaN,lastZ=NaN,lastAir=null;

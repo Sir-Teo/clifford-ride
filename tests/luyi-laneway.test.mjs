@@ -19,13 +19,13 @@ const other=mapped.filter(t=>t.x>208&&t.x<226&&t.k===0&&!gardenBlocked(t));
 const trunks=new Set([...other,...gardenTrees.filter(t=>t.k===0),...trees]);
 
 test('west verge planting is reproducible and keeps kerbs and villa approaches clear',()=>{
-  assert.equal(trees.length,8);
+  assert.equal(trees.length,17);
   assert.deepEqual(new Set(trees.map(t=>t.crown)),new Set([0,1]));
   for(const t of laneTrees){
     const {x,z,k,s,azimuth,stretch,c}=t;
     assert.ok(k===0||k===2);
     assert.ok([x,z,s,azimuth,...c].every(Number.isFinite)&&c.length===3);
-    assert.ok(z> -512&&z< -124&&x>219.8&&x<221);
+    assert.ok(z> -512&&z< -124&&x>219.8&&x<221.6);
     assert.ok(!gardenDriveway(x,z)&&!onLuyiVerge(x,z));
     assert.ok(W.roadGap(x,z)>(k===0?1:s*.95));
     for(const v of row){

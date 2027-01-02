@@ -4,11 +4,13 @@ import {SphereGeometry,CylinderGeometry} from './lib/three.module.min.js';
 import {speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
 import {looseStrip,tones} from './loose-planting.js';
-import {edges,centre,west,westTrees,clumps,lowBeds,lamps} from './xueyuan-edges.js';
+import {edges,centre,west,westTrees,clumps,lowBeds,lamps,gateMouth} from './xueyuan-edges.js';
 import {matureTrees} from './garage-front.js';
 
-const leaf=[.42,.57,.15],bush=[.32,.47,.13],up=[0,1,0];
-const sunny=[.45,.6,.14],shady=[.3,.46,.1];
+const match=c=>Object.assign(c,{matched:true});
+const leaf=[.5,.6,.13],bush=match([.62,.72,.2]),lime=match([.56,.64,.17]),tall=match([.9,1,.27]),up=[0,1,0];
+// The bed in front is a brighter yellow green than the bushes.
+const bed=[.86,.9,.13],sunny=[.78,.76,.14],shady=[.58,.6,.1];
 const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n)};
 
 function kerb(W){
@@ -23,7 +25,12 @@ function kerb(W){
     B.quad(p(Z,.012,.105),p(z,.012,.105),p(z,w,.11),p(Z,w,.11),up,[[u,.15],[0,.15],[0,.3],[u,.3]],top);
     B.quad(p(z,w,.11),p(z,w,-.25),p(Z,w,-.25),p(Z,w,.11),[-1,0,0],[[0,0],[0,.3],[u,.3],[u,0]],front);
   });
-  run(from,-402.1);run(-387.9,to);
+  run(from,-402.1);run(-388.9,to);
+  const {x:l,X:r,from:a,to:b}=gateMouth,tint=lin('#d6cfc4'),sheet=buf('lane',l,a),p=(x,z)=>[x,ground(x,z)+y+.012,z];
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+    const x=l+(r-l)*i/2,X=x+(r-l)/2,z=a+(b-a)*j/2,Z=z+(b-a)/2;
+    sheet.quad(p(x,z),p(x,Z),p(X,Z),p(X,z),up,[[x,z],[x,Z],[X,Z],[X,z]].map(q=>q.map(v=>v*.175)),tint);
+  }
 }
 
 // A separate bush: a loose dome on a narrow foot, flattened by the shears
@@ -50,16 +57,16 @@ function planting(W){
   const {ground}=W,line=(o,h)=>(a=>t=>{const z=a+t,x=centre(z)-o;return [x,ground(x,z)+h,z]});
   for(const [lo,hi] of lowBeds)chunk(lo,hi,16,(a,b)=>{
     clippedHedge(W,z=>centre(z)-8.17,a,b,.92,.44,leaf);
-    looseStrip(W,line(7.98,.2)(a),b-a,[1,0],{h:.4,w:.42,tone:sunny,seed:Math.round(a)+700});
-    if(!W.compact)looseStrip(W,line(8.3,.34)(a),b-a,[1,0],{h:.34,w:.3,tone:sunny,seed:Math.round(a)+720});
+    looseStrip(W,line(7.98,.2)(a),b-a,[1,0],{h:.4,w:.42,tone:bed,seed:Math.round(a)+700});
+    if(!W.compact)looseStrip(W,line(8.3,.34)(a),b-a,[1,0],{h:.34,w:.3,tone:bed,seed:Math.round(a)+720});
   });
   for(const [h,...row] of clumps)for(let i=0;i<row.length;i+=2){
     const a=row[i],b=row[i+1],n=row[i]*12.9898,r=Math.abs(Math.sin(n)),o=9.12+.12*Math.sin(n*3),H=h*(.97+.13*r),w=.88+.2*r;
-    const tint=h>1.9?[.34,.43,.12]:r>.72?[.31,.41,.12]:bush,tone=r>.72||h>2?sunny:shady;
+    const tint=h>1.9?tall:r>.72?lime:bush,tone=r>.72||h>2?sunny:shady;
     const clipped=b-a>4.2;
     (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);
     // Overlapping layers, so no dark band shows between them.
-    const rows=clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.2,.5],[.56,.44]];
+    const rows=clipped&&h>1.9?[[0,.34],[.2,.34],[.42,.34],[.66,.36]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.2,.5],[.56,.44]];
     for(const [i,[y,t]] of (W.compact?rows.slice(-1):rows).entries())
       looseStrip(W,line(o-w*.34,H*y)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
   }
@@ -85,7 +92,7 @@ function wire(W){
 function barrier(W){
   // One long body for bushes and wire. The low bed can be stepped on.
   const run=(a,b)=>chunk(a,b,24,(z,Z)=>{const m=(z+Z)/2;W.solid(centre(m)-9.35,m,1.35,Z-z)});
-  run(-563,-534.4);run(-518,-508.9);run(-504.2,-404.6);run(-387.4,-129.2);run(-127.6,69.5);
+  run(-563,-534.4);run(-518,-508.9);run(-504.2,-404.6);run(-388.8,-129.2);run(-127.6,69.5);
 }
 
 // Poles and plates that stand in the bed, [z, metres west of the centre].
@@ -107,7 +114,13 @@ function fittings(W){
     for(const [u,v] of [[.75,-.5],[.75,.6],[-.3,0]])beam('metal',V(x+u,y,z+v),head,.06,.06,'#d9d5cc');
     beam('metal',V(x,y+1.2,z),V(x,y+2,z),.06,.06,'#d9d5cc');
   }
-  for(const z of [-498.2,-369.4,-255,-141,-84.4]){
+  // Iron grate at the kerb, its edges worn to yellow.
+  {
+    const z=-246,x=centre(z)-7.28,y=ground(x,z)+W.roadY(W.roads[192].c);
+    box('metal',x,y-.01,z,.36,.02,.56,'#2e2f2e');
+    for(let i=0;i<7;i++)box('metal',x,y+.008,z-.24+.08*i,.34,.012,.03,'#a8853a');
+  }
+  for(const z of [-498.2,-369.4,-249.6,-141,-84.4]){
     const [x,y]=foot(z,9.75);beam('metal',V(x,y+1.6,z),V(x+.55,y,z+.3),.05,.05,'#c9b7a8');
   }
   // Dome camera on the lamp at −486.
@@ -139,12 +152,6 @@ function fittings(W){
     g.font='bold '+h*.3+'px "Noto Sans CJK SC",sans-serif';g.fillText('学校路段',w/2,h*.3);g.fillText('车辆慢行',w/2,h*.7);
   };
   plate(-533.3,8.9,2,1.05,.66,Math.PI,slow);
-  // The same board hangs from a green arm at −318 and reads from both ways.
-  {
-    const z=-318.4,[x,y]=pole(z,8.6,2.6,'#2f9a7c',.055);
-    beam('metal',V(x,y+2.56,z),V(x+1.1,y+2.56,z),.09,.09,'#2f9a7c');box('metal',x+.57,y+1.69,z,1.02,.76,.03,'#5b6a7c');
-    for(const s of [0,1])sign('',x+.57,y+2.07,z+(s?-.025:.025),s*Math.PI,.98,.72,{draw:slow,streetPlate:true,pixelsPerMetre:170,glow:.08});
-  }
   // Black camera notice on a green post and the blue board on the fence,
   // placed from two circles of December 2022. Neither text is legible.
   plate(-526.8,10.4,2.65,.56,.78,Math.PI*.75,(g,w,h)=>{
@@ -177,8 +184,8 @@ function fittings(W){
     beam('metal',V(x,y+2.03,z),V(X,y+2.03,z),.1,.1,white);cyl('metal',X,ground(X,z)-.1,z,.05,2.13,'#c9cbc6',7);
   }
   // A small green plate on a leaning stick, a figure above two fine lines.
-  {
-    const z=-303.9,[x,y]=foot(z,8.25);
+  for(const z of [-303.9,-101.8]){
+    const [x,y]=foot(z,8.25);
     beam('metal',V(x-.12,y-.05,z-.06),V(x+.06,y+1.2,z+.05),.03,.03,'#c8b9a2');
     sign('',x+.06,y+1.05,z+.08,.25,.5,.42,{draw:(g,w,h)=>{
       g.fillStyle='#21806a';g.fillRect(0,0,w,h);g.fillStyle='#eaf2ec';g.textAlign='center';g.textBaseline='middle';

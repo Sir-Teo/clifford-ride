@@ -9,7 +9,11 @@ export const centre=z=>z<-395.8?240.4-.4*(z+590.3)/194.5:z<-305.5?240-.2*(z+395.
 // There is no side walk on the villa side. The slabs run on to a low
 // kerb and the planting starts right behind it.
 export const west={from:-574.9,to:83.6,slab:7.5,kerb:7.64,wire:9.95};
-const mouth=[-402.1,-387.9];
+const mouth=[-402.1,-388.9];
+// North half of the mouth of 十六街: one sheet of concrete from the road
+// to the lane, under the long arm.
+export const gateMouth={x:229.2,X:232.6,from:-393.3,to:-388.9};
+export const inGateMouth=(x,z,e=0)=>x>gateMouth.x-e&&x<gateMouth.X+e&&z>gateMouth.from-e&&z<gateMouth.to+e;
 const d=z=>z+590.3;
 export const wideFrom=d(west.from),wideTo=d(west.to);
 export const wide=s=>s>=wideFrom&&s<=wideTo;
@@ -17,6 +21,7 @@ export const wide=s=>s>=wideFrom&&s<=wideTo;
 export const slabEdge=s=>5.5+(west.slab-5.5)*Math.max(0,Math.min(1,(s-wideFrom)/4,(wideTo-s)/4));
 export const westCut=(x,z)=>z>west.from-.4&&z<west.to+.4&&x<centre(z);
 export const onSlab=(x,z)=>{
+  if(inGateMouth(x,z))return true;
   if(x<230||x>236||!wide(d(z)))return false;
   const o=centre(z)-x;
   return o>5.3&&o<slabEdge(d(z))+.04;
@@ -39,7 +44,7 @@ export const clumps=[
   [1.65,-484,-482.4,-481.2,-479.2,-478.3,-476.6,-476,-474.1,-473.6,-472.2,-471.4,-470.3,-469.9,-467.7,-466.9,-464.9],
   [1.9,-451.4,-448.6],[1.75,-448.5,-446.9,-446.6,-444.5,-443.3,-441.4,-441.2,-438.9],[1.5,-437.5,-434.7],
   [1.5,-433.9,-431.9,-431.3,-429.4,-428.8,-427,-426.5,-425,-422.6,-420.5,-420,-417.6,-416.4,-414.2,-413.5,-408.3],
-  [1.1,-408.2,-404.6],[.9,-387.4,-381.5],
+  [1.1,-408.2,-404.6],[1.15,-388.8,-387.1,-386.7,-384.7],[.9,-384.4,-381.5],
   // One closed hedge, clipped level with the top of the wire and above.
   [1.95,-381,-373,-372.8,-361,-360.7,-350.5,-350.2,-345.4],
   [1.6,-344,-341.6,-341.1,-339.3,-339.1,-335.8,-335.3,-333.7,-333.2,-331,-330.3,-328.2,-327.8,-325.8,-325.2,-323,-320.3,-319,
@@ -61,7 +66,7 @@ export const clumps=[
 ];
 
 // The bed of pointed light green leaves directly behind the kerb.
-export const lowBeds=[[-574,-563.4],[-533.4,-525],[-504.6,-465.4],[-452,-405],[-387.4,-129.6],[-127.2,64.8]];
+export const lowBeds=[[-574,-563.4],[-533.4,-525],[-504.6,-465.4],[-452,-405],[-388.8,-129.6],[-127.2,64.8]];
 
 // Perpendicular bays between the carriageway and the school fence beside
 // the garage. The drive at z −442 to −420 stays clear.

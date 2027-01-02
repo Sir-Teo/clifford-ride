@@ -16,13 +16,14 @@ import {laneScooters} from './school-apron.js';
 const pi=Math.PI,ivory='#eee9d7',trim='#c5bcaa',steel='#93999a',black='#262b2d',teal='#33705e';
 const dark=[.021,.029,.039],white=[.91,.89,.84],grey=[.518,.551,.589],red=[.374,.024,.032];
 const gold=[.897,.61,.04],cream=[.62,.6,.52],blue=[.049,.078,.127],wine=[.186,.023,.024],jade=[.034,.094,.078];
+const mauve=[.13,.115,.18],slate=[.075,.07,.078],brown=[.05,.034,.027],plum=[.03,.014,.026];
 const west=[
   // South of the sixteenth street the row was read off the 2017 circles
   // at z −452.7 to −14.2. The stretch from −266 to −142 stood empty.
   [-448.6,0,grey],[-443,0,grey],[-437.4,0,cream],[-431.6,0,white],[-424.6,2,dark],[-415.4,1,dark],[-409.3,0,white],
-  [-377.2,1,dark],[-371,1,white],[-362.8,1,red],[-354,0,grey],[-347.8,4,gold],[-342.5,1,white],[-336.9,0,grey],
-  [-331.2,0,dark],[-324.9,2,grey],[-318.8,1,wine],[-312.6,1,white],[-306.2,0,white],
-  [-284.6,1,dark],[-278.5,1,wine],[-269.4,1,dark],[-138.8,0,gold],[-129.4,2,grey],[-114,0,dark],[-105.2,1,wine],
+  [-377.2,1,dark],[-371,1,white],[-362.8,1,red],[-354,0,mauve],[-347.8,4,gold],[-342.5,1,white],[-336.9,0,slate],
+  [-331.2,0,dark],[-324.9,2,grey],[-318.8,1,brown],[-312.6,1,white],[-306.2,0,white],
+  [-284.6,1,dark],[-278.5,1,brown],[-269.4,1,dark],[-138.8,0,gold],[-129.4,2,grey],[-114,0,dark],[-105.2,1,plum],
   [-54.8,0,dark],[-24.2,1,white],
   [280.8,0,dark],[287.1,1,white],[293.5,0,dark],[300.1,0,grey]
 ];

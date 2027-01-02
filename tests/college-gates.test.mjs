@@ -97,11 +97,11 @@ test('booth 28 has one continuous raised arm and outward-facing tape on both bar
     assert.ok(x+width/2>=232.26+.343);
     const arm=positions.filter(([x,,,w,h])=>x===232.26+.259&&w===.083&&h===4);
     assert.equal(arm.length,1);
-    assert.equal(bands.length,32);
+    assert.equal(bands.length,38);
     for(const side of [-1,1]){
       const faces=bands.filter(p=>p[4][0]===side);
       assert.equal(faces.filter(([[,,z]])=>z< -397).length,10);
-      assert.equal(faces.filter(([[,,z]])=>z> -395).length,6);
+      assert.equal(faces.filter(([[,,z]])=>z> -395).length,9);
       for(const [a,b,c,d] of faces){
         assert.ok(side*((b[1]-a[1])*(d[2]-a[2])-(b[2]-a[2])*(d[1]-a[1]))>0);
         assert.ok([a,b,c,d].every(([x])=>x===a[0]));

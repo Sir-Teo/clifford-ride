@@ -23,7 +23,7 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
     box(...q){triangles+=12;boxes.push(q)},
     at:(...q)=>q,put(m,g,p){triangles+=g.index.count/3;lamps.push(p)}});
   for(const b of Object.values(buffers))triangles+=b.ni/3;
-  assert.ok(triangles+2*signs.length<=1648,String(triangles));
+  assert.ok(triangles+2*signs.length<=1710,String(triangles));
   assert.equal(signs.length,1);
   const [,u,H,v,a,w1,h1]=signs[0];
   const plate=boxes.find(b=>b[1]===u&&b[4]===w1);

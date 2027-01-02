@@ -20,7 +20,7 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
     cv:(w,h)=>{sheets.push([w,h]);return [{},g]},tx:e=>e,
     box:noop,beam:noop,ball:noop,cyl:noop,put:noop,at:noop,fence:noop,sign:noop,
     V:(...v)=>new Vector3(...v),solid:noop,
-    buf:(m,x,z)=>batches[m==='vergeSprays'&&x>253?(z< -290?'gate5':'island'):m]??=new W.Buf()};
+    buf:(m,x,z)=>batches[m==='vergeSprays'&&x>253?(z< -298?'gate5':z< -190?'piers':'island'):m]??=new W.Buf()};
   academyEntrance(site,schoolGatehouses);
   collegeGates(site);academyFront(site);collegeVerges(site);cuihuGates(site);
   const b=batches.vergeSprays;

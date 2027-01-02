@@ -1,7 +1,9 @@
 // A small-leaf evergreen used for the clipped beds and taller garden pots.
 // Angles alternate about a shared shoot, with a pair of paler terminal
 // leaves. The taper, cast shade and midrib are baked once per load.
-export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1}={}){
+// A tree spray (crown) has shoots of unequal length, dark at the heart and
+// light at the tips, so its depth survives at the middle distance.
+export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1,crown=false}={}){
   const random=rng(seed),tau=Math.PI*2;
   const shift=()=>random()-.5;
   const fork=(x,y,angle,length)=>[x+Math.cos(angle)*length,y+Math.sin(angle)*length];
@@ -10,7 +12,7 @@ export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1}
   };
   function blade(x,y,angle,len,light,newTip){
     const w=len*width*(.14+random()*.105),tip=w*shift()*.93,r=shift();
-    const hue=(newTip?75:baseHue)+r*23,colour=l=>'hsl('+hue+','+(newTip?47:31+random()*12)+'%,'+l+'%)';
+    const hue=(newTip?75:baseHue)+r*23,colour=l=>'hsl('+hue+','+(crown?newTip?30:19+random()*10:newTip?47:31+random()*12)+'%,'+l+'%)';
     // A folded, slightly asymmetrical blade, brighter on the outward side.
     g.save();g.translate(x,y);g.rotate(angle);
     g.beginPath();g.moveTo(0,0);
@@ -27,7 +29,9 @@ export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1}
   // Build up the shaded inner shoots first. Keep small notches between
   // tips at the perimeter so that the cards never read as circular discs.
   for(let i=0;i<density;i++){
-    const a=2.40*i+random()*.31,radial=.71+.25*random();
+    const a=2.40*i+random()*.31,radial=crown?.56+.46*random():.71+.25*random();
+    // Whole tufts differ in tone. Single leaves blur away a street's width off.
+    const tuft=crown?shift()*13:0;
     let base=[128+shift()*19,128+shift()*19];
     const turn=shift()*.52;
     for(let j=0;j<3;j++){
@@ -40,7 +44,7 @@ export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1}
         const branch=base.map((u,k)=>u+(joint[k]-u)*t);
         const end=fork(...branch,angle,11+10*random());
         twig(branch,end,.86,'#6b6936');
-        const tone=13+i*(11.9/density)+j*2.5+4*shift();
+        const tone=crown?7+i*(7/density)+j*5.5+tuft+4*shift():13+i*(11.9/density)+j*2.5+4*shift();
         for(let k=0;k<4;k++){
           const f=k/3,dir=k===3?angle+shift()*.51:angle+(k%2?1:-1)*(.99-.45*f+shift()*.53);
           const p=branch.map((u,n)=>u+(end[n]-u)*f);
@@ -53,7 +57,7 @@ export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1}
     }
   }
   for(let i=0;i<13;i++){
-    const a=i*tau/13+shift()*.29,start=fork(128,128,a,64),bud=fork(...start,a+shift()*.4,40+11*random());
+    const a=i*tau/13+shift()*.29,start=fork(128,128,a,crown?40+30*random():64),bud=fork(...start,a+shift()*.4,40+11*random());
     twig(start,bud,.96,'#757346');
     for(let j=0;j<7;j++){
       const p=start.map((v,k)=>v+(bud[k]-v)*j/6);

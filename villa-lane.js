@@ -70,6 +70,16 @@ export function villaLane(W){
     box('plain',x,y,z,.42,1.72,.42,stone);box('plain',x,y+1.72,z,.56,.1,.56,'#e9e5da');
     cyl('plain',x,y+1.82,z,.2,.26,'#b5794f',compact?6:9,.26);ball('hedge',x,y+2.3,z,.32,[.3,.45,.14]);
   }
+  // Three piers with bowls of pink flowers and a brown slatted gate.
+  for(const z of [-428.3,-424.7,-420.9]){
+    const x=laneAxis(z)-4.8,y=ground(x,z);
+    pier(x,z,false);
+    cyl('plain',x,y+1.79,z,.16,.24,'#9a6a4c',compact?6:9,.3);ball('hedge',x,y+2.12,z,.3,[.52,.14,.16]);
+  }
+  {
+    const z=-426.5,x=laneAxis(z)-4.95,y=ground(x,z);
+    for(let i=0;i<8;i++)box('plain',x,y+.28+.2*i,z,.05,.16,3.1,i%2?'#6b4130':'#734837');
+  }
   const post=(x,z,face,colour)=>{
     const y=ground(x,z);
     for(const s of [-1,1])cyl('metal',x,y-.1,z+s*.12,.03,2.25,'#2c2f31',5);

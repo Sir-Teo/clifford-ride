@@ -66,7 +66,7 @@ for(const compact of [true,false])test('the bushes and wire stop before 十六�
   assert.ok(long.length>15);
   for(const [x,z,w,d] of long){
     // 十六街 is the only gap between the gate and 绿怡南路.
-    assert.ok(z+d/2<-404||z-d/2>-388,[z,d].join());
+    assert.ok(z+d/2<-404||z-d/2>-389,[z,d].join());
     const [X]=W.at(road,z+590.3);
     assert.ok(X-x-w/2>8.5&&X-x+w/2<10.2);
   }

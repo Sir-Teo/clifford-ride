@@ -83,7 +83,7 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
     // Phones leave out the cast rings in the iron rail.
     // They also turn the round posts with fewer sides.
     if(key==='lakeStone')assert.ok(a.meshes[key].ni>mesh.ni&&a.meshes[key].ni<2*mesh.ni);
-    // and skip every third joint of the hedge.
+    // The hedge has a third fewer joints there.
     else if(key!=='metal'&&key!=='hedge')assert.equal(a.meshes[key].ni,mesh.ni);
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(3*i,3*i+3);

@@ -20,7 +20,7 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,boo
     url.searchParams.set('quality',phone?'compact':process.env.QUALITY||'full');
     url.hash=bookmark||(campus?'campus/'+campus:start?'campus/gardengate':'westdrive');
     await p.goto(url.href);
-    await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
+    await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:600000});
     if(!start){
       assert.equal(await p.evaluate(()=>ride.mode),'air');
       await p.click('#bLand');

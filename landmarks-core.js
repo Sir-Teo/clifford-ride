@@ -458,9 +458,10 @@ let BG=null,BN=0;export const inBld=(x,z)=>{if(!BG||BN!==tops.length){BG=new Map
 // iron railings between white piers, left open where a street passes
 let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle='#15191a';for(let i=0;i<16;i++)g.fillRect(i*16+5,10,5,246);for(const y of[24,120,236])g.fillRect(0,y,256,8);const t=tx(c);t.wrapS=T.RepeatWrapping;FM=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.5,metalness:.4});
     // Past about fourteen metres the bars blend into less than the cut-off
-    // and used to vanish. Let their share of a pixel decide instead.
+    // and used to vanish. Let their share of a pixel decide instead. Without
+    // multisampling every third column of pixels stands for the bars.
     FM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',
-      '#ifdef ALPHA_TO_COVERAGE\nif(diffuseColor.a<.08)discard;\n#else\n#include <alphatest_fragment>\n#endif')};
+      '#ifdef ALPHA_TO_COVERAGE\nif(diffuseColor.a<.08)discard;\n#else\nfloat spread=fwidth(vMapUv.x)*64.;\nif(diffuseColor.a<(spread<1.?.4:mod(gl_FragCoord.x,3.)<1.?.15:.5))discard;\n#endif')};
     FM.customProgramCacheKey=()=>'estate-fence'}
   mats.estateFence??=FM;
   for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/step)),q=i=>[a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m];const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,l=L/m/1.6;for(let i=0;i<m;i++){const s=q(i),e=q(i+1),c=[(s[0]+e[0])/2,(s[1]+e[1])/2];if(Math.min(roadGap(...s),roadGap(...e),roadGap(...c))<.6||inBld(...c))continue;const y=ground(...s),y1=ground(...e);buf('estateFence',c[0],c[1]).quad([s[0],y,s[1]],[e[0],y1,e[1]],[e[0],y1+h,e[1]],[s[0],y+h,s[1]],[nx,0,nz],[[0,0],[l,0],[l,1],[0,1]],[1,1,1]);walls.push([...s,...e]);box('white',s[0],y-.3,s[1],.42,h+.55,.42,WH);box('white',s[0],y+h+.25,s[1],.56,.12,.56,WH)}}}

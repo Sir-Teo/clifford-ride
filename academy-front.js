@@ -8,6 +8,7 @@ import {schoolParking,schoolVerge} from './college-road.js';
 import {parkingBorder} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
 import {westRail,schoolRail} from './school-west-rail.js';
+import {looseStrip} from './loose-planting.js';
 import {schoolScooterBays} from './school-scooter-bays.js';
 import {clippedHedge} from './street-hedge.js';
 
@@ -45,6 +46,14 @@ const courts=[
     [19.4,1,'champagne',0],[27.5,-1,'silver',0],[41,0,null,0],[51.3,-1,'pearl',1,'ink']]}
 ];
 const bedWidth=2.86;
+// Loose growth inside the clipped edge: wine red in every second bed, as at
+// z −255 and 13, dark green in the rest. New shoots break the side faces.
+function bedFilling(W,a,b){
+  const {ground}=W,m=(a+b)/2,across=(z,h)=>t=>[246.9+t,ground(246.9+t,z)+h,z],n=Math.round(-a*10);
+  looseStrip(W,across(m,.42),4.2,[0,1],{h:.36,w:Math.min(.95,(b-a)/2-.35),both:true,seed:Math.abs(n),
+    tone:Math.round(m/5)%2?[.42,.075,.1]:[.3,.4,.1]});
+  for(const s of [-1,1])looseStrip(W,across(m+s*((b-a)/2-.1),.12),4.5,[0,s],{h:.4,w:.14,tone:[.6,.68,.14],seed:Math.abs(n)+5+s});
+}
 // Double iron gate between two grey piers. It stays shut.
 function ironGate(W,gate){
   const {box,ground,solid}=W,x=252.9,iron='#25282a';
@@ -160,7 +169,7 @@ function court(W,{lo,hi,pairs,gate},cars){
     // Separately clipped boxes stand against the bars, a good step apart,
     // over one low hedge along the back of the bays. Seen at every stop
     // from z −106 to 35. The spacing is typical, not counted.
-    const green=[.3,.46,.17],first=lo===-107?lo:-36.5;
+    const green=Object.assign([.5,.6,.17],{matched:true}),first=lo===-107?lo:-36.5;
     for(const [a,b] of gate?[[lo,gate-1.6],[gate+1.6,hi]]:[[lo,hi]]){
       clippedHedge(W,()=>252.03,a+.1,b-.1,.6,.6,[.4,.6,.22]);
       solid(252.03,(a+b)/2,.6,b-a-.2);
@@ -186,6 +195,7 @@ function court(W,{lo,hi,pairs,gate},cars){
       const inside=gate>prev&&gate<stop;
       for(const [a,b] of inside?[[prev,gate-1.5],[gate+1.5,stop]]:[[prev,stop]]){
         parkingBorder(W,x,a+.08,b-.08);
+        if(!W.compact&&!recreation)bedFilling(W,a,b);
         solid(x,(a+b)/2,4.91,b-a-.16);
       }
       if(inside)for(let j=0;j<6;j++)pave(P,246.575+j*1.1125,246.575+(j+1)*1.1125,gate-1.5,gate+1.5,grey,.41);

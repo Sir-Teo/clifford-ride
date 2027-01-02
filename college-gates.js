@@ -220,16 +220,22 @@ function sixteen(W){
     const h=.34+i*.378;
     bands(u+.259,H+.901+h*Math.cos(.1),Z+h*Math.sin(.1),.046,.081,.042,.1);
   }
-  const post=232.42,v=-391.29,g=ground(post,v);
-  cyl('metal',post,g-.063,v,.09,1.122,red,8);
-  box('metal',post,g+.96,v-1.25,.088,.102,2.68,ivory);
-  for(let i=0;i<6;i++)bands(post,g+1.012,v-.147-.445*i,.049,.0365,.078,0);
-  const leg=ground(post,v-2.51);
-  box('metal',post,leg+.033,v-2.51,.127,.052,.131,ink);
-  cyl('metal',post,leg+.085,v-2.51,.028,g+.875-leg,red,7);
-  cyl('metal',post,leg+.085,v-2.51,.029,.46,ink,7);
-  solid(post,v-1.25,.155,2.68);
-  diagonalCone(W,232.88,-393.74,'#172844',.124);
+  // The long arm of the way out rests on two legs. A thicker post stands
+  // in the bushes at its north end.
+  {
+    const x=233.3,a=-394.1,b=-388.4,m=(a+b)/2,l=b-a,g=ground(x,m);
+    box('metal',x,g+.95,m,.07,.11,l,ivory);
+    for(let i=0;i<9;i++)bands(x,g+1.005,b-.35-i*.62,.037,.04,.16,0);
+    for(const z of [-393.85,-389.9]){
+      const h=ground(x,z)+.13;
+      cyl('metal',x,h,z,.03,g+.95-h,red,7);cyl('metal',x,h+.3,z,.032,.2,ivory,7);box('metal',x,h,z,.14,.04,.14,ink);
+    }
+    solid(x,(b-393.9)/2,.12,b+393.9);
+    const X=232.3,z=-388.2,y=ground(X,z);
+    cyl('metal',X,y,z,.085,1.1,red,8);for(const u of [.1,.62])cyl('metal',X,y+u,z,.088,.24,ivory,8);
+    solid(X,z,.18,.18);
+  }
+  diagonalCone(W,233.75,-393.7,'#172844',.124);
   discs(W,224.05,-399.6);
 }
 

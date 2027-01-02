@@ -112,7 +112,8 @@ test('the south return encloses ten steps and the booth fittings face along the 
     const A=new Vector3(...a),B=new Vector3(...b),D=new Vector3(...d);
     assert.ok(B.sub(A).cross(D.sub(A)).normalize().dot(new Vector3(...n))>.9999);
   }
-  const tops=stand.filter(([m,a,,,,n])=>m==='white'&&n[1]===1&&a[2]>end-2.3);
+  // The exercise yard further east has white tops too.
+  const tops=stand.filter(([m,a,,,,n])=>m==='white'&&n[1]===1&&a[2]>end-2.3&&a[0]<260);
   assert.equal(tops.length,10);
   for(const [,a,,c] of tops){
     assert.ok(Math.abs(c[2]-(end-.2))<1e-6);

@@ -107,25 +107,30 @@ export function gateIsland(W){
     const Z=Math.min(-504,z+2.5),x=v=>k?248:lip(v),X=v=>k?250.3:248,t=tone.map(v=>v*(.97+.05*Math.sin(z*2.3+k)));
     C.quad(p(x(z),z,.147),p(x(Z),Z,.147),p(X(Z),Z,.147),p(X(z),z,.147),up,[[x(z),z],[x(Z),Z],[X(Z),Z],[X(z),z]].map(([a,b])=>[a*.175,b*.175]),t);
   }
-  // Folding blue board for visitors' parking. Its small print is not legible.
+  // Blue board on two feet for cars without a card. Its second line is too
+  // small to read and is drawn as a bar.
   {
-    const x=247.5,z=-493.4,y=ground(x,z)+.15;
-    for(const s of [-1,1])for(const u of [-.07,.1])beam('metal',V(x+u,y,z+s*.32),V(x,y+1.15,z+s*.32),.025,.025,'#b9bcba');
-    W.sign('',x-.05,y+.82,z,-Math.PI/2,.72,.6,{streetPlate:true,pixelsPerMetre:110,glow:.05,draw(g,w,h){
-      g.fillStyle='#1f5fae';g.fillRect(0,0,w,h);g.fillStyle='#eef2f2';g.font='bold '+h*.2+'px "Noto Sans CJK SC",sans-serif';
-      g.textAlign='center';g.textBaseline='middle';g.fillText('停车场入口',w/2,h*.2);
-      for(let k=0;k<3;k++)g.fillRect(w*.12,h*(.42+k*.15),w*(.7-.1*k),h*.05);
+    const x=248.34,z=-498.6,y=ground(x,z)+.15,yaw=-.834,c=Math.cos(yaw),n=Math.sin(yaw);
+    for(const s of [-1,1]){
+      const X=x+c*s*.27,Z=z-n*s*.27;
+      box('metal',X,y,Z,.03,.99,.03,'#dcdcd4');beam('metal',V(X-n*.16,y+.02,Z-c*.16),V(X+n*.16,y+.02,Z+c*.16),.04,.04,'#c9c6bb');
+    }
+    W.sign('',x+n*.02,y+.77,z+c*.02,yaw,.52,.45,{streetPlate:true,pixelsPerMetre:170,glow:.05,draw(g,w,h){
+      g.fillStyle='#1f62b0';g.fillRect(0,0,w,h);g.fillStyle='#eef2f2';g.font='bold '+h*.22+'px "Noto Sans CJK SC",sans-serif';
+      g.textAlign='center';g.textBaseline='middle';g.fillText('临时登记车辆',w/2,h*.22);g.fillRect(w*.08,h*.42,w*.84,h*.11);
+      g.fillRect(w*.3,h*.72,w*.58,h*.09);g.beginPath();g.moveTo(w*.12,h*.765);g.lineTo(w*.34,h*.63);g.lineTo(w*.34,h*.9);g.fill();
     }});
-    solid(x,z,.2,.7);
+    solid(x,z,.46,.46);
   }
-  // Rope of cones keeps the school lanes apart beyond the bed.
+  // A rope of cones leads from the board to the gate lanes, two stand alone.
+  // All stand up to 4 m east of their real place, clear of the bus path.
   let prev;
-  for(const [x,z] of [[247.8,-495.3],[247.15,-492]]){
+  for(const [x,z] of [[248.3,-499.5],[248.35,-502.5],[248.4,-505.3],[248.6,-510.7],[249.2,-513]]){
     const y=ground(x,z)+.15;
     box('kerb',x,y-.02,z,.36,.05,.36,'#26282c');
     for(let i=0;i<5;i++)cyl('kerb',x,y+.03+i*.13,z,.13-.022*i,.13,i%2?'#e6e5dc':'#232b3c',8);
     solid(x,z,.3,.3);
-    if(prev)beam('plain',V(...prev),V(x,y+.56,z),.03,.03,'#c95a50');
+    if(prev&&z>-506)beam('plain',V(...prev),V(x,y+.56,z),.03,.03,'#c95a50');
     prev=[x,y+.56,z];
   }
 }

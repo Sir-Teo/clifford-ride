@@ -4,6 +4,7 @@ import {CylinderGeometry,RingGeometry,SphereGeometry,TorusGeometry} from './lib/
 import {speed20} from './aqu-corner.js';
 import {kerbBin} from './cuihu-gates.js';
 import {clippedHedge} from './street-hedge.js';
+import {looseStrip} from './loose-planting.js';
 import {vergeSprays} from './xueyuan-planting.js';
 
 const iron='#23272a',black='#171b1c',pearl='#eeeee6',trim='#d7d7cc',
@@ -108,13 +109,22 @@ function span(W,x,z,dx,dz,flowers){
   }
 }
 
+function creeper(W,z,l){
+  const line=(o,h)=>t=>{const v=z-l/2+t;return [X+o,W.ground(X,v)+h,v]};
+  clippedHedge(W,()=>X,z-l/2+.12,z+l/2-.12,.5,2.5+.1*Math.sin(z*3),[.36,.5,.13],1.95);
+  for(const s of W.compact?[-1]:[-1,1]){
+    looseStrip(W,line(s*.2,2.3),l,[s,0],{h:.55,w:.3,tone:[.6,.66,.12],seed:Math.round(-z*10)});
+    looseStrip(W,line(s*.22,2.34),l,[s,0],{h:.6,w:.26,tone:[.5,.58,.11],hang:true,seed:Math.round(-z*10)+4});
+  }
+}
+
 export function schoolRail(W,lo,hi,flowers=false,{count=16,first=0,caps=false,ends=[lo,hi]}={}){
   const d=(hi-lo)/count;
   for(let i=0;i<=count;i++){
     const z=lo+d*i;
     if(i>=first)pier(W,X,z);
-    // Creepers are clipped to a cushion over every pier.
-    if(caps&&i>=first)clippedHedge(W,()=>X,z-.62-.12*Math.sin(z),z+.66+.1*Math.cos(z*2),.86,2.62+.08*Math.sin(z*3),[.3,.47,.17],1.72);
+    // Creepers lie over about every second pier and the bars beside it.
+    if(caps&&i>=first&&Math.sin(i*2.3+lo)>-.35)creeper(W,z+.55*Math.sin(i*3.1),1.5+.6*Math.abs(Math.sin(i*1.7)));
     if(i<count)span(W,X,z,0,d,flowers);
   }
   // Solid plinth follows the old collision line including both returns.
@@ -124,6 +134,8 @@ export function schoolRail(W,lo,hi,flowers=false,{count=16,first=0,caps=false,en
     span(W,returnX,z,X-returnX,0);
     W.solid((returnX+X)/2,z,X-returnX,.344);
   }
+  // A low clipped hedge hides the plinth behind the bays.
+  if(caps)for(let z=lo;z<hi-.5;z+=(hi-lo)/4)clippedHedge(W,()=>252.35,z+.1,z+(hi-lo)/4-.1,.8,.62,[.42,.58,.16]);
   clippedHedge(W,()=>253.841,lo+.34,hi-.34,.574,.68,[.464,.715,.382]);
 }
 
