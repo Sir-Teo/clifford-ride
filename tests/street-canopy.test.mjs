@@ -25,7 +25,7 @@ test('roadside trees reach the size in the street views and lean clear of the wa
     assert.ok(tall*8.4>8.5&&tall*8.4<11.1);
     // The foot stays on its surveyed spot and the lean is towards the road.
     assert.deepEqual([...m.slice(i*16+12,i*16+15)],[...before.slice(i*16+12,i*16+15)]);
-    const shift=m[i*16+4]*5.6;
+    const shift=m[i*16+4]*5.7;
     assert.ok(shift<0&&Math.abs(m[i*16+6])<1e-6&&-m[i*16+4]/tall<.301);
     if(i)assert.ok(reach(m,i,1,0)+shift<=2+.31,'the crown stays off the gable');
     assert.ok(reach(m,i,0,1)>3.3,'the crown keeps its width along the road');

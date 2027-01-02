@@ -5,7 +5,7 @@
 // tint and the choice of kind change. See docs/street-canopy.md.
 const ROAD=8;                       // classes below this carry cars
 const REACH=3.9,HIGH=8.4;          // radius and height of the plain model
-const MIDDLE=5.6;                   // height of its widest part
+const MIDDLE=5.7;                   // height of its widest part
 const TILT=.3;                      // the steepest lean in the views, 17 degrees
 
 export const measured=t=>t.crown!==undefined||t.growth!==undefined||t.stretch!==undefined||

@@ -11,7 +11,7 @@ const polar=(a,r,y)=>V(r*Math.cos(a),y,r*Math.sin(a));
 // terminal twigs before planting scale. The broad kind stands for the
 // camphors and figs, the upright one for the mangoes. The leaves reach about
 // 0.6 m further. See docs/street-canopy.md for the views they come from.
-export const outlines=[[3.95,7.8,3.3,.32],[2.85,7.95,2.8,.34]];
+export const outlines=[[4.1,7.85,3.3,.32],[3.6,8,2.8,.34]];
 function envelope([foot,top,radius,widest],lobe,a,h){
   const up=Math.max(0,h-widest)/(1.02-widest),down=Math.max(0,widest-h)/widest;
   const round=Math.sqrt(Math.max(0,1-up*up))*(1-.2*down*down);
@@ -86,7 +86,7 @@ export function streetTree(seed,kind,rng){
           path(3,[at,tip],[g*.47,g*.24]);
           tips.push(tip);
           for(let l=-1;l<=1;l+=2){
-            if(!top&&r()<(upright?.1:.2))continue;
+            if(!top&&r()<(upright?.16:.2))continue;
             const bud=envelope(outlines[kind],lobe,phi+l*(top?.8:sector*(.33+.07*r())),
               Math.max(0,Math.min(1,h+(r()-.5)*.24-(k?0:.02))));
             const t=.8+.2*r();bud.x*=t;bud.z*=t;

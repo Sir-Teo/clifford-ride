@@ -128,8 +128,9 @@ function leafMat(draw,opt={},S=512,sheer=0){const g=leafSheet(S);g.scale(S/256,S
      .replace('#include <alphatest_fragment>',`
        // A spray seen along its own plane smears into a pale streak. Let it
        // go; the sprays round it cover the place.
+       vec3 across=vec3(0.,0.,1.);
        if(sheer>0.){
-         vec3 across=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
+         across=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
          diffuseColor.a*=smoothstep(.05,.24,abs(dot(across,normalize(vViewPosition))));
        }
        #ifdef ALPHA_TO_COVERAGE
@@ -141,10 +142,15 @@ function leafMat(draw,opt={},S=512,sheer=0){const g=leafSheet(S);g.scale(S/256,S
      .replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g,''))
      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
      #if NUM_DIR_LIGHTS > 0
+     // With the sun behind the blade, only some yellow green comes through.
+     if(sheer>0.){float far=dot(across,normalize(vViewPosition))*dot(across,directLight.direction);
+       reflectedLight.directDiffuse*=mix(vec3(.36,.46,.16),vec3(1.),smoothstep(-.12,.1,far));}
      {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.3+.05);}
      #endif
      // Light filters down through a street tree, so its shade stays olive.
-     if(sheer>0.)reflectedLight.indirectDiffuse*=vec3(1.5,1.48,.8);
+     // The crown normal can face away from the view, where the highlight runs
+     // off to white. These leaves do without one.
+     if(sheer>0.){reflectedLight.indirectDiffuse*=vec3(1.5,1.48,.8);reflectedLight.directSpecular=reflectedLight.indirectSpecular=vec3(0.);}
      ${leafGlow}`)};m.customProgramCacheKey=()=>'leaf-wind';m.userData.shade=lacyShadow(m);return m}
 const card=(p,n,s,q,shade,bend=0,warmth=0)=>{
   const g=new T.PlaneGeometry(s,s);
@@ -242,6 +248,10 @@ export function treeModels(compact=false){
           if(i===4&&direction()<.5)continue;
           const inner=i===4?.24:0;
           p.lerp(c,inner);
+          // The skirt hangs half a metre below its twigs and no further. People
+          // walk under it and read the plates beside it.
+          const side=(pair?proxy*.8:proxy||size)*(.82+direction()*.4);
+          p.y=Math.max(p.y,lo-.5+side*.5);
           const out=p.clone().sub(c),n=new T.Vector3(out.x,out.y*1.23+.86,out.z).normalize();
           const level=Math.min(1,Math.max(0,(p.y-lo)/(hi-lo)));
           // Fresh leaves catch the light on some of the outer sprays.
@@ -249,7 +259,7 @@ export function treeModels(compact=false){
           const rim=Math.min(1,Math.hypot(t.x-c.x,t.z-c.z)/3.4);
           const sh=(inner?.3:.34+.3*rim*rim+.14*direction())+.42*level+fresh*.5;
           const bend=(direction()<.5?-1:1)*(.05+.04*direction());
-          L.push(card(p,n,(pair?proxy*.8:proxy||size)*(.82+direction()*.4),q,sh,bend,inner?-.2:warmth*.6+fresh));
+          L.push(card(p,n,side,q,sh,bend,inner?-.2:warmth*.6+fresh));
           continue;
         }
         const tilt=i===0?.32+.48*direction():(direction()-.5)*1.78;
