@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {lakeFootway} from '../lake-footways.js';
 import {lakeDirections,northPaving} from '../lake-north.js';
+import {kerbShift} from '../funing-walk.js';
 import {inner} from '../lake-bend-plan.js';
 import {segmentDistance} from '../navigation.js';
 import {inOpening,walkAt} from '../lake-drive-plan.js';
@@ -23,7 +24,7 @@ for(const i of [5,620,621,461])test('Both walks on '+i+' stay inside Clifford',(
       // The park walk of the north leg passes behind the parking bay.
       assert.ok(t>=3.46&&t<=(i===620&&d>200&&side<0?12.2:10.5));
       if(i===620&&d>=268&&d<=620&&side<0){
-        const X=x-v*t*side,Z=z+u*t*side;
+        const k=kerbShift(road,d,t*side),X=x-v*t*side+u*k,Z=z+u*t*side+v*k;
         assert.ok(walkAt(X,Z,-.15)||inner.some((p,k)=>k&&segmentDistance(X,Z,inner[k-1],p)<.45),[d,X,Z].join());
       }
       if(last)assert.ok(Math.abs(last-t)<.09,[i,d,t,last].join());

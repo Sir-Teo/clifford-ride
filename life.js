@@ -576,7 +576,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(footway?.along){X+=a[2]*footway.along;Z+=a[3]*footway.along}
-      if(footway&&!lane&&(o.r.i===12||o.r.i===13||footway.kerb||outerRoad(o.r.i)||o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
+      if(footway&&!lane&&(o.r.i===12||o.r.i===13||footway.kerb||outerRoad(o.r.i)||o.r.i===620||o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
         const along=kerbShift(o.r,o.d,o.side*footway.offset);
         X+=a[2]*along;Z+=a[3]*along;
       }
