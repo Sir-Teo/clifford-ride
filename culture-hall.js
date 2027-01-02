@@ -2,6 +2,7 @@
 // Keep the existing hall and north wing rings. Facing the street,
 // +x is towards the doors and +z follows the palm row south.
 import * as T from './lib/three.module.min.js';
+import {parkedCycles} from './school-scooter-bays.js';
 
 const offwhite='#eeeae2',cream='#dfd6c6',stone='#afa597',dark='#332f2c',frame='#514d46';
 const landing=30.69;
@@ -15,6 +16,14 @@ export const hallPalms=[-464.6,-459.5,-454.6,-449.4,-444.3,-439.5,-434,-427.9,
   x:608.91+.09*Math.sin(i*6.9),z,k:1,species:1,s:1.08+.09*Math.sin(i*2.81),lift:.498,
   crownPose:{stretch:.82+.068*Math.cos(i*5.25),azimuth:i*2.52}
 }));
+
+// Parallel cars with two wheels up on the footway, and scooters in the gap
+// between them. The kinds and the gaps follow the stops, the cars do not.
+export const hallCars=[-449.5,-443.1,-413.2,-406.9,-399.6].map((z,i)=>({
+  x:604.93+(z+575.4)*.00395,z,k:4,s:-.004+(i%4===2?Math.PI:0),parkModel:[4,1,0,2,5][i],c:[[.02,.022,.026],[.6,.62,.63],[.3,.02,.03],[.02,.02,.024],[.82,.83,.82]][i]
+}));
+const hallCycles=[[606.1,-433.3,1.35,'#c98a98',{case:'#efeee5'}],[605.7,-431.9,1.75,'#c5c8c8',{}],
+  [606,-430.7,1.5,'#2b3a55',{case:'#333135'}],[605.9,-429.4,1.66,'#3a3a40',{}],[606.6,-426.2,.2,'#5b6570',{bike:true}]];
 
 // The gallery sits on a shallow plinth. Interpolate between the nosings
 // so the wheel can follow both perpendicular flights and the outer corner.
@@ -69,6 +78,10 @@ function stoneFace({buf,box,lin,compact},x,y,z,w,h,d,seed){
 
 function forecourt(env){
   const {ground,patch,box,cyl,solid,speck,buf,lin,compact}=env;
+  if(!compact&&env.beam){
+    parkedCycles(env,hallCycles.map(([x,z,a,c,o])=>[x,z,a,c,{...o,lift:.275}]));
+    for(const [x,z] of hallCycles)solid(x,z,.7,1);
+  }
   for(const [l,b,r,f] of hallCourt)patch(l,b,r,f,8,(g,w,d)=>{
     // Granite under the canopy. Pale brick in front of the shops, worn and
     // here and there broken.

@@ -66,3 +66,16 @@ test('the new street furniture keeps to its triangle budget',()=>{
   assert.ok(small.reduce((a,b)=>a+b)<72500,small.join());
   for(const b of built.flat())for(const g of b.buffers.values())for(let i=0;i<g.nv*3;i++)assert.ok(Number.isFinite(g.P[i]));
 });
+
+test('street scenes leave the filmed kerbs for the passages between the terraces',async()=>{
+  const {placePassageFinds}=await import('../finds.js'),{vergeGaps}=await import('../cqu-site.js');
+  const prop=(k,x,z)=>({k,x,z,m:{position:{set(){}},rotation:{set(){}}}});
+  const list=[prop('tea',470,-448),prop('dog',471,-448),prop('fish',470,-448),prop('tea',300,-448)];
+  placePassageFinds(list,W.ground,vergeGaps);
+  for(const p of list.slice(0,2)){
+    assert.ok(Math.hypot(p.x-470,p.z+448)<80&&W.roadGap(p.x,p.z)>3.5);
+    assert.ok(p.home.every(Number.isFinite));
+  }
+  assert.ok(Math.hypot(list[0].x-list[1].x,list[0].z-list[1].z)>5);
+  assert.deepEqual(list.slice(2).map(p=>p.x),[470,300]);
+});

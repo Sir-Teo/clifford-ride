@@ -24,7 +24,7 @@ function wheels(r,t){
 
 function cycle(W,[x,z,yaw,paint,options],parts){
   const {bike}=options,c=Math.cos(yaw),s=Math.sin(yaw),axle=bike?.534:.594;
-  const floor=v=>W.ground(x+s*v,z+c*v)+.143;
+  const floor=v=>W.ground(x+s*v,z+c*v)+(options.lift??.143);
   const base=(floor(axle)+floor(-axle))*.5,slope=(floor(axle)-floor(-axle))/(2*axle);
   // Both tyres touch the sloping grass blocks. u is lateral, v is forward.
   const p=(u,h,v)=>[x+c*u+s*v,base+h+slope*v,z-s*u+c*v];
@@ -181,10 +181,15 @@ function parasol(W,p,rod,oval,x,z){
   oval(0,1.94,.047,.035,.052,.035,frame);
 }
 
-export function schoolScooterBays(W){
+// Any other row of parked scooters and bicycles, in the same form as above.
+export function parkedCycles(W,list){
   // Share only during the bake. Small mirrors and signals need fewer rings.
   const parts={ball:new T.SphereGeometry(1,10,6),lamp:new T.SphereGeometry(1,8,4),
     hub:new T.CylinderGeometry(1,1,1,10),scooter:wheels(.226,.055),bicycle:wheels(.315,.022)};
-  for(const item of parked)cycle(W,item,parts);
+  for(const item of list)cycle(W,item,parts);
+}
+
+export function schoolScooterBays(W){
+  parkedCycles(W,parked);
   clippedHedge(W,()=>253.79,-106.74,-50.26,.69,.66,[.542,.765,.44]);
 }

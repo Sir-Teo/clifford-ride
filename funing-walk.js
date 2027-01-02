@@ -82,7 +82,9 @@ const kerbside=(d,line)=>{
   return lane(Math.min(line.offset,4.05+.45*Math.max(0,7-near)));
 };
 const westFuhua=[[376,380,lane(5.47)],[539,543,lane(4.98)]];
-const eastFuhua=[[376,380,lane(6.46)],[710,713,lane(6.11)],[744,748,lane(5.53)]];
+const eastFuhua=[[376,380,lane(6.46)],[710,713,lane(6.11)],[744,748,lane(5.53)],
+  // Past the cars with two wheels up at the shops.
+  [770,832,lane(6.15)]];
 export function cquWalk(i,d,side){
   if(i>=694&&i<=697)return side>0?shared:verge;
   // Thread the last gap between the opposing obstructions before the turn.
