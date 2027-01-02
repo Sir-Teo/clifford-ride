@@ -27,7 +27,8 @@ export const forkLift=(x,z)=>drawn&&x<625&&z<-520&&z>-532&&inside(lane,x,z)?.155
 export const atFork=(x,z)=>x>605&&x<625&&z<-520&&z>-538&&(inside(lane,x,z)||inside(island,x,z));
 
 export function fuhuaFork({ground,buf,lin,walls,compact},items){
-  const low=compact?island.map(([x,z])=>[Math.max(x,607.8),z]):island;
+  // The lighter scene keeps both footways, so its cover stops behind them.
+  const low=compact?[[607.8,-534.1],[613.1,-529.95],[612.8,-528.1],[608.6,-525.9],[607.8,-526]]:island;
   const B=buf('hedge',610,-530),green=[1.22,1.06,.56],mid=[609.6,-530],H=.42;
   const P=([x,z],h)=>[x,ground(x,z)+h,z],uv=q=>q.map(([x,,z])=>[x*.4,z*.4]);
   low.forEach((p,i)=>{
