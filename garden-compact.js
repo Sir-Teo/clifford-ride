@@ -29,6 +29,11 @@ export function compactGardenVilla(v,t,home,roof,{ground,lin}){
   function wall(u,d,U,D,lo,hi,col,count=1){
     const L=Math.hypot(U-u,D-d),n=N((d-D)/L,0,(U-u)/L);
     const inset=.002*Math.sign(count);
+    // Blank render towards 学院路. Its openings come from villa-gables.js.
+    if(v.road&&u===-a&&U===-a){
+      roof.quad(P(u,lo,d),P(U,lo,D),P(U,hi,D),P(u,hi,d),n,solid,cream,undefined,[.64,.64,1,1]);
+      return;
+    }
     const s=col/4+inset,S=(col+count)/4-inset,y=lo===deck?.377:.002,Y=hi===deck?.373:.56;
     home.quad(P(u,lo,d),P(U,lo,D),P(U,hi,D),P(u,hi,d),n,
       [[s,y],[S,y],[S,Y],[s,Y]],cream,wallSeed(seed,index++),lo===deck?[.91,.91,.95,.95]:[.64,.64,1,1]);

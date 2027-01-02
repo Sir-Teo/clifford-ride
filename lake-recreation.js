@@ -10,6 +10,7 @@ import {lakeForecourt} from './lake-forecourt.js';
 import {lakeAccess} from './lake-access.js';
 import {southShore} from './lake-south.js';
 import {northShore,lakeDirections} from './lake-north.js';
+import {bollardRun} from './lake-fittings.js';
 import {beach} from './lake-island.js';
 export {beachWidth} from './lake-island.js';
 import {lakePlaza} from './lake-plaza.js';
@@ -29,14 +30,19 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   const cream='#e9dfc0',dark='#544e40';
   solid(x,z,w,d,yaw);
   if(x>550){
-    box('plain',x,y-.65,z,w,3.06,d,cream,yaw);
-    box('plain',x,y+2.31,z,w+.6,.16,d+.8,ivory,yaw);
+    box('plain',x,y-.65,z,w,3.06,d,'#e7e4d9',yaw);
     for(const v of [-.96,.96]){
-      const X=x-1.32+v*Math.sin(yaw),Z=z+v+1.32*Math.sin(yaw);
+      const X=x-w/2-.02,Z=z+v;
       box('plain',X,y+1.57,Z,.106,.6,1,dark,yaw);
       for(let i=0;i<3;i++)box('plain',X-.062,y+1.68+i*.16,Z,.06,.044,.97,'#857560',yaw);
     }
-    hip(x,y+2.46,z,w+.86,d+.96,.99,yaw);
+    // Gabled tile roof with its ridge along the road.
+    for(const s of [-1,1]){
+      box('tile',x+s*.87,y+2.95,z,2.03,.11,d+1,'#c8c6dc',0,0,-s*.497);
+      p(s*1.72,0,2.37,.13,d+1.04,.13,ivory);
+      const b=buf('plain',x,z),c=lin('#e7e4d9'),q=(u,h)=>b.v(x+u,y+h,z+s*d/2,0,0,s,0,0,...c);
+      if(s>0)b.tri(q(-w/2,2.39),q(w/2,2.39),q(0,3.2));else b.tri(q(w/2,2.39),q(-w/2,2.39),q(0,3.2));
+    }
     return;
   }
   // Inset the leaves behind the east wall. The threshold clears even
@@ -59,7 +65,7 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   let prev=-b;
   // Two ridges, overhanging red tiles and a cream fascia.
   for(const s of [-1,1]){
-    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#d7a789',0,0,-s*.35);
+    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#c8c6dc',0,0,-s*.35);
     p(s*3.13,0,2.405,.17,d+.96,.207,ivory);
   }
   for(const s of [-1,1]){
@@ -194,7 +200,7 @@ function buildings(site){
   const {inBld,roadGap,ground,box,solid,hip,sign}=site;
   for(const [x,z,w,d,yaw] of lakeSites){
     if(inBld(x,z)||roadGap(x,z)<Math.max(w,d)*.5)continue;
-    if(x===530||x===554.9){serviceBlock(site,x,z,w,d,yaw);continue}
+    if(x===530||x===554.7){serviceBlock(site,x,z,w,d,yaw);continue}
     const south=x===437.5;
     const y=ground(x,south?822.35:z),c=Math.cos(yaw),s=Math.sin(yaw);
     const part=(u,v,h,W,D,H,t,m='plain')=>box(m,x+u*c+v*s,y+h,z-u*s+v*c,W,H,D,t,yaw);
@@ -252,7 +258,8 @@ export function lakeRecreation(site,level){
 // projects into the water below the two banks before the bend at z=729
 // and again at z=747. Pass just outside those ridges, then rejoin the
 // traced edge. The wall ends before the doorway of the red shelter.
-export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level,shore){
+export function promenadeRail(site,a,b,level,shore){
+  const {ground,beam,V,box,buf,lin,roads}=site;
   const [x,z]=a,dx=b[0]-x,dz=b[1]-z,L=Math.hypot(dx,dz),nx=dz/L,nz=-dx/L;
   const n=Math.ceil(L/2.1),bank=buf('hedge',x,z),y=level+.61;
   function point(t){
@@ -296,7 +303,7 @@ export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level,shore)
   for(let i=0;i<n;i++){
     const A=point(i/n),B=point((i+1)/n);
     if(Math.hypot(A.x-562,A.z-795)<6.54)break;
-    box('white',A.x,y-.065,A.z,.14,1.005,.14,ivory);
+    const foot=at(A,.07);
     if(Math.hypot(B.x-562,B.z-795)<6.54)break;
     // A square footing closes the wedge between two straight courses.
     const prev=i&&point((i-1)/n);
@@ -307,7 +314,8 @@ export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level,shore)
     }
     beam('plain',at(A,-.46),at(B,-.46),.73,.95,stone);
     beam('plain',at(A,.031),at(B,.031),.79,.082,'#d4c9ad');
-    for(const h of [.43,.88])beam('white',at(A,h),at(B,h),.083,.082,ivory);
+    // Two bays to a course, or one where the landing cuts the last course off.
+    bollardRun(site,[foot,at(B,.07)],{pitch:1.1,last:i===n-1});
     const right=row(B,i+1);
     for(let j=0;j<3;j++){
       const q=[right[j],right[j+1],left[j+1],left[j]];

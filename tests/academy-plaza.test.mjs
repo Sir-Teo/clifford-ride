@@ -71,7 +71,9 @@ test('three academy tags are required before changing the school approach',()=>{
   assert.ok(x===254&&X===342&&Math.max(X-x,Z-z)*k<=2048);
   assert.ok(h>W.roadY(W.roads[408].c)&&h<W.roadY(W.roads[409].c));
   assert.ok(parts.some(p=>p.m==='hedge'&&p.x===307.65&&p.z===-152.45&&p.w>6));
-  assert.equal(trees.length,9);
+  // Nine hedge plants grow inside the tiled seat under the big tree.
+  assert.equal(trees.filter(p=>p.k<2).length,9);
+  assert.equal(trees.filter(p=>p.k===2).length,9);
   assert.equal(trees.filter(p=>p.k===1&&p.x<290&&p.z> -145).length,2);
 });
 
@@ -376,7 +378,7 @@ test('both profiles keep the same three portals and the raised beds clear of the
       patch:(x,z,X,Z,k)=>{if(compact)assert.ok((X-x)*(Z-z)*k*k<210000)},
       cv:(w,h)=>{size.push(w*h);return [{width:w,height:h},new Proxy({},{get:()=>noop})]},
       tx:c=>new Texture(c)};
-    assert.equal(makeAcademyPlaza(site).length,9);
+    assert.equal(makeAcademyPlaza(site).length,18);
     assert.deepEqual(names.filter(s=>/[A-Z]/.test(s)),['ELEMENTARY','ELEMENTARY','ADMINISTRATION']);
     assert.deepEqual(walls,solids);
     // Four sheets of its own, plus the leaf atlas the avenue made first.
@@ -384,8 +386,9 @@ test('both profiles keep the same three portals and the raised beds clear of the
     assert.ok(mats.vergeSprays?.map);
     assert.equal(batches.academyGrate.ni/3,816);
     // Shared porch tile, 58 capped shafts, four raised runs and the
-    // taller pair running into the Administration lintel.
-    assert.equal(batches.northTile.ni/3,384+58*18*9+2*428+2*344+2*18*6);
+    // taller pair running into the Administration lintel. The round tree
+    // seat adds one quad a side.
+    assert.equal(batches.northTile.ni/3,384+58*18*9+2*428+2*344+2*18*6+2*(compact?16:28));
     if(compact)assert.ok(size.filter(n=>n!==512*512).every(n=>n<=96*96));
     for(const m of ['academyPane','academyQuiet','vergeSprays','academyTurf','hedge']){
       const B=batches[m];
@@ -465,7 +468,7 @@ test('the plaza loop and four spokes meet the drive at one shared walking node',
   const drive=W.roads[409],loop=W.roads[408],west=W.roads[584];
   assert.deepEqual(drive.p[4],west.p[1]);
   assert.equal(drive.L.length,drive.p.length);
-  assert.ok(Math.abs(drive.len-113.34)<.02);
+  assert.ok(Math.abs(drive.len-110.525)<.02);
   for(const r of [drive,west]){
     for(let j=1;j<r.p.length;j++){
       const [x,z]=r.p[j-1],[u,v]=r.p[j];

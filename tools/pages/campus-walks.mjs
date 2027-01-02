@@ -135,17 +135,20 @@ export function campusWalks(){
     [246.19,-463],[247,-447],[246.3,-425.7],street('sixteen'));
   link('xueyuan',street('hongfu'),street('outbound'),street('canopy'),street('window'),street('parked'),street('booth28'),
     [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),west,
-    street('verge'),street('luyinan'),[232.3,176],street('palms'),[232.45,297.2],[232.22,329.9],[232.2,349]);
+    street('verge'),street('luyinan'),[233.9,98],[233.9,125.5],[232.3,133],[232.3,176],street('palms'),[232.45,297.2],[232.22,329.9],[232.2,349]);
   // At 绿怡南路 cross on the ten painted bars and pass inside the camera post.
-  const northKerb=[248.5,82.96];
+  // Behind the oval bed, over the zebra and along the brick strip. South
+  // of that the slabs run between the palms and the gable.
+  const northKerb=[252.4,82.96];
   link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),gateCorner,street('notices'),east,
     street('crossing'),street('scooters'),[245.57,0],[245.47,56],
-    [245.85,65.65],[245.17,71.35],[245.3,82.96],northKerb,[248.5,95.1],
-    [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'),[244.7,349]);
+    [247.9,66.2],[249.5,69.5],[251.2,73],[253,77],[253.2,80.3],northKerb,[251.45,95.1],
+    [251.45,99.75],[248.2,99.75],[247.05,101.6],[247.05,125.6],[245.3,129.5],street('cuihu'),[245,259.3],street('lakeside'),[244.7,349]);
   // Keep the public side of the closed garden gate separate from the
   // dormitory walk. The pavement runs behind the diagonal parking bays.
   const apron=[325,gateStreet.road];
-  link('luyisouth',northKerb,[253,82.96],apron,[398.68,82.96],[406,82.75],[408.4,83.38],[411.3,83.38],[415.8,82.96]);
+  // Outside the parked cars, and in to the kerb at the two gates.
+  link('luyisouth',northKerb,[256.5,84.05],[320,84.05],apron,[331,84.05],[391,84.05],[398.68,82.96],[406,82.75],[408.4,83.38],[411.3,83.38],[415.8,82.96]);
   const gate=link('luyisouth',apron,[325,gateStreet.end]);
   gate.title=gateStreet.label;
   gate.stop=gateStreet.stop;

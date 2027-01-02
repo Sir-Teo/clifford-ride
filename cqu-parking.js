@@ -1,7 +1,7 @@
 // 福华 streets. The aerial resolves groups of diagonal cars against
 // the south frontage, deeper parking along 十八街 and square parking
 // north of 绿怡南路. The positions of individual cars are illustrative.
-import {cquPoint,cquSites,cquRoads} from './cqu-site.js';
+import {cquPoint,cquSites,cquRoads,vergeKerb} from './cqu-site.js';
 import {rng} from './world.js';
 
 const shades=[[.85,1.09,.74],[.98,1.14,.77],[1.1,1.24,.78],[.86,1.04,.89]];
@@ -52,24 +52,30 @@ function parked(site,u,v,heading,random){
 
 // Between each two gates there is room for one car diagonally across
 // the join in the paving. Tight streets require a shallower approach.
-// Use the full 5.2 x 2.4 collision box and reserve 2.1 m on either
-// side of the street centre plus a little for the changing road slope.
+// Cars nose in to the kerb of the planted verge. Use the full 5.2 x 2.4
+// collision box and leave 1 m on this side of the street centre. The other
+// kerb is 4.6 m beyond it, so 5.6 m stays open as in the street views.
 function diagonal(site){
   const {n,road,side,width,seed,kerb,last}=site;
   if(last||side>0||road===4)return;
   const random=rng(seed+31),a=width/2;
   const occupancy=[693,684,686].includes(road) ? .42 : [263,685].includes(road) ? .96 : .82;
-  if(random()>occupancy)return;
-  const maxDepth=Math.min(kerb(a-3),kerb(a+3))+.55-wall-.24;
+  // The views of 2 May 2017 from 五街 to 十七街 show an unbroken row.
+  const full=[696,697,174,251,703,259,261,702,701,700,699].includes(road);
+  if(random()>occupancy&&!full)return;
+  const maxDepth=Math.min(kerb(a-3),kerb(a+3))+2.75-1-vergeKerb(site)-.1;
   const limit=Math.asin(Math.min(1,maxDepth/Math.hypot(5.2,2.4)))-Math.atan2(2.4,5.2);
   const angle=limit*(.68+.31*random());
   const across=1.2*Math.cos(angle)+2.6*Math.sin(angle);
   const along=2.6*Math.cos(angle)+1.2*Math.sin(angle);
   const shuffle=Math.min(.6,a-along-1.26);
   if(shuffle<0)return;
-  const u=a+(2*random()-1)*shuffle;
+  const u=a+(2*random()-1)*shuffle,front=vergeKerb(site)+.1;
   const tilt=n%4!==0?angle:-angle;
-  parked(site,u,wall+.24+across,Math.PI/2-tilt,random);
+  // The wide houses leave room for two between their gates.
+  const pair=full&&width>14;
+  const half=Math.max(2.9,along+.05);
+  for(const d of pair?[-half,half]:[0])parked(site,pair?a+d:u,front+across,Math.PI/2-tilt,random);
 }
 
 // 十八街 has a wider paved strip, with pairs backing in at about
@@ -81,7 +87,7 @@ function eighteenth(site){
     if(random()>.84)continue;
     const u=sign*(3.71+random()*.1);
     const angle=1.095+.09*random();
-    parked(site,u,site.kerb(u)-3.13,Math.PI/2-angle,random);
+    parked(site,u,Math.max(site.kerb(u)-3.13,17.14),Math.PI/2-angle,random);
   }
 }
 
@@ -113,7 +119,23 @@ function plant(site){
     }
     return true;
   }
+  // Large trees lean over both ends of every street and close the view, as at
+  // 09004800121705021616127749B and 09004800121705021639199739B.
+  const closes=u=>u<0?site.first&&site.x<436:site.last&&site.x>570;
   function place(u,v,k,s,c,azimuth){
+    const bed=vergeKerb(site);
+    if(bed&&k===0){
+      if((seed*3+(u>0?5:0))%9===0&&!closes(u))return true;
+      // Trunks rise from the verge and lean out over the road, as they do
+      // along the whole of 五街 to 十七街. Half a metre of crown may brush
+      // the balconies.
+      const U=.4*u+.6*Math.sign(u)*Math.max(2.12,a/2),lean=(closes(u)?.06:0)+.13+.11*((seed+(u>0?7:0))%11)/10;
+      const [x,z]=cquPoint(site,U,bed-.55);
+      const t={x,z,k,s:Math.min(s+.09,(bed-.55-site.depth+.5+6*lean)/6.4),c,azimuth,lift:.2,lean:[0,lean*site.side]};
+      streetCrown(t,site,Math.sign(u));
+      plants.push(t);
+      return true;
+    }
     let p=cquPoint(site,u,v);
     const gap=k===0 ? .64 : s*.92;
     if(!clear(p,gap))return false;
@@ -128,7 +150,7 @@ function plant(site){
         s=Math.min((V-site.depth-.08)/6.4,s+.09);
       }
     }
-    const [x,z]=p,t={x,z,k,s,c,azimuth,lift:.07};
+    const [x,z]=p,t={x,z,k,s,c,azimuth,lift:bed?.2:.07};
     if(k===0){
       streetCrown(t,site,Math.sign(u));
       // Store the adjusted point in the same axes as the paving.
@@ -141,18 +163,19 @@ function plant(site){
   }
   for(const sign of [-1,1]){
     const edge=a-.68;
-    if(random()<(shade ? .98 : .72)){
+    if(random()<(shade ? .98 : .72)||vergeKerb(site)&&closes(sign)){
       const u=sign*(2.18+random()*(edge-2.18));
       const v=kerb(u)-(road===4?2.1:0)-.86-random()*.38;
       const s=Math.min((v-site.depth-.08)/6.4,(shade ? .75 : .62)+random()*.24);
       if(!place(u,v,0,s))place(sign*2.08,v,0,s);
     }
     if(random()>.58)continue;
-    const tint=shades[Math.floor(random()*shades.length)];
+    const shrub=shades[Math.floor(random()*shades.length)],tint=vergeKerb(site)?shrub.map(c=>c*.58):shrub;
     // Fill the base of each continuous run with a darker second row.
     // Use its own bearings so the rest of the estate keeps its colours.
     let last;
-    for(let u=2.04;u<=edge;u+=.88+.13*random()){
+    // The clipped hedge already closes the narrow beds. Leave a few shoulders.
+    for(let u=2.04;u<=edge;u+=(vergeKerb(site)?1.9:.88)+.13*random()){
       const ok=place(sign*u,wall+.71+.08*random(),2,.53+.14*random(),tint);
       if(ok&&last){
         const tone=.71+.2*hedge();

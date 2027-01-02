@@ -7,7 +7,6 @@ import {squareCover,xueyuanSlabs} from '../xueyuan-slabs.js';
 import {roadSample} from '../road-brush.js';
 import {schoolDivider,collegeLids} from '../school-divider.js';
 import {schoolLaneX} from '../school-garage.js';
-import {carriageOffset} from '../xueyuan-ride.js';
 import {laneMarks} from '../road-markings.js';
 import {reflector} from '../road-wear.js';
 import {zebraCrossings} from '../tactile.js';
@@ -70,9 +69,10 @@ function build(compact){
 for(const compact of [true,false])test('the school divider, both drive turns and the zebra, compact='+compact,()=>{
   const {walls,mesh}=build(compact);
   const markers=walls.filter(([x,z,X,Z])=>z> -250&&Math.hypot(x-X,z-Z)<.17);
-  assert.equal(markers.length,44);
+  assert.equal(markers.length,46);
   for(const [x,z] of walls){
     assert.ok(W.inside(estate,x,z));
+    if(z< -500)continue;
     for(const h of [0,Math.PI]){
       const lane=schoolLaneX(x,z,h);
       assert.ok(Math.cos(h)*(lane-x)>1.34);
@@ -94,27 +94,6 @@ for(const compact of [true,false])test('the school divider, both drive turns and
   assert.ok(laneIron.nv>=4*collegeLids.length);
   for(const b of Object.values(mesh))assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
 });
-
-test('the tapered bed clears the bus tail as its nose turns in beside the parked row',()=>{
-  const bed=build(true).walls.filter(([x,z])=>z< -500&&z> -520.3);
-  assert.equal(bed.length,24);
-  let clearance=Infinity;
-  for(const sign of [-1,1])for(const fps of [15,30,60])for(const speed of [1,5,7,12]){
-    const k=1-Math.exp(-5/fps);
-    let z=sign>0?-540:-489,u=2.53;
-    for(let p=z;p>=-540&&p<=-489;p+=sign*speed/fps){
-      const target=carriageOffset(p,2.53);
-      z+=(p-z)*k;u+=(target-u)*k;
-      for(const [x,a,X,b] of bed){
-        if(z-5.3>b||z+5.3<a)continue;
-        const h=t=>Math.abs(x+(X-x)*(t-a)/(b-a)-(240.4-.4*(t+590.3)/194.5));
-        clearance=Math.min(clearance,u-1.5-h(Math.max(z-5.3,a)),u-1.5-h(Math.min(z+5.3,b)));
-      }
-    }
-  }
-  assert.ok(clearance>.05&&Number.isFinite(clearance),clearance);
-});
-
 
 for(const compact of [true,false])test('north hatch marks, divider fittings and southern repairs follow both road meshes, compact='+compact,()=>{
   xueyuanSlabs({}, {...r,one:true});

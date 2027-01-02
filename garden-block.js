@@ -201,10 +201,13 @@ export function gardenBlock(env,v,lo,base){
           fill(.44,.85);
         }else fill(-1.32,.85);
       }
-      for(const [l,r] of [[0,.51],[2.49,3.42],[5.98,b-.184]])
-        block(3.938,y+bot,(l+r)/2,.184,H,r-l);
-      ribbon(.51,2.49,y+bot,H,2,true);
-      ribbon(3.42,5.98,y+bot,H,3,true);
+      if(v.road&&s>0)block(3.938,y+bot,(b-.184)/2,.184,H,b-.184);
+      else{
+        for(const [l,r] of [[0,.51],[2.49,3.42],[5.98,b-.184]])
+          block(3.938,y+bot,(l+r)/2,.184,H,r-l);
+        ribbon(.51,2.49,y+bot,H,2,true);
+        ribbon(3.42,5.98,y+bot,H,3,true);
+      }
       if(j===0)continue;
       block(-.06,y-.103,b+.048,length,.103,.18,trim,'white');
       const veranda=v.row===20&&rowPlan.column===1&&s===1&&front===1;

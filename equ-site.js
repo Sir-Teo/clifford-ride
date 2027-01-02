@@ -2,13 +2,19 @@
 // stays a single map footprint, regardless of the number of stairwells.
 import {layout} from './equ-plan.js';
 import {sceneBuildings} from './hupan-site.js';
+import {raised} from './lake-drive-plan.js';
 
 const roads=[4,9,10,192,620,622,651,673,674,675,676,677,678,679,680,681,682,683];
 const signature=ns=>ns.reduce((s,n)=>Math.imul(s,31)+n|0,0);
 const storeys={V:3,S:4,L:4,B:4,H:6,J:6,Q:6,T:5};
 export function fitEqu(ground){
-  return layout().map((s,index)=>({...s,index,seed:73913+index*193,
-    base:ground(s.x,s.z)+.16,floors:storeys[s.k]}));
+  const garden=raised(ground);
+  return layout().map((s,index)=>{
+    // The two rows over the lake stand on a raised garden, one floor taller.
+    const lake=s.k==='T'&&s.road[1]===620;
+    return {...s,index,seed:73913+index*193,lake,
+      base:(lake?garden:ground)(s.x,s.z)+.16,floors:lake?6:storeys[s.k]};
+  });
 }
 
 export function equModel(data,ground){

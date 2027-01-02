@@ -11,7 +11,7 @@ W.prepRoads();
 
 function draw(D){
   const patches=[],balls=[],walls=[],boxes=[],batches={};
-  const trees=mingwangBend({D,walls,ground:W.ground,rng:W.rng,lin:W.lin,
+  const trees=mingwangBend({D,roads:W.roads,walls,ground:W.ground,rng:W.rng,lin:W.lin,
     buf:m=>batches[m]??=new W.Buf(),cyl(){},solid(){},
     box:(...args)=>boxes.push(args),ball:(...args)=>balls.push(args),
     patch:(...args)=>patches.push(args)});

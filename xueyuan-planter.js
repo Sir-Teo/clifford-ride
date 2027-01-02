@@ -1,10 +1,10 @@
-// The white mosaic bed at the east end of the school crossing. The
-// existing roadside tree and two shrubs project through the clipped top.
+// The white mosaic bed between 学院路 and its turning lane, behind the
+// kiosk. A banyan stands in the clipped leaves. See hongfu-corner.js.
 import {terraceMosaic} from './abc-mosaic.js';
 
 export function xueyuanPlanter(env){
   const {ground,buf,lin,walls}=env;
-  const x=249.025,w=.995,north=-583.73,south=-578.10,r=.38;
+  const x=249.7,w=1.8,north=-575.45,south=-568.2,r=.8;
   const tile=buf(terraceMosaic(env),x,north),leaf=buf('hedge',x,north);
   // Sample both sides at matching stations. Turn the coping around each
   // corner and follow the change in grade near the end of the block.
@@ -37,12 +37,12 @@ export function xueyuanPlanter(env){
     strip(tile,0,2.56,-.23,0,normal,foot);
     strip(tile,1,2.56,0,.44,normal,glaze);
     strip(tile,2,2.56,.44,.513,up,lip);
-    strip(leaf,3,1.55,0,.23,normal,[.76,.79,.59]);
-    strip(leaf,4,1.55,.23,.37,[-.707*dz/d,.707,.707*dx/d],[.97,.99,.77]);
+    strip(leaf,3,1.55,0,.23,normal,[.95,.98,.42]);
+    strip(leaf,4,1.55,.23,.37,[-.707*dz/d,.707,.707*dx/d],[1.2,1.22,.5]);
     u+=d;
   }
   for(let i=1;i<left.length;i++){
     const q=[left[i-1][5],left[i][5],right[i][5],right[i-1][5]];
-    leaf.quad(...q,up,q.map(([X,,Z])=>[(X-x)/1.55,(Z-north)/1.55]),[1.12,1.07,.84]);
+    leaf.quad(...q,up,q.map(([X,,Z])=>[(X-x)/1.55,(Z-north)/1.55]),[1.35,1.28,.5]);
   }
 }

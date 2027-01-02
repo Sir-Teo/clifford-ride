@@ -140,7 +140,7 @@ Compare the [福祥八街 signs](https://teozeng.dev/clifford-ride/#fuxiangsigns
 
 [Walk through B区](https://teozeng.dev/clifford-ride/#bqu). Walk east on 福临八街 and return past the paired gates and two street signs on 福临十一街. [Check the A区 and B区 roof survey](terrace-roofs.md) and [review the photographs and estimates for the 293 roof groups](bqu-evidence.md).
 
-[Walk through C区](https://teozeng.dev/clifford-ride/#cqu). Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](cqu-terraces.md). [See how the street photographs locate the two styles of arched balcony](cqu-evidence.md).
+[Walk through C区](https://teozeng.dev/clifford-ride/#cqu). Head east on 福华十一街, turn south on 福华路 and return on 福华二十二街. [Look across the roof terraces](https://teozeng.dev/clifford-ride/#fuhua) or [check the imagery for each strip](cqu-terraces.md). [See how the street photographs locate the two styles of arched balcony](cqu-evidence.md). [The corner signs, front doors and small gardens](cqu-corners.md) have their own list of views.
 
 [Enter 青怡居](https://teozeng.dev/clifford-ride/#survey/-154/-244/270/0/69/2.32) through the [Sixth Street gate](qingyi-sixth.md). Follow [the black and yellow dividers](qingyi-east.md) towards the kettle fountain, then turn north past [七街12栋](qingyi-twelve.md) to [the planted turning circle](qingyi-turn.md).
 

@@ -20,6 +20,10 @@ The [southbound Baidu view](https://map.baidu.com/@12616811.2,2611933.44,19z#pan
 
 The bike and ramp use the same paving triangles. Each ramp crosses the pavement, rises beneath the roof and falls away behind a barrier. The lower north approach has a suspended sign. Both southern signs sit on the fascia to provide clearance above the uphill approach. The slopes and sign positions are reconstruction choices.
 
+### Flag and light strip
+
+A red flag stands on its own staff above the booth in the 2022 street views (09004800122212280820519846P and 09004800122212280820411236P). A strip of red characters along the lip of the canopy was filmed in 2017. Its text cannot be read, so the wording in the game is invented. Both heights are estimates.
+
 ### Walking past the islands
 
 From the [two-way garage approach](../index.html#campus/garage), change sides on the pavement before entering either lane. The raised strip between the lanes stands about 38 cm above the ramp at x = 251.18 m. Previously the walker could pass straight through it between the two square piers. Both edges of all five strips now block that shortcut up to the barriers. The [garage tests](../tests/school-garage.test.mjs) follow the yellow edges and check that the three lane centres remain open.
@@ -92,7 +96,7 @@ Run `node --test tests/xueyuan-crossing.test.mjs tests/xueyuan-planter.test.mjs`
 
 ## The wall and private entrance on 鸿福路
 
-Look south from the eastbound lane opposite 祈福缤纷世界. Baidu's [23 November 2021 panorama](https://map.baidu.com/@12616866.86,2611994.68,19z#panoid=09004800122111231502121005A&panotype=street&heading=175&pitch=0&l=19&tn=B_NORMAL_MAP) shows small pale tiles, projecting pairs of ribs, dark grilles and palms above the field wall. The [view near the bridge](https://map.baidu.com/@12616913.81,2611995.1,19z#panoid=09004800122101261349355045A&panotype=street&heading=212&pitch=0&l=19&tn=B_NORMAL_MAP) continues the wall towards the screened courts. [The model](../school-hongfu.js) fits 22 bays to the existing raised field and court edges. The dimensions, grille spacing, rail profiles and palm heights are estimates.
+Look south from the eastbound lane opposite 祈福缤纷世界. Baidu's [23 November 2021 panorama](https://map.baidu.com/@12616866.86,2611994.68,19z#panoid=09004800122111231502121005A&panotype=street&heading=175&pitch=0&l=19&tn=B_NORMAL_MAP) shows small pale tiles, projecting pairs of ribs, dark grilles and palms above the field wall. The [view near the bridge](https://map.baidu.com/@12616913.81,2611995.1,19z#panoid=09004800122101261349355045A&panotype=street&heading=212&pitch=0&l=19&tn=B_NORMAL_MAP) continues the wall towards the screened courts. [The model](../school-hongfu.js) fits 22 bays to the existing raised field and court edges. The dimensions, grille spacing, rail profiles and palm heights are estimates. At 学院路 the wall and the deck above it turn in a long curve, fitted to [December 2022 pictures](street-view-hongfu.md). The real curve runs four to five metres farther east than the model, which keeps to the deck behind it.
 
 Just beyond the courts, the [4 November 2019 panorama](https://map.baidu.com/@12616964.33,2611992.04,19z#panoid=09004800121911041000018378V&panotype=street&heading=165&pitch=-7&l=19&tn=B_NORMAL_MAP) shows a zebra across the driveway, paired barrier islands, reader cabinets, yellow bands on the centre bollards and a dark P sign beside the entrance. The [28 December 2022 reverse view](https://map.baidu.com/@12616975.65,2611996.36,19z#panoid=09004800122212280903488786P&panotype=street&heading=219&pitch=0&l=19&tn=B_NORMAL_MAP) helps place the sign and the end of the wall. This private opening faces the road from the south side. The tunnel occupies the median. Neither the destination of the driveway beyond the barriers nor the present access rules are established by the pictures. The ride models only the visible approach, with both arms closed. The letter, pictogram and chevrons are redrawn.
 

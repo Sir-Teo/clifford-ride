@@ -1,6 +1,7 @@
 import {wonderlandNorth} from './wonderland-north.js';
 export {blocksWonderlandDoors} from './wonderland-north.js';
 import {wonderlandEast} from './wonderland-east.js';
+import {terraced} from './wonderland-terrace.js';
 import {shoppingCentre,wallSeed} from './architecture.js';
 
 // The three shopping streets and the southwest bevel have individual elevations.
@@ -8,8 +9,8 @@ export const streetElevation=edge=>edge===8||edge>=2&&edge<=4;
 
 const masonry=['#9b5141','#d1ad82','#e5b04b','#673c33','#b65f3f','#e5cda0','#443536'];
 
-export function wonderlandFront(site,env){
-  const {p,top,lo,floors}=site,{box,buf,ground}=env;
+export function wonderlandFront(site,whole){
+  const {p,top,lo,floors}=site,env=terraced(whole,top),{box,buf,ground}=env;
   const fh=(top-lo-shoppingCentre.parapet)/floors;
   for(let i=0;i<p.length;i++){
     if(streetElevation(i))continue;

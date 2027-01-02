@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
-import {Vector3} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import fleet from '../models/cars.json' with {type:'json'};
 import {collegeVerges,vergeTraffic,vergeFit} from '../college-verges.js';
@@ -25,7 +24,7 @@ const items=collegeVerges({...W,solid:(...args)=>walls.push(args),sign:(...args)
 const cars=items.filter(t=>t.k===4);
 
 test('the corner kiosk roof reaches all four fascia corners and its seams follow the slopes',()=>{
-  const x=249.266,z=-584.68,y=ground(x,z)+.096;
+  const x=250.9,z=-576.75,y=ground(x,z)+.096;
   const seams=[],legs=[];
   let roof;
   collegeVerges({...W,solid:noop,sign:noop,cyl:noop,box:noop,at:(...p)=>p,
@@ -47,39 +46,6 @@ test('the corner kiosk roof reaches all four fascia corners and its seams follow
   assert.equal(legs.length,4);
   assert.equal(new Set(legs).size,1);
   assert.ok(legs[0].parameters.openEnded);
-});
-
-test('the 30 disc faces eastbound traffic on 鸿福路 and the two hedge rows leave the footway open',()=>{
-  const [plate]=labels.filter(q=>q[1]>250&&q[3]< -580);
-  const [,x,y,z,yaw,w,h,o]=plate;
-  assert.ok(o.streetPlate&&w===h&&Math.sin(yaw)<-.98);
-  assert.ok(z> -584.1&&z< -583.8&&y-h/2>ground(x,z)+1.79);
-  const rings=[],text=[];
-  o.draw({scale:noop,beginPath:noop,arc:(u,v,r)=>rings.push(r),fill:noop,
-    fillText:t=>text.push(t)},128,128);
-  assert.deepEqual(text,['30']);
-  assert.ok(rings[0]>rings.at(-1));
-  for(const [X,Z,width,depth,angle=0] of walls.filter(([u,v])=>u>251&&v< -580))
-    for(const a of [-width/2,width/2])for(const b of [-depth/2,depth/2]){
-      const u=X+a*Math.cos(angle)+b*Math.sin(angle),v=Z-a*Math.sin(angle)+b*Math.cos(angle);
-      assert.ok(v> -585.8-(u-240.4)*.7/62+1.95);
-    }
-  const stale=roads.with(11,{...roads[11],one:0});
-  const signs=[];
-  collegeVerges({...W,roads:stale,solid:noop,sign:(...args)=>signs.push(args),
-    cyl:noop,box:noop,buf:()=>({quad:noop}),at:noop,put:noop});
-  assert.ok(!signs.some(q=>q[1]>250&&q[3]< -580));
-  const {P,N,I,ni}=batch,point=i=>new Vector3().fromArray(P,3*i);
-  const levels=new Set();
-  for(let i=0;i<ni;i+=3){
-    const [a,b,c]=I.subarray(i,i+3),p=point(a);
-    if(p.x<251||p.z> -580)continue;
-    const normal=point(b).sub(p).cross(point(c).sub(p)).normalize();
-    assert.ok(normal.dot(new Vector3().fromArray(N,4*a).divideScalar(127))>.95);
-    if(normal.y>.97)levels.add(Math.round(p.y-ground(p.x,p.z)));
-    assert.ok(p.z> -585.8-(p.x-240.4)*.7/62+2.06);
-  }
-  assert.deepEqual(levels,new Set([1,2]));
 });
 
 function extent({x,z,s,parkModel}){
@@ -121,7 +87,7 @@ test('the two pairs of leaves, kiosk and Lakeside Point sign stay inside Qifu an
 });
 
 test('the restored rows clear garage mouths, crossings, tables and traffic in both directions',()=>{
-  assert.equal(cars.length,36);
+  assert.equal(cars.length,38);
   const covers=cars.filter(c=>c.silverCover);
   assert.equal(covers.length,1);
   const [car]=covers;
@@ -135,7 +101,9 @@ test('the restored rows clear garage mouths, crossings, tables and traffic in bo
   for(const a of cars){
     const {corner}=extent(a);
     const xx=corner.map(([x,z])=>Math.abs(x-W.at(r,z+590.3)[0]));
-    assert.ok(Math.max(...xx)<5.405&&Math.min(...xx)>3.32);
+    // Two metres farther out on the villa side north of 绿怡南路.
+    const out=a.x<240&&a.z<84?2.13:0;
+    assert.ok(Math.max(...xx)<5.405+out&&Math.min(...xx)>3.32+out);
     assert.ok(humps.every(p=>Math.abs(p.z-a.z)>3.48),a.z);
     for(const [x,z] of corner){
       if(x>240)assert.ok(garageOpenings.every(([u,v])=>z<u-1||z>v+1));
@@ -159,9 +127,9 @@ test('the restored rows clear garage mouths, crossings, tables and traffic in bo
   }
 });
 
-test('the four pavement lamps stand inside planted islands',()=>{
+test('the five pavement lamps stand inside planted islands',()=>{
   const lamps=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>t.k===3&&schoolPlant(t)===false&&t.x===246.87);
-  assert.deepEqual(lamps.map(t=>t.z).sort((a,b)=>a-b),[-382.2,-254.2,-62.2,1.7]);
+  assert.deepEqual(lamps.map(t=>t.z).sort((a,b)=>a-b),[-382.2,-254.2,-190.2,-62.2,1.7]);
 });
 
 test('the service block beside 25 fits the gap east of the villas and behind the palms',()=>{

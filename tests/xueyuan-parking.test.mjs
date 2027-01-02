@@ -6,15 +6,15 @@ import data from '../data/world.json' with {type:'json'};
 import {parallelRows} from '../college-verges.js';
 import {gardenCar,plateUV} from '../garden-cars.js';
 import {poseParkedCars} from '../parking-pose.js';
-import {collegeGates} from '../college-gates.js';
+import {westVerge} from '../xueyuan-verge.js';
 
 W.setData(data);
 W.prepRoads();
 const road=W.roads[192],row=parallelRows(road);
 const cars=row.filter(c=>c.vehicle);
 test('the two detailed vehicles share the southbound kerb and retain the white and red group',()=>{
-  assert.deepEqual(cars.map(c=>[c.z,c.vehicle]),[[-380.6,'darkPickup'],[-355.5,'lemonHatch']]);
-  assert.equal(row.length,36);
+  assert.deepEqual(cars.map(c=>[c.z,c.vehicle]),[[-377.2,'darkPickup'],[-347.8,'lemonHatch']]);
+  assert.equal(row.length,38);
   const group=row.filter(c=>c.z>cars[0].z&&c.z<cars[1].z);
   assert.equal(group.length,3);
   assert.ok(group[0].c[2]>.8&&group[1].c[0]>.3&&group[1].c[1]<.04);
@@ -42,7 +42,7 @@ for(const car of cars)test(car.vehicle+' clears the moving lane and all four whe
       v.applyMatrix4(pose);
       if(tyre)assert.ok(Math.abs(v.y-W.ground(v.x,v.z))<.009);
       const dist=W.at(road,v.z+590.3)[0]-v.x;
-      assert.ok(dist>3.33&&dist<5.4&&Math.abs(v.z-car.z)<2.65);
+      assert.ok(dist>5.3&&dist<7.62&&Math.abs(v.z-car.z)<2.65,[dist,v.z-car.z].join());
     }
     if(material.name==='plate'){
       const uv=plateUV(p.array,false,car.vehicle==='lemonHatch');
@@ -58,11 +58,16 @@ for(const car of cars)test(car.vehicle+' clears the moving lane and all four whe
   for(const key of ['red','lamp','plate','paint','glass','alloy'])assert.ok(finishes.has(key));
 });
 
-for(const compact of [true,false])test('the new garden fence stops before 十六街 and clears the walk in '+(compact?'compact':'full'),()=>{
-  const walls=[],noop=()=>{};
-  collegeGates({...W,compact,V:(...v)=>new T.Vector3(...v),at:noop,solid:(...v)=>walls.push(v),
-    put:noop,box:noop,cyl:noop,ball:noop,beam:noop,fence:noop,sign:noop,buf:()=>({quad:noop})});
-  const [x,z,w,d]=walls.find(([x,z])=>x===231.79&&z< -330);
-  assert.ok(z-d/2> -391&&Math.abs(z+d/2+321.2)<.1);
-  assert.ok(x+w/2<233.51-.96&&x-w/2>230.7);
+for(const compact of [true,false])test('the bushes and wire stop before 十六街 and clear the kerb in '+(compact?'compact':'full'),()=>{
+  const walls=[],noop=()=>{},buf=()=>({nv:0,P:[],quad:noop,v(){return this.nv++},tri:noop});
+  westVerge({...W,compact,V:(...v)=>new T.Vector3(...v),at:noop,solid:(...v)=>walls.push(v),
+    put:noop,box:noop,cyl:noop,ball:noop,beam:noop,fence:noop,sign:noop,mats:{},buf});
+  const long=walls.filter(([,,w,d])=>w===1.35&&d>10);
+  assert.ok(long.length>15);
+  for(const [x,z,w,d] of long){
+    // 十六街 is the only gap between the gate and 绿怡南路.
+    assert.ok(z+d/2<-404||z-d/2>-389,[z,d].join());
+    const [X]=W.at(road,z+590.3);
+    assert.ok(X-x-w/2>8.5&&X-x+w/2<10.2);
+  }
 });

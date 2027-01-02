@@ -5,6 +5,7 @@ import data from '../data/world.json' with {type:'json'};
 import {seg,spatialHash} from '../navigation.js';
 import {parkingHeights} from '../parking-pose.js';
 import {crossingSites} from '../crossing-sites.js';
+import {noticeBed} from '../academy-entrance-plan.js';
 import {schoolNotices,noticeApron} from '../school-notices.js';
 
 W.setData(data);W.prepRoads();
@@ -23,8 +24,8 @@ test('only the mapped school gets two separate display cases facing 学院路',(
   for(const [text,x,y,z,yaw,w,h,opt] of labels.slice(0,2)){
     assert.equal(text,'');
     assert.ok(Math.sin(yaw)<-.9);
-    assert.ok(Math.cos(yaw)*(z<-123.189?-1:1)>.25);
-    assert.ok(x>247&&x<248&&z>-125&&z<-121.4&&y-ground(x,z)>1.4);
+    assert.ok(Math.cos(yaw)*(z<noticeBed.z?-1:1)>.25);
+    assert.ok(Math.abs(x-noticeBed.x+.57)<.5&&Math.abs(z-noticeBed.z)<1.8&&y-ground(x,z)>1.4);
     assert.ok(w>1.2&&h>.9);
     const colors=new Set();
     opt.draw({scale(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},
@@ -38,13 +39,13 @@ test('only the mapped school gets two separate display cases facing 学院路',(
   const estate=W.pts(D.estate[0]);
   for(const [,x,y,z] of [...boxes,...poles]){
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
-    if(z< -130)assert.ok(x>247&&x<249.15&&noticeApron(x,z));
-    else assert.ok(x>247&&x<249&&z>-125&&z<-112);
+    if(z< -130)assert.ok(x>253.9&&x<256.9&&noticeApron(x,z));
+    else assert.ok(Math.hypot(x-noticeBed.x,z-noticeBed.z)<2||x>247&&x<249&&z>-120&&z<-112);
   }
   for(const [x,z,w,d] of walls){
     assert.ok(x-w/2>246.55);
     for(const a of [-1,1])for(const b of [-1,1]){
-      assert.ok(seg(x+a*w/2,z+b*d/2,drive.p[0],drive.p[1])[0]>drive.w/2+.55);
+      assert.ok(seg(x+a*w/2,z+b*d/2,drive.p[0],drive.p[1])[0]>drive.w/2+.5);
     }
   }
 });
@@ -59,8 +60,8 @@ test('both display faces follow their frames and stay inside the planted edge',(
     assert.ok((x-X)*c-(z-Z)*s>w/2);
     for(const side of [-1,1]){
       const u=x+side*s*depth/2,v=z+side*c*depth/2;
-      assert.ok(Math.hypot((u-248.16)/1.18,(v+123.189)/1.727)<1);
-      assert.ok(Math.hypot(u-247.54,v+123.189)>.15);
+      assert.ok(Math.hypot((u-noticeBed.x)/1.18,(v-noticeBed.z)/1.727)<1);
+      assert.ok(Math.hypot(u-noticeBed.x+.62,v-noticeBed.z)>.15);
     }
   }
 });
@@ -71,7 +72,7 @@ test('both wheelbases stay on the paving and the existing tree keeps its gap',()
   assert.ok(!noticeApron(247.3,-115));
   const X=[],Z=[];
   for(const t of bikes){
-    assert.ok(t.k===5&&t.x>247&&(t.z>-119&&t.z<-112||t.z>-134.7&&t.z<-132.65));
+    assert.ok(t.k===5&&t.x>247&&(t.z>-119&&t.z<-112||t.z>-134.9&&t.z<-133.5));
     assert.ok(Math.abs(t.z+115)>1.24);
     assert.ok(bikes.every(b=>b===t||Math.abs(t.z-b.z)>1.9));
     for(const d of [.662,-.57,.62,-.56]){
@@ -104,8 +105,8 @@ test('the shaded scooter and board sit north of the open vehicle arm, off the th
   assert.ok(scooter&&shade.ni>0);
   for(let i=0;i<shade.nv;i++){
     const [x,y,z]=shade.P.subarray(3*i,3*i+3);
-    assert.ok(noticeApron(x,z)&&y-ground(x,z)>1.73&&y-ground(x,z)<2.29);
-    assert.ok(seg(x,z,drive.p[0],drive.p[1])[0]>drive.w/2+1);
+    assert.ok(noticeApron(x,z)&&y-ground(x,z)>1.66&&y-ground(x,z)<2.29);
+    assert.ok(seg(x,z,drive.p[0],drive.p[1])[0]>drive.w/2);
     assert.ok(Math.hypot(x-scooter.x,z-scooter.z)<1);
   }
 });

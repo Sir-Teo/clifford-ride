@@ -1,10 +1,10 @@
-// North barrier and entrance to 千色园, May 2017. Both through arms
-// are shown raised to keep the two moving lanes and the bike route open.
+// East side of 绿怡东路 behind its north gate, with the entrance to 千色园,
+// May 2017. hongfu-mouth.js draws the barrier itself as it stood in 2022.
 import {northPlayFrame} from './qianse-slides.js';
 import {playhouses} from './luyi-playhouses.js';
 
-const zinc='#a9acab',shade='#616663',ivory='#ecebe0',ink='#212828',red='#a62c33',amber='#e4b334';
-const fitted=r=>r?.n==='绿怡东路'&&r.w===9&&r.p.at(-1)?.join()==='99.9,-597.5'&&
+const zinc='#a9acab',shade='#616663',ivory='#ecebe0',ink='#212828';
+const fitted=r=>r?.n==='绿怡东路'&&r.w===9&&r.p.at(-1)?.[0]===99.9&&
   r.p.at(-2)?.join()==='99.7,-554.6';
 const centre=z=>99.7-(z+554.6)*.2/42.9;
 
@@ -28,93 +28,6 @@ export function gateVerge(items,r){
       if(t.z===-565.5)t.x=112.33;
     }
   }
-}
-
-function island({box,cyl,ground,solid,sign},side){
-  const z=-574.6,x=centre(z)+side*3.955;
-  const Y=t=>ground(x,t)+.15;
-  // Pale square tile caps, curved impact strips and black-yellow noses.
-  box('plain',x,Y(z)-.162,z,.836,.328,7.46,'#b7b5a7',0,-.036);
-  solid(x,z,.842,8.29);
-  for(let i=-8;i<=8;i++){
-    const Z=z+i*.439;
-    for(const v of [-1,0,1])
-      box('white',x+v*.275,Y(Z)+.164,Z,.265,.037,.431,i%3?'#e3dccb':'#d7d4c7',0,-.036);
-  }
-  for(const v of [-1,1]){
-    const Z=z+v*3.73,y=Y(Z);
-    cyl('plain',x,y-.15,Z,.418,.342,ivory,14);
-    for(let j=0;j<9;j++){
-      const a=(j+.5)*Math.PI/9;
-      box('metal',x+Math.cos(a)*.416,y-.031,Z+v*Math.sin(a)*.416,
-        .148,.22,.023,j%2?ink:amber,a*v-Math.PI/2);
-    }
-  }
-  // Cabinets, card readers, dark display windows, lenses and safety posts.
-  for(const v of [-1,1]){
-    const Z=z+v*1.55,y=Y(Z);
-    box('metal',x,y+.184,Z,.39,1.08,.35,'#999e9e');
-    box('metal',x,y+1.244,Z,.43,.116,.35,'#514e49');
-    box('metal',x,y+.208,Z,.42,.116,.35,shade);
-    const post=Z+v*.7;
-    cyl('metal',x,Y(post)+.16,post,.045,1.86,zinc,8);
-    box('metal',x,Y(post)+1.04,post,.433,.315,.164,ink);
-    box('metal',x,Y(post)+1.105,post+v*.087,.346,.189,.012,'#2b6947');
-    for(let j=0;j<2;j++)box('white',x,Y(post)+1.136+j*.076,post+v*.099,
-      j===0?.247:.303,.018,.014,'#72b98a');
-    box('metal',x,Y(post)+1.869,post,.202,.181,.393,ivory,0,.24*v);
-    box('metal',x,Y(post)+1.828,post+v*.196,.138,.135,.037,ink,0,.24*v);
-    for(let j=0;j<5;j++){
-      const end=z+v*3.72;
-      cyl('metal',x,Y(end)+.18+j*.16,end,.043,.163,j%2?amber:ink,8);
-    }
-    // Keep the east pavement through to the booth open. Only the
-    // west shoulder has room to walk around a lowered side arm.
-    if(side===v){
-      for(let j=0;j<10;j++)box('metal',x-side*.161,Y(Z)+1.13+.358*j,Z,
-        .078,.36,.084,j%2?red:ivory);
-    }else if(side===1){
-      for(let j=0;j<5;j++)box('metal',x+.161,Y(Z)+1.13+j*.303,Z,
-        .086,.306,.084,j%2?red:ivory);
-    }else{
-      for(let j=0;j<5;j++)box('metal',x+side*(.21+j*.303),Y(Z)+1.123,Z,
-        .306,.082,.086,j%2?red:ivory);
-      solid(x+side*.83,Z,1.57,.09);
-    }
-  }
-  const a=x+.02*side,b=-569.37,y=Y(b);
-  for(const s of [-1,1]){
-    box('metal',a+s*.337,y,b,.032,1.031,.039,zinc);
-    box('metal',a+s*.337,y,b,.038,.041,.52,zinc);
-  }
-  box('metal',a,y+.392,b,.66,.032,.031,zinc);
-  box('metal',a,y+.63,b,.712,.45,.051,shade);
-  solid(a,b,.706,.26);
-  sign(['闸口开放时间','07:15-08:30','18:00-19:30'],a,y+.854,b+.03,0,.705,.428,
-    {fg:'#e8eee8',bg:'#1e5a99',glow:0,pixelsPerMetre:245});
-}
-
-function cabin({box,cyl,ground,solid}){
-  const x=106.76,z=-575.31,g=ground(x,z)+.346;
-  box('plain',x,g-.743,z,2.22,.743,2.91,'#85827c');
-  box('metal',x,g,z,2.06,1.07,2.71,zinc);
-  box('foyer',x,g+1.048,z,2.017,1.25,2.664,'#496065');
-  for(const m of [0,1.021,2.29,2.442])box('metal',x,g+m,z,2.13,.077,2.792,shade);
-  for(const v of [-1,1]){
-    for(const dz of [-1.32,0,1.32])
-      box('metal',x+1.011*v,g,z+dz,.072,2.41,.082,zinc);
-    if(v<0)for(let j=0;j<12;j++)box('metal',x-1.038,g+.068,z-1.22+.22*j,.026,.94,.019,'#828584');
-    box('metal',x,g+1.086,z+v*1.343,.061,1.22,.076,zinc);
-    box('metal',x,g+2.402,z+v*1.437,2.34,.093,.235,'#555954');
-  }
-  box('metal',x,g+2.31,z,2.343,.145,3.03,'#6b716c');
-  solid(x,z,2.222,2.91);
-  // Small galvanized signal post by the garden retaining wall.
-  const X=104.98,Z=-564.57,Y=ground(X,Z);
-  solid(X,Z,.17,.17);
-  cyl('metal',X,Y+.19,Z,.067,4.17,ivory,9);
-  box('metal',X,Y+4.23,Z,.237,.339,.194,ivory);
-  box('metal',X,Y+4.02,Z+.142,.172,.155,.304,shade,0,.35);
 }
 
 function playground({ground,box,solid,sign,...rest}){
@@ -170,8 +83,6 @@ function playground({ground,box,solid,sign,...rest}){
 
 export function luyiGate(W){
   if(!fitted(W.roads[580]))return;
-  for(const s of [-1,1])island(W,s);
-  cabin(W);
   seventeenth(W);
   playground(W);
   northPlayFrame(W);

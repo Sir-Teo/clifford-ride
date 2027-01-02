@@ -12,6 +12,7 @@ import {rng,ground,roadY} from './world.js';
 import {namedStreets,discoveryReach,discoveryIndex} from './discovery-roads.js';
 import {merge} from './models.js';
 import {withinRoadDistance} from './navigation.js';
+import {cquPoint,vergeGaps} from './cqu-site.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 const O=(x,y,z,a,b,c,k,rx=0,ry=0,rz=0)=>[new T.SphereGeometry(1,16,12),M(x,y,z,rx,ry,rz,a,b,c),k],B=(x,y,z,w,h,d,k,rx=0,ry=0,rz=0)=>[new T.BoxGeometry(w,h,d),M(x,y,z,rx,ry,rz),k],C=(x,y,z,r,h,k,R=r,n=14,rx=0,ry=0,rz=0)=>[new T.CylinderGeometry(r,R,h,n),M(x,y,z,rx,ry,rz),k],
  tube=(pts,r,k,n=14)=>[new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),n,r,7),null,k],lathe=(pr,k,m,n=18)=>[new T.LatheGeometry(pr.map(p=>new T.Vector2(...p)),n),m||null,k];
@@ -254,6 +255,25 @@ export function placeWestFinds(props,ground){
       gardenHome(p,ground,1259,347.62,-1.927);
     if(p.k==='peel'&&Math.hypot(p.x-1261.542,p.z-304.899)<.24)
       gardenHome(p,ground,1262.4,300.5,-1.484);
+  }
+}
+
+// None of these scenes stands on the kerbs of C区 in the street views of
+// 2 May 2017. They wait in the passages between the terraces, a few steps
+// behind the hedge, where the cameras do not reach.
+export function placePassageFinds(props,ground,gaps){
+  const open=gaps.filter(g=>!g.end&&g.U-g.u>3.5).map(g=>{
+    const u=(g.u+g.U)/2,[x,z]=cquPoint(g.s,u,11.3),[X,Z]=cquPoint(g.s,u,14);
+    return {x,z,yaw:Math.atan2(X-x,Z-z)};
+  });
+  for(const p of props){
+    if(p.k==='egret'||p.k==='fish'||p.x<403||p.x>612||p.z<-585||p.z>290)continue;
+    const far=g=>Math.hypot(g.x-p.x,g.z-p.z);
+    let best=-1;
+    for(let i=0;i<open.length;i++)if(best<0||far(open[i])<far(open[best]))best=i;
+    if(best<0)return;
+    const [g]=open.splice(best,1);
+    gardenHome(p,ground,g.x,g.z,g.yaw);
   }
 }
 
@@ -512,6 +532,7 @@ export function makeFinds({S,W,surf,LM,items,nearRoad,rideable,note}){
   placeSailTable(props,ground);
   placeTerraceTackle(props,W.waters.find(w=>w.o===lake)?.y);
   clearFindSlots(props,surf);
+  if(W.D.cqu)placePassageFinds(props,surf,vergeGaps);
   const nearby=discoveryIndex(list),offscreen=[];
   let previous=offscreen;
   performance.mark('F-reach');

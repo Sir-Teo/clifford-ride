@@ -8,9 +8,9 @@ const metal='#9aabae',dark='#404d53',cream='#dadbd2',up=[0,1,0];
 const {x:X,z:Z}=noticeBed;
 const west=246.992,east=248.032;
 const apron=[[-119.94,-115.39,west,east],[-114.46,-112.24,west,east],
-  [-134.978,-131.56,246.973,251.322]];
-const curb=x=>-131.545-(x-246.973)*2.1/26.2;
-export const noticeApron=(x,z)=>driveWalk(x,z)||x>=246.973&&x<=251.322&&
+  [-134.95,-133.5,254,256.85]];
+const curb=x=>-133.46-(x-239.4)*.3/26.2;
+export const noticeApron=(x,z)=>driveWalk(x,z)||x>=246.973&&x<=256.86&&
   apron.some(([a,b,l,r])=>z>=a&&z<=b&&x>=l&&x<=r&&(a>-130||z<=curb(x)));
 
 function panelArt(g,w,h,building){
@@ -52,7 +52,7 @@ function panelArt(g,w,h,building){
 }
 
 function display({ground,box,cyl,sign,solid,buf,lin}){
-  const x=247.65,y=ground(x,Z);
+  const x=X-.51,y=ground(x,Z);
   // Rounded nose of the low bed. Follow both slopes at the stone rim.
   const leafy=buf('hedge',X,Z),stone=buf('kerb',X,Z);
   function point(a,t,h){
@@ -101,7 +101,7 @@ function display({ground,box,cyl,sign,solid,buf,lin}){
 // A blue umbrella shades a small red two-wheeler by the yellow box.
 // Lift the hem slightly over the handlebar and the umbrella's hub.
 function canopy({buf,cyl,ground,lin,box,solid,sign},lift){
-  const x=248.694,z=-133.42,y=ground(x,z)+lift;
+  const x=255.5,z=-134.28,y=ground(x,z)+lift;
   const cloth=buf('white',x,z),n=10,mast=x+.216;
   // The clamp reaches the handlebar on either scooter model.
   cyl('metal',mast,y+.828,z,.016,1.078,dark,7);
@@ -130,7 +130,7 @@ function canopy({buf,cyl,ground,lin,box,solid,sign},lift){
   }
   // The original wording cannot be read. Set two short lines drawn
   // from the school name and street address in the same pale type.
-  const X=247.454,Z=-134.302,Y=ground(X,Z)+lift,yaw=-.906;
+  const X=254.3,Z=-134.4,Y=ground(X,Z)+lift,yaw=-.906;
   const foot=buf('metal',X,Z);
   const ring=(i,r)=>[X+r*Math.cos(i*Math.PI/10),Y+.018,Z+r*Math.sin(i*Math.PI/10)];
   const iron=lin(dark);
@@ -153,7 +153,7 @@ function stands(W){
     [247.423,-118.572,-3.017,'#e5e9df'],
     [247.504,-116.512,-2.962,'#e6ad29'],
     [247.453,-113.35,-2.986,'#353842'],
-    [248.694,-133.42,1.521,'#a3282a']
+    [255.5,-134.28,1.521,'#a3282a']
   ];
   const p=(x,z,h=lift)=>[x,ground(x,z)+h,z];
   const add=(q,n,c)=>B.quad(...q,n,q.map(([x,y,z])=>[.46*x,.46*(z-y)]),c);

@@ -8,7 +8,7 @@ const stand=(x,z,h,more)=>({x,z,h,speed:0,...more});
 const walk=(x,z,straight,r,speed,start,more)=>({...circuit(x,z,straight,r,speed,start),...more});
 // Each place keeps a few spots so that two people never share one.
 export const spots={
-  gate:{at:[stand(246.8,-159.8,2.6),stand(247.1,-149.6,.7),stand(246.5,-162.9,1.4)]},
+  gate:{at:[stand(245.8,-159.8,2.6),stand(246,-149.6,.7),stand(245.7,-162.9,1.4)]},
   school:{at:[walk(306.75,-308,26,1.05,1.21,44),walk(294,-317.8,14,.91,1.17,18,{eastWest:true}),stand(262.6,-149.2,-1.3)]},
   market:{at:[walk(-504.6,-741,11,.34,.82,3,{dodge:.3}),stand(-504.7,-752.2,-1.5),stand(-504.6,-757.4,-1.7),
     walk(-504.6,-741,11,.34,.82,16,{dodge:.3})]},
@@ -75,8 +75,8 @@ export function livingPeople(D,add,residents=[],looks){
   const school=!!(D?.academy&&D.estate);
   if(school){
     // Parents wait on the pavement and leave the gateway open.
-    group('gate',[[246.6,-147.2,.5],[247.3,-146.5,-2.4],[247.0,-144.1,1.4],[246.7,-165.4,2.9],[247.3,-164.7,-.5],[246.4,-168.3,1.2],
-      [247.1,-141.6,1.9],[246.6,-171.2,.8],[254.9,-150.2,-.4],[255.3,-160.4,1.9]].map(p=>stand(...p,{dodge:.3})),i=>.93+.02*(i%4),i=>i===0||i===1||i===3||i===4);
+    group('gate',[[245.5,-147.2,.5],[246.2,-146.5,-2.4],[246,-144.1,1.4],[245.5,-165.4,2.9],[246.2,-164.7,-.5],[245.4,-168.3,1.2],
+      [246,-141.6,1.9],[245.6,-169.9,.8],[262.9,-150.2,-.4],[263.3,-157.4,1.9]].map(p=>stand(...p,{dodge:.3})),i=>.93+.02*(i%4),i=>i===0||i===1||i===3||i===4);
     // Pupils in twos and threes, from the road gate to the forecourt.
     group('pupils',[[-154.4,2],[-154.4,3.3],[-155.3,8.2],[-154.4,13],[-155.3,14.1],[-154.4,19.5],[-155.3,24.6],[-154.4,26]]
       .map(([z,start],i)=>walk(260,z,15,.62,1.14+.0*i,start,{eastWest:true,dodge:.3})),i=>.66+.025*(i%5));

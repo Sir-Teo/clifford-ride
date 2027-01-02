@@ -2,6 +2,8 @@
 
 At [the west bend](../index.html#survey/138/-566/0/-4/67/2) the two roads previously shared an open strip of grass. Looking north from the houses, a low hedge now runs along the foot of dark railings with foliage across the upper panels. The screen breaks opposite the existing zebra and ends before the next crossing to the east.
 
+The hedge, railings and tiled piers now run from 绿怡东路 to 学院路 as part of [the whole street](street-view-hongfu.md). The module that drew only these two segments is gone. The notes below explain how the edge was first located.
+
 ## Locating the edge
 
 * In the 28 December 2022 Baidu street sequence, look south [opposite the crossing area](https://map.baidu.com/@12616708.31,2611994.24,19z#panoid=09004800122212280903104926P&panotype=street&heading=180&pitch=-8). The pale houses show through the dark rails below the clipped green band. Two views [west](https://map.baidu.com/@12616681.52,2611995.93,19z#panoid=09004800122212280903049446P&panotype=street&heading=180&pitch=-8) and [west again](https://map.baidu.com/@12616690.42,2611995.31,19z#panoid=09004800122212280903070076P&panotype=street&heading=180&pitch=-8) put the corner in shade. [Farther east](https://map.baidu.com/@12616743.26,2611994.13,19z#panoid=09004800122212280903158406P&panotype=street&heading=180&pitch=-8) the railing is visible again. A [red sign](https://map.baidu.com/@12616770.75,2611993.77,19z#panoid=09004800122212280903200906P&panotype=street&heading=180&pitch=-8) is too obscured to transcribe.

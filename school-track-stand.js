@@ -7,11 +7,13 @@ export const stairFront=lip+depth/2;
 // Keep the display low over the canopy as in the later school film
 // while lining up the board centre in both balcony photographs.
 export const display={x:252.91,z:-491.5,bottom:4.08,height:5.42};
-export const westBanks=[[-549,-496,-524],[-487,-433,-462]].map(([a,b,stairs],i)=>{
+// The northern bank ends with its aisle: in December 2022 the front below
+// stands back from the road north of it, with nothing above the parapet.
+export const westBanks=[[-525.2,-496,-524],[-487,-433,-462]].map(([a,b,stairs],i)=>{
   const side=i?1:-1,booth=-491.5+side*6.75;
   const start=i?booth+2.25:a,end=i?b:booth-2.25;
   const edge=i?end:start,outer=edge-side*1.2;
-  const seats=[[i?start:start+2.2,stairs-1],[stairs+1,i?end-2.2:end]];
+  const seats=[[i?start:start+2.2,stairs-1],[stairs+1,i?end-2.2:end]].filter(([n,s])=>s>n);
   return {x:255.35,z:(a+b)/2,w:3.75,d:b-a,stairs,side,booth,start,end,edge,outer,seats};
 });
 

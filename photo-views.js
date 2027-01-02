@@ -189,7 +189,7 @@ export const schoolFilmViews={
   '#tents2019':['Sports day · Shelters 2019','运动会 · 帐篷 2019','#campus/tents'],
   '#jump2019':['Sports day · Long jump 2019','运动会 · 跳远 2019','#campus/sandpit'],
   '#buses2022':['Xueyuan · School buses 2022','学院路 · 校车 2022','#campus/coaches'],
-  '#buswest2023':['Bus 1 · Hongfu booth','村巴1号线 · 鸿福路岗亭','#xueyuan'],
+  '#buswest2023':['Bus 1 · Hongfu junction','村巴1号线 · 鸿福路路口','#xueyuan'],
   '#busone2023':['Bus 1 · Xueyuan junction 2023','村巴1号线 · 学院路口 2023','#xueyuan']
 };
 export const hongfuDetailViews={
@@ -472,7 +472,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#garageexit':return eye(238.55,-545.6,24.547,136,5,18,61);
     // South goal and penalty area in the 祈福新邨 photograph, and the
     // opposite pier on 学院路 in the February 2024 news centre report.
-    case '#flag2018':return standing(243.05,-154.07,40.62,-88.94*Math.PI/180,4.08*Math.PI/180,50,29.75,50.45);
+    case '#flag2018':return standing(246.246,-152.867,38.791,-87.238*Math.PI/180,2.119*Math.PI/180,50,32.212,54.4);
     case '#plaza2018':return standing(302.85,-158.5,ground(302.85,-158.5)+5,-10*Math.PI/180,4.5*Math.PI/180,17,45,65);
     case '#roof2018':return {...standing(300.7,-168.66,86.96,-23.55*Math.PI/180,26.38*Math.PI/180,66,37.7,59),
       portrait:{turn:-2.1,down:1.3}};

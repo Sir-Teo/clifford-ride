@@ -1,5 +1,6 @@
 // The international program documents four laboratories, without a
 // floor plan or inventory. This is one illustrative optics practical.
+import {labTap} from './school-room-extras.js';
 import {roomFittings,turned} from './school-details.js';
 import {roomShell,ink,pearl,steel,trim,pi} from './school-fittings.js';
 export const labViews=[
@@ -153,6 +154,7 @@ export function makeLab(W){
       }
       continue;
     }
+    labTap(W,x+1.42,.896,z-.12);
     // A ruled optical rail with light box, lens carrier and a screen.
     b(x,.897,z-.104,2.47,.061,.119,steel);
     for(const d of [-1,1])b(x+d,.893,z-.104,.155,.041,.253,ink);

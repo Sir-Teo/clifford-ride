@@ -29,7 +29,7 @@ class OfflineGameTests(unittest.TestCase):
         self.assertNotIn('ride/school-entry.js', imports)
         self.assertNotIn('ride/map-snapshot.js', imports)
         self.assertNotIn('./data/map.json', files)
-        for name in ('./data/world.json', './models/people-base.bin', './models/people-extra.bin', './models/folk/folk.bin',
+        for name in ('./data/world.json', './models/folk/folk.bin', './models/folk/steps.bin', './models/folk/student.bin',
                      './tex/road.jpg', './tex/sky_day.jpg', './tex/sky_cirrus.jpg',
                      './tex/garden-street.webp', './tex/garden-plates.png', './tex/garden-papers.png',
                      './models/cars.webp', './media/ride-morning.mp3',

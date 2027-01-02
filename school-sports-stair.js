@@ -1,3 +1,4 @@
+import {drinkingStation} from './school-room-extras.js';
 // Fitted to the strip north of the weights room, below the west end
 // of the badminton floor. X and Z are estate metres. Heights start at 1F.
 export const storey=3.4,topFloor=3*storey,axis=-391.77,entry=274.8;
@@ -21,6 +22,8 @@ export function stairPass(x,z,h,eye){
   if(y<-.001||y>topFloor+.001||x<west+d||Math.abs(z-axis)>span-d)return false;
   if(x>high-d&&x<low+d&&Math.abs(z-axis)<d+.098)return false;
   if((h<.8&&z>=axis||h>topFloor-.8&&z<axis)&&x<low+d+.055)return false;
+  // The drinking water stands against the south wall of every landing.
+  if(x>=low&&Math.abs(x-272.79)<.33+d&&z<axis-span+.34+d)return false;
   if(x>entry-d&&Math.abs(z-axis)>(y<.2?1.39-d:y>10?1.01-d:0))return false;
   if(x>entry-d&&y>.2&&y<10)return false;
   if(!lens)return Math.abs(h-y)<.43;
@@ -154,6 +157,7 @@ export function sportsStair(W){
     sign(low+.112,y+1.46,axis,Math.PI/2,i);
     sign(273.44,y+1.91,axis+span-.088,Math.PI,5,i===0?-1:1);
     sign(273.44,y+1.91,axis-span+.088,0,4,i===3?1:-1);
+    drinkingStation(W,272.72,y,axis-span+.004,0);
     for(const s of [-1,1]){
       b(273.46,y+3.035,axis+s*1.41,.32,.098,1.344,steel);
       box('glow',273.46,y+3.002,axis+s*1.41,.251,.036,1.261,'#fffce9');

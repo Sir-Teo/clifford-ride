@@ -14,9 +14,15 @@ import {makeStoryRoom} from './school-story-room.js';
 import {makeTechRoom} from './school-tech-rooms.js';
 import {makeCultureRoom} from './school-culture-rooms.js';
 
+import {makePerforming} from './school-performing.js';
+import {makePeriodicals} from './school-periodicals.js';
+import {makeGuidance} from './school-guidance.js';
+
 // Shared with the illustrated directory. Keep builders out of the plan
 // so that a map or a list of room numbers needs no renderer.
+const facilities={guidance:makeGuidance,periodicals:makePeriodicals,performing:makePerforming};
 export function classroomBuilder(storey,d){
+  if(d.facility)return facilities[d.id];
   switch(storey){
     case 0:return W=>makeLesson(W,d);
     case 1:return d.id==='bridges'?makeBridges:W=>makeShowcase(W,d);
@@ -56,7 +62,7 @@ export function internationalWalk(S,ground,compact,base){
       draw:W=>makeInternationalHall(W,i,drop)},...rooms.map(d=>({
         x:classX+width/2,z:d.z-doorZ,Y,lesson:d,
         aperture:new Box3(new Vector3(classX-.31,Y-.12,d.z-.85),new Vector3(classX+.1,Y+2.55,d.z+.85)),
-        name:d.no+' · '+d.en,draw:classroomBuilder(i,d)
+        name:d.facility?d.en+' · '+d.zh:d.no+' · '+d.en,draw:classroomBuilder(i,d)
       }))];
   });
   const spaces=levels.flat(),hall=levels[0][0];
@@ -92,7 +98,9 @@ export function internationalWalk(S,ground,compact,base){
     for(const [i,level] of levels.entries())for(const [j,p] of level.entries()){
       const diff=i-current;
       let near=false;
-      if(i===0&&(!j||!current))near=dist<(j?44-3*j:63);
+      // The office has one door onto the hall, seen only from near it.
+      if(!i&&p.lesson?.facility)near=!current&&Math.hypot(x-classX,z-p.lesson.z)<24;
+      else if(i===0&&(!j||!current))near=dist<(j?44-3*j:63);
       else if(!diff)near=true;
       else if(diff===1)near=j?approach<18-3*j:dist<33;
       else if(diff===-1)near=!j||descent<18-2*j;

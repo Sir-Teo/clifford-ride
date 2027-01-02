@@ -101,6 +101,7 @@ import {foodLane,wonderlandSouth} from './wonderland-south.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
+import {pergolaFence} from './school-pergola.js';
 import {schoolVerge,schoolParking,gardenGates} from './college-road.js';
 import {hongfuRoad} from './hongfu-road.js';
 import {hongfuGardens} from './hongfu-gardens.js';
@@ -231,36 +232,37 @@ function gymFront(){
 function cliffordSchool(site,sports){
   site={...site,canopyLamps};
   academyEntrance(site,schoolGatehouses);
-  const {north,south,depth}=schoolGatehouses;
+  const {x,north,south,width,depth}=schoolGatehouses;
   // The concertina gate and two short returns join these runs.
   if(gardenGates(W.roads)){
     if(schoolVerge(W.roads)){
       fence([[250.5,-402],[250.5,-393]]);
       fence([[250.5,-325],[250.5,-321]]);
-      fence([[250.5,north-depth/2],[250.5,-197]]);
-      fence([[250.5,-265],[250.5,-296]]);
+      fence([[250.5,-295.4],[250.5,-296]]);
     }else{
       fence([[250.5,-402],[250.5,-321]]);
       fence([[250.5,north-depth/2],[250.5,-296]]);
     }
   }else fence([[250.5,-402],[250.5,north-depth/2]]);
   if(schoolVerge(W.roads)){
-    fence([[250.5,south+depth/2],[250.5,-107]]);
+    fence([[x-width/2+.2,south+depth/2-.3],[253.25,south+depth/2-.3],[253.25,-113.6]]);
     fence([[250.5,68],[250.5,56]]);
-    fence([[250.5,-43],[250.5,-50]]);
+    fence(pergolaFence);
   }else fence([[250.5,south+depth/2],[250.5,68]]);
-  let northEnd=-592;
-  for(const [a,b] of garageOpenings){
-    fence([[250.5,northEnd],[250.5,a]],2.4);
+  // The undercroft north of the canopy stands open to the road.
+  let northEnd=-505;
+  for(const [a,b] of garageOpenings.slice(1)){
+    fence([[250.5,northEnd],[250.5,a]],1.7,3.3);
     northEnd=b;
   }
-  fence([[250.5,northEnd],[250.5,-402]],2.4);
+  fence([[250.5,northEnd],[250.5,-402]],1.7,3.3);
   const academy=W.D.academy;
   // The return stops at the north wall of the shop. The south wall,
   // gate and railings are shared with compact in dorm-gate.js.
   if(academy){
     // Return behind the court gatehouse. The ironwork between the two returns is in courtEdge.
-    fence([[398.5,-404.5],[398.5,-388]],2.2);
+    // Between them the exercise yard has its own wall and handrail.
+    fence([[398.5,-404.5],[398.5,-399.9]],2.2);
     // academy-back.js carries the railings on from here to the mart.
     fence([[405,-325.6],[398.5,-325.6],[398.5,-291.6],[400.94,-290]],2.2);
   }else fence([[398.08,-563.5],[398.5,-400],[398.5,70],[252,70]],2.2);
@@ -272,7 +274,7 @@ function cliffordSchool(site,sports){
     upperCourt(site,block(5776));
     makeLowerCourt(site,block(767));
     lakeItems.push(...makeRearWalk(site,block(767)));
-    makeKindergarten(site);
+    lakeItems.push(...makeKindergarten(site));
     schoolGarden(site);
     fieldGallery(site);
     lakeItems.push(...makeAcademyPlaza(site),...rearLawn(site),...makeSchoolPool(site),...makeDormCourt(site));
@@ -312,7 +314,6 @@ function cliffordSchool(site,sports){
   if(!academy){
     slab(358,-402.5,400,-388.6,'#2c3834');{const y=ground(379,-395.5);for(let i=0;i<=6;i++)for(const z of[-402,-389]){cyl('metal',358.5+i*6.8,y-.2,z,.11,6.4,'#8f9a9c',8);solid(358.5+i*6.8,z,.3,.3)}box('white',379,y+6.1,-395.5,43,.16,14.6,'#3b4743');box('white',379,y+6,-402.7,43.4,.4,.2,WH);box('white',379,y+6,-388.3,43.4,.4,.2,WH)}
   }
-  {const y=ground(256.6,-157),z=-157.5;for(const o of[-16,-8,0,8,16]){if(Math.abs(z+o+157)<8.5)continue;cyl('white',258.4,y-.2,z+o,.14,2.95,WH,10);solid(258.4,z+o,.3,.3)}for(const s of[-1,1])box('white',257.6,y+2.7,z+s*13.2,4.6,.16,9.4,[.95,.95,.92])}
   {const h=top(285,-45);pyr('white',307.5,h+1.2,-43,31,6.5,[.97,.97,.97],0,27);for(const a of[-1,1])for(const b of[-1,1])cyl('white',307.5+a*14,h-.4,-43+b*12,.2,2,WH,8)}
   if(!academy){const h=top(352,-60);box('white',352.5,h-.6,-44.5,21,.7,25,'#243f9a');for(let i=0;i<7;i++)box('white',345+i*2.4,h+.1,-47+(i%3)*2.6,1.4,.5+i%3*.5,1.4,['#e07a24','#e9c02f','#d8432b'][i%3])}
   if(!academy){
@@ -484,7 +485,7 @@ export function makeLandmarks(scene){
   hujingPlants=W.D.hujing?makeHujing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,roomLight:W.roomLight,
     fits:W.fits,roads:W.roads},W.D.hujing.sites):[];
   cquPlants=W.D.cqu?makeCqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
-    fits:W.fits,roads:W.roads},W.D.cqu.sites):[];
+    fits:W.fits,roads:W.roads,roadY:W.roadY},W.D.cqu.sites):[];
   bquPlants=W.D.bqu?makeBqu({weather:W.weather,canopyLamps,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.bqu.sites):[];
   aquPlants=W.D.aqu?makeAqu({weather:W.weather,canopyLamps,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,

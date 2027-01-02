@@ -52,7 +52,7 @@ test('eight parallel cars clear the lamp and the two travel lanes, with all tyre
     assert.equal(t.s,-Math.PI/2);
     assert.ok(cars.every(q=>q===t||Math.abs(q.x-t.x)>5.4));
     assert.ok(items.every(q=>Math.abs(q.x-t.x)>3.15||Math.abs(q.z-t.z)>1.63));
-    assert.ok(cut(t.x,84.06,r)&&!cut(t.x,94.22,r));
+    assert.ok(cut(t.x,84.06,r)&&cut(t.x,94.22,r)===(t.x>180));
     for(const x of [t.x-2.55,t.x+2.55])for(const z of [t.z-1.08,t.z+1.08])
       assert.ok(nearRoad(x,z).e>.45&&shadeLift(x,z)===.143);
     for(const x of [t.x-1.42,t.x+1.42])for(const z of [t.z-.86,t.z+.86]){
@@ -69,7 +69,7 @@ test('eight parallel cars clear the lamp and the two travel lanes, with all tyre
 
 test('both triangle banks are felt in both lanes and finish before the parking strip',()=>{
   const rows=speedHumps(roads,roadH,[]).filter(t=>t.r===r&&t.x>120&&t.x<220);
-  assert.deepEqual(rows.map(t=>t.d),[238.5,307.5]);
+  assert.deepEqual(rows.map(t=>t.d),[238.5]);
   const lift=humpField(rows);
   for(const t of rows){
     assert.ok(t.table&&t.count===14);

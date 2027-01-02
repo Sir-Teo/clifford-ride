@@ -90,13 +90,13 @@ export function campusMapStart(x,z){
   if(inside(341.5,-204.32,383,-200.5))return at(x<345.4?'pool':'poolwing');
   if(inside(263,-302.5,267,-286)||inside(274,-306.45,276.6,-286))return at('coaches');
   if(inside(263,-202,267,-181)||inside(272.5,-202,276.61,-194.68)||inside(274,-202,276.6,-173))return at('west');
-  if(inside(257.5,-286,277.13,-202)||inside(253.625,-254.24,255.935,-249.96))return at(z< -244?'coaches':'west');
+  if(inside(257.5,-286,277.13,-202)||inside(254.15,-286,257.5,-202))return at(z< -244?'coaches':'west');
   if(inside(335.4,-268.5,342.2,-204.32))return at('pool');
   if(inside(277.2,-291.5,335.4,-188))return at(z< -272?'high':z> -202?'upper':'upperyard');
   if(inside(339,-184,381,-133)||inside(361,theatreBack(x),380,-184))return at('admin');
   if(inside(299.65,-186.45,315.65,-179.45))return at('upper');
   if(inside(245.5,-125,249.5,-121.4))return notices;
-  if(inside(245,-158,250.48,-150.6))return at('portico');
+  if(inside(245,-158,256.2,-149.7))return at('portico');
   if(inside(246.8,-182,278,-126)||inside(250.3,-189.5,254.7,-119.5))return at(z< -168?'northgate':z> -139?'southgate':'gate');
   if(inside(278,-179.45,342,-125.45)){
     if(x>317)return at('admin');
@@ -110,7 +110,7 @@ export function campusMapStart(x,z){
   if(inside(256,-120,271,-53))return at('pitches');
   if(inside(271,-125,278,-53))return at(z< -85?'arcade':'skylights');
 
-  if(inside(343,-55,364.4,-32)||inside(360.5,-32,364.4,-7.8))return at('kindergarten');
+  if(inside(338,-59.2,368.6,-27.8)||inside(360.5,-32,364.4,-7.8))return at('kindergarten');
   if(inside(279.2,-125.5,337.7,-16))return at(z< -110?'lower':'loweryard');
   if(inside(320,-13.6,321.92,22.9))return at('dormpath');
   if(inside(307,13.8,326.5,38.63))return at('garden');

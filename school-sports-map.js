@@ -1,6 +1,7 @@
 // Athletics deck above the garage. Reuse the 3D survey and practice
 // court cutbacks without loading the sports meshes in the street atlas.
 import {lane,mouth,kerb,gap,railings,backGate,wall,wallX} from './school-east-plan.js';
+import {barYardMap} from './school-bar-yard.js';
 import {sportsLayout,paintedCourt,laneWidth,sideline,hallPost,postZ,tileBands,crossBands,binX,binZ} from './school-sports-layout.js';
 
 function oval(path,d){
@@ -21,7 +22,7 @@ export function sportsMap(data){
   oval(track,0);oval(grass,8*laneWidth);
   for(const x of [259,352-8*laneWidth])track.rect(x,-560,8*laneWidth,137);
   // Gate 5 to the gym apron, then east along the back of the hall.
-  const walk=new Path2D('M250.5 -315V-321L254.1 -325V-351.5H253.25V-402H339V-398H350V-407H355V-398H394V-388H350V-394H336V-396H258.23V-351.5H260.6V-323L257.44 -315Z');
+  const walk=new Path2D('M250.5 -315V-321L254.1 -325V-351.5H253.25V-402H339V-398H350V-407H355V-402H398V-399.6H358.4V-384H341V-388H350V-394H336V-396H258.23V-351.5H260.6V-323L257.44 -315Z');
   // Covered walk, its corner and the return to the Gate 5 plaza.
   walk.rect(334.73,-390.15,4.8,48.81);
   walk.rect(334.6,sideline,4.15,-327-sideline);
@@ -83,8 +84,9 @@ export function sportsMap(data){
     if(s>=1.5&&!lines)detail();
     g.fillStyle='#ebdfca';g.fillRect(355.9,-580,40.5,173.5);
     g.fill(walk);g.fillRect(350,-406.5,10.1,2.5);
-    g.fillStyle='#b9b2a2';g.fillRect(253.48,-549,3.75,53);g.fillRect(253.48,-487,3.75,54);
-    g.fillStyle='#d89b85';g.fillRect(339.53,-388,56.16,sideline+388);g.fill(track);
+    g.fillStyle='#b9b2a2';g.fillRect(253.48,-525.2,3.75,29.2);g.fillRect(253.48,-487,3.75,54);
+    g.fillStyle='#d89b85';g.fillRect(339.53,-384,56.16,sideline+384);g.fill(track);
+    barYardMap(g,s);
     if(s>=1.5){g.fillStyle='#bf8380';g.fill(bands)}
     g.fillStyle='#9dc793';g.fill(grass);
     g.fillStyle='#80b7a4';g.fill(pads);

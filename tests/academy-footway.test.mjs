@@ -15,7 +15,10 @@ test('both 学院路 walks stay inside Clifford, outside the traffic lanes and j
     for(let i=0;i<=r.len*10;i++){
       const d=i/10,[x,z,u,v]=W.at(r,d),{offset,turn,mix}=academyWalk(d,side);
       assert.equal(mix,1);
-      assert.ok(offset-turn-.32>r.w/2);
+      // Along the kerbside parking people share the edge of the lane, 1.4 m
+      // clear of a passing car. Everywhere else they have a side walk.
+      const shared=side>0?d>15&&d<721:d>80&&d<192;
+      assert.ok(offset-turn-.32>(shared?4.5:r.w/2));
       if(previous)assert.ok(Math.abs(offset-previous)<.06,[d,side,offset,previous].join());
       previous=offset;
       if(i%5===0)for(const s of [-1,1]){

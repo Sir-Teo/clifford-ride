@@ -9,6 +9,8 @@ import {frontageIndex} from '../compact-frontages.js';
 import {scrollGate} from '../garden-iron.js';
 import roofs from '../data/compact.json' with {type:'json'};
 
+// The end houses over 学院路 are blank on the east, see villa-gables.test.mjs.
+const inner=v=>v&&{...v,road:undefined};
 const vertices=b=>Array.from({length:b?.nv??0},(_,i)=>Array.from(b.P.subarray(i*3,i*3+3)));
 
 test('casement glass stays between its jambs on both hands, with vents high on the east wall',()=>{
@@ -16,7 +18,7 @@ test('casement glass stays between its jambs on both hands, with vents high on t
   const hands=new Set();
   for(const v of villas.filter(v=>!v.feature&&!v.quarters)){
     const cells={};
-    gardenVilla({...v,x:0,z:0,lo:-1,base:0,buf:m=>cells[m]??=new Buf(),box(){},lin,rng,compact:!!v.plan});
+    gardenVilla({...inner(v),x:0,z:0,lo:-1,base:0,buf:m=>cells[m]??=new Buf(),box(){},lin,rng,compact:!!v.plan});
     const pts=vertices(cells.foyer);
     for(let i=0;i<pts.length;i+=4){
       const q=pts.slice(i,i+4);
@@ -41,7 +43,7 @@ test('compact roof slopes stop at all 96 eastern recesses and share the surveyed
   let houses=0,covers=0;
   const lookup=frontageIndex({},roofs);
   for(const t of roofs){
-    const v=lookup(t)?.s;
+    const v=inner(lookup(t)?.s);
     if(!v||v.quarters)continue;
     houses++;
     const home=new Buf(),roof=new Buf();
@@ -65,7 +67,7 @@ test('compact doors face their gates and all five sunrooms wrap the corner under
   const lookup=frontageIndex({},roofs);
   let closed=0;
   for(const t of roofs){
-    const v=lookup(t)?.s;
+    const v=inner(lookup(t)?.s);
     if(!v||v.quarters)continue;
     const home=new Buf(),roof=new Buf();
     compactGardenVilla(v,t,home,roof,{ground:()=>t.lo,lin});

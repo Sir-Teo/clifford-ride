@@ -47,6 +47,8 @@ export function drawDormWalk(g,s){
   g.fillStyle='#d6b995';g.fill(links);
   g.fillStyle='#cb9781';g.fillRect(353.6,-7.8,10.8,11);
   g.fillStyle='#e7c994';g.fillRect(350.4,3.2,17.2,10.6);
+  // Covered galleries all round the blue court.
+  g.fillStyle='#d9d2c4';g.fillRect(338,-59.2,30.6,31.4);
   g.fillStyle='#68a8c8';g.fillRect(343,-55,21.4,23);
   g.fillStyle='#975952';g.fill(pad);
   g.fillStyle='#debaa9';g.fillRect(264,18.4,37,10.3);

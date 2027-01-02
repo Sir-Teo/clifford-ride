@@ -1,6 +1,8 @@
 // 祈福食街 and vehicle entrance on 鸿福路. Recess the two entrances
 // separately, keeping the back of both against the original street wall.
 // The foreground paving and pots follow the same grade as the shop doors.
+import {streetHedge} from './street-edge.js';
+
 const ivory='#eaddcf',dark='#251f21',stone='#dcaa83',red='#9e3424',steel='#424749',warm='#ffe7b3';
 
 function arcade({base,block,panel,word,at},{solid},top){
@@ -122,29 +124,27 @@ export function bollard({ground,lin,buf,solid,cyl},x,z){
 
 export function courtPlants(env,kerb){
   const {cyl,ground,solid,plants,box}=env,trees=[];
-  // Two long, rounded, pale granite beds with clipped yellow-green
-  // borders. The break between them frames the black corner fascia.
-  for(const [a,b] of [[262.7,268.3],[283.5,291.2]]){
-    const x=(a+b)/2,z=kerb(a)-4.97,y=ground(x,z),rise=.54,shade='#b5aa96';
-    box('plain',x,y-.18,z,b-a,.69,2.8,shade,0);
-    box('plain',x,y+.50,z,b-a,.04,2.58,'#544638',0);
-    for(const end of [a,b]){
-      cyl('plain',end,y-.18,z,1.396,.693,shade,24);
-      cyl('plain',end,y+.511,z,1.288,.03,'#544638',24);
-    }
+  // Two long beds with rounded ends and a low grey wall either side of the
+  // way to the corner restaurant: clipped gold round dark trees in the west
+  // one, green with clipped balls in the other.
+  for(const [a,b,z,west] of [[264.2,271.4,-614.3,1],[284.9,291.6,-611.5]]){
+    const x=(a+b)/2,y=ground(x,z)-.03,shade='#8d8a82',hedge=west?{gold:true}:{colour:[.3,.44,.18]};
+    box('plain',x,y-.15,z,b-a,.57,2.8,shade,0);
+    for(const end of [a,b])cyl('plain',end,y-.15,z,1.396,.57,shade,20);
     for(let i=0;i<=5;i++)solid(a+(b-a)*i/5,z,2.38,2.56);
-    const shrub=(X,Z,s,c)=>plants.push([X,Z,y+rise-.07,s,c]);
-    for(let i=0;i<=14;i++)for(const side of [-1,1]){
-      const u=a+i*(b-a)/14;
-      shrub(u,z+side*.96,.52+.04*Math.sin(i),i%3?[1.69,1.51,.72]:[1.28,1.27,.67]);
+    streetHedge({mats:{},...env},{a:a-1,b:b+1,z,width:2.25,height:.86,bottom:.3,...hedge});
+    for(let i=0;i<(west?7:5);i++)ball(a-.2+i*(b-a+.4)/(west?6:4),z+(i%2?-.35:.62),y+.55,west?.55:.62,
+      west?[.24,.34,.12]:i%2?[.3,.15,.13]:[.24,.38,.13]);
+  }
+  // A clipped ball in three courses.
+  function ball(x,z,y,r,tint){
+    const B=env.buf('hedge',x,z),n=9,rows=[[-.5,.84],[.1,1],[.62,.76],[.95,.24]];
+    for(let k=1;k<rows.length;k++)for(let i=0;i<n;i++){
+      const p=(j,[h,w])=>{const t=j*2*Math.PI/n;return [x+Math.cos(t)*w*r,y+h*r,z+Math.sin(t)*w*r]};
+      const t=(i+.5)*2*Math.PI/n,u=(rows[k][0]+rows[k-1][0])/2,l=Math.hypot(1,u);
+      B.quad(p(i,rows[k-1]),p(i,rows[k]),p(i+1,rows[k]),p(i+1,rows[k-1]),[Math.cos(t)/l,u/l,Math.sin(t)/l],
+        [[i/3,k/4],[i/3,(k+1)/4],[(i+1)/3,(k+1)/4],[(i+1)/3,k/4]],tint,undefined,k===1?[.4,.8,.8,.4]:[.9,1,1,.9]);
     }
-    for(const end of [a,b])for(let i=1;i<6;i++){
-      const t=i*Math.PI/6;
-      shrub(end+(end===a?-1:1)*Math.sin(t),z+Math.cos(t),.57,[1.51,1.36,.73]);
-    }
-    for(let i=0;i<=6;i++)shrub(a+i*(b-a)/6,z,.92+.31*Math.sin(i*2),
-      i===3?[2.75,.68,.51]:[.82,.91,.61]);
-    for(const u of [a+.73,b-1.28])trees.push({x:u,z,s:u<a+1?1.18:.96,k:0,crown:1,azimuth:u*.41,c:[.89,.95,.84]});
   }
   // Small white pots at the two red piers.
   for(const x of [293.5,306.35])for(let i=-1;i<=1;i++){
@@ -173,8 +173,30 @@ export function foodShops(F,env){
   // The pale cafe curtains hang behind a continuous rank of dark fins.
   block(276.4,293,30.04,2.06,1.18,.35,'#432925','metal');
   for(let x=276.53;x<293;x+=.215)block(x,x+.072,30.04,2.06,1.454,.32,'#683c2d','metal');
-  for(const [a,b] of [[276.73,283.24],[284,289.01],[289.78,292.7]]){
-    for(let x=a;x<b-.25;x+=.83)panel(x,Math.min(b,x+.81),29,1.04,.396,'#dfd0b8','white');
+  // Brick and rough stone piers, dark glass in blue frames with timber
+  // lattice, and the curtain with a mark on every cloth.
+  for(const [x,stone] of [[276.75],[282.2],[287.35,1],[290.45,1]]){
+    const g=base(x);
+    block(x-.45,x+.45,g-.3,30.1-g+.3,.45,.95,stone?'#a8947a':'#a5685a','redCourse');
+  }
+  for(const [a,b,lattice] of [[277.2,281.75,1],[282.65,286.9,1],[287.8,290],[290.9,292.75]]){
+    const g=base((a+b)/2)+.1,n=Math.round((b-a)/.82),w=(b-a)/n;
+    block(a,b,g-.35,.5,.4,.8,'#8d8a83');
+    panel(a,b,g+.1,30-g,.12,'#2a3031');
+    for(let i=0;i<n;i++){
+      const x=a+i*w;
+      panel(x+.01,x+w-.01,29,1.04,.396,'#d9cdb6','white');panel(x+w*.42,x+w*.58,29.2,.45,.4,'#6b4a36','white');
+      panel(x-.03,x+.03,g+.1,28.95-g,.2,'#34606c','metal');
+    }
+    if(lattice)for(const l of [a+.15,(a+b)/2+.3]){
+      for(let i=0;i<7;i++)panel(l+i*.19,l+i*.19+.05,g+.25,2.5,.27,'#a17a3c','white');
+      for(const h of [.25,1.1,1.95,2.7])panel(l,l+1.2,g+h,.05,.28,'#a17a3c','white');
+    }
+  }
+  // Two closed parasols on the terrace.
+  for(const x of [279.7,284.3]){
+    const [u,y,v]=at(x,base(x)+.1,2.5);
+    env.cyl('metal',u,y,v,.03,2.6,'#8d8a84',6);env.cyl('white',u,y+.75,v,.17,1.75,'#d5d2ca',8,.05);
   }
   word('渔町鲜生',284.19,31.25,1.674,4.88,.94,{tenant:true,fg:'#fed580',glow:1.25,serif:true});
   word('MINATOMACHI',285.6,30.64,1.681,2.96,.38,{fg:warm,glow:.86,serif:true});
@@ -183,7 +205,7 @@ export function foodShops(F,env){
   block(326,338.37,29.96,2.24,1.31,.58,'#973138','metal');
   block(326.19,338.16,30.13,1.91,1.62,.073,'#e0d9cf','metal');
   for(let x=326.36;x<338.11;x+=.172)panel(x,x+.019,30.13,1.91,1.66,'#beb8b3','white');
-  word('吴系包饺掂   WUU’S',330.73,31.09,1.69,7.55,.98,{tenant:true,fg:'#753439',glow:.92});
+  word('吴系包饺掂   WUU’S',330.73,31.09,1.69,7.55,.98,{tenant:true,fg:'#b3202c',glow:.92});
   word('HK DIMSUM + SWEETSOUP',335.97,31.04,1.69,3.79,.5,{fg:'#8b4947',glow:.93});
   for(const x of [326.85,329.92]){
     const g=base(x);
@@ -213,7 +235,7 @@ export function foodShops(F,env){
     const [u,,v]=at(x,g,1.28);
     env.solid(u,v,1.27,1.27);
   }
-  for(const [a,b] of [[277.08,283.15],[286.33,291.53],[330.06,338.17]]){
+  for(const [a,b] of [[276.9,286.9],[289.3,293.1],[330.06,338.17]]){
     const y=base((a+b)/2),d=a<300?3.74:2.93;
     for(const h of [.16,.92])block(a,b,y+h,.062,d,.093,steel,'metal');
     const n=Math.ceil((b-a)/1.42);
@@ -229,7 +251,7 @@ export function foodShops(F,env){
       block(a,b,y-.17,.36,d-.29,.52,'#ddd2bf');
       for(let x=a+.21;x<b;x+=.53){
         const [u,,z]=at(x,y,d-.29);
-        env.plants.push([u,z,y+.15,.59,[1.19,1.11,.73]]);
+        env.plants.push([u,z,y+.15,.7,[.62,.72,.4]]);
       }
     }else for(let x=a+.26;x<b-1.4;x+=2){
       block(x,x+1.41,y+.2,.66,d+.055,.047,'#e6dcc5');

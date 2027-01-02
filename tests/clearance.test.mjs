@@ -52,9 +52,11 @@ test('angled parking near sharp bends is screened for both cars and paint',()=>{
     for(const [a,b] of [[-12158,1092],[-12295,1090],[-12349,1089]])
       assert.ok(list.some(([x,z])=>x===a&&z===b));
   }
-  assert.equal(cars.length,19);
+  // Three more stood on the surveyed width of 鸿福路, see hongfu-plan.js, and
+  // six on the villa lane beside 学院路, moved to its place along the wire.
+  assert.equal(cars.length,28);
   assert(!cars.some(([x,z])=>x> -1680&&x< -1340&&z> -2782&&z<410));
-  assert.equal(bays.length,7);
+  assert.equal(bays.length,13);
   // Identify by position, independent of earlier planting and parking changes.
   for(const [X,Z] of [[-2018,-8428],[-1854,-8266],[-9154,-1072],[-15491,13231]])
     assert(cars.some(([x,z])=>x===X&&z===Z));

@@ -57,3 +57,14 @@ export function pierBed(data,{H,nx,step},bounds){
   if(ids.every((i,j)=>Math.abs(H[i]-bank[j][2])<.005))
     ids.forEach((i,j)=>H[i]=bank[j][3]);
 }
+
+// The photographed island beach is nearly flat. The coarse height grid had
+// a two-metre hump between the water and the trees behind it.
+export function beachBed(data,{H,nx,step},bounds){
+  const lake=data.water?.find(w=>w[3]==='祈福湖');
+  if(lake?.[0]!==1831||step!==12||nx!==392||bounds[0]!==-2350||bounds[2]!==-1900)return;
+  for(const [x,top] of [[338,18.7],[350,19.2]])for(let z=536;z<=572;z+=12){
+    const i=(x-bounds[0])/step+(z-bounds[2])/step*nx;
+    H[i]=Math.min(H[i],top);
+  }
+}

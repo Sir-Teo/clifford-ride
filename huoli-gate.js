@@ -1,15 +1,18 @@
 // Dynamic Garden. Metres in the local map projection. The short approach
 // follows the overhead view between 1座 and 13座. The two canopy heights,
-// lettering, planting and street furniture follow the entrance photographs.
+// lettering and street furniture follow three circles of December 2022,
+// stops 0844231516P, 0902490836P and 0902537246P. See docs/street-view-hongfu.md.
 import {border,shoots} from './huoli-greens.js';
+import {streetEdge} from './street-edge.js';
+import {paint,strip} from './street-marks.js';
 import {huoliLamps,receivers} from './huoli-lights.js';
 
 const tau=Math.PI*2;
 const circle=(x,z,r,n=40)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i*tau/n),z+r*Math.sin(i*tau/n)]);
 const rect=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
 const ring=circle(37.5,-626,11.75),island=circle(37.5,-626,4.64);
-const roofs=[[34.75,-612.08,7.85,3.6],[42.04,-612.08,8.6,4.5]];
-const lane=[[31.71,-602.43],[31.06,-616.58],[45.34,-617.22],[45.99,-603.09]];
+const roofs=[[34.45,-612.05,9.9,3.8],[42.35,-612.2,10.5,5.8]];
+const lane=[[31.63,-604.12],[31.06,-616.58],[45.34,-617.22],[45.94,-604.12]];
 const decks=[lane,ring,rect(37,-646.7,4.82,21.4)];
 const tracks=[[[26.9,-621.7],[7,-621.5],2.33],[[48,-621.7],[71,-621.9],2.3],
   [[37,-657.4],[37,-666],1.8]];
@@ -23,8 +26,8 @@ export function blocksHuoliGate({x,z,k}){
     (z< -635&&x>33&&x<41);
 }
 export function gateLift(x,z){
-  if(z> -602||z< -666||x<6||x>72)return 0;
-  if(z>=-616.9&&z<=-602.76&&Math.abs(x-38.85-(z+602.76)*.65/14.14)<7.15)return .143;
+  if(z> -603.5||z< -666||x<6||x>72)return 0;
+  if(z>=-616.9&&z<=-603.95&&Math.abs(x-38.85-(z+602.76)*.65/14.14)<7.15)return .143;
   if(Math.hypot(x-37.5,z+626)<11.75)return .134;
   if(z< -636&&Math.abs(x-37)<(z< -657.4?1.8:2.41))return z< -657.4?.115:.12;
   for(let i=0;i<2;i++){
@@ -45,8 +48,9 @@ export function gatePlants(){
 // climb up the left edge and its letters are grouped on the right.
 function emblem(g,w,h,lower=false){
   g.save();
-  g.scale(w/850,h/(lower?695:136));
-  g.fillStyle='#efe1be';g.fillRect(0,0,850,lower?695:136);
+  g.fillStyle=lower?'#dcd9ce':'#cfccc2';g.fillRect(0,0,w,h);
+  if(!lower)g.translate(0,(h-w*.16)/2);
+  g.scale(w/850,lower?h/695:w/850);
   g.textAlign='center';g.textBaseline='middle';
   for(const [colour,offset] of [['#fff6d3',-2],['#5a3617',3],['#99712d',0]]){
     g.fillStyle=colour;
@@ -97,7 +101,22 @@ export function huoliGate(env){
   }
   for(const [a,b,w] of tracks)path(a,b,w,.115);
   path([37,-636],[37,-657.4],2.41,.12);
-  path([38.85,-602.76],[38.2,-616.9],7.15,.143);
+  // Grey slabs from the carriageway to the ring, with a worn white line.
+  for(let i=0;i<6;i++){
+    const a=-603.95-12.95*i/6,b=a-12.95/6,at=(z,u)=>[38.8+(z+603.95)*.6/12.95+u*7.15,z];
+    for(const u of [-1,-.33,.33]){
+      const q=[at(a,u),at(a,u+.67),at(b,u+.67),at(b,u)];
+      buf('lane',38.8,a).quad(...q.map(([x,z])=>[x,ground(x,z)+.143,z]),[0,1,0],q.map(([x,z])=>[x*.21,z*.21]),[.66,.63,.58]);
+    }
+  }
+  const worn=paint(env,[.5,.5,.48]);
+  strip(worn,42.3,-608,45.6,-608,.16);strip(worn,43.9,-606.6,43.9,-608,.16);
+  const bandKerb=line=>streetEdge(env,{line,kerb:'band',walk:[],base:.14});
+  const bed=Array.from({length:13},(_,i)=>[39+1.75*Math.cos(i*tau/12),-606.35-1.05*Math.sin(i*tau/12)]);
+  bandKerb(bed.slice().reverse());
+  cyl('hedge',38.5,ground(38.5,-606.35)+.15,-606.35,1,.3,[.5,.62,.3],12,.9);
+  cyl('hedge',39.5,ground(39.5,-606.35)+.15,-606.35,1,.27,[.56,.68,.34],12,.9);
+  bed.forEach((q,i)=>i&&walls.push([...bed[i-1],...q]));
   for(let i=0;i<ring.length;i++){
     const [x,z]=ring[i],[X,Z]=ring[(i+1)%ring.length];
     const p=(x,z,r)=>[37.5+(x-37.5)*r,-626+(z+626)*r];
@@ -128,54 +147,64 @@ export function huoliGate(env){
     }
     border(env,[[x,-639],[x,-650],[x,-656.6]],1.14,.637);
     border(env,[[x,-657],[x,-664.6]],1.11,.562);
-    const a=38.48+d*8.38;
-    border(env,[[a,-604.58],[a-.33,-612],[a-.58,-616]],1.42,.793);
-    for(let i=0;i<10;i++){
-      const z=-606-i*.91;
-      shoots(env,a-.054*i,ground(a,z)+.835,z,.575,i,9,i%4===1);
-    }
   }
-  // Two offset portals, each with a slit in its roof and a dark reveal.
-  for(const [i,[x,z,w,d]] of roofs.entries()){
-    const h=i?5.84:5.01;
-    for(const s of [-1,1]){
-      slab(x,h,z+s*(d-.74)/2,w,.31,.74,stone);
-      slab(x,h-.083,z+s*(d-.57)/2,w,.08,.34,coal,'metal');
-    }
-    // A capped outer rim returns along the ends of the canopy.
-    for(const dir of [-1,1]){
-      slab(x+dir*(w/2-.133),h,z,.266,.31,d-1.46,stone);
-      slab(x,h+.309,z+dir*(d/2-.035),w,.046,.078,'#6f6c62','metal');
-      for(const dz of [-.5,.5]){
-        const u=x+w*dir*.243,v=z+dz*(d-.63);
-        slab(u,h-.103,v,1.07,.029,.159,'#fbf3e6',light);
+  // A white frame of two beams with open slots over the way in. It rests on
+  // the piers at the west end and on the tall block of the booth.
+  const [fx,fz,fw,fd]=roofs[0],grime='#cfccc3';
+  for(const d of [-1,1]){
+    const z=fz+d*(fd/2-.25);
+    slab(fx,3.85,z,fw,.55,.42,stone);slab(fx,4.92,z,fw,.38,.46,stone);slab(fx,5.3,z,fw+.1,.05,.54,grime);
+    for(const u of [-.47,-.22,.05,.3])slab(fx+u*fw,4.4,z,.5,.52,.36,stone);
+    slab(29.85,-.48,z,.66,4.4,.5,stone);slab(29.85,-.4,z,.74,1,.58,'#6b625a');
+    solid(29.85,z,.66,.5);
+  }
+  for(const u of [-.46,-.17,.12,.42])slab(fx+u*fw,4.95,fz,.34,.33,fd-.9,stone);
+  slab(29.85,3.85,fz,.5,.55,fd-.9,stone);
+  lamps.push([33,base+3.9,fz],[36,base+3.9,fz]);
+  // The roof over the way out: level white eaves over the booth and the
+  // columns, a soffit that curves in, and a low grey hip above.
+  {
+    const [rx,rz,rw,rd]=roofs[1],e=base+5.85,B=buf('plain',rx,rz),u=[[0,0],[1,0],[1,1],[0,1]];
+    const ring=(i,h)=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([p,q])=>[rx+p*(rw/2-i),e+h,rz+q*(rd/2-i)]);
+    const band=(a,b,v,k)=>{
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4,[x,z]=[[0,1],[1,0],[0,-1],[-1,0]][i];
+        B.quad(a[i],a[j],b[j],b[i],[x*Math.sqrt(1-v*v),v,z*Math.sqrt(1-v*v)],u,lin(k));
       }
+    };
+    band(ring(1.1,-.14),ring(0,.05),-.97,'#dedbd1');band(ring(0,.05),ring(0,.34),0,stone);
+    band(ring(0,.34),ring(2.6,1.02),.96,'#a8a59c');
+    B.quad(...ring(1.1,-.14).reverse(),[0,-1,0],u,lin('#c9c6bc'));B.quad(...ring(2.6,1.02),[0,1,0],u,lin('#a8a59c'));
+    for(let i=0;i<6;i++)slab(rx-4+i*1.6,5.6,rz,.12,.12,rd-2.3,coal,'metal');
+    slab(38.5,5.28,-612,1.5,.5,1.6,stone);
+    for(const x of [45.55,47.25]){
+      slab(x,-.48,-611.6,.5,6.2,.5,stone);solid(x,-611.6,.5,.5);
+      slab(x,1.05,-611.33,.36,.66,.03,'#2c6ca3');slab(x,1.75,-611.33,.3,.13,.03,'#c89b2e');slab(x+.04,.35,-611.33,.4,.55,.03,'#d9d6cc');
     }
-    lamps.push([x,base+h-.12,z+1.4],[x,base+h-.12,z-1.4]);
-    for(let u=-w/2+.12;u<w/2;u+=.83)slab(x+u,h,z,.11,.16,d-1.47,stone);
+    slab(46.5,-.3,-610.9,2.6,.95,1,'#5b534b');solid(46.5,-610.9,2.6,1);
+    // Hung sign between dark steel brackets, with a bar below it.
+    sign('',41.95,base+4.72,-610.02,0,5.7,1.3,{draw:emblem,glow:.35});
+    slab(41.95,4.06,-610.14,5.8,1.34,.16,'#8d8a81');slab(42.3,3.8,-610.1,7,.1,.14,coal,'metal');
+    for(const x of [45,46.4])for(const d of [0,.3])slab(x+d,3.6,-610.3,.07,2.2,.3,'#4a3a30','metal');
+    for(let i=0;i<4;i++)for(const x of [45.15,46.55])slab(x,3.7+i*.64,-610.3,.34,.06,.34,'#4a3a30','metal');
+    lamps.push([42,base+5.6,rz],[45.5,base+5.6,rz]);
   }
-  for(const [x,w,h] of [[31.66,.72,5.1],[38.43,1.17,5.96],[45.29,.79,5.91]]){
-    slab(x,-.48,-612,w,h+.48,1.76,stone);
-    solid(x,-612,w,1.76);
-    slab(x,-.39,-612,w+.18,1,1.91,coal);
-    for(const offset of [-.21,.21])slab(x+offset,.69,-611.095,.035,h-.87,.055,'#b2a999');
-  }
-  slab(42,4.23,-610.89,6.83,1.31,.16,coal);
-  sign('',42,base+4.89,-610.797,0,6.58,1.07,{draw:emblem,glow:.49});
-  for(const x of [39.41,44.61])slab(x,5.52,-610.9,.075,.36,.09,coal,'metal');
   // Glazed security booth on the central island. Keep the eastern lane
   // open so the rider can continue to the bridge after leaving the guide.
   slab(38.36,-.19,-611.42,2.17,.58,6.69,'#beb8ae','pave');
   solid(38.36,-611.42,2.17,6.69);
-  slab(38.36,.39,-611.8,2,1.08,2.84,stone);
-  slab(38.36,1.47,-611.8,1.92,1.32,2.77,'#526d71','metal');
-  slab(38.36,2.48,-611.8,1.935,.31,2.781,'#72908d','metal');
-  for(const h of [1.438,2.481,2.751])slab(38.36,h,-611.8,2.014,.066,2.849,coal,'metal');
-  for(const dz of [-1.4,1.4])slab(38.36,1.469,-611.8+dz,.048,1.292,.067,coal,'metal');
-  slab(38.36,2.689,-610.359,1.714,.056,.047,stone,light);
-  for(const dx of [-.95,.95])for(const dz of [-1.38,0,1.38])
-    slab(38.36+dx,1.45,-611.8+dz,.084,1.4,.084,coal);
-  slab(38.36,2.8,-611.8,2.11,.16,2.99,stone);
+  // White block up to the beams over a dark brown plinth, with tall windows
+  // in black frames on three sides.
+  slab(38.36,.3,-611.8,2.06,.72,3.1,'#4d423b');
+  slab(38.36,1.02,-611.8,1.96,4.26,3,stone);
+  const pane=(x,z,w,d)=>{
+    slab(x,1.3,z,w,1.75,d,coal,'metal');
+    slab(x,1.39,z,Math.max(.07,w-.16)+(w<.2?.03:0),1.57,Math.max(.07,d-.16)+(d<.2?.03:0),'#68736f','metal');
+    slab(x,1.3,z,w<.2?w+.05:.05,1.75,d<.2?d+.05:.05,coal,'metal');slab(x,2.5,z,w+.02,.05,d+.02,coal,'metal');
+  };
+  pane(38.1,-610.29,1.05,.06);pane(39.35,-611.2,.06,1.15);pane(37.37,-611.5,.06,1.3);
+  // Yellow notice, warm light at the counter.
+  slab(39.42,.45,-611.2,.02,.5,.75,'#c9a92b');slab(38.1,2.9,-610.24,.9,.05,.02,stone,light);
   slab(38.4,.39,-608.62,1.9,1.46,.3,stone);
   sign('',38.4,base+1.12,-608.461,0,1.873,1.428,{draw:(g,w,h)=>emblem(g,w,h,true),glow:.24});
   // The grey barrier motor and pole camera sit opposite the curved
@@ -187,11 +216,11 @@ export function huoliGate(env){
   box('metal',36.82,base+1.94,-608.78,.196,.174,.354,coal,0,.21);
   box('metal',36.82,base+1.923,-608.603,.137,.111,.037,'#172326',0,.21);
   const reader=(x,h,w,H,d,col,tilt=0)=>box('metal',x,base+h,-609.13,w,H,d,col,0,0,tilt);
-  reader(39.654,.092,.341,.655,.396,red);
-  reader(39.739,.65,.342,.58,.393,red,-.341);
-  reader(39.86,1.13,.438,.233,.45,red,-.182);
-  slab(39.83,1.164,-608.899,.246,.121,.023,'#232d36','metal');
-  slab(39.835,1.259,-608.88,.176,.018,.017,'#99ffd8',light);
+  reader(39.72,.092,.2,.72,.34,'#d9592c');
+  reader(39.7,.74,.2,.62,.34,'#e0602f',.16);
+  reader(39.66,1.3,.24,.34,.36,'#d9592c',-.1);
+  slab(39.66,1.42,-608.94,.15,.12,.02,'#232d36','metal');
+  slab(39.66,1.47,-608.925,.1,.018,.017,'#99ffd8',light);
   for(let j=0;j<12;j++)slab(32.38+j*.4,1.06,-609.13,.404,.098,.13,j%2?red:stone,'metal');
   walls.push([32.18,-609.13,37.2,-609.13]);
   for(let i=0;i<16;i++){
@@ -199,31 +228,34 @@ export function huoliGate(env){
     box('metal',x,ground(x,z)+.141,z,.293,.048,.242,i%2?'#eac14d':'#343538');
   }
   cyl('metal',38.34,base+.39,-609.61,.044,2.991,coal);
-  cyl('metal',38.34,base+3.32,-609.61,.074,.095,'#884d34',10);
+  cyl('metal',38.34,base+3.32,-609.61,.074,.095,'#8d8f8e',10);
   const parasol=buf('white',38.34,-609.61);
   const P=(j,d,h)=>[38.34+d*Math.cos(j*tau/10),base+h,-609.61+d*Math.sin(j*tau/10)];
   const uv=[[0,0],[1,0],[1,1],[0,1]];
   for(let j=0;j<10;j++){
     const c=Math.cos((j+.5)*tau/10),s=Math.sin((j+.5)*tau/10);
-    const fabric=lin(j%2?'#f58631':'#e87228');
+    const fabric=lin(j%2?'#c9cbca':'#b4b8b9');
     parasol.quad(P(j,.063,3.356),P(j+1,.063,3.356),P(j+1,1.39,2.87),P(j,1.39,2.87),
       [.34*c,.94,.34*s],uv,fabric);
     for(const k of [j,j+.5]){
       const valance=t=>P(t,1.39,Number.isInteger(t)?2.796:2.726);
       const rim=t=>P(t,Number.isInteger(t)?1.39:1.322,2.87);
-      parasol.quad(rim(k),rim(k+.5),valance(k+.5),valance(k),[c,0,s],uv,lin('#da6326'));
+      parasol.quad(rim(k),rim(k+.5),valance(k+.5),valance(k),[c,0,s],uv,lin('#9da2a4'));
     }
     parasol.quad(P(j,.06,3.343),P(j,1.383,2.851),P(j+.032,1.383,2.851),P(j+.032,.06,3.343),
-      [-.34*c,-.94,-.34*s],uv,lin('#98502c'));
+      [-.34*c,-.94,-.34*s],uv,lin('#7d8183'));
   }
-  // Plant the sign base flush with the approach rather than leaving
-  // flowerpots floating at the midpoint of the sloping entrance.
-  for(let i=0;i<6;i++){
-    const x=37.59+i*.31,z=-608.298;
-    cyl('plain',x,base+.385,z,.121,.21,'#a65232',8,.159);
-    shoots(env,x,base+.575,z,.371,i,11,true);
+  // Flag on the corner of the block, white bollard posts either side.
+  cyl('metal',37.75,base+5.25,-610.6,.03,2.9,'#d9d8d2',6);
+  for(const d of [1,-1]){
+    const B=buf('plain',37.3,-610.6),P=(u,v)=>[37.72-.62*u,base+8-.35*u-1.05*v,-610.6+.16*Math.sin(u*5+v)+.01*d];
+    for(let i=0;i<3;i++){const q=[P(i/3,1),P((i+1)/3,1),P((i+1)/3,0),P(i/3,0)];B.quad(...(d<0?q:q.reverse()),[0,0,d],uv,lin('#b3261f'))}
   }
-  border(env,[[37.53,-607.876],[39.26,-607.876]],.454,.32,[1.08,1.42,.559]);
+  for(const [x,z,h] of [[36.9,-607.6,1.5],[46.1,-605.6,3.4],[23.4,-607.2,2.5]]){cyl('white',x,ground(x,z)+.1,z,.05,h,'#e9e9e5',7);solid(x,z,.12,.12)}
+  // Camera pair on the western post and the folded steel gate by the booth.
+  for(const h of [1.5,2.1,2.5])box('white',23.45+.2*(h%1),ground(23.4,-607.2)+h,-607,.2,.3,.34,'#dcdcd7');
+  for(let i=0;i<7;i++)box('metal',40.05,base+.05,-613.4-i*.24,.5,1.15,.04,'#9a8d86',i%2?.35:-.35);
+  solid(40.05,-614.1,.55,1.7);
   lamps.push([38.44,base+2.21,-608.492]);
   paving.bake();
 }

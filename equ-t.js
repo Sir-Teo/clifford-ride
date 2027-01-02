@@ -3,12 +3,15 @@
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 import {hupanEnv} from './hupan-kit.js';
+import {gardenGlass} from './equ-gardens.js';
 
 const ivory='#f4f1e9',trim='#d5d3c8',shade='#b6b2a8',iron='#393a35',frame='#354746';
 const room=[[.0015,.0015],[.2485,.0015],[.2485,.2485],[.0015,.2485]];
 const colours=[[.036,.093,.084],[.042,.089,.086],[.026,.062,.070],[.053,.103,.106]];
 const uv=(w,h,start=0)=>[[start,0],[start+w,0],[start+w,h],[start,h]];
-const pitch=3.03,sill=8.99,edge=9.975,top=pitch*5;
+const glass=[.38,.69,.64];
+const pitch=3.03,sill=8.99,edge=9.975;
+export const cuihuTop=s=>pitch*s.floors+.9;
 
 export function cuihuTDoor(s){
   return {u:0,v:sill,x:s.x-Math.sin(s.a)*sill,z:s.z+Math.cos(s.a)*sill,width:1.84};
@@ -34,7 +37,7 @@ function shell({ground,lin,buf,point,quad,block},s){
   const plaster=['#f3f0ea','#f4f1e7','#eae8df','#f4f4ed'][s.seed%4];
   // In section, a course of coping above a tiled skirt encloses the flat
   // roof. Carry the stepped moulding around the angled bedroom glazing.
-  const layers=[
+  const top=pitch*s.floors,layers=[
     [foot,0,'#bdb6aa','pave'],[.14,0,plaster],[top-.40,0,shade],
     [top-.40,-.09,trim],[top-.23,-.09,shade],[top-.23,-.18,ivory],
     [top,-.18,'#bd6a4c','tile'],[top+.82,.30,trim],[top+.9,.30,ivory],
@@ -83,7 +86,7 @@ function glazing({quad},a,b,y,h,m,id,c,transom=true){
   panel(-.045,w+.045,-.066,0,.116,trim);
 }
 
-// Four balcony floors. The first and last arcs are inset to leave a
+// The balcony floors. The first and last arcs are inset to leave a
 // clear path to the 2.6 m stair. Short segments carry the bowed ironwork.
 function balcony({quad,block},x,y,pattern,open){
   const a=x-2.25,b=x+2.25,wall=edge-.002;
@@ -92,9 +95,17 @@ function balcony({quad,block},x,y,pattern,open){
   // lower fascia. A shallower concrete brow shades the top sliders.
   const bow=u=>(open?12.585:10.78)-.29*Math.min(1,((u-x)/1.69)**2);
   const rail=(u,v,U,V,t,span)=>{
+    const P=(u,v,h,d)=>[u,y+h,v-d];
+    if(pattern==='equGlass'){
+      // Over the lake: green panes between pale posts, under a pale rail.
+      quad(pattern,[P(u,v,.1,.07),P(U,V,.1,.07),P(U,V,.98,.07),P(u,v,.98,.07)],glass);
+      quad('plain',[P(u,v,.98,.05),P(U,V,.98,.05),P(U,V,1.06,.05),P(u,v,1.06,.05)],ivory);
+      quad('plain',[P(u,v,1.06,.05),P(U,V,1.06,.05),P(U,V,1.06,.12),P(u,v,1.06,.12)],ivory);
+      if(t%1)block(u,y+.05,v-.08,.05,.95,.05,ivory);
+      return;
+    }
     // The iron panels bell out below the handrail. Keep one continuous
     // texture across the bends and a solid top and front to the rail.
-    const P=(u,v,h,d)=>[u,y+h,v-d];
     const bands=[[.057,.098,0],[.39,.01,.35],[.89,.105,.87],[1.02,.105,1]];
     for(let j=1;j<bands.length;j++){
       const [h,d,r]=bands[j-1],[H,D,R]=bands[j];
@@ -120,12 +131,12 @@ function balcony({quad,block},x,y,pattern,open){
     line(u,l,u,r,y-.23,y+.06,ivory);
     if(open){
       const L=u===a?l:l-.105,R=u===a?r-.105:r;
-      line(u,L,u,R,y+.057,y+1.02,[1,1,1],pattern,uv(2,1));
-      line(u,L,u,R,y+1.003,y+1.067,iron,'metal');
+      line(u,L,u,R,y+.057,y+1.02,pattern==='equGlass'?glass:[1,1,1],pattern,uv(2,1));
+      line(u,L,u,R,y+1.003,y+1.067,pattern==='equGlass'?ivory:iron,'metal');
     }
   }
   if(open){
-    for(const u of [a+.023,b-.023])block(u,y,bow(u)-.104,.047,1.08,.047,iron,'metal');
+    for(const u of [a+.023,b-.023])block(u,y,bow(u)-.104,.047,1.08,.047,pattern==='equGlass'?ivory:iron,'metal');
     block(x,y-.258,11.07,.24,.03,.24,'#fff3d8','white');
     for(const k of [-1,1]){
       const u=x+k*1.81;
@@ -170,7 +181,9 @@ export function cuihuT(env,s){
   const {point,block,fits}=local;
   shell(local,s);
   entrance(local);
-  const c=s.seed%4===0?'#838782':frame;
+  const c=s.seed%4===0?'#838782':frame,top=pitch*s.floors;
+  const pattern=s.lake?'equGlass':s.seed%3?'flowerRail':'crossRail';
+  if(s.lake)gardenGlass(env.mats);
   let id=0;
   const light=(a,b,y,h,m=2,key=wallSeed(s.seed,id++))=>glazing(local,a,b,y,h,m,key,c,h>1.35);
   for(let j=0;j<s.floors;j++){
@@ -183,7 +196,7 @@ export function cuihuT(env,s){
     for(const k of [-1,1]){
       const x=k*3.55;
       light([x-1.68,edge],[x+1.68,edge],y+(j?.06:.45),j?2.36:1.97,4);
-      if(j)balcony(local,x,y,s.seed%3?'flowerRail':'crossRail',true);
+      if(j)balcony(local,x,y,pattern,true);
       const foot=j?y+.47:1.24,height=j?1.83:1.25;
       const key=wallSeed(s.seed,id++);
       // The chamfers on each north bay share a single room.
@@ -206,7 +219,8 @@ export function cuihuT(env,s){
     }
   }
   for(const k of [-1,1]){
-    balcony(local,k*3.55,top,s.seed%3?'flowerRail':'crossRail',false);
+    // The top balconies over the lake are open to the sky.
+    if(!s.lake)balcony(local,k*3.55,top,pattern,false);
     block(k*7.966,.03,2.62,.075,top-.34,.086,trim);
     block(k*5.856,.03,4.52,.078,top-.34,.09,shade);
   }

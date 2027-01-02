@@ -37,7 +37,7 @@ async function run(){
           if(d<.01)return;
           b.h=Math.atan2(x-b.x,b.z-z);
           const px=b.x,y=b.y,pz=b.z;
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           const step=Math.abs(b.y-y);
           if(!Number.isFinite(step))throw Error('Invalid floor at '+[b.x,b.z]);
           if(b.x>119&&b.x<126&&(Math.abs(b.z-442.8)<3||Math.abs(b.z-697.9)<3))

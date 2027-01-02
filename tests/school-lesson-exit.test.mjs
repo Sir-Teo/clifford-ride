@@ -6,7 +6,7 @@ import {floors,doorZ} from '../international-plan.js';
 import {lessonExit} from '../school-lesson-exit.js';
 import {entranceX,frontZ} from '../international-axis.js';
 
-for(const compact of [true,false])test('all 15 classroom exits clear desk banks and door jambs, compact='+compact,t=>{
+for(const compact of [true,false])test('every classroom and facility exit clears desk banks and door jambs, compact='+compact,t=>{
   const gradient={addColorStop(){}};
   const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
     {get:(o,k)=>o[k]??(()=>{})});
@@ -43,7 +43,8 @@ for(const compact of [true,false])test('all 15 classroom exits clear desk banks 
         }
       }
     }
-    assert.ok(starts>260,r.no+' checked '+starts);
+    // The office is less than half the depth of a classroom.
+    assert.ok(starts>(r.depth<5?120:260),r.no+' checked '+starts);
     assert.ok(floor.exitRoutes.back.byteLength<27000);
     room.dispose();
   }

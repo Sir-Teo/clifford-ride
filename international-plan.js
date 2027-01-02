@@ -1,8 +1,9 @@
 // The south entrance follows the existing gable on 5774. Classroom labels
 // follow the CIS film and March 2026 programme. Order, spacing and wing assignment are inferred.
 import {courtDoor,courtSill} from './school-court-stair.js';
-import {frontX,frontZ,entranceX,entranceZ} from './international-axis.js';
+import {frontX,frontZ,entranceX,entranceZ,campusPose} from './international-axis.js';
 import {lessons,lessonStart,classX,hallEnd} from './international-ground.js';
+
 export {frontX,frontZ};
 export const landing=.09,lintel=2.23;
 export {lessons,hallEnd,width,depth,classX,doorZ} from './international-ground.js';
@@ -13,7 +14,14 @@ export const upperLessons=[
   {id:'bridges',z:frontZ,no:204,grade:'3',en:'Bridges',zh:'桥梁结构'},
   {id:'news',z:frontZ+10.27,no:210,plate:'News',en:'Student news',zh:'校园新闻'}
 ];
-export const floors=[lessons,upperLessons,[
+// Rooms marked facility stand beside the programme's classrooms. 608 is the
+// room on the 2024 Gala Night poster. The school gives the building six
+// floors. The guidance office, 1010 and the reading room are placed by
+// inference. See docs/school-inside-rooms.md.
+const guidance={id:'guidance',facility:true,z:frontZ+5.98,depth:4.12,no:1010,plate:'Guidance',en:'Guidance & meeting room',zh:'升学指导 · 会议室'};
+const ground=[...lessons.slice(0,2),guidance,...lessons.slice(2)];
+export const floors=[ground,upperLessons,[
+  {id:'periodicals',facility:true,z:frontZ-10.27,no:'阅览室',plate:'Library',en:'Secondary reading room',zh:'中学阅览室'},
   {id:'stories',z:frontZ,no:302,grade:'7 / 8',en:'Stories & strategy',zh:'新闻与棋盘游戏'},
   {id:'greek',z:frontZ+10.27,no:303,plate:'Recipes',en:'Recipe fair',zh:'食谱展台'}
 ],[
@@ -24,9 +32,16 @@ export const floors=[lessons,upperLessons,[
   {id:'cafe',z:frontZ-10.27,no:502,plate:'French',en:'French café',zh:'法式咖啡馆'},
   {id:'peace',z:frontZ,no:503,plate:'Peacekeeping',en:'Peacekeeping',zh:'维和演讲'},
   {id:'culture',z:frontZ+10.27,no:510,plate:'Mandarin',en:'Chinese culture',zh:'中国文化体验'}
+],[
+  {id:'performing',facility:true,z:frontZ+10.27,no:608,plate:'Performing Arts',en:'Performing arts',zh:'表演艺术室'}
 ]];
+// The library passage, the lifts and the upper atrium meet the fifth floor.
+export const libraryFloor=4;
 export const lastFloor=floors.length-1;
-export const showcaseStops=floors.flatMap((rooms,i)=>rooms.map(r=>lessonStart(r,i)));
+export const showcaseStops=floors.flatMap((rooms,i)=>rooms.filter(r=>!r.facility).map(r=>lessonStart(r,i)));
+// Arrive inside the open door, looking across the room.
+export const facilityStops=floors.flatMap((rooms,storey)=>rooms.filter(r=>r.facility).map(r=>campusPose({
+  id:typeof r.no==='number'?String(r.no):'reading',en:r.en,zh:r.zh,storey,x:classX+(r.depth?1.05:2),z:r.z,h:Math.PI/2+(r.depth?0:.6)})));
 export const steps={begin:17.4,end:24.6,edge:1.76,rise:3.6,count:22};
 export function stairRise(v){
   return steps.rise*Math.max(0,Math.min(1,(v-steps.begin)/(steps.end-steps.begin)));

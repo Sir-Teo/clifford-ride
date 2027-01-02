@@ -73,10 +73,12 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     // A wall is paler towards the ceiling. The piece over a doorway picks
     // up the tone its neighbours have at that height.
     const low=y>1.9?.8+.2*y/(y+h):.8;
+    // The cut edge of a laminated top is a darker strip than its face.
+    const top=m==='plain'&&!rx&&!rz&&h>.012&&h<.06&&y>.35&&y<1.15&&Math.min(w,d)>.34&&col[1]>.16;
     for(let f=0;f<sheet.length-grounded;f++){
       const [[i,j,k,l],n]=sheet[f];
       const normal=rotation?V(...n).applyEuler(rotation).toArray():n;
-      const shade=m!=='glow'&&n[1]===0&&h>.24?[low,low,1,1]:undefined;
+      const shade=m!=='glow'&&n[1]===0&&h>.24?[low,low,1,1]:top&&n[1]===0?[.6,.6,.68,.68]:undefined;
       b.quad(p[i],p[j],p[k],p[l],normal,uv,col,undefined,shade);
     }
   }
@@ -137,7 +139,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     }
     light.turn(x,z,quarter);
   }
-  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn,openSky:light.openSky,frosted:light.view.material});
+  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn,openSky:light.openSky,frosted:light.view.material,vista:light.view.vista});
   const sky=new T.HemisphereLight(0xfffbf4,0xd5d1d0,2.25);
   const sun=new T.DirectionalLight(0xfffbf6,1.38);
   sun.position.set(7,9,4);
@@ -183,7 +185,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     sky.color.setHex([0xfffbf4,0xffefdf,court?0x8eb3f7:0xffefdc][time]);
   }
   return {scene,floors,setSky,dispose(){
-    floors.length=0;for(const t of volumes)t.dispose();
+    floors.length=0;light.release();for(const t of volumes)t.dispose();
     for(const {geometry} of meshes)geometry.dispose();
     for(const m of new Set(Object.values(mats))){if(m.map)textures.add(m.map);m.dispose()}
     // WebKit can retain the backing store of a detached canvas long after

@@ -1,8 +1,9 @@
 // School frontage of 鸿福路 and the western approach to 鸿福隧道.
+import {streetFinish} from './road-wear.js';
 const up=[0,1,0];
 function matches(road,width,keypoints){
   return road?.one===1&&road.w===width&&keypoints.every(([i,x,z])=>
-    road.p[i]?.[0]===x&&road.p[i][1]===z);
+    road.p.at(i)?.[0]===x&&road.p.at(i)[1]===z);
 }
 
 // The three polylines are monotone in x here, even where they bend apart.
@@ -19,7 +20,7 @@ function station(road,x){
 // The scene is still being batched, so these arrays are on the CPU.
 function roadSurface(buf,routes){
   const strips=new Map();
-  for(const B of new Set(routes.map(r=>buf(r.c<5?'road':'lane',...r.p[0])))){
+  for(const B of new Set(routes.map(r=>buf(streetFinish(r)[0],...r.p[0])))){
     const {P,I,ni}=B;
     for(let i=0;i<ni;i+=3){
       const a=3*I[i],b=3*I[i+1],c=3*I[i+2];
@@ -51,7 +52,7 @@ export function hongfuRoad({roads,at,ground,roadY,rng,buf,mats}){
   if(!matches(west,9,[[2,598.4,-611.5],[3,335.6,-609.6],[6,238.8,-598.6]])||
     !matches(east,9,[[3,240.4,-590.3],[4,302.4,-591],[7,600.7,-594.9]])||
     !matches(turn,6,[[2,254.7,-608.5],[3,246.5,-615.2]])||
-    !matches(service,7.6,[[1,348.8,-601.1],[2,406,-603.1],[3,477.5,-603]]))return;
+    !matches(service,7.6,[[-3,348.8,-601.1],[-2,406,-603.1],[-1,477.5,-603]]))return;
   // Reuse the existing eight weathered crossing samples. W.flush restores
   // packed vertex colours on batched surfaces, unlike the zebra mesh.
   let material='paint';
@@ -95,31 +96,23 @@ export function hongfuRoad({roads,at,ground,roadY,rng,buf,mats}){
     for(let i=0;i<n;i++)stroke(r,d-1.64,3.28,.94*(i-(n-1)/2),.45,.94);
     if(r!==east)stroke(r,d-3.52,.34,0,r.w-.42,.98);
   }
-  run(west,548,280,0,.154,3.15,8.9,.89);
-  run(west,273,256,0,.154,3.15,8.9,.84);
-  run(east,256,298,0,.15,3.15,8.9,.84);
-  run(east,318,406,0,.15,3.15,8.9,.86);
+  run(west,548,300,0,.154,3.15,8.9,.89);
+  // One long worn line between the two lanes towards 学院路. The dashes
+  // beside it follow the kerb into the turning lane.
+  run(west,296,283,0,.154,2.6,6.4,.8);
+  run(west,281,252.4,0,.16,40,40,.7);
+  for(let x=294.6;x>262;x-=6.2)stroke(west,station(west,x),2.1,3.4+Math.max(0,278-x)*.16,.15,.72);
+  run(east,347,406,0,.15,3.15,8.9,.86);
   run(east,423,547,0,.15,3.15,8.9,.83);
 
   // The central strip leads to the descending bore. Its wall lines
   // and lighting continue below the surface in hongfu-tunnel.js.
-  run(service,349,377.7,-2.84,.18,2.79,2.8,.96);
-  run(service,349,377.7, 2.84,.18,2.79,2.8,.96);
-  run(service,351,377.7,0,.15,1.8,4.1,.94);
-
-  // Near the bridge the wedge between carriageways narrows eastwards.
-  // Keep the hatch inside the raised stone between the two kerb lines.
-  function island(x,f){
-    const a=at(west,station(west,x))[1]+4.97;
-    const b=at(service,station(service,x))[1]-4.24;
-    const z=a+f*(b-a);
-    return [x,ground(x,z)+roadY(west.c)+.143,z];
-  }
-  if(mats?.pave)for(let x=327;x<344;x++){
-    const points=[island(x,-.05),island(x,1.05),island(x+1,1.05),island(x+1,-.05)];
-    buf('pave',x,-603).quad(...points.map(([u,y,v])=>[u,y-.015,v]),up,
-      points.map(([u,,v])=>[u*.45,v*.45]),[.76,.74,.7]);
-  }
-  for(let x=329;x<341;x+=1.38)
-    mark([island(x,0),island(x+.77,1),island(x+1.11,1),island(x+.34,0)],.91);
+  run(service,337,377.7,-2.84,.18,2.79,2.8,.96);
+  run(service,337,377.7, 2.84,.18,2.79,2.8,.96);
+  run(service,318,346,0,.15,2,6,.94);
+  run(service,347,377.7,0,.15,2.79,2.8,.94);
+  // Short ticks inside the edge lines and both sides of the centre line
+  // slow traffic on the way down.
+  for(let x=350;x<377;x+=1.9)for(const o of [-2.5,-.33,.33,2.5])
+    stroke(service,station(service,x),.5,o,.3,.9);
 }

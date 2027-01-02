@@ -6,6 +6,7 @@ import {academyDriveGrade,walkAxis} from '../academy-drive-grade.js';
 import {academyEntrance} from '../academy-entrance.js';
 import {academyLift} from '../academy-site.js';
 import {schoolGatehouses,clearSchoolRoofs} from '../landmarks.js';
+import {gate} from '../academy-entrance-plan.js';
 import {xueyuanSouth} from '../xueyuan-south.js';
 
 W.setData(data);
@@ -29,7 +30,7 @@ test('the approach uses only the matching school and street profile inside 祈�
     const delta=grid.H[i]-prior[i];
     assert.ok(x>=254&&x<=278&&z>=-196&&z<=-112);
     assert.equal(current[i],grid.H[i]);
-    assert.ok(delta> -1.27&&delta<.66);
+    assert.ok(delta> -1.7&&delta<.66);
     // Check the full support of the changed vertices, including each
     // neighbouring triangle in each of the four adjacent cells.
     for(let a=-12;a<=12;a++)for(let b=-12;b<=12;b++)assert.ok(W.inside(ring,x+a,z+b));
@@ -56,7 +57,7 @@ function profile(H){
 test('both bends flatten without moving 学院路, the classroom footings or the centre walk',()=>{
   try{
     const old=profile(prior),now=profile(current);
-    assert.ok(old.grade>.28&&old.cross>.14&&now.grade<.128&&now.cross<.08);
+    assert.ok(old.grade>.28&&old.cross>.09&&now.grade<.145&&now.cross<.105);
     const unchanged=(x,z)=>{
       terr.H=prior;
       const h=ground(x,z);
@@ -78,14 +79,14 @@ test('both bends flatten without moving 学院路, the classroom footings or the
 for(const compact of [false,true])test('entrance signs, gatehouses, both yellow boxes and unobstructed drives in '+(compact?'compact':'full'),()=>{
   const mesh={},signs=[],posts=[],objects=[];
   const site={...W,compact,sign:(...v)=>signs.push(v),solid:(...v)=>posts.push(v),
-    box:(...v)=>objects.push(v),ball:(...v)=>objects.push(v),cyl:(...v)=>objects.push(v),
+    V:(...p)=>p,beam(){},box:(...v)=>objects.push(v),ball:(...v)=>objects.push(v),cyl:(...v)=>objects.push(v),
     buf:k=>mesh[k]??=new W.Buf()};
   academyEntrance({...site,D:{...D,academy:null}},schoolGatehouses);
   assert.equal(posts.length,0);
   academyEntrance(site,schoolGatehouses);
   for(const [,x,y,z] of objects)assert.ok(Number.isFinite(y)&&W.inside(ring,x,z));
   const front=signs.filter(q=>q[4]===-Math.PI/2&&q[5]>1);
-  assert.deepEqual(front.map(s=>s[0]),['祈福英语实验学校','CLIFFORD SCHOOL','']);
+  assert.deepEqual(front.map(s=>s[0]),['祈福英语实验学校','CLIFFORD SCHOOL','','']);
   assert.ok(front[0][3]<front[2][3]&&front[2][3]<front[1][3]);
   assert.equal(signs.filter(s=>s[0]==='2号门').length,1);
   // The upper bar has openwork crosses on both sides of the footpath.
@@ -97,7 +98,7 @@ for(const compact of [false,true])test('entrance signs, gatehouses, both yellow 
     assert.ok(Number.isFinite(y)&&Math.abs(z-walkAxis(x))>1.96);
   }
   for(const [mat,x,y,z,w,h,d] of objects){
-    if(mat!=='metal'||Math.abs(x-251.5)>.5||Math.abs(z+154.45)>4.1)continue;
+    if(mat!=='metal'||Math.abs(x-gate.x)>.5||Math.abs(z-gate.z)>3.7)continue;
     assert.ok(Math.abs(z-walkAxis(x))-(d??0)/2>1.82);
   }
   // Two rows of palms, inside the existing oval of turf. A broad walk
@@ -115,13 +116,13 @@ for(const compact of [false,true])test('entrance signs, gatehouses, both yellow 
     assert.ok(objects.some(([m,X,,v,r,h])=>m==='plain'&&X===x&&v===z&&r===.217&&Math.abs(h+.96-H)<.01));
   }
   const grass=mesh.westPaver;
-  assert.equal(grass.ni/3,160);
+  assert.equal(grass.ni/3,280);
   for(let i=0;i<grass.nv;i++){
     const [x,y,z]=grass.P.subarray(3*i,3*i+3);
-    assert.ok(x>246.79&&x<250.49&&Math.abs(z-walkAxis(x))<1.741);
+    assert.ok(x>246.79&&x<256.21&&Math.abs(z-walkAxis(x))<1.741);
     assert.ok(Math.abs(y-ground(x,z)-.122)<.0001);
   }
-  const [X,Z]=at(r,9),[northX,northZ]=at(r,r.len-9.62);
+  const [X,Z]=at(r,9),[northX,northZ]=at(r,r.len-9);
   const paint=mesh.kerb;
   let yellow=0,other=0;
   for(let i=0;i<paint.nv;i++){

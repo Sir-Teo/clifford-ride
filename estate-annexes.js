@@ -2,7 +2,7 @@
 // survey order so the roof ids stay stable across rendering profiles.
 export const clinicSite=[-463.7,-690.91,16.5,11.68,0];
 export const lakeSites=[[534,833,23,16,.18],[588,790,12,11,-.25],[555,824,9.5,13,.1],
-  [437.5,818.5,6,5.5,0],[554.9,485,2.6,4.2,.045],
+  [437.5,818.5,6,5.5,0],[554.7,480.3,2.8,4.2,0],
   [530,512.15,5.5,7.56,0],[530,521.75,5.5,7.56,0]];
 
 export const breezeAnnexSite=[-953.8,234.6,17.8,12.4,0];
@@ -35,7 +35,7 @@ export function amenityRoofs({D,ground}){
     const [x,z]=site;
     const y=ground(x,x===437.5?822.35:z);
     if(x===530)roofs.push(roof(site,y,-.65,3.8));
-    else if(x===554.9)roofs.push(roof(site,y,-.65,3.45));
+    else if(x===554.7)roofs.push(roof(site,y,-.65,3.45));
     else roofs.push(roof(site,y,x===437.5?-2.85:-1.65,7.22));
   }
   if(D.breeze){

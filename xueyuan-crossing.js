@@ -37,35 +37,38 @@ function approachPaint(batch,road){
   doubleArrow(3.944,1);
   // A separate straight arrow points into the southbound channel in
   // the gap after the last divider cone and just before the island.
-  strip(58.36,60.93,-2.52,-2.26);
-  strip(60.93,62.36,-2.853,-1.927,-2.403,-2.377);
+  // Its twin west of the small gate island is in gate-island.js.
+  strip(61.2,62.9,-2.5,-2.28);
+  strip(62.9,64,-2.79,-1.99,-2.403,-2.377);
 }
 
 // The original advertisement changes over time. Paint a new treetop
 // skyline and keep only the development and estate names on the panel.
 function skyline(g,w,h){
   g.save();g.scale(w/512,h/256);
-  const sky=g.createLinearGradient(0,0,0,106);
-  sky.addColorStop(0,'#0d547d');sky.addColorStop(1,'#c3d9d5');
-  g.fillStyle=sky;g.fillRect(0,0,512,106);
+  const sky=g.createLinearGradient(0,0,0,100);
+  sky.addColorStop(0,'#2f79b4');sky.addColorStop(.6,'#9cc4dc');sky.addColorStop(1,'#d5e0da');
+  g.fillStyle=sky;g.fillRect(0,0,512,110);
   for(let i=0;i<46;i++){
-    const x=i*11.8,y=88+9*Math.cos(i*1.73)-7*Math.sin(i*.4);
-    g.fillStyle=i%3?'#9baeb4':'#78949b';g.fillRect(x,y,12,126-y);
+    const x=i*11.8,y=72+6*Math.cos(i*1.73)-5*Math.sin(i*.4);
+    g.fillStyle=i%3?'#b7c6cd':'#8aa5b4';g.fillRect(x,y,12,126-y);
   }
-  for(const [x,y] of [[132,77],[301,61],[329,43],[357,52],[431,74]]){
-    g.fillStyle='#d4c7ac';g.fillRect(x,y,22,137-y);
-    g.fillStyle='#5e757c';g.fillRect(x+15,y,7,137-y);
-    for(let v=y+5;v<137;v+=5)g.fillRect(x+2,v,12,2);
-  }
-  for(let j=0;j<5;j++)for(let i=0;i<43;i++){
-    g.fillStyle=['#688957','#426f4f','#346245','#20553a','#0b402d'][j];
-    const y=108+9*j+9*Math.sin(i*.41+j)+4*Math.cos(i*2.7);
+  // Wooded hills with three towers on the right.
+  for(let j=0;j<7;j++)for(let i=0;i<43;i++){
+    g.fillStyle=['#7f9f6b','#5f9250','#4c8a42','#3f7f3a','#377436','#2f6a31','#28602c'][j];
+    const y=92+21*j+9*Math.sin(i*.41+j)+4*Math.cos(i*2.7);
     g.beginPath();g.arc(i*12.6,y,12,0,2*Math.PI);g.fill();g.fillRect(i*12.6-12,y,24,256-y);
+    if(j===1&&!i)for(const x of [292,318,345]){
+      g.fillStyle='#e6e2d3';g.fillRect(x,57,17,66);g.fillStyle='#8c9a98';g.fillRect(x+12,57,5,66);
+      for(let v=61;v<122;v+=5)g.fillRect(x+2,v,9,1.5);
+    }
   }
-  g.fillStyle='#ffedbb';g.font='bold 34px serif';g.fillText('祈福半山臻品',256,175);
-  g.fillRect(84,203,121,1);g.fillRect(307,203,121,1);
-  g.font='17px sans-serif';g.fillText('祈福新邨',256,204);
-  g.strokeStyle='#d1bf85';g.strokeRect(9,9,494,238);g.restore();
+  g.fillStyle='#f7f5e6';g.textAlign='center';g.textBaseline='middle';
+  g.font='bold 42px serif';g.fillText('半山天湖  推窗见林',256,161);
+  g.font='600 22px sans-serif';g.fillText('祈福新邨封笔力作 不再有',190,206);
+  g.fillRect(338,190,126,32);g.fillStyle='#2f6a31';g.font='bold 27px serif';g.fillText('盛大开盘',401,207);
+  g.fillStyle='#f7f5e6';g.font='600 17px serif';g.fillText('祈福半山臻品',82,23);
+  g.fillStyle='#ecd2ae';g.beginPath();g.arc(447,112,26,0,7);g.fill();g.restore();
 }
 
 export function xueyuanCrossing(env,r,y,compact){
@@ -85,35 +88,37 @@ export function xueyuanCrossing(env,r,y,compact){
   box('plain',x,base+.122,z-.095,.386,.068,.173,'#5a5447');
   walls.push([x-.256,z,x+.256,z]);
 
-  // Between the last tree and the west end of the zebra. Leave the
-  // pavement on the road side open and keep the frame off the gate.
-  const a=232.59,b=-578.12,Y=ground(a,b),frame='#393639';
-  for(const Z of [b-2.21,b+2.21])
-    box('metal',a,Y-.2,Z,.16,3.02,.125,frame);
-  box('metal',a,Y+.42,b,.153,2.38,4.42,frame);
-  sign('',a+.08,Y+1.61,b,Math.PI/2,4.26,2.19,
+  // Skyline board behind the hedge of the rounded corner, turned towards the
+  // crossing, from stop 0820326696P.
+  const a=231.05,b=-575.75,Y=ground(a,b),frame='#393639',yaw=1.9,u=[Math.cos(yaw),-Math.sin(yaw)],n=[Math.sin(yaw),Math.cos(yaw)];
+  for(const t of [-1.84,1.84])box('metal',a+u[0]*t,Y-.2,b+u[1]*t,.13,3.1,.17,frame,yaw);
+  box('metal',a-n[0]*.03,Y+.62,b-n[1]*.03,3.7,2.24,.1,frame,yaw);
+  // Plain frame and braces on the villa side.
+  for(const t of [-1.2,0,1.2])box('metal',a+u[0]*t-n[0]*.1,Y+.5,b+u[1]*t-n[1]*.1,.06,2.4,.06,'#6d6f6d',yaw);
+  sign('',a+n[0]*.06,Y+1.74,b+n[1]*.06,yaw,3.5,2.05,
     {bg:'#0b402d',draw:skyline,glow:0,pixelsPerMetre:compact?76:132});
-  walls.push([a,b-2.25,a,b+2.25]);
+  walls.push([a-u[0]*1.9,b-u[1]*1.9,a+u[0]*1.9,b+u[1]*1.9]);
   sign('',x,base+.804,z-.041,Math.PI,.478,.431,
     {bg:'#1e3052',draw:directionBoard,streetPlate:true,pixelsPerMetre:198,glow:.08});
-  // Two smaller pale blue boards between the skyline sign and the turn.
-  // The tiny notice text cannot be read. Draw only the layout.
-  for(const Z of [b-2.946,b-4.247]){
-    const y=ground(a,Z);
-    box('metal',a,y-.057,Z,.109,2.607,.069,frame);
-    box('metal',a+.041,y+.612,Z,.103,2.026,1.211,'#497978');
-    box('white',a+.096,y+.648,Z,.026,1.95,1.137,'#98c9c1');
-    for(let j=0;j<14;j++){
-      const w=j%4===0?.622:.908;
-      box('white',a+.111,y+2.416-j*.12,Z,.013,j%4===0?.053:.019,w,'#d5e4da');
+  // Pale glass board with arrows, then a green and a grey post. The small
+  // print cannot be read, so only its layout is drawn.
+  {
+    const a=229.75,b=-578.05,y=ground(a,b),yaw=2.35,u=[Math.cos(yaw),-Math.sin(yaw)],n=[Math.sin(yaw),Math.cos(yaw)];
+    const part=(mat,t,h,o,w,H,d,c)=>box(mat,a+u[0]*t+n[0]*o,y+h,b+u[1]*t+n[1]*o,w,H,d,c,yaw);
+    part('white',0,.35,0,.78,2.6,.06,'#6fb3ad');part('white',0,.4,.03,.72,2.5,.02,'#8cc8c0');part('metal',0,.35,-.05,.1,2.6,.05,'#6d6f6d');
+    for(let j=0;j<8;j++){
+      part('white',-.1,.62+j*.28,.045,.4-.07*(j%3),.045,.012,'#dcebe5');part('white',.23,.61+j*.28,.045,.13,.07,.012,'#e9f2ee');
+    }
+    walls.push([a-u[0]*.4,b-u[1]*.4,a+u[0]*.4,b+u[1]*.4]);
+    for(const [X,Z,h,w,c] of [[229.05,-578.6,7.2,.15,'#2f8a68'],[228.35,-579.35,6.4,.09,'#b9bbb6']]){
+      box('metal',X,ground(X,Z)-.1,Z,w,h,w,c);walls.push([X-.1,Z,X+.1,Z]);
     }
   }
-  walls.push([a,b-4.85,a,b-2.33]);
 }
 
 
 // Left and right are as seen approaching from 鸿福路.
-function directionBoard(g,w,h){
+export function directionBoard(g,w,h){
   g.save();g.scale(w/96,h/86);
   g.fillStyle='#ca4337';g.beginPath();g.arc(23,43,20,0,2*Math.PI);g.fill();
   g.fillStyle='#f4f0d9';g.fillRect(7,40,32,6);g.fillRect(47,0,2,86);

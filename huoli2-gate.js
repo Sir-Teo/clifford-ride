@@ -7,11 +7,11 @@ const steel='#545b60',silver='#a2a9a7',stone='#675548',white='#eae5db';
 // Two anonymous west-facing lift entries sit below the uphill datum of
 // each building. Their doors open onto the local grade in the west notch.
 const entrances=[[169.3,-735.5,163.1],[169.6,-637.5,163.35]];
-const decks=[[144,-622,170,-604],[150,-759,160.6,-622],[160.6,-722,164.9,-648.4],
+const decks=[[152.4,-622,170,-604],[150,-759,160.6,-622],[160.6,-722,164.9,-648.4],
   [164.9,-705,172,-650],[160.6,-759,163.1,-722],[160.6,-648.4,163.35,-622],
   ...entrances.map(([x,z,a])=>[a,z-2.74,x-.02,z+2.74])];
 const rect=([a,b,x,z])=>[[a,b],[x,b],[x,z],[a,z]];
-const pad=[145,-619.6,150,-615],roof=[149.65,-621.1,164,-615.3];
+const pad=[146.6,-615.6,151.6,-611],roof=[149.65,-621.1,164,-615.3];
 export const eastMap={decks:decks.map(rect).concat(gardenDecks),canopies:[rect(roof)],booths:[rect(pad)]};
 export function eastGateLift(x,z,ground){
   if(x>=164.9&&x<=206&&z>=-715&&z<=-675&&onGarden(x,z))return .119;
@@ -30,8 +30,7 @@ export function eastBlocked({x,z,k}){
   return x>=142&&x<173&&z>=-761&&z<=-603&&
     (z>=-623||(x>=147&&(x<=163||Math.abs(z+735.5)<3||Math.abs(z+637.5)<3||z>=-722&&z<=-649)));
 }
-const plants=[[144,-607],[147.5,-612],[166,-614],[169,-610],
-  ...Array.from({length:12},(_,i)=>[148,-629-i*11]),
+const plants=[...Array.from({length:12},(_,i)=>[148,-629-i*11]),
   [166.5,-654],[167,-664],[170,-686],[166,-700],[166,-717]];
 export const eastPlants=()=>plants.map(([x,z],i)=>({x,z,k:1,s:.77+.065*(i%4)}));
 
@@ -50,6 +49,15 @@ function waterPlates(g,w,h){
   g.fillStyle='#146486';g.fillText('祈福直饮水',100,245);g.fillText('投币机',100,271);
 }
 
+function screenPicture(g,w,h){
+  g.scale(w/120,h/40);g.fillStyle='#8f8fa3';g.fillRect(0,0,120,40);
+  for(let i=0;i<46;i++){
+    g.fillStyle=['#b7b4c4','#6a6d84','#4659a6','#c98a8f','#8f6f62','#d9d3d2'][i*5%6];
+    g.fillRect((i*37)%112,(i*17)%34,9+i%4*5,4+i%3*3);
+  }
+  g.fillStyle='#a87a52';g.fillRect(34,32,44,6);
+}
+
 export function eastGate(site){
   const {box,cyl,lin,buf,ground,solid,sign}=site;
   const base=ground(156,-618)+.116;
@@ -65,7 +73,7 @@ export function eastGate(site){
       buf('pave',q[0][0],q[0][2]).quad(...q,[0,1,0],q.map(([x,,z])=>[x*.34,z*.34]),lin(c));
     }
   }
-  for(const [i,[a,b,x,z]] of decks.entries())pave(a,b,x,z,i===0?'#ba8169':i>1?'#cbac8e':'#b8ad9c');
+  for(const [i,[a,b,x,z]] of decks.entries())pave(a,b,x,z,i===0?'#7f5f5c':i>1?'#cbac8e':'#b8ad9c');
   for(const [x,z] of entrances){
     const y=ground(x-2,z)+.52;
     const slot=(i,b,j,w,h,d,c,m='plain')=>box(m,x-i,y+b,z+j,w,h,d,c);
@@ -89,45 +97,37 @@ export function eastGate(site){
     const length=Math.hypot(x-a,z-b),nx=(z-b)*.059/length,nz=(a-x)*.059/length;
     const q=[[a+nx,b+nz],[x+nx,z+nz],[x-nx,z-nz],[a-nx,b-nz]]
       .map(([u,v])=>[u,ground(u,v)+.147,v]);
-    buf('white',a,b).quad(...q,[0,1,0],[[0,0],[0,1],[1,1],[1,0]],lin('#f1b636'));
+    buf('white',a,b).quad(...q,[0,1,0],[[0,0],[0,1],[1,1],[1,0]],lin('#c09a42'));
   };
-  for(const [u,v] of [[150,162],[162,150]]){
-    const edge=u===150?-616:-605;
-    stripe(150,edge,162,edge);
+  for(const [u,v] of [[152.6,162],[162,152.6]]){
+    const edge=u<160?-616:-605;
+    stripe(152.6,edge,162,edge);
     stripe(u,-616,u,-605);
     const s=Math.sign(v-u);
     for(let a=-9;a<=9;a+=3){
-      const l=Math.max(0,-a),r=Math.min(11,12-a);
+      const l=Math.max(0,-a),r=Math.min(11,9.4-a);
       stripe(u+s*(l+a),-616+l,u+s*(r+a),-616+r);
     }
   }
   // Water station on the left of the portal. The light-tiled pier
   // separates the dark horizontal grille from the hedge in the photo.
-  cube(147.5,-.46,-617.3,5,5.11,4.6,'#dad5c7');
-  solid(147.5,-617.3,5,4.6);
-  cube(146.98,.02,-614.94,3.49,2.39,.16,'#252729');
-  for(let i=0;i<4;i++)cube(145.28+i*1.13,.02,-614.83,.052,2.41,.065,steel,'metal');
-  for(let i=0;i<7;i++)cube(146.98,1.46+i*.14,-614.784,3.46,.022,.035,steel,'metal');
-  cube(146.99,1.27,-614.78,3.45,.09,.036,silver,'metal');
-  cube(148.57,.53,-614.75,.042,.65,.062,silver,'metal');
-  cube(147,2.42,-614.79,3.72,.18,.67,'#d7d2c2');
-  cube(149.28,1.01,-614.971,1.03,1.5,.056,stone);
-  sign('',149.28,base+1.76,-614.937,0,1,1.5,
+  // The street views put its face 4 m nearer 鸿福路 than first drawn.
+  const west=(x,y,z,...a)=>cube(x+1.6,y,z+4,...a);
+  west(147.5,-.46,-617.3,5,5.11,4.6,'#dad5c7');
+  solid(149.1,-613.3,5,4.6);
+  west(146.98,.02,-614.94,3.49,2.39,.16,'#17191a');
+  // White jambs, a glazed part with a blue poster and the open passage.
+  for(const x of [145.28,147.02,148.66])west(x,.02,-614.83,.16,2.41,.12,'#dedace');
+  west(146.15,.02,-614.84,1.6,.75,.08,'#7a6155');west(146.15,1.02,-614.83,1.2,1.15,.06,'#3f9ac0');
+  west(146.15,1.2,-614.79,1,.34,.03,'#cfe3ea');
+  west(147,2.42,-614.79,3.72,.18,.67,'#d7d2c2');
+  west(149.28,1.01,-614.971,1.03,1.5,.056,stone);
+  sign('',150.88,base+1.76,-610.937,0,1,1.5,
     {streetPlate:true,pixelsPerMetre:200,bg:white,glow:0,draw:waterPlates});
-  cube(147.38,2.83,-614.96,4.44,1.56,.13,'#232a2c');
-  // Replace 21 solid slats with interrupted LED rows. No assumed message.
-  const screen=buf('plain',147.38,-614.88);
-  const colors=['#9c803c','#3386b4','#ad6895','#56806f','#cfccc7'].map(c=>lin(c));
-  for(let j=0;j<21;j++){
-    const y=base+2.91+j*.068;
-    let a=145.26;
-    for(let k=0;k<4;k++){
-      const b=146.32+k*1.06+(k===3?0:.43*Math.sin(j*7+k*2));
-      screen.quad([a,y,-614.89],[b,y,-614.89],[b,y+.039,-614.89],[a,y+.039,-614.89],
-        [0,0,1],[[0,0],[1,0],[1,1],[0,1]],colors[(j*3+k*k+j*k)%5]);
-      a=b+.035;
-    }
-  }
+  west(147.38,2.83,-614.96,4.3,1.54,.13,'#1b1e20');
+  // Picture screen in a dark frame on the white fascia. The programme is
+  // drawn as blurred colour only.
+  sign('',148.98,base+3.62,-610.86,0,4.1,1.34,{draw:screenPicture,streetPlate:true,glow:.5,pixelsPerMetre:60});
   // Open lattice below a thin silver cap. Louvered centre post doubles
   // as the controls cabinet. Leave the right-hand lane open to the rider.
   cube(156.825,4.59,-618.2,14.35,.125,5.8,silver,'metal');

@@ -32,10 +32,10 @@ test('the two raised beds stay between both directions of traffic and leave the 
 
 test('the curving paint, stone, clipped hedge and top planting have finite, textured faces',()=>{
   let triangles=0;
-  for(const m of ['road','white','kerb','fuyiLeaves','hedge']){
+  for(const m of ['lane','white','kerb','fuyiLeaves','hedge']){
     const {P,N,I,U,nv,ni}=cells[m];
     triangles+=ni/3;
-    for(let j=0;j<nv;j++)if(m!=='road')assert.ok(W.roadGap(P[3*j],P[3*j+2])>.18);
+    for(let j=0;j<nv;j++)if(m!=='lane')assert.ok(W.roadGap(P[3*j],P[3*j+2])>.18);
     for(let j=0;j<ni;j+=3){
       const [a,b,c]=I.subarray(j,j+3);
       const u=U[b*2]-U[a*2],v=U[b*2+1]-U[a*2+1];
@@ -52,7 +52,7 @@ test('the curving paint, stone, clipped hedge and top planting have finite, text
 });
 
 test('the crossover meets both road surfaces and the infill ends under the existing sidewalks',()=>{
-  const {P,nv}=cells.road,xs=new Set();
+  const {P,nv}=cells.lane,xs=new Set();
   for(let j=0;j<nv;j++){
     const [x,y,z]=P.subarray(j*3,j*3+3);
     if(x>514&&x<536)xs.add(x);

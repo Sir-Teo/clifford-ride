@@ -4,7 +4,8 @@
 // a few lit windows opposite, and the room's own lamps reflected in
 // their real positions. Inferred. No textures, lights or extra passes.
 // See docs/school-interior-light.md.
-import {MeshBasicMaterial,Vector2,Vector4} from './lib/three.module.min.js';
+import {ClampToEdgeWrapping,MeshBasicMaterial,MirroredRepeatWrapping,SRGBColorSpace,Texture,Vector2,Vector3,Vector4} from './lib/three.module.min.js';
+import {loadImage} from './loading.js';
 
 const COUNT=24;
 const head=`
@@ -47,17 +48,8 @@ vec3 litPane(vec3 printed){
   return mix(printed*vec3(.05,.07,.11),lamp*(.25+.66*l),on);
 }
 vec3 duskTint(vec3 r){return mix(vec3(.96,.55,.30),vec3(.58,.55,.74),smoothstep(-.06,.52,r.y));}
-vec3 nightView(vec3 r,vec3 n){
-  vec3 c=mix(vec3(.040,.041,.052),vec3(.008,.012,.026),smoothstep(0.,.5,r.y));
-  vec2 q=beyond(r,n,58.)+vec2(0.,4.5);vec4 f=blockFace(q);
-  float w=max(.03,fwidth(q.x)*.45);
-  float open=(1.-smoothstep(.27-w,.27+w,abs(f.y)))*(1.-smoothstep(.24-w,.24+w,abs(f.z-.05)));
-  float tone=fract(f.w*17.3),lit=step(.56,f.w);
-  vec3 lamp=mix(vec3(.50,.33,.17),vec3(.40,.45,.46),step(.45,tone))*(.35+.65*fract(f.w*71.))*(.75+.5*f.z);
-  c=mix(c,mix(vec3(.011,.013,.018),mix(vec3(.010,.014,.022),lamp,lit),open),f.x);
-  vec2 k=beyond(r,n,13.)+vec2(0.,.8);
-  c=mix(c,vec3(.007,.011,.009),crowns(k,.16));
-  // The lamps behind the walker, mirrored in the pane.
+// The lamps behind the walker, mirrored in the pane.
+vec3 paneGlint(vec3 c,vec3 r,vec3 n){
   vec3 m=reflect(r,n);float glint=0.;
   if(m.y>.01)for(int i=0;i<${COUNT};i++){
     vec4 l=paneLamp[i];if(l.z<=0.)break;
@@ -70,19 +62,40 @@ vec3 nightView(vec3 r,vec3 n){
   c+=vec3(1.,.94,.82)*min(glint,1.5)*(.27+.3*graze);
   // Pale walls and floor come back as a faint veil.
   return c+vec3(.030,.028,.025)*(.5+graze)*(1.-.5*smoothstep(-.3,.5,m.y));
+}
+vec3 nightView(vec3 r,vec3 n){
+  vec3 c=mix(vec3(.040,.041,.052),vec3(.008,.012,.026),smoothstep(0.,.5,r.y));
+  vec2 q=beyond(r,n,58.)+vec2(0.,4.5);vec4 f=blockFace(q);
+  float w=max(.03,fwidth(q.x)*.45);
+  float open=(1.-smoothstep(.27-w,.27+w,abs(f.y)))*(1.-smoothstep(.24-w,.24+w,abs(f.z-.05)));
+  float tone=fract(f.w*17.3),lit=step(.56,f.w);
+  vec3 lamp=mix(vec3(.50,.33,.17),vec3(.40,.45,.46),step(.45,tone))*(.35+.65*fract(f.w*71.))*(.75+.5*f.z);
+  c=mix(c,mix(vec3(.011,.013,.018),mix(vec3(.010,.014,.022),lamp,lit),open),f.x);
+  vec2 k=beyond(r,n,13.)+vec2(0.,.8);
+  c=mix(c,vec3(.007,.011,.009),crowns(k,.16));
+  return paneGlint(c,r,n);
+}`;
+// The picture was taken level, 3.6 wide and 1.85 high at unit distance,
+// with .9 below the eye. It stands 9 m beyond glass on the +x side.
+const beyondGlass=`if(paneReady>0.&&r.x>0.){
+  vec2 q=(paneP+r*(9./max(.1,r.x))-paneFrom).zy/9.;
+  vec3 scene=texture2D(paneScene,vec2(q.x/3.6+.5,clamp((q.y+.9)/1.85,.002,.998))).rgb;
+  c=paneHour.y>.5?paneGlint(scene*.55,r,n):scene;
 }`;
 // cloth: the painted map is a drawn curtain, lit from the room side.
-function patch(m,u,{map=false,cloth=false,lit=false,haze=0}={}){
-  const kind=(map?'map':'plain')+(cloth?'cloth':'')+(lit?'lit':'')+haze;
+// scene: a picture of our own grounds, placed beyond the glass so that it
+// slides behind the frames. See docs/school-inside-rooms.md.
+function patch(m,u,{map=false,cloth=false,lit=false,scene=null,haze=0}={}){
+  const kind=(map?'map':'plain')+(cloth?'cloth':'')+(lit?'lit':'')+(scene?'scene':'')+haze;
   m.customProgramCacheKey=()=>'school-outlook-'+kind;
   m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,u);
+    Object.assign(s.uniforms,u,scene);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 paneP,paneN,paneEye;')
       .replace('#include <project_vertex>',`#include <project_vertex>
         paneP=position;paneN=normal;paneEye=transpose(mat3(modelViewMatrix))*(-mvPosition.xyz);`);
     const day=map?'diffuseColor.rgb':haze?`mix(dayView(r,n),vec3(.80,.85,.87),${haze.toFixed(2)})*paneTint`:'dayView(r,n)*paneTint';
     const night=lit?'litPane(diffuseColor.rgb)':cloth?'diffuseColor.rgb*vec3(.44,.40,.34)':haze?'mix(nightView(r,n),vec3(.030,.036,.048),.35)':'nightView(r,n)';
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+head)
+    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+head+(scene?'uniform sampler2D paneScene;uniform vec3 paneFrom;uniform float paneReady;\n':''))
       .replace('#include <color_fragment>',`
         vec3 paneTint=vec3(1.);
         #ifdef USE_COLOR
@@ -92,6 +105,7 @@ function patch(m,u,{map=false,cloth=false,lit=false,haze=0}={}){
         {vec3 n=normalize(paneN),r=-normalize(paneEye);if(dot(r,n)>0.)n=-n;
         vec3 c=paneHour.y>.5?${night}:${day};
         if(paneHour.x>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.08-.03,.62*paneHour.x)*mix(vec3(1.),duskTint(r)*1.18,paneHour.x);
+        ${scene?beyondGlass:''}
         diffuseColor.rgb=c*(paneHour.y>.5?1.:paneWet);}`);
   };
 }
@@ -111,6 +125,30 @@ export function outlook(){
     // Keep a painted view by day and replace it after dark.
     adopt(m,name){mark(m,{map:true,cloth:name==='cloth'||!!m.userData.cloth,lit:name==='sash',
       haze:name==='milkGlass'||name==='frost'?.5:0})},
+    // Show one of three pictures by the hour. Only the one in use is kept.
+    vista(m,name,x,y,z){
+      const scene={paneScene:{value:null},paneFrom:{value:new Vector3(x,y,z)},paneReady:{value:0}};
+      let wanted=-1,gone=false;
+      const drop=()=>{scene.paneScene.value?.dispose();scene.paneScene.value=null;scene.paneReady.value=0};
+      const show=time=>{
+        if(wanted===time||gone||typeof Image==='undefined')return;
+        wanted=time;
+        loadImage('./tex/'+name+'-'+['day','dusk','night'][time]+'.webp').then(image=>{
+          if(gone||wanted!==time)return;
+          drop();
+          const t=new Texture(image);
+          t.colorSpace=SRGBColorSpace;t.wrapS=MirroredRepeatWrapping;t.wrapT=ClampToEdgeWrapping;
+          t.anisotropy=4;t.needsUpdate=true;
+          scene.paneScene.value=t;scene.paneReady.value=1;
+        }).catch(error=>console.warn('Window view unavailable',error));
+      };
+      patch(m,u,{map:true,scene});
+      m.userData.outlook=u.paneHour.value;
+      m.userData.setSky=show;
+      m.addEventListener('dispose',()=>{gone=true;drop()});
+      // A room opened in the evening asks for its hour before this runs.
+      setTimeout(()=>wanted<0&&show(0),0);
+    },
     setLamps(list){
       // Long rows keep every nth fitting, so the spread stays even.
       const n=Math.min(COUNT,list.length);

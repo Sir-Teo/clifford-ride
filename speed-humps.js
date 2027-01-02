@@ -15,6 +15,7 @@ import {gateSurface} from './gate-approach.js';
 import {roadCell} from './road-surface.js';
 import {xueyuanSite} from './school-approach.js';
 import {seg,spatialHash} from './navigation.js';
+import {cquRoads} from './cqu-site.js';
 
 // The two views near z -326 show uninterrupted concrete. The next
 // raised surfaces on each side are the painted tables in luyi-tables.js.
@@ -75,6 +76,21 @@ export function speedHumps(roads,roadH,crossings){
     const x=X-offset*tz,z=Z+offset*tx;
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     strips.push({x,z,tx,tz,half:offset?2.2:2,count:offset?32:8,point,r,d,offset});
+  }
+  // Narrow diagonal bands across both mouths of each C区 street, just past
+  // the first house. Read from the 2 May 2017 views of every junction.
+  if(D?.cqu)for(const id of cquRoads){
+    const r=roads[id];
+    if(id===4||!r?.n.startsWith('福华'))continue;
+    const back=r.p[0][0]>r.p.at(-1)[0];
+    for(const [X,inward] of [[415,1],[602,-1]]){
+      let k=0;
+      r.p.forEach((p,i)=>{if(Math.abs(p[0]-X)<Math.abs(r.p[k][0]-X))k=i});
+      if(Math.abs(r.p[k][0]-X)>12)continue;
+      const d=3*Math.floor((r.L[k]+(back?-inward:inward)*(inward>0?10.5:12))/3)+1.5;
+      const [x,z,tx,tz]=at(r,d),point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+      strips.push({x,z,tx,tz,half:2.15,count:14,point,r,d,diagonal:true});
+    }
   }
   // In the May 2017 panorama the strip spans both lanes between
   // the row of scooters and the small parking entrance on the east.
@@ -214,6 +230,28 @@ export function speedHumps(roads,roadH,crossings){
     if(second)strips.push(second);
   }
   strips.push(...luyiTables(roads,crossings));
+  // The villa side of 学院路 is two metres wider than the mapped road and
+  // the painted tables run on to its kerb.
+  if(xueyuanSite(school))for(const d of [184.5,433.5,481.5]){
+    const [X,Z,tx,tz]=at(school,d),offset=6.45;
+    const main=strips.find(s=>s.r===school&&s.d===d);
+    if(!main)continue;
+    const point=(u,v)=>[X+u*tx-(v+offset)*tz,Z+u*tz+(v+offset)*tx],[x,z]=point(0,0);
+    strips.push({x,z,tx,tz,half:.95,count:main.centred?2:4,point,r:school,d,offset,slab:true,table:true,centred:main.centred});
+  }
+  // At the junction with 绿怡南路 they reach the kerbs of both shoulders.
+  for(const [i,d,offset,half] of [[192,655.5,6.2,1.25],[192,694.5,6.2,1.25],[4,313.5,-6.45,2.1],[4,313.5,6.1,1.75],[4,352.5,-6.5,2.15],[4,352.5,6.3,1.95],[4,493.5,-5.85,1.5],[4,493.5,6.3,1.95]]){
+    const r=roads[i];
+    if(!D.equ||!strips.some(s=>s.r===r&&s.d===d))continue;
+    const [X,Z,tx,tz]=at(r,d),point=(u,v)=>[X+u*tx-(v+offset)*tz,Z+u*tz+(v+offset)*tx],[x,z]=point(0,0);
+    strips.push({x,z,tx,tz,half,count:half>1.5?4:3,point,r,d,offset,slab:true,table:true,centred:true});
+  }
+  // On 学院路 and at this junction both rows of teeth point the same way,
+  // north or west, and the tips of one row meet the feet of the next.
+  if(D.equ&&xueyuanSite(school))for(const s of strips)
+    if(s.table&&(s.r===school&&s.d>100||s.r===roads[4]&&(s.d===313.5||s.d===352.5)))s.teeth=-1;
+    // By the shop the teeth of each lane point the way it runs.
+    else if(s.table&&s.r===roads[4]&&s.d===493.5)s.teeth=!s.offset?2:s.offset<0?1:-1;
   if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));
   return strips;
@@ -240,7 +278,10 @@ function tableFace(batch,a,b,c,colour){
   batch.tri(tableVertex(batch,a,colour),tableVertex(batch,b,colour),tableVertex(batch,c,colour));
 }
 
-function paintTable({half,count,tx,tz,centred},batch,vertex){
+function paintTable({half,count,tx,tz,centred,teeth,r},batch,vertex){
+  // On 环湖北路 both rows of yellow triangles point the same way along the
+  // road, with the tips of one row between the feet of the next.
+  const shared=r.i===620;
   const ochre=lin(centred?'#e0ab44':'#ebb853'),grey=lin(centred?'#4e4d4d':'#706d6c');
   const width=2*half/count;
   for(const side of [-1,1])for(let i=0;i<count;i++){
@@ -248,6 +289,7 @@ function paintTable({half,count,tx,tz,centred},batch,vertex){
     // Cut the two colours into one mesh, with no decal depth bias.
     const left=i*width-half,right=left+width;
     const wear=.1+.08*Math.sin(1.28*i+.43*side);
+    const turn=teeth===2?(i<count/2?1:-1):teeth;
     const paint=ochre.map((k,j)=>k+(grey[j]-k)*wear);
     let prior,prev;
     for(const step of [0,.1,.24,.38,.52,.66,.8,run]){
@@ -256,13 +298,13 @@ function paintTable({half,count,tx,tz,centred},batch,vertex){
       // The Fuyi triangles point away from the crest on both sides.
       // Their left and right boundaries meet halfway across each repeat.
       const delta=width*(step/run);
-      const cuts=centred?[left,left+delta/2,step===run?left+width/2:right-delta/2,right]:[left,left+delta,right];
+      const cuts=centred||turn?[left,left+delta/2,step===run?left+width/2:right-delta/2,right]:[left,left+delta,right];
       const row=cuts.map(v=>{
         const p=vertex(u,v,h+.002);
         return [p[0],p[1],p[2],tx*slope*m,m,tz*slope*m,u*.8,v*.8];
       });
       if(prior)for(let j=0;j<row.length-1;j++){
-        const colour=(centred||side>0)===(j===1)?paint:grey;
+        const colour=(turn?side===turn:centred&&!shared||side>0)===(j===1)?paint:grey;
         const a=side>0?prior:row,b=side>0?row:prior;
         if(a[j][7]!==a[j+1][7])tableFace(batch,a[j],a[j+1],b[j+1],colour);
         if(b[j][7]!==b[j+1][7])tableFace(batch,a[j],b[j+1],b[j],colour);
@@ -294,6 +336,10 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
     if(strip.freight&&Math.abs(v+offset)>r.w/2){
       const [x,z]=point(u,v);
       return [x,ground(x,z)+freightLift(x,z)+h,z];
+    }
+    if(strip.slab){
+      const [x,z]=point(u,v);
+      return [x,ground(x,z)+height+h+.008,z];
     }
     if(apronBand&&v+offset>r.w/2){
       const [x,z]=point(u,v);

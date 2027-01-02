@@ -35,7 +35,7 @@ require('./drive-fixture.cjs')('bike/247/-303.23/1.57',[async(page,quality)=>{
           const {x:u,z:v,y}=b,d=Math.hypot(x-u,z-v);
           if(d<.005)break;
           b.h=Math.atan2(x-u,v-z);
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           const move=Math.hypot(b.x-u,b.z-v);
           if(move<.00001||move>.28||j===599)throw Error(campus+' stopped at '+[u,v]+' toward '+[x,z]);
           distance+=move;

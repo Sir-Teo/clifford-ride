@@ -12,7 +12,7 @@ require('./drive-fixture.cjs')('bike/42/-597.75/0',[async(page,quality)=>{
         if(d<.01)return;
         b.h=Math.atan2(x-b.x,b.z-z);
         const {x:X,z:Z,y}=b;
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         if(!clearFoot(b.x,b.z,.285)||blocked(b.x,b.z))throw Error('Blocked '+[b.x,b.z]);
         step=Math.max(step,Math.abs(y-b.y));distance+=Math.hypot(X-b.x,Z-b.z);
       }

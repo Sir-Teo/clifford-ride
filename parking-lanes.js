@@ -78,6 +78,9 @@ export function parkingLane(r,d,dir,bus,usual){
     }
     if(r.i===48&&inner)return widen(o,d,191,238,o-.18);
   }
+  // Cars stand at both kerbs of the lake road from the toilets to the
+  // roundabout. Both directions keep close to the centre line.
+  if(r.lakeDrive&&r.i===620&&d>160)return widen(o,d,190,r.len+13,bus?1.34:1.38);
   if(r.i===620&&inner)return widen(o,d,296,375,bus?.43:.55);
   if(weight&&r.i===14)return breezeOffset(d,dir,bus,o);
   return weight&&r.i===20?westernCornerOffset(r,d,dir,bus,o):o;

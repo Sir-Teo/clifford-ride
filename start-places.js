@@ -3,7 +3,7 @@
 import {districts,rideStart} from './ride-starts.js';
 import {campusStops} from './campus-grounds.js';
 import {streetStops} from './campus-street.js';
-import {showcaseStops} from './international-plan.js';
+import {showcaseStops,facilityStops} from './international-plan.js';
 import {schoolDirectory} from './school-directory.js';
 import {doorFor} from './school-entries.js';
 import {normalize,streetName} from './explore-places.js';
@@ -30,6 +30,10 @@ export function allPlaces(roads=[]){
     list.push({hash:'#school/'+id,en,zh,x:d.x,z:d.z,also:also+school});
   }
   for(const s of showcaseStops)list.push({...spot('showcase',s),en:s.id+' · '+s.en,zh:s.id+' · '+s.zh,also:' Open Day 开放日 International 国际楼'+school});
+  for(const s of facilityStops){
+    const no=/^\d/.test(s.id)?s.id+' · ':'';
+    list.push({...spot('showcase',s),en:no+s.en,zh:no+s.zh,also:' International 国际楼'+school});
+  }
   const longest=new Map();
   for(const r of roads)if(r.n&&r.c>=3&&r.c<=8&&!(longest.get(r.n)?.len>=r.len))longest.set(r.n,r);
   const known=new Map(list.map(p=>[p.en,p]));

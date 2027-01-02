@@ -33,7 +33,7 @@ run('bike/574.555/834.941/3.973',[async(p,quality)=>{
         if(d<.005)break;
         b.h=Math.atan2(x-b.x,b.z-z);
         const X=b.x,Y=b.y,Z=b.z;
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         distance+=Math.hypot(b.x-X,b.z-Z);
         if(Math.abs(b.y-Y)>max){max=Math.abs(b.y-Y);at=[X,Y,Z,b.x,b.y,b.z]}
       }

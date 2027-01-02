@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
-import {roadProfile} from '../road-wear.js';
+import {roadProfile,streetFinish} from '../road-wear.js';
 import {cornerCode,sawCrossing} from '../garden-concrete.js';
 import data from '../data/world.json' with {type:'json'};
 
@@ -28,7 +28,7 @@ test('width, end fade and forecourt flag survive normalized 16-bit colour storag
 
 for(const compact of [false,true])test('metre UVs through road bends, unmarked round caps and bespoke apron in '+(compact?'compact':'full'),()=>{
   for(const id of [192,649,568,628]){
-    const r=roads[id],key=r.c===4?'road':'lane',b=W.buf(key,...r.p[0]);
+    const r=roads[id],key=streetFinish(r)[0],b=W.buf(key,...r.p[0]);
     const first=b.nv;
     W.roads.splice(0,W.roads.length,r);
     W.makeRoads([],compact);
@@ -87,6 +87,8 @@ test('compact kerbs meet the lowered driveways and stay inside the geometry budg
     }
   }
   assert.ok(low>20&&high>20&&school>20);
-  assert.ok(bytes<3*1024*1024);
+  // The slabs and verge stones of the C streets share this batch. They came
+  // out of the lane and paving batches, see compact-frontages for the sum.
+  assert.ok(bytes<3.6*1024*1024);
   console.log({bytes,meshes:meshes.length,low,high,school});
 });

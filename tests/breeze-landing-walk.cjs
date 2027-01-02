@@ -25,7 +25,7 @@ run('survey/-1105.37/355.9/355/9/72/1.76',[async(p,q)=>{
         const {x,y,z}=b,d=Math.hypot(X-x,Z-z);
         if(d<.005)break;
         b.h=Math.atan2(X-x,z-Z);
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         D+=Math.hypot(b.x-x,b.z-z);max=Math.max(max,Math.abs(y-b.y));
         if(blocked(b.x,b.z)||!clearFoot(b.x,b.z,.3))issues.push([b.x,b.z]);
         if(b.x> -1094&&b.x< -1087)min=Math.min(min,surf(b.x,b.z)-W.ground(b.x,b.z));

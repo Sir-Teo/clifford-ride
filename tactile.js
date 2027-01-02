@@ -16,6 +16,8 @@ import {fuyiCrossings,middleStripe,schoolTurn,schoolStripe,westStripe} from './f
 import {zhongyunCrossings} from './zhongyun-verge.js';
 import {bendCrossings} from './mingwang-bend.js';
 import {spatialHash} from './navigation.js';
+import {hongfuCrossings} from './hongfu-plan.js';
+import {driveCrossings} from './lake-drive-plan.js';
 import {dropsWithin} from './pavement-drops.js';
 import {at,ground,roadY,kerbCuts,Buf} from './world.js';
 
@@ -37,6 +39,9 @@ export function zebraCrossings(roads){
       // At the Lakeside Point turn both May 2017 views show a bare
       // concrete arm. Keep the zebra at the opposite end by 鸿福路.
       if(end&&schoolStreet(road))continue;
+      // 福华路 has no stripes inside the north gate or at 福临路. Stops
+      // 09004800121705021545196919B and 09004800121705021545312359B.
+      if(end&&(road.n==='福华路'||road.n==='福临路'))continue;
       const node=nodes.get(key(road.p[end?road.p.length-1:0]));
       if(node.arms<3)continue;
       const d=(node.width||8)/2+5;
@@ -115,6 +120,8 @@ export function zebraCrossings(roads){
       crossings.set(r,[...crossings.get(r)??[],schoolStripe].sort((a,b)=>a-b));
     }
   }
+  hongfuCrossings(roads,crossings);
+  driveCrossings(roads,crossings,at);
   return crossings;
 }
 

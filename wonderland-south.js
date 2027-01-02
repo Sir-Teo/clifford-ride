@@ -6,7 +6,10 @@ import {gateSix,stopShelter,parkingReader} from './wonderland-stop.js';
 import {dropoff,wonderPark} from './wonderland-dropoff.js';
 import {eastRestaurants,deliveryBays} from './wonderland-delivery.js';
 import {diningRow} from './wonderland-dining.js';
+import {terraced,terraceRoof} from './wonderland-terrace.js';
 import {retailMaterials} from './wonderland-window.js';
+import {cornerKerb} from './hongfu-plan.js';
+import {streetEdge} from './street-edge.js';
 
 const brick='#a95441',red='#9b4838',cream='#e2c79e',ink='#252b2d',steel='#49565a',
   bronze='#aa8051',ivory='#f3e9d3',copper='#864938';
@@ -117,31 +120,44 @@ export function shade(env,F,s,w,high,low,d,colour,n){
 
 // At the end of the bevel the black fascia, slim red ribs and curtain
 // wall all turn onto the south elevation before the first brick pier.
+const fascia='#1d241c';
 function corner(F,a,b,top,front){
   const {block,panel,door,word}=F;
-  const c=(a+b)/2,g=door(a+.2,b-.2,front?0:1,'#adaba1');
+  const c=(a+b)/2,g=door(a+.2,b-.2,front?0:1,'#3b4038');
   const y=g+5.88,H=top-y-.62;
-  block(a,b,g+3.92,1.96,.54,1.15,'#191f20','metal');
-  block(a,b,g+3.93,.068,1.156,.075,'#ffe79f','goldScreen');
+  block(a,b,g+3.92,1.96,.54,1.15,fascia);
+  block(a,b,g+3.9,.09,1.156,.075,'#e9ece8','white');
   block(a,b,g+5.86,.14,.76,.92,steel,'metal');
-  panel(a,b,y,H,.32,'#497881');
+  panel(a,b,y,H,.32,'#9ab0b4');
   for(let i=0;i<=5;i++){
     const u=a+(b-a)*i/5;
-    block(u-.09,u+.09,y,.01+H,.635,.81,'#923d32','redCourse');
+    const end=i%5===0,t=end?.08:front?.06:.03;
+    block(u-t,u+t,y,.01+H,.5,end?.7:.5,end||front?'#84493d':'#4b4745');
   }
   for(let i=1;i<4;i++)block(a,b,y+H*i/4,.087,.395,.15,'#24363a','metal');
   block(a,b,top-.68,.5,.67,1.4,red,'redCourse');
   block(a,b,top-.18,.18,.68,1.46,cream);
+  // Cream blocks at the foot of the glass beside the corners.
+  if(!front)for(const [u,v] of [[a+.1,a+1.9],[b-1.9,b-.1]])block(u,v,y+.05,1.25,.75,.8,'#c7a27a');
   if(front){
     // The two outer corner faces meet on a mitre beyond the map ring.
-    block(a-.47,a,g+3.92,1.96,.54,1.15,'#191f20','metal');
-    block(a-.47,a,g+3.93,.068,1.156,.075,'#ffe79f','goldScreen');
+    block(a-.47,a,g+3.92,1.96,.54,1.15,fascia);
+    block(a-.47,a,g+3.9,.09,1.156,.075,'#e9ece8','white');
     block(a-.46,a,top-.68,.5,.67,1.4,red,'redCourse');
     block(a-.47,a,top-.18,.18,.68,1.46,cream);
     block(a-.28,a+.25,g-.27,4.19,.22,.76,ink,'metal');
-    block(a-.37,a-.09,y,H,.51,.85,red,'redCourse');
-    block(c-.81,c+.81,g+3.74,1.61,1.237,.25,'#7c201b','metal');
-    word('麦当劳 McDonald’s',c,g+4.55,1.373,1.58,1.58,{tenant:true,fg:'#fffdeb',glow:1.18,draw(ctx,w,h){
+    block(a-.3,a-.12,y,H,.51,.75,'#84493d');
+    // McCafé to the left of the red panel, both on the dark green board.
+    word('McCafé',a+.95,g+4.86,1.17,1.55,.62,{fg:ivory,glow:.8,serif:true});
+    const m=c+.75;
+    block(m-.81,m+.81,g+3.84,1.5,1.237,.25,'#8f1f22','metal');
+    // Order window with its yellow and red counter, and two posters.
+    block(b-2.1,b-.72,g+.02,3.3,.3,.34,'#2c2a20');
+    F.panel(b-2,b-.82,g+1.15,1.7,.49,'#6b5526','white');
+    F.panel(b-2.1,b-.72,g+.1,.86,.5,'#9c3519','white');F.panel(b-2.1,b-.72,g+.96,.16,.5,'#c98b2a','white');
+    F.panel(b-1.55,b-1.25,g+1.2,.72,.5,'#e6e0cf','white');
+    for(const h of [.35,1.55]){block(b-.62,b-.02,g+h,1.1,.3,.5,'#a82a22');F.panel(b-.52,b-.12,g+h+.2,.5,.56,'#e0a08a','white')}
+    word('麦当劳 McDonald’s',m,g+4.59,1.373,1.47,1.47,{tenant:true,fg:'#fffdeb',glow:1.18,draw(ctx,w,h){
       ctx.clearRect(0,0,w,h);
       ctx.fillStyle='#a41d1b';ctx.fillRect((w-h)/2,0,h,h);
       ctx.save();ctx.translate(w/2,h*.48);ctx.scale(h,h);
@@ -152,11 +168,11 @@ function corner(F,a,b,top,front){
       ctx.stroke();ctx.restore();
     }});
   }else{
-    block(b,b+.46,g+3.92,1.95,.54,1.15,'#191f20','metal');
-    block(b,b+.47,g+3.93,.068,1.156,.075,'#ffe79f','goldScreen');
+    block(b,b+.46,g+3.92,1.95,.54,1.15,fascia);
+    block(b,b+.47,g+3.9,.09,1.156,.075,'#e9ece8','white');
     block(b,b+.59,top-.68,.5,.67,1.4,red,'redCourse');
     block(b,b+.59,top-.18,.18,.68,1.46,cream);
-    word('McCafé',c,g+4.92,1.15,4.38,.97,{fg:ivory,glow:1.08,serif:true});
+    word('麦当劳',c,g+4.92,1.15,3.3,.86,{fg:ivory,glow:.9});
   }
 }
 
@@ -193,8 +209,19 @@ function diningSign(g,w,h){
   g.font='bold 71px serif';g.fillText('5',400,538);g.restore();
 }
 
-// Two pale inserts alternate with dark glazing just west of the school
-// crossing. Only the coloured wedges on the second are readable.
+function grillBoard(g,w,h){
+  g.fillStyle='#1b2120';g.fillRect(0,0,w,h);g.fillStyle='#e6e3da';
+  for(let i=0;i<4;i++)g.fillRect(w*(.07+i*.085),h*(.16+.03*(i%2)),w*.06,h*.16);
+  g.fillRect(w*.07,h*.4,w*.2,h*.04);g.fillRect(w*.07,h*.82,w*.12,h*.05);
+  for(let i=0;i<26;i++){
+    const t=i*2.4,r=.19*Math.sqrt(i/26);
+    g.fillStyle=['#d8527a','#e88aa2','#b02f4e','#f0b3c0'][i%4];
+    g.beginPath();g.ellipse(w*(.66+r*1.5*Math.cos(t)),h*(.6+r*Math.sin(t)),w*.07,h*.06,t,0,7);g.fill();
+  }
+}
+
+// Two boards alternate with open terraces just west of the school
+// crossing: a white one of the restaurant below and an orange one.
 function inserts({block,word}){
   for(const [c,printed] of [[332.46,false],[340.52,true]]){
     const a=c-1.56,b=c+1.56;
@@ -202,21 +229,22 @@ function inserts({block,word}){
     for(const x of [a,b])block(x-.039,x+.039,35.49,3.74,1.04,.253,steel,'metal');
     for(const y of [35.46,39.2])block(a,b,y,.076,1.04,.243,steel,'metal');
     for(const y of [35.68,38.87])block(c-1.96,c+1.96,y,.126,.91,.15,steel,'metal');
-    if(!printed){
-      for(let j=0;j<3;j++)block(a,b,35.55+j*1.21,1.17,1.085,.029,j?'#dadad2':'#cbcbc3','metal');
-      continue;
-    }
-    word('',c,37.35,1.093,3.04,3.64,{bg:'#f3efdf',glow:.3,pixelsPerMetre:72,draw(g,w,h){
-      g.scale(w/320,h/380);
-      for(const [y,col] of [[0,'#964331'],[131,'#e7b365'],[262,'#296e7b']]){
-        g.fillStyle=col;g.beginPath();g.moveTo(0,y-10);g.lineTo(122,y+53);
-        g.lineTo(0,y+125);g.fill();
+    word('',c,37.35,1.093,3.04,3.64,{bg:printed?'#d98a2a':'#eceae3',glow:.3,pixelsPerMetre:60,draw(g,w,h){
+      g.scale(w/320,h/380);g.textAlign='center';
+      if(printed){
+        // Two round seals with a dark bird on orange.
+        g.fillStyle='#d98a2a';g.fillRect(0,0,320,380);
+        for(const x of [88,232]){
+          g.fillStyle='#e9b53c';g.beginPath();g.ellipse(x,200,52,74,0,0,7);g.fill();
+          g.fillStyle='#2b231d';g.beginPath();g.ellipse(x,210,30,40,.3,0,7);g.fill();
+          g.beginPath();g.arc(x+12,160,15,0,7);g.fill();
+        }
+        return;
       }
-      g.fillStyle='#354956';g.font='bold 34px sans-serif';
-      g.fillText('缤纷世界',212,122);g.font='bold 21px sans-serif';
-      g.fillText('CLIFFORD',212,168);g.fillText('WONDERLAND',212,195);
-      g.fillStyle='#c09966';g.fillRect(158,231,108,4);
-      for(let i=0;i<12;i++)g.fillRect(145+i*13,298,6,12);
+      g.fillStyle='#eceae3';g.fillRect(0,0,320,380);g.fillStyle='#26282a';
+      g.font='italic 600 104px serif';g.fillText('吴系',160,150);
+      g.font='600 46px sans-serif';g.fillText('粤菜馆',160,232);
+      g.fillStyle='#b3202c';g.font='900 60px sans-serif';g.fillText('WUU’S',160,318);
     }});
   }
 }
@@ -270,22 +298,25 @@ function condensers({at,block,panel,normal},{buf,lin},top){
 
 // Upper windows sit well behind their reveals. These groups, particularly
 // the pair of deep red boxes, are visible across the whole football field.
-function elevation(F,a,b,top,kind,n){
-  const {block,panel}=F;
+// December 2022, bay by bay: o is an open terrace behind a low rail, p the
+// same with plants, m the picture of the grill restaurant.
+const uppers={276.4:'pm',317:'oo',330:' o o',346:'o'};
+function elevation(F,env,a,b,top,kind,n){
+  const {block,panel,at}=F;
   const framed=kind==='red',fins=kind==='fins',pier=kind==='pier';
   // The broad pale panels occupy wider bays. East of the truss the
   // brick return is blind and the turquoise sign fills a long opening.
   const cuts=a===330?[330,334.92,338.06,342.98,346]:a===415?[415,418.7,427]:
     a===427?[431.3,436.65,442]:null;
-  const span=(b-a)/n,colour=framed?'#9c5344':cream;
+  const span=(b-a)/n,colour=framed?'#c08872':a<346?'#c6a985':cream;
   const sill=a===330||a===427?35.19:framed?34.38:fins?32.35:34.1;
   const lintel=pier?41.55:fins?41.66:39.76;
   const inset=fins?.14:pier?.34:framed?.51:.81;
   const width=framed?1.28:pier?1.39:1.04;
-  const surface=framed?'redCourse':'plain';
+  const surface=framed||a<346?'redCourse':'plain';
   block(a,b,31.94,sill-31.94,width/2,width,colour,surface);
   block(a,b,lintel,top-lintel,width/2,width,colour,surface);
-  block(a,b,top-.127,.16,width/2,width+.17,framed?'#864134':'#e8d6bd');
+  block(a,b,top-.127,.16,width/2,width+.17,framed?'#a8604c':'#e8d6bd');
   if(framed||fins||pier){
     block(a-.086,b+.086,top-.34,.18,.86,1.98,red,'redCourse');
     block(a,b,32.07,.28,1.08,2.24,brick,'redCourse');
@@ -298,7 +329,22 @@ function elevation(F,a,b,top,kind,n){
     block(left,l,sill,lintel-sill,width/2,width,colour,surface);
     block(r,right,sill,lintel-sill,width/2,width,colour,surface);
     block(l,r,sill,.15,.69,.91,framed?copper:bronze,'metal');
-    panel(l,r,sill+.15,lintel-sill-.15,.316,fins?'#347182':framed?'#537079':'#43575a');
+    panel(l,r,sill+.15,lintel-sill-.15,.316,fins?'#56656d':a===317||a===330?'#2a2e2c':framed?'#537079':'#43575a');
+    const use=uppers[a]?.[i];
+    if(use==='m'){
+      F.word('',(l+r)/2,(sill+lintel)/2,.5,r-l,(lintel-sill)*.9,{bg:'#1f2524',glow:.25,pixelsPerMetre:60,draw:grillBoard});
+      for(const y of [sill+.15,lintel-.12])F.rail(l,r,y,.12,.52,.1,'#3f7d80');
+      continue;
+    }
+    if(use&&use!==' '){
+      panel(l,r,sill+.15,lintel-sill-.15,.331,'#15191a','white');
+      panel(l,r,sill+.15,1.55,width-.1,'#5d6262','rail',[[0,0],[(r-l)/1.1,0],[(r-l)/1.1,1],[0,1]]);
+      if(use==='p')for(let j=0;j<7;j++){
+        const [x,y,z]=at(l+(j+.5)*(r-l)/7,sill+.4+1.5*(j%3)/2,.75);
+        env.plants.push([x,z,y,.95+.25*(j%2),[.5,.68,.38]]);
+      }
+      continue;
+    }
     // The two bays over the bus stop are recessed and flower-lined in
     // 2019, 2021 and 2022. Their lower ledges project beyond the stone.
     if(a===374){
@@ -323,7 +369,7 @@ function elevation(F,a,b,top,kind,n){
     for(let j=0;j<=divs;j++){
       const x=l+(r-l)*j/divs;
       F.rail(x-.047,x+.047,sill+.15,lintel-sill-.15,fins?.67:.424,fins?.59:.15,
-        fins?'#65959b':steel);
+        fins?'#8d979b':steel);
     }
     for(const y of [sill+1.23,lintel-1.36])F.rail(l,r,y,.097,.465,.22,ink);
   }
@@ -338,27 +384,27 @@ export function foodLane(x,z){
 }
 function promenade({ground,buf,lin,cyl,solid,plants,box}){
   const up=[0,1,0],items=[];
-  const stone=lin('#e9dfce'),inlay=lin('#9f9387'),ash=lin('#bbb3a6');
+  const stone=lin('#e9dfce'),inlay=lin('#9f9387'),ash=[.5,.5,.47];
+  const along=x=>{
+    for(let i=1;i<cornerKerb.length;i++){
+      const [a,b]=cornerKerb[i-1],[c,d]=cornerKerb[i];
+      if(x<=c)return b+(d-b)*(x-a)/(c-a);
+    }
+  };
+  const last=cornerKerb.at(-1)[0];
   const point=(x,f,queue=false)=>{
     const back=bevel(x);
     if(queue){
       const edge=kerb(x)-6.18,z=f<=.58?back+(edge-back)*f/.58:edge+(f-.58)*5.09/.42;
       return [x,ground(x,z)+.098,z];
     }
-    const outer=kerb(x)-1.95-.267*Math.max(0,261-x);
+    const outer=x<=last?along(x):kerb(x)-1.95;
     const z=back+(outer-back)*f;
     return [x,ground(x,z)+.098,z];
   };
-  // The short westbound fork has no automatic sidewalk. Continue
-  // the corner paving to its curved edge, outside the 3 m half width.
-  const lip=x=>Math.min(-604.26,-602.76+(x-275)*3.3/10.5,-606.38+(x-264.5)*5.7/9.8,
-    -612.53+(x-254.7)*6.7/8.2);
-  const outside=x=>[x,ground(x,lip(x))+.103,lip(x)];
-  for(let x=255.5;x<275.5;x++){
-    const q=[point(x,1),outside(x),outside(x+1),point(x+1,1)];
-    buf('kerb',x,lip(x)).quad(...q,up,q.map(([a,,b])=>[a*.36,b*.36]),ash);
-  }
-  const stops=[255.5,261.4,268.3,307.9,317,327.6,465.2,470,485,563.8];
+  // Low, worn kerb of the corner, which has no generic pavement.
+  streetEdge({ground,buf},{line:cornerKerb,out:-1,kerb:'plain',rise:.045,base:.1,stone:.2,walk:[],skirt:0});
+  const stops=[244,255.5,261.4,268.3,last,307.9,317,327.6,465.2,470,485,563.8];
   const stoneFlags=[[0,.21,ash],[.21,.237,inlay],[.237,.75,stone],[.75,.78,inlay],[.78,1,ash]];
   // The pavement continues underneath the palm beds. Carry its grey
   // inlay along the vehicle edge, then a separate band of asphalt.
@@ -371,10 +417,11 @@ function promenade({ground,buf,lin,cyl,solid,plants,box}){
       const row=stops[k]===465.2;
       const q=[point(x,a,row),point(x,b,row),point(end,b,row),point(end,a,row)];
       const ramp=stops[k]===317||stops[k]===485,queue=c===lane;
-      const tone=ramp?lin('#777571'):!queue&&x<346?c.map(u=>u*.66):c;
+      // Grey slabs like the footway in front of the corner restaurants.
+      const plain=!queue&&x<317&&!ramp,tone=plain?[.46,.53,.62]:ramp?lin('#777571'):!queue&&x<346?c.map(u=>u*.66):c;
       const shadow=t=>Math.min(1,.16+1.77*t);
       const surface=queue?buf('lane',x,edge(x)):pave;
-      surface.quad(...q,up,q.map(([u,,v])=>[u*.45,v*.45]),tone,undefined,
+      surface.quad(...q,up,q.map(([u,,v])=>plain?[u*.24,v*.24]:[u*.45,v*.45]),tone,undefined,
         ramp?[shadow(a),shadow(b),shadow(b),shadow(a)]:undefined);
     }
   }
@@ -403,7 +450,7 @@ function promenade({ground,buf,lin,cyl,solid,plants,box}){
 // Unresolved lettering is represented by shop categories. Only named
 // tenants go into SHOPS. The evergreen panel fits inside a single reveal.
 const banners={
-  317:['娱 乐',ivory],356:['时  装','#e4d6bd'],
+  317:['蒙自源',ivory],356:['时  装','#e4d6bd'],
   434.5:['轻 食   ·   咖 啡',ivory],442:['时  装',ivory],
   455:['COFFEE',ivory]
 };
@@ -429,7 +476,8 @@ function teaGarden(g,w,h){
   g.restore();
 }
 
-export function wonderlandSouth({top},env){
+export function wonderlandSouth({top},site){
+  const env=terraced(site,top);
   if(env.mats)retailMaterials(env);
   const F=facade(env,268.3,-622,slope,268.3);
   const {block,word,door}=F;
@@ -444,7 +492,7 @@ export function wonderlandSouth({top},env){
     [485,499,'stone',2],[499,515,'red',3],[515,536,'stone',4],
     [536,551,'red',2],[551,563.8,'stone',2]
   ];
-  for(const args of groups)elevation(F,args[0],args[1],top,args[2],args[3]);
+  for(const args of groups)elevation(F,env,args[0],args[1],top,args[2],args[3]);
   // Raised entrance, enclosed crossing and the relief beyond the truss.
   foodStreet(F,env,top);
   wonderPark(F,env,top);
@@ -462,12 +510,14 @@ export function wonderlandSouth({top},env){
   const bands=[ink,'#503833','#704436','#414337','#383537'];
   for(let j=1;j<gaps.length;j++){
     const a=gaps[j-1],b=gaps[j];
+    // The grill restaurant has its own front in wonderland-food.js.
+    if(a<293)continue;
     if(a>=293&&a<317||a>=363&&a<374||a>=470&&a<485)continue;
     const c=(a+b)/2,span=b-a,w=Math.min(span-.59,6.3);
     const restaurant=a>=515&&a<551,dining=a>=384.1&&a<434.5;
     const g=door(a+.21,b-.21,restaurant?j%4:rooms[j-1],j%2?'#fff4dd':'#e9f0ef',span>6?6:4);
     const head=g+3.92,over=a===350,cap=over?31.08:a>=499?33.27:32.14;
-    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':dining?ink:restaurant?'#332a23':bands[j%5],'metal');
+    block(a+.21,b-.21,head,cap-head,.41,.89,a===317?'#2f3f2c':a===337?'#49251a':dining?ink:restaurant?'#332a23':bands[j%5],'metal');
     block(a+.21,b-.21,head,.075,.878,.124,bronze,'metal');
     for(const l of [a,b-.21]){
       block(l,l+.21,g+.53,cap-g-.53,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');
@@ -520,11 +570,11 @@ export function wonderlandSouth({top},env){
   diningRow(F,env,top);
   eastRestaurants(F,env);
   foodShops(F,env);
-  shade(env,F,279.39,5.12,34.23,33.08,1.36,'#403d3c',13);
-  shade(env,F,285.29,5.12,34.23,33.08,1.36,'#403d3c',13);
+  shade(env,F,279.39,4.7,34.23,32.3,1.36,'#6d7072',11);
+  shade(env,F,285.05,4.7,34.23,32.3,1.36,'#6d7072',11);
   shade(env,F,290.51,3.06,34.24,33.11,1.47,copper,9);
   shade(env,F,333.87,7.98,30.11,29.31,1.49,'#908476',1);
   shade(env,F,341.82,5.73,30.35,29.68,1.1,'#b4a99a',1);
   foodApron(env);
-  return [...courtPlants(env,kerb),...promenade(env),...dropoff(env,kerb),...deliveryBays(env,kerb)];
+  return [...terraceRoof(site,top),...courtPlants(env,kerb),...promenade(env),...dropoff(env,kerb),...deliveryBays(env,kerb)];
 }

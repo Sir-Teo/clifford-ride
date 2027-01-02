@@ -1,6 +1,6 @@
-import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys;sys.path.insert(0,os.environ['FOLK_WORK']+'/tool')
 from fk import *
-import json,gzip
+import json,gzip,style
 from scipy.signal import savgol_filter
 OLD,H=old();ROW=7.5 # rows a second in the sampled clips
 def nrm(v):return v/np.linalg.norm(v,axis=-1,keepdims=True)
@@ -22,6 +22,14 @@ class Body:
     def get(s,n):
         M=np.load(f'{ROOT}/raw/{s.x}_{n}.npz',allow_pickle=True)['M'];return split(M,s.J)
     def add(s,name,D,r,sec,loop=True):
+        import os
+        fz=D[:,5]@np.array([0,0,1.]);pit=np.arcsin(np.clip(-fz[:,1],-1,1))
+        # Recorded sets hold the head differently. People look ahead, the very old a little down.
+        if not any(q in name for q in('read','text','photo','drink','dance','taichi','swing','stretch')):
+            D=D.copy();m=pit.mean();want=np.radians(13 if name=='old' else 4)+(pit-m)*.7;g=want-pit
+            for j_,q in((4,.45),(5,1)):D[:,j_]=D[:,j_]@rot((1,0,0),g*q)
+            fz=D[:,5]@np.array([0,0,1.]);pit=np.arcsin(np.clip(-fz[:,1],-1,1))
+        if os.environ.get('PITCH'):print(s.x,name,'head down, degrees',np.round(np.degrees([pit.mean(),pit.max()]),1))
         # close the loop over its last rows, then store one row more than the count
         D,r=D.copy(),r.copy()
         if loop:
@@ -65,6 +73,13 @@ class Body:
         if head is not None:
             for j,q in((4,.5),(5,1)):D[:,j]=D[:,j]@rot((1,0,0),np.full(n,head*q))
         s.add(name,D,r,s.clips[base][2] or 1.2,False)
+    def calm(s,name,k,far=.34):
+        # talking hands stay near the body: part of the way back to hanging arms, and more when they reach out
+        a,n,_=s.clips[name];i,m,_=s.clips['stand'];D=np.concatenate(s.D);r=np.concatenate(s.R);rel=lambda A:np.einsum('fba,fjbc->fjac',A[:,3],A[:,6:14]);rest=rel(D[i:i+m+1]);rest=rest[(np.linspace(0,m,n+1)).astype(int)];W=D[a:a+n+1].copy();own=rel(W);_,P=fk(W,r[a:a+n+1],s.J);C=W[:,3]
+        for side,(u,h) in((0,(7,9)),(4,(11,13))):
+            v=np.einsum('fba,fb->fa',C,P[:,h]-P[:,u]);out=np.hypot(v[:,0],v[:,2]);q=np.clip((out-far)/.22,0,1);w=k+(.92-k)*q*q*(3-2*q);w=np.convolve(np.r_[w[-9:-1],w,w[1:9]],np.hanning(17)/np.hanning(17).sum(),'same')[8:-8]
+            for j in range(4):W[:,6+side+j]=np.einsum('fab,fbc->fac',C,slerpM(own[:,side+j],rest[:,side+j],(w*(.9 if j==3 else 1))[:,None]))
+        _,Q=fk(W,r[a:a+n+1],s.J);o=lambda P:[round(float(np.hypot(*(P[:,h]-P[:,u])[:,[0,2]].T).max()),2) for u,h in((7,9),(11,13))];print('calm',s.x,name,o(P),'->',o(Q));D[a:a+n+1]=W;s.D=[D];s.R=[r]
     def synth(s,name,sec,rows,fn):
         t=np.linspace(0,1,rows+1);g=fn(t,s);n=rows+1;k=s.J[9,0]/.6;sc=1 if s.x=='m' else .955
         D=np.repeat(np.eye(3)[None,None],n,0).repeat(22,1);r=np.stack([g['x'],s.J[0,1]-g['drop'],g.get('z',0*t)],-1)
@@ -128,6 +143,8 @@ def build(x):
         s.hold(b,p+'walkdog',R=(-.2,.95,.26),follow=.3)
         s.hold(b,p+'walkumbrella',R=(-.17,1.17,.27));s.arms(b,'bag',p+'walkbag',sway=.55,still=True);s.hold(b,p+'walkpram',L=(.17,1.0,.36),R=(-.17,1.0,.36),tl=-1.2,tr=1.2,follow=.25)
     s.arms('walk','phone','walktext',head=.7,sway=.04,still=True);s.arms('walk','call','walkcall',sides='R',sway=.05,still=True)
+    for n,q,sec in(('old','Old_FW',None),('heavy','Heavyset_FW',None),('pockets','HandsInPockets_FW',None),('behind','ArmsBehindBack_FW',None),('pocketstand','HandsInPockets_ID',12),('behindstand','ArmsBehindBack_ID',12)):style.add(s,slerpM,n,q,sec,{'old':'slow','heavy':'walk'}.get(n))
+    for n,k in(('talk',.42),('talk2',.42),('listen',.45),('nod',.45)):s.calm(n,k)
     D=np.concatenate(s.D);r=np.concatenate(s.R);M,P=fk(D,r,s.J);return s,D,r,M,P
 def gait(s,M,name,names):
     # travel of the planted shoe for every step of the cycle, and the height of its sole
@@ -139,7 +156,7 @@ def gait(s,M,name,names):
     for f in range(n):
         best=None
         for sel in(L,~L):
-            y=X[f,sel,1]+X[f+1,sel,1];q=y<=y.min()+.012;dz=-(X[f+1,sel,2]-X[f,sel,2])[q].mean();c=(y.min(),dz);best=c if best is None or c<best else best
+            y=X[f,sel,1]+X[f+1,sel,1];q=y<=y.min()+.012;dz=-(X[f+1,sel,2]-X[f,sel,2])[q].mean();c=(-dz if name=='old' else y.min(),dz);best=c if best is None or c<best else best
         tr.append(best[1]);hh.append(X[f,:,1].min())
     return dict(travel=[int(round(v*1000)) for v in tr],height=[int(round(v*1000)) for v in hh],step=round(sum(tr),3))
 if __name__=='__main__':
@@ -149,7 +166,7 @@ if __name__=='__main__':
         for f in range(1,len(q)):
             flip=(q[f]*q[f-1]).sum(-1)<0;q[f][flip]*=-1
         A=np.concatenate([np.round(r*16384),np.round(q.reshape(len(q),-1)*32767)],1).astype(np.int16)
-        g={n:gait(s,M,n,'Male_Adult_01' if x=='m' else 'Female_Adult_02') for n in('walk','stroll','slow','brisk')}
+        g={n:gait(s,M,n,'Male_Adult_01' if x=='m' else 'Female_Adult_02') for n in('walk','stroll','slow','brisk','old','heavy','pockets','behind')}
         head['sets'][x]={'rows':len(A),'clips':s.clips,'joints':np.round(s.J,5).tolist(),'gaits':g};blob.append(A)
         print(x,len(A),{k:v for k,v in s.clips.items()},'\n',{k:v['step'] for k,v in g.items()},g['walk']);np.savez(f'{ROOT}/motion_{x}.npz',D=D,r=r,M=M,P=P,clips=np.array(s.clips,dtype=object))
     import pickle;pickle.dump((head,blob),open(ROOT+'/motion.pkl','wb'))

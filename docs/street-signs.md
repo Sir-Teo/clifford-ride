@@ -10,6 +10,10 @@ Both faces now read the same 336 × 104 pixels. The back swaps two 30 × 72 patc
 
 On standard plates the exported name is primary. The second line uses hand-entered Mandarin readings and separates street types such as LU, JIE and DADAO. Numbered rows use digits following [the national geographical name spelling rules, item 7](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/12/20150112161950748.pdf). The readings are game transcriptions. Of these sites, 416 have a known reading. For the remaining 30, including a route code with a parenthesised name, the game keeps the map text alone.
 
+## The C区 corners
+
+Every C street has a green plate on a bent green post at the south corner of both ends. They replace the standard blue plates there, except for the documented 2021 plate at the east end of 十六街. See [C区 corners](cqu-corners.md).
+
 ## The villa junctions at 福华路 and 福临路
 
 The imported roads continue through several neighbourhoods. The standard plates at the two ends missed the middle stretch. Ten additional 福临 plates stand east of 福华路 and eight 福祥 plates east of 福临路. Their names follow the [local street sections](bqu-evidence.md#street-names-across-the-villa-districts). Their positions and blue plate designs are inferred. Setbacks and the choice of verge leave room for the modeled gates, planting and parked cars.

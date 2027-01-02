@@ -210,40 +210,28 @@ function grounds(W){
     // The patch sits above the terrain here. Its usual slope offset can
     // cover thin paint at a shallow viewing angle, even several metres away.
     if(north&&material)material.polygonOffset=false;
-    // A retaining face on the low side spans the grade between the
+    // The lower courts need a retaining face. On that side it spans the grade between the
     // street and the school plinth. Cap both ends up to level ground.
-    box('plain',x+w/2,y-3.61,mid,w,3.579,D,'#b2afa8');
+    if(!north)box('plain',x+w/2,y-3.61,mid,w,3.579,D,'#b2afa8');
     const cap=(x,z,w,d)=>{
       box('plain',x,y-.195,z,w,.301,d,stone);
       box('white',x,y+.106,z,w+.046,.082,d+.046,pale);
       solid(x,z,w,d);
     };
+    if(north){busWalk(W,y,cap);continue}
     cap(x,mid,.231,D);
-    if(north)busWalk(W,y,cap);
-    else for(const q of [z,Z])cap(x+w/2,q,w,.23);
+    for(const q of [z,Z])cap(x+w/2,q,w,.23);
     for(let i=0;i<=16;i++){
       const v=z+D*i/16,h=ground(x,v);
       box('plain',x-.086,h-.276,v,.238,y-h+.224,.38,pale);
-      if(north){
-        box('metal',x,y+.151,v,.056,.841,.054,dark);
-        // Slightly darker foot on the west face, between the existing ribs.
-        if(i){
-          const a=v-D/16,p=(z,t)=>[x-.021,t,z];
-          W.buf('plain',x,v).quad(p(a,h-.3),p(v,h-.3),p(v,y-.203),p(a,y-.203),
-            [-1,0,0],uv,W.lin(i%2?'#c2bfb4':'#c7c4bc'),undefined,[.46,.46,.98,.98]);
-        }
-      }
-      else box('plain',x,y+.151,v,.153,1.169,.157,ivory);
+      box('plain',x,y+.151,v,.153,1.169,.157,ivory);
     }
-    if(north)for(const h of [.51,.946])box('metal',x,y+h,mid,.051,.058,D,dark);
-    else{
-      // Pale coping over the dark roadside fence, behind the first basket.
-      box('plain',x,y+1.313,mid,.194,.098,D,ivory);
-      const rail=W.buf('plain',x,mid),colour=W.lin('#39433f');
-      for(let i=1;i<16*18;i++)if(i%18){
-        const v=z+D*i/(16*18),bar=(u,h)=>[x+.023,y+h,v+u];
-        rail.quad(bar(.017,.184),bar(-.017,.184),bar(-.017,1.315),bar(.017,1.315),[1,0,0],uv,colour);
-      }
+    // Pale coping over the dark roadside fence, behind the first basket.
+    box('plain',x,y+1.313,mid,.194,.098,D,ivory);
+    const rail=W.buf('plain',x,mid),colour=W.lin('#39433f');
+    for(let i=1;i<16*18;i++)if(i%18){
+      const v=z+D*i/(16*18),bar=(u,h)=>[x+.023,y+h,v+u];
+      rail.quad(bar(.017,.184),bar(-.017,.184),bar(-.017,1.315),bar(.017,1.315),[1,0,0],uv,colour);
     }
   }
   const y=lowerWestY;

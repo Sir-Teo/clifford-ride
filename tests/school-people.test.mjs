@@ -86,3 +86,20 @@ test('reception visitors face the volunteers across both tables with the central
     }
   }
 });
+
+test('the lesson sits on the modelled chairs, faces the front and runs by day and for evening study',()=>{
+  const group=campusWalkers(W.ground,x=>x).filter(o=>o.path.area==='lesson'),[teacher,...pupils]=group;
+  assert.equal(teacher.path.cast,'teacher');
+  assert.equal(pupils.length,3);
+  // Back into the room's own frame: it stands a quarter turn round.
+  const local=p=>[p.z+120.3,309.11-p.x];
+  const [tx,tz]=local(teacher.path);
+  for(const {path:p} of pupils){
+    const [x,z]=local(p);
+    assert.ok(z>7.281+.475&&z<7.281+.7,'behind the table');
+    assert.ok(Math.cos(p.h+Math.PI/2)<-.97,'towards the board');
+    assert.ok(Math.hypot(x-tx,z-tz)>2);
+    assert.equal(p.seat,.386);
+  }
+  for(const {path:p} of group){assert.ok(!p.day&&!p.evening);assert.ok(Math.abs(p.height-W.ground(307.65,-132.36)-.464)<1e-9)}
+});

@@ -1,5 +1,6 @@
 // On a sloping site, entrances either open straight onto a street or
 // into one of the shared paths running between the four-flat blocks.
+import {pathEnd} from './college-front-plan.js';
 import {equGateLift} from './equ-twenty-two.js';
 import {eastCourtLift} from './equ-east-court.js';
 import {cuihuDoors} from './equ-wings.js';
@@ -14,7 +15,8 @@ function kerb(road,x,z){
     const [d,X,Z]=seg(x,z,road.p[j-1],road.p[j]);
     if(d>=best)continue;
     best=d;
-    const f=(road.w*.5+(road.s?2.1:.12))/d;
+    // The kerb of 绿怡南路 stands three metres farther out here.
+    const end4=road.i===4&&pathEnd(x),f=end4?(end4-Z)/(z-Z):(road.w*.5+(road.s?2.1:.12))/d;
     end=[X+(x-X)*f,Z+(z-Z)*f];
   }
   return end;
@@ -61,6 +63,16 @@ export function equPaths(sites,ground,roads){
       const {x,z}=cuihuTDoor(s),id=s.road[1];
       // The first two tilted blocks face a green forecourt inside
       // the elbow of 豪景西路. Turn only after clearing the balconies.
+      if(id===620){
+        // The garden ends at a retaining wall over the lake road. Walk
+        // round the east side of the block to the back street. The last
+        // block of the west row joins its neighbour's walk.
+        const end=s.x>395&&s.x<415,w=end?-9.05:9.05,p=equPoint(s,0,13.2),q=equPoint(s,w,13.2);
+        add(s,[x,z],p,.9,s.base);
+        add(s,p,q,.76);
+        if(!end)add(s,q,kerb(roads[s.road[0]],...equPoint(s,w,-12)),.76,undefined,s.road[0]);
+        continue;
+      }
       const p=equPoint(s,0,13.74),q=kerb(roads[id],...p);
       add(s,[x,z],p,.914,s.base);
       add(s,p,q,.914,undefined,id);

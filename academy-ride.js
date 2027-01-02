@@ -6,11 +6,11 @@ export const academySpeed=2.02;
 
 export function academyTrip(roads){
   const r=roads[192],loop=roads[409];
-  if(r?.n!=='学院路'||r.one||!loop||loop.one||Math.abs(loop.len-113.34)>.02||
-     !(r.L[2]>197&&Math.abs(r.L[3]-409.9)<.02))return null;
+  if(r?.n!=='学院路'||r.one||!loop||loop.one||Math.abs(loop.len-110.525)>.02||
+     !(r.L[2]>197&&Math.abs(r.L[3]-415)<.02))return null;
   const path=[{r,start:197,end:r.L[2]},{r,start:r.L[2],end:r.L[3]}];
   let start=loop.len;
-  const end=56.3;
+  const end=55.57;
   for(const d of [...loop.L].reverse()){
     if(d>=start||d<=end)continue;
     path.push({r:loop,start,end:d});start=d;

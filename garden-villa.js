@@ -152,7 +152,7 @@ function condenser({metal,block,paint,stone,dark,lin,u,d,y,edge}){
 
 // Detached courtyard house. Local +u is to the right from the garden and
 // +v faces the garden. Heights are measured from the entry landing.
-export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan,rowPlan,mats,cv,tx,compact}){
+export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,feature,style,plan,rowPlan,road,mats,cv,tx,compact}){
   const street=plan??(feature?villaPlan(11):null);
   const junction=plan&&(style===4||style===5);
   const design=street??rowPlan;
@@ -271,6 +271,10 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
       const stops=side>0?[f,.4,-2.96,-b]:terrace?[-b,-2.96,.4]:[-b,-2.96,.4,f];
       for(let i=0;i<stops.length-1;i++){
         const span=Math.abs(stops[i+1]-stops[i]);
+        if(road&&side*hand>0&&!(loggia&&j===1&&i===2)){
+          block(side*(a-.105),y,(stops[i]+stops[i+1])/2,.21,H-y,span);
+          continue;
+        }
         if(serviceWing&&side<0&&i<2){
           if(i===0||j!==1){
             // Blank side wall above the small red-tiled service door.

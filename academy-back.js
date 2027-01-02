@@ -30,7 +30,7 @@ function floor(W,m,x,X,z,Z,lift,c,s=.21){
 }
 
 // ---- angled bays, kerb and the planted edge
-const gaps=[[gate.n-4.6,-141.2],[nursery.n-.6,nursery.s+.6]];
+const gaps=[[gate.n-4.6,-141.2],[-86.6,-77.9],[nursery.n-.6,nursery.s+.6]];
 const openBay=z=>!gaps.some(([a,b])=>z>a&&z<b);
 function bays(W){
   const {ground}=W;
@@ -235,6 +235,16 @@ function boards(W,e,s){
   board(e+1.25,s-1.25,1.35,1.0,1.42,['#dfe8ef','#2a7fc4','#f0d9dd','#cfe1ee']);
   board(e+2.05,s+.85,1.85,.95,1.3,['#3f93cf','#1f5fa8','#9ccbe6','#e9e2a5']);
   clippedHedge(W,z=>e+.62,s-3.1,s+.3,.62,.95,green,.1);
+  // Start of term, August 2022: fat steel bollards in a close group by a
+  // drive with the same yellow box. Their place along the kerb is inferred.
+  for(const [x,z] of [[404.16,-146.86],[404.2,-146.4],[404.15,-145.95],[404.18,-144.55]]){
+    const u=x+skew(z),y=ground(u,z)+backLift(u,z)-.01,r=.122,n=W.compact?10:16;
+    W.cyl('metal',u,y,z,r+.035,.022,'#8b8f90',n);
+    W.cyl('metal',u,y,z,r,.79,'#c6cacb',n,r);
+    W.cyl('metal',u,y+.79,z,r,.014,'#dfe2e2',n,r-.018);
+    for(const h of [.44,.655])W.cyl('plain',u,y+h,z,r+.0025,.062,'#d3ea2c',n,r+.0025);
+    solid(u,z,.25,.25);
+  }
   // Flexible posts and cones guard the corner of the hatched box.
   for(const [x,z] of [[405.1,-140.9],[406.7,-140.6],[405.3,-160.5]]){
     const y=ground(x,z)+bayLift;

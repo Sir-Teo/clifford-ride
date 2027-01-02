@@ -22,7 +22,7 @@ require('./drive-fixture.cjs')('bike/247/-303.23/1.57',[async(page,quality)=>{
         if(!guide)throw Error('Dropped route '+[x,z,b.x,b.z]);
         const [u,v]=guide.line[1],d=Math.hypot(u-b.x,v-b.z);
         b.h=Math.atan2(u-b.x,b.z-v);
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         if(i===899)throw Error('Blocked '+[x,z,b.x,b.z,guide.text]);
       }
       key.w=key.shift=0;tick(.05);

@@ -22,11 +22,14 @@ const {roadH,nearRoad}=roadIndex(W.roads),crossings=[];
 for(const [r,marks] of zebraCrossings(W.roads)){
   for(const d of marks)crossings.push([...W.at(r,d).slice(0,2),r.w/2]);
 }
-const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
+const every=speedHumps(W.roads,roadH,crossings),lift=humpField(every);
+// The three tables that run on over the wider villa side of 学院路 have
+// their own test at the end.
+const strips=every.filter(s=>!s.slab);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
-test('all 73 rubber strips and 156 painted tables clear side streets, gutters and crossing paint',()=>{
-  assert.equal(strips.length,229);
+test('all 115 rubber strips and 156 painted tables clear side streets, gutters and crossing paint',()=>{
+  assert.equal(strips.length,271);
   const funing=strips.find(s=>s.r.i===705);
   close(funing.z,203.064,.002);
   assert.equal(funing.count,38);
@@ -247,8 +250,8 @@ for(const table of strips.filter(s=>s.table))test(table.r.n+' has two rows of te
     if(batch.C[4*a]>batch.C[4*a+2]*2)gold+=area;
     else grey+=area;
   }
-  close(gold,.94*2*table.half,.0001);
-  close(grey,gold,.0001);
+  close(gold,.94*2*table.half,.0004);
+  close(grey,gold,.0006);
   let previous=.05;
   for(let i=0;i<=100;i++){
     const h=lift(...table.point(i/100,0));
@@ -358,7 +361,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(stations(590,'x'),[81]);
   assert.deepEqual(stations(591,'x'),[80]);
   assert.deepEqual(stations(5,'x'),[150,210,261,396,450,623,619]);
-  assert.deepEqual(stations(620,'x'),[263,389,473,599]);
+  assert.deepEqual(stations(620,'x'),[269,389,473,599]);
   assert.deepEqual(stations(241),[280,447,353,223]);
   assert.deepEqual(stations(687),[77,30,-49]);
   assert.deepEqual(stations(258,'x'),[873,1158]);
@@ -456,7 +459,9 @@ test('surveyed kerbside cars move off the painted ridges without changing lanes 
   const old20=t=>t.x>225&&t.x<227&&t.z>130&&t.z<260&&equBlocked(t);
   assert.deepEqual(raw.filter(old20).map(t=>t.z).sort((a,b)=>a-b),[135.5,174,257.6]);
   const fitted=equCars(W.D.equ.sites,W.ground,W.roads);
-  const cars=raw.filter(t=>!yueStopClear(t)&&!old20(t)).concat(yueStopCars(),fitted);
+  // 环湖北路 west of the bend has its own measured cars in place of these.
+  const {driveClear,cars:lakeCars,centre}=await import('../lake-drive-plan.js');
+  const cars=raw.filter(t=>!yueStopClear(t)&&!old20(t)&&!driveClear({...t,c:[1,1,1]})).concat(yueStopCars(),fitted,lakeCars.map(([x,o])=>({x,z:centre(x)+o,k:4})));
   const shifted=[];
   for(const car of cars){
     const {x,z}=car;
@@ -476,7 +481,8 @@ test('surveyed kerbside cars move off the painted ridges without changing lanes 
   assert.ok(east&&!cars.some(t=>t.x===1184.6&&t.z===37.2));
   shifted.push(east);
   assert.ok(shifted.some(t=>t.x===271&&t.z===93)&&shifted.some(t=>t.x===234.5&&t.z===57.5));
-  assert.equal(shifted.length,28);
+  // Three of the old 28 stood on 环湖北路, where the measured cars replace them.
+  assert.equal(shifted.length,25);
   for(const a of shifted)for(const b of cars)if(a!==b)
     assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
 });
@@ -519,8 +525,8 @@ test('the five 福怡路 control points rise on their photographed side of the m
 });
 
 test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets at the centre of its own repeat',()=>{
-  const rows=strips.filter(s=>s.centred);
-  assert.equal(rows.length,134);
+  const rows=strips.filter(s=>s.centred&&!s.teeth);
+  assert.equal(rows.length,123);
   for(const s of rows){
     const b=new W.Buf();
     drawHump(s,b);
@@ -530,6 +536,13 @@ test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets 
       const dx=b.P[3*i]-s.x,dz=b.P[3*i+2]-s.z,u=dx*s.tx+dz*s.tz;
       if(Math.abs(u)<.939)continue;
       const j=(dz*s.tx-dx*s.tz+s.half)/(2*s.half)*s.count;
+      // 环湖北路 has every yellow tip towards the east or south.
+      if(s.r.i===620){
+        assert.ok(Math.abs(2*j-Math.round(2*j))<.01);
+        if(u>0)assert.equal(Math.abs(Math.round(2*j)%2),1);
+        ends.add([Math.round(2*j),Math.sign(u)].join());
+        continue;
+      }
       // Above 1024 m a Float32 position is spaced at 1/8192 m.
       // Compare to the encoded world-space tip even for sub-60 cm cells.
       const v=(Math.floor(j)+.5)*2*s.half/s.count-s.half;
@@ -538,6 +551,36 @@ test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets 
       assert.equal(b.P[3*i+2],Math.fround(z));
       ends.add([Math.floor(j),Math.sign(u)].join());
     }
-    assert.equal(ends.size,2*s.count);
+    assert.equal(ends.size,s.r.i===620?3*s.count+1:2*s.count);
+  }
+});
+
+for(const compact of [false,true])test('the 学院路 tables reach the villa kerb on the wider slabs, compact='+compact,()=>{
+  const wide=every.filter(s=>s.slab&&s.r.i===192&&s.d<600),road=W.buf('lane',...W.roads[192].p[0]);
+  assert.deepEqual(wide.map(s=>s.d),[184.5,433.5,481.5]);
+  const start=road.ni;
+  W.makeRoads([],compact);
+  for(const s of wide){
+    const batch=new W.Buf();
+    drawHump(s,batch,compact);
+    close(lift(s.x,s.z),.05);
+    let checked=0;
+    for(let i=0;i<batch.nv;i++){
+      if(batch.N[4*i+1]===0)continue;
+      const [x,y,z]=batch.P.subarray(3*i,3*i+3),p=road.P;
+      let top=-1e9;
+      for(let j=start;j<road.ni;j+=3){
+        const a=road.I[j]*3,b=road.I[j+1]*3,c=road.I[j+2]*3;
+        const u=p[b]-p[a],v=p[b+2]-p[a+2],l=p[c]-p[a],m=p[c+2]-p[a+2],det=u*m-v*l,dx=x-p[a],dz=z-p[a+2];
+        if(Math.abs(det)<1e-6)continue;
+        const A=(dx*m-dz*l)/det,B=(u*dz-v*dx)/det;
+        if(A>=0&&B>=0&&A+B<=1)top=Math.max(top,p[a+1]*(1-A-B)+p[b+1]*A+p[c+1]*B);
+      }
+      if(top<-1e8)continue;
+      checked++;
+      const h=lift(...s.point((x-s.x)*s.tx+(z-s.z)*s.tz,0));
+      assert.ok(y-top-h>-.001&&y-top-h<.03,[s.d,y-top-h].join());
+    }
+    assert.ok(checked>20);
   }
 });

@@ -80,6 +80,6 @@ for(const compact of [false,true])test('Open south gallery, fifth-floor doorway 
     assert.ok(ray.intersectObjects(seats,false).length);
   }
   const batches=[...meshes,...lobby.scene.children.filter(m=>m.isMesh)];
-  assert.ok(batches.length<=15);
+  assert.ok(batches.length<=16);
   assert.ok(batches.reduce((n,m)=>n+m.geometry.index.count/3,0)<26000);
 });

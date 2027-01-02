@@ -13,18 +13,36 @@ function bounds(w){
   return box;
 }
 
-test('the built-in walker faces the direction of travel, fades and can be removed',()=>{
-  const w=createWalker({ground:(x,z)=>.03*x-.01*z}),scene=new T.Scene();
+// The game's own files from disk, pictures without pixels.
+function files(t,lost=/^$/){
+  const original=globalThis.Image,asked=[];
+  t.after(()=>{if(original)globalThis.Image=original;else delete globalThis.Image});
+  globalThis.Image=class{set src(path){asked.push(path);this.onload()}};
+  t.mock.method(globalThis,'fetch',async path=>{
+    asked.push(path);
+    return lost.test(path)?new Response('',{status:404}):new Response(readFileSync(new URL('../'+path,import.meta.url)));
+  });
+  return asked;
+}
+
+test('nobody is drawn before they are dressed, and a plain figure steps in if they never are',async t=>{
+  t.mock.method(console,'warn',()=>{});
+  const asked=files(t,/student\.bin/);
+  const w=createWalker({ground:(x,z)=>.03*x-.01*z},()=>true,false,undefined,'student',false),scene=new T.Scene();
   scene.add(w.root);
+  w.update(15,7,21,0,0,1/60,1);
+  assert.equal(skin(w).visible,false);
+  assert.ok(asked.length>0);
+  for(let i=0;i<200&&skin(w).geometry.attributes.position.count<10;i++)await new Promise(r=>setTimeout(r,10));
   for(const h of [0,Math.PI/2,-Math.PI*.75]){
     // The first frames settle the feet.
     for(let i=0;i<30;i++)w.update(15,7,21,h,0,1/60,1);
     const b=bounds(w);
-    // The body now breathes and shifts its weight, so the head moves a little.
-    assert.ok(Math.abs(b.min.y-7)<.005&&Math.abs(b.max.y-8.7)<.03,`${b.min.y} ${b.max.y}`);
+    assert.ok(Math.abs(b.min.y-7)<.02&&Math.abs(b.max.y-8.69)<.05,`${b.min.y} ${b.max.y}`);
     const forward=new T.Vector3(0,0,1).applyQuaternion(w.root.quaternion);
     assert.ok(Math.abs(forward.x-Math.sin(h))+Math.abs(forward.z+Math.cos(h))<1e-6);
   }
+  assert.equal(skin(w).material.opacity,1);
   w.update(0,0,0,0,.03,1/60,.3);
   assert.equal(skin(w).material.opacity,.3);
   assert.equal(skin(w).castShadow,false);
@@ -33,19 +51,11 @@ test('the built-in walker faces the direction of travel, fades and can be remove
 });
 
 test('the packed adult loads on first visible step and both shoes clear the floor',async t=>{
-  let requests=0;
-  const original=globalThis.Image;
-  t.after(()=>{if(original)globalThis.Image=original;else delete globalThis.Image});
-  globalThis.Image=class{set src(path){this.onload()}};
-  t.mock.method(globalThis,'fetch',async path=>{
-    requests++;
-    return new Response(readFileSync(new URL('../'+path,import.meta.url)));
-  });
-  const w=createWalker();
+  const asked=files(t),w=createWalker(null,()=>true,false,undefined,'dad',false);
   w.update(0,0,0,0,0,.016,0);
-  assert.equal(requests,0);
+  assert.equal(asked.length,0);
   w.update(0,0,0,0,0,.016,1);
-  await new Promise(resolve=>setImmediate(resolve));
+  for(let i=0;i<200&&!w.loaded;i++)await new Promise(r=>setTimeout(r,10));
   assert.ok(skin(w).material.normalMap);
   for(const speed of [0,1.8,2.2,3.9,5.4]){
     let z=0;
@@ -67,16 +77,14 @@ test('the packed adult loads on first visible step and both shoes clear the floo
     if(speed<2)assert.ok(high<.014,`${speed}: ${high}`);
     if(speed>3)assert.ok(high>.018,`${speed}: ${high}`);
   }
-  assert.equal(requests,2);
+  // One mesh and two pictures. The steps are everybody's, and already here.
+  assert.equal(asked.length,3);
   w.dispose();
 });
 
 test('choosing someone else swaps the figure and frees the last one',async t=>{
-  const original=globalThis.Image;
-  t.after(()=>{if(original)globalThis.Image=original;else delete globalThis.Image});
-  globalThis.Image=class{set src(path){this.onload()}};
-  t.mock.method(globalThis,'fetch',async path=>new Response(readFileSync(new URL('../'+path,import.meta.url))));
-  const w=createWalker(null,()=>true,undefined,undefined,'student',false);
+  files(t);
+  const w=createWalker(null,()=>true,false,undefined,'student',false);
   assert.equal(await w.setResident('mum'),true);
   assert.equal(w.loaded,'mum');
   const freed=new Set(),watch=o=>o.addEventListener('dispose',()=>freed.add(o));

@@ -78,7 +78,7 @@ test('both path openings, the passage and the south fence gate clear the plantin
     [533.96,520.76],[538.6,520.76]];
   const roofs=amenityRoofs(W);
   assert.ok(roofs.every(({p})=>!W.inside(p,525,477)));
-  assert.ok(roofs.some(({p})=>W.inside(p,554.9,485)));
+  assert.ok(roofs.some(({p})=>W.inside(p,554.7,480.3)));
   for(const z of [512.15,521.75])assert.ok(roofs.some(({p})=>W.inside(p,530,z)));
   for(let i=1;i<route.length;i++)for(let j=0;j<=100;j++){
     const [x,z]=route[i].map((v,k)=>v+(route[i-1][k]-v)*j/100);

@@ -1,5 +1,6 @@
 // A playable connection, not a surveyed room assignment. The two risers
 // face the lawn. The classroom's local -X wall faces north in the estate.
+import {blueCourtWalk} from './school-blue-plan.js';
 import {southRooms} from './school-south.js';
 import {linkPass} from './school-south-plan.js';
 import {Group} from './lib/three.module.min.js';
@@ -27,6 +28,8 @@ export function schoolDoor(S,ground,compact,internationalBase){
   const south=southRooms(S,ground,compact);
   const teaching=(z,x)=>x!=null&&(z>35||x>337&&z>=-156&&z< -140)?south:z< -351.4?sports:z< -245?high:z< -155?upper:lower;
   const wing=internationalWalk(S,ground,compact,internationalBase);
+  // Stairs and upper gallery of the kindergarten court, outdoors.
+  const blue=blueCourtWalk(ground);
   let idle=false;
   function update(x,z,time,rain,eye,body){
     // Above the roofline, run the same unload pass as leaving campus.
@@ -81,6 +84,8 @@ export function schoolDoor(S,ground,compact,internationalBase){
     return wing.inside(x,z)||teaching(z,x).inside(x,z);
   }
   function level(x,z,feet){
+    const open=blue.level(x,z,feet);
+    if(open!=null)return open;
     if(z< -351.4)return sports.level(x,z,feet);
     if(z< -300)return wing.level(x,z,feet);
     if(z< -185)return teaching(z).level(x,z);
@@ -106,6 +111,8 @@ export function schoolDoor(S,ground,compact,internationalBase){
   // Across the stair strip we replace the old bike stop with real
   // jambs. The returned undefined always delegates to estate collisions.
   function pass(x,z,eye,feet){
+    const open=blue.pass(x,z,eye,feet);
+    if(open!=null)return open;
     if(z> -12&&z<19){
       const open=linkPass(x,z,eye,ground);
       if(open!=null)return open;

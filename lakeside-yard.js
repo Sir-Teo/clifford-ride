@@ -1,5 +1,6 @@
 import {lakesideMap,angle,gatePoint,plunge,campusFloor} from './lakeside-site.js';
 
+import {lakesideGarden} from './lakeside-garden.js';
 import {climbingFrame,playhouse} from './lakeside-play.js';
 import {tiledPool} from './tiled-pool.js';
 import {schoolGate} from './lakeside-gate.js';
@@ -135,6 +136,7 @@ export function makeSchoolGrounds(W){
   const upper=[[774,649],[772,654],[772,728],[785,728]];
   W.fence(lower,1.86,4);
   W.fence(upper,1.52,4.2);
-  W.fence([gatePoint(9.43,-1.17),[710.3,737.2],[717.1,744.7],[728,744.7],[728,743]],1.63,4);
+  W.fence([gatePoint(9.43,-1.17),[710.3,737.2],[717.1,744.7],[717.1,753.5],[755.8,753.5],[755.8,743]],1.63,4);
+  lakesideGarden(W);
   return court;
 }

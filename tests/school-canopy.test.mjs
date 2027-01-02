@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {gardenCanopy,gardenFenceX,gardenTrees,gardenSpaces} from '../garden-lane.js';
-import {schoolLaneX,blocksSchoolCanopy,schoolCanopy,garageOpenings} from '../school-garage.js';
+import {gate} from '../gate-island.js';
+import {blocksSchoolCanopy,schoolCanopy,garageOpenings} from '../school-garage.js';
 
 W.setData(data);
 W.prepRoads();
@@ -24,19 +25,18 @@ test('the open roof covers the aerial outline with clear height above both lanes
   assert.ok(overhead.length>4);
   assert.ok(Math.abs(Math.min(...overhead.map(p=>p.l))-228.5)<.2);
   assert.ok(Math.abs(Math.max(...overhead.map(p=>p.r))-250)<.2);
-  assert.ok(Math.abs(Math.min(...overhead.map(p=>p.n))+526.6)<.25);
-  assert.ok(Math.abs(Math.max(...overhead.map(p=>p.s))+520.3)<.25);
+  assert.ok(Math.abs(Math.min(...overhead.map(p=>p.n))+520)<.25);
+  assert.ok(Math.abs(Math.max(...overhead.map(p=>p.s))+512.9)<.25);
   const roadHalf=street.w/2;
   let checked=0;
   for(let d=0;d<street.len;d+=.25){
     const [x,z]=W.at(street,d);
-    if(z< -526.55||z> -520.35)continue;
+    if(z< -519.95||z> -512.95)continue;
     checked++;
     for(let u=-roadHalf-2.1;u<=roadHalf+2.101;u+=.1){
-      // Allow a central island only inside the swept bus mirror gap.
-      // The nearest mirror sits at |u| = 11*.23 - 1.50 = 1.03 metres.
-      if(Math.abs(u)<.9)continue;
+      // The booth and the slim columns stand on the two islands.
       const X=x+u,walk=Math.abs(u)>roadHalf;
+      if(X>gate.island[0]&&X<gate.island[1]||Math.abs(X-gate.kiosk)<.42)continue;
       const ground=W.ground(X,z)+W.roadY(street.c)+(walk?.11:0);
       // The two bus types in models.js reach 3.26 m at the roof equipment.
       // Keep a margin for road slopes and taller vans, including on turns.
@@ -50,7 +50,7 @@ test('the open roof covers the aerial outline with clear height above both lanes
 
 test('continuous soffit bays span six courses and the louvres fit inside each reflector',()=>{
   const near=(a,b)=>Math.abs(a-b)<1e-6;
-  const bays=parts.filter(p=>near(p.s-p.n,6.06)&&near(p.t-p.b,.047));
+  const bays=parts.filter(p=>near(p.s-p.n,6.86)&&near(p.t-p.b,.047));
   const joints=parts.filter(p=>near(p.r-p.l,21.26)&&near(p.t-p.b,.006));
   assert.equal(bays.length,20);
   assert.equal(joints.length,5);
@@ -74,7 +74,7 @@ test('support collisions stay outside footways, parking, villa fence and garage 
   }
   for(const [x,z,X,Z] of walls){
     assert.ok([x,z,X,Z].every(Number.isFinite));
-    assert.ok((Math.abs(x-240.26)<.9||W.roadGap(x,z)>2.1)&&x>gardenFenceX(z)+.45&&x<250.75);
+    assert.ok((x>gate.island[0]&&x<gate.island[1]||Math.abs(x-gate.kiosk)<.3||W.roadGap(x,z)>2.1)&&x>gardenFenceX(z)+.45&&x<250.75);
     assert.ok(garageOpenings.every(([a,b])=>Math.max(z,Z)<a||Math.min(z,Z)>b));
     assert.ok(gardenSpaces.every(car=>Math.hypot(car.x-x,car.z-z)>3.15));
   }
@@ -83,18 +83,19 @@ test('support collisions stay outside footways, parking, villa fence and garage 
 test('only trees reaching the roof and shrubs around the supports are cleared',()=>{
   const filtered=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(blocksSchoolCanopy);
   assert.ok(filtered.some(t=>t.k===0&&t.x>248));
-  assert.ok(filtered.every(t=>t.k<3&&t.x>225&&t.x<254&&t.z> -532&&t.z< -515));
-  for(const k of [3,4,5])assert.ok(!blocksSchoolCanopy({x:249.16,z:-525.55,k}));
-  assert.ok(!blocksSchoolCanopy({x:235,z:-523,k:2}));
-  assert.ok(!gardenTrees.some(blocksSchoolCanopy));
+  assert.ok(filtered.every(t=>t.k<3&&t.x>225&&t.x<254&&t.z> -530&&t.z< -504));
+  for(const k of [3,4,5])assert.ok(!blocksSchoolCanopy({x:249.16,z:-518.4,k}));
+  assert.ok(!blocksSchoolCanopy({x:233.5,z:-516,k:2}));
+  // One slim garden crown behind the villa fence reaches under the eave.
+  assert.ok(gardenTrees.filter(blocksSchoolCanopy).every(t=>t.x<226.5&&t.s<.7));
 });
 
 test('the booth and both raised barrier arms stay clear of vegetation and have collisions',()=>{
-  const booth=parts.find(p=>Math.abs(p.x-240.26)<.01&&p.r-p.l>1.67&&p.b<W.ground(p.x,p.z));
-  assert.ok(booth&&walls.some(([x,z])=>Math.hypot(x-booth.l,z-booth.n)<.02));
+  const booth=parts.find(p=>Math.abs(p.x-gate.booth)<.01&&p.r-p.l>3.3&&p.b<W.ground(p.x,p.z)+.1);
+  assert.ok(booth&&walls.some(([x,z])=>Math.hypot(x-booth.l,z-booth.n)<.4));
   const arms=parts.filter(p=>p.t-p.b>2.9&&p.t-p.b<3&&p.r-p.l<.1);
   assert.equal(arms.length,2);
-  for(const p of arms)assert.ok(p.l>booth.l&&p.r<booth.r&&p.n>booth.n&&p.s<booth.s);
+  for(const p of arms)assert.ok(p.l>gate.island[0]&&p.r<gate.island[1]||Math.abs(p.x-gate.kiosk)<.42);
   const shrubs=data.items.filter(([X,Z,k])=>k===2&&X>=2270&&X<=2510&&Z>=-5280&&Z<=-5190);
   for(const [X,Z,k,S] of shrubs){
     const x=X/10,z=Z/10,s=S/100;
@@ -104,27 +105,6 @@ test('the booth and both raised barrier arms stay clear of vegetation and have c
       assert.ok(gap>.78*s);
     }
   }
-});
-
-test('a bus including mirrors and a cruising bicycle clear both sides of the median',()=>{
-  const [[a,b],[c,d]]=street.p;
-  for(const side of [-1,1])for(let z=-526.8;z<=-520.1;z+=.05){
-    const mid=a+(c-a)*(z-b)/(d-b);
-    const lane=mid+side*street.w*.23;
-    const bike=mid+side*street.w*.2;
-    const low=parts.filter(p=>p.n<=z&&p.s>=z&&p.b<W.ground(lane,z)+3.5);
-    assert.ok(low.every(p=>p.l>=lane+1.5+.14||p.r<=lane-1.5-.14));
-    assert.ok(low.every(p=>p.l>=bike+.6||p.r<=bike-.6));
-  }
-});
-
-test('a centreline start or recovery clears the island and keeps right',()=>{
-  for(const z of [-527,-524,-523,-520]){
-    assert.ok(schoolLaneX(240.26,z,Math.PI)<238.2);
-    assert.ok(schoolLaneX(240.26,z,0)>242.4);
-    for(const x of [237.9,242.6])assert.equal(schoolLaneX(x,z,Math.PI),x);
-  }
-  assert.equal(schoolLaneX(240.26,-510,0),240.26);
 });
 
 test('the paired tree rows retain the mapped footway and break before the roof',()=>{

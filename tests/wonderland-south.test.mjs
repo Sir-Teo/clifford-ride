@@ -1,4 +1,5 @@
 import {foodApronLift} from '../wonderland-food-apron.js';
+import {drop,setDown,onTerrace} from '../wonderland-terrace.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -30,7 +31,7 @@ const items=wonderlandSouth({p,top},{
 test('south wall takes over the bevel and the whole run opposite the field',()=>{
   assert.deepEqual(p.map((_,i)=>i).filter(streetElevation),[2,3,4,8]);
   const doors=quads.filter(([m,A])=>m==='streetWindow'&&!W.inside(p,A[0],A[2]));
-  assert.equal(doors.length,38);
+  assert.equal(doors.length,35);
   const rooms=new Set();
   for(const [,A,B,C,D,N,uv] of doors){
     assert.ok(!W.inside(p,A[0],A[2]));
@@ -49,9 +50,11 @@ test('south wall takes over the bevel and the whole run opposite the field',()=>
 
 test('signs and the square entrance fall in the photographed sequence',()=>{
   const find=name=>signs.find(([s])=>s===name)[1];
+  // The café name stands left of the red panel, as in December 2022.
+  assert.ok(find('McCafé')<find('麦当劳 McDonald’s')-3);
   assert.deepEqual([...SHOPS].sort((a,b)=>a[1]-b[1]).map(s=>s[0]),
     ['麦当劳 McDonald’s','渔町鲜生','72街','吴系包饺掂   WUU’S','霓裳茶舞','BURGER KING 汉堡王','客家班','江渔儿   酸菜鱼专门店']);
-  assert.ok(Math.abs(find('麦当劳 McDonald’s')-272)<1);
+  assert.ok(Math.abs(find('麦当劳 McDonald’s')-273.1)<.3);
   assert.ok(Math.abs(find('祈福食街')-300.5)<.1);
   assert.ok(Math.abs(find('入口   ENTRY     ↓       ⑤')-312.5)<.1);
   assert.ok(Math.abs(find('72街')-299.5)<.1);
@@ -68,7 +71,7 @@ test('south masonry and paving clear the bridge opening and road',()=>{
     assert.ok([A,B,C,D,N,uv,tint].flat(2).every(Number.isFinite));
     if(m==='pave')for(const [x,y,z] of [A,B,C,D]){
       assert.ok(Math.abs(y-W.ground(x,z)-.098)<.001);
-      assert.ok(W.roadGap(x,z)>1.3);
+      assert.ok(W.roadGap(x,z)>(x<280?.04:1.3));
     }
   }
   // Check actual edges of the oriented rectangles. A bounding circle
@@ -100,14 +103,17 @@ test('the pickup and delivery hoops share vertices within the original close-tri
       loops++;
     }
   }
-  assert.equal(loops,560);
+  assert.equal(loops,590);
 });
 
 test('the shop apron has openings in the avenue canopy, leaving lights and distant trees intact',()=>{
-  assert.ok(items.filter(t=>t.k<3).every(t=>blocksWonderlandSouth(t)));
-  assert.ok(plants.length>=items.filter(t=>t.k!==5).length*6&&plants.every(p=>p.flat().every(Number.isFinite)));
+  // Small palms stand on the low roof behind the cornice.
+  const roof=items.filter(t=>t.deckY),street=items.filter(t=>!t.deckY);
+  assert.ok(roof.length===8&&roof.every(t=>onTerrace(t.x,t.z)&&W.inside(p,t.x,t.z)&&t.deckY<top-drop));
+  assert.ok(street.filter(t=>t.k<3).every(t=>blocksWonderlandSouth(t)));
+  assert.ok(plants.length>=street.filter(t=>t.k!==5).length*6&&plants.every(p=>p.flat().every(Number.isFinite)));
   assert.ok(cylinders.every(([,x,y,z,r,h])=>Number.isFinite(x+y+z)&&r>0&&h>0));
-  assert.ok(!items.filter(t=>t.k<3).some(({x})=>x>294&&x<325||x>349&&x<360));
+  assert.ok(!street.filter(t=>t.k<3).some(({x})=>x>294&&x<325||x>349&&x<360));
   assert.ok(blocksWonderlandSouth({x:313.5,z:-612.7,k:0}));
   assert.ok(!blocksWonderlandSouth({x:355.1,z:-615.9,k:3}));
   assert.ok(!blocksWonderlandSouth({x:313.5,z:-598,k:0}));
@@ -123,22 +129,21 @@ test('across the school field two broad inserts alternate with narrower glazing'
   assert.equal(east.length,2);
   assert.ok(west[0].w>west[1].w*1.5&&west[2].w>west[3].w*1.5);
   assert.ok(east[0].x-east[0].w/2>431);
-  const pale=boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&x>330&&x<346&&y>35&&w>3&&h>3);
-  assert.equal(pale.length,2);
-  for(const [i,[,x,y,,w,h]] of pale.entries()){
+  const boards=signs.filter(([t,x,y])=>!t&&x>330&&x<346&&y>33);
+  assert.equal(boards.length,2);
+  for(const [i,[,x,y,,,w,h]] of boards.entries()){
     const q=west[i*2];
-    assert.ok(Math.abs(x-q.x)<.05&&w<q.w&&y>q.base&&y+h<q.top);
+    assert.ok(Math.abs(x-q.x)<.05&&w<q.w&&y-h/2>q.base&&y+h/2<q.top);
   }
-  const poster=signs.find(([,x])=>x>340&&x<341);
-  assert.ok(Math.abs(poster[1]-west[2].x)<.05&&poster[5]<west[2].w);
   const tea=signs.find(([,x])=>x>422&&x<424);
   assert.ok(tea[5]/tea[6]>1.55&&tea[1]+tea[5]/2<427);
   assert.ok(Math.abs(tea[1]-openings(415,427)[1].x)<.05);
 });
 
 test('fan housings sit on both red caps and outside the apartments',()=>{
-  const racks=boxes.filter(([m,x,y,z,w])=>m==='metal'&&y>top&&w>3&&x>330);
-  const cases=boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&y>top&&h>.9);
+  const eaves=top-drop;
+  const racks=boxes.filter(([m,x,y,z,w,h,d])=>m==='metal'&&y>eaves&&w>3&&h<.13&&d<1&&x>330);
+  const cases=boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&y>eaves&&h>.9&&w<2);
   assert.equal(racks.length,2);
   assert.deepEqual(racks.map(([,x,y,,w,h])=>cases.filter(([,a,b,,c])=>
     Math.abs(a-x)+c/2<w/2&&Math.abs(b-y-h)<1e-4).length),[3,4]);
@@ -149,31 +154,31 @@ test('fan housings sit on both red caps and outside the apartments',()=>{
       assert.ok(towers.every(t=>!W.inside(t,u,z-d/2)));
     }
   }
-  const faces=quads.filter(([m,A])=>m==='white'&&A[1]>top);
+  const faces=quads.filter(([m,A])=>m==='white'&&A[1]>eaves&&A[0]>330);
   assert.ok(faces.length>100&&faces.every(([,A,B,C,D,N])=>N[2]>.99));
 });
 
 test('food street gate 5, parking and Wonder Park have distinct shaded openings',()=>{
   const sign=name=>signs.find(([s])=>s===name);
   const street=sign('祈福食街'),rear=sign('72街'),park=sign('动感乐园');
-  assert.ok(street[3]-rear[3]>1.3&&street[2]-rear[2]>7);
+  assert.ok(street[3]-rear[3]>1.3&&street[2]-rear[2]>4.5);
   assert.ok(Math.abs(park[1]-477.5)<.1&&park[1]<sign('BURGER KING 汉堡王')[1]);
   for(const [x,z,w] of solids)if(x>308&&x<317)assert.ok(Math.abs(x-312.5)-w/2>3.3);
   assert.ok(!quads.some(([m,A,B])=>m==='streetWindow'&&B[0]>308&&A[0]<317));
   const bar=quads.filter(([m,A])=>m==='white'&&A[0]>309&&A[0]<316&&A[1]>29&&A[1]<30);
   assert.ok(bar.length>=14&&bar.every(([,A,B,C])=>C[0]>B[0]&&C[1]>A[1]));
-  assert.equal(boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&x>308&&x<317&&y>30&&h>7).length,5);
+  assert.equal(boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&x>308&&x<317&&y>30&&h>4.5).length,5);
   for(const [m,A,B,C,D] of quads)if(m==='kerb')for(const [x,,z] of [A,B,C,D])
     assert.ok(W.roadGap(x,z)>.04);
 });
 
 test('the white rail follows the bend and keeps the queue clear of the bridge and palms',()=>{
   const rail=solids.filter(([x,z,w,d])=>d===.116&&x<470);
-  assert.equal(rail.length,43);
+  assert.equal(rail.length,46);
   for(const [i,[x,z,w,d,yaw]] of rail.entries()){
     if(!i)continue;
     const [a,b,length,,angle]=rail[i-1];
-    if(i===17){
+    if(i===20){
       assert.ok(Math.abs(x-w/2-389.17)<.01&&Math.abs(a+length/2-376.3)<.01);
       continue;
     }
@@ -195,7 +200,7 @@ test('the second arcade, route shelter and parking equipment face the westbound 
   const six=find('祈福食街 6'),tea=find('霓裳茶舞'),park=find('动感乐园');
   const plate=signs.find(([s])=>s[0]==='1,2,3 号线');
   const reader=signs.find(([s])=>s[0]==='P   ←');
-  assert.ok(six[1]>363&&six[1]<374&&six[2]>35&&six[3]>-621);
+  assert.ok(six[1]>363&&six[1]<374&&six[2]>33&&six[3]>-621);
   assert.ok(plate[1]>six[1]&&plate[1]<tea[1]&&plate[3]>tea[3]+1.5);
   assert.ok(reader[1]>465&&reader[1]<park[1]-10);
   const posts=solids.filter(([,,,d])=>d===.105);
@@ -248,7 +253,7 @@ test('east of stop 1/2/3 the canopy and the stepped red front span separate bays
     assert.ok(x-w/2>a&&x+w/2<b);
     assert.ok(z+622+(x-268.3)*2.9/295.5>d,'letters clear their backing');
   }
-  const glass=quads.find(([m,A,B,C])=>m==='metal'&&A[0]>391&&B[0]<399&&B[0]-A[0]>7&&C[1]-B[1]>2);
+  const glass=quads.find(([m,A,B,C])=>m==='metal'&&A[0]>391&&B[0]<399&&B[0]-A[0]>7&&C[1]-B[1]>1.3);
   assert.ok(glass&&glass[1][2]-glass[4][2]>1.35&&glass[5][1]>.45);
   const menus=solids.filter(([x,,,d])=>x>384&&x<415&&d===.38);
   assert.equal(menus.length,4);
@@ -293,7 +298,7 @@ test('the Wonder Park passage clears the same recess in both wall indices',()=>{
     assert.equal(wonderCourtLift(...pt),0);
   }
   for(const x of [285,450,472,483,529])assert.ok(quads.some(([m,A,B,C])=>
-    m==='plain'&&A[0]<x&&B[0]>x&&A[1]<20&&C[1]===top));
+    m==='plain'&&A[0]<x&&B[0]>x&&A[1]<20&&C[1]===top-drop));
 });
 
 test('numbered dining bays turn under the bridge and stay clear of the footway',()=>{
@@ -347,7 +352,7 @@ test('Hongfu stop retains two clear walking lines between the displays, seats an
   for(const z of [-621.47,-618.9])for(const [x,v,w,d] of solids)
     if(x+w/2>377&&x-w/2<387.7)assert.ok(Math.abs(v-z)>d/2+.41);
   const pots=quads.filter(([m,A,B,C])=>m==='white'&&A[0]>374&&B[0]<384.1&&
-    Math.abs(A[1]-34.31)<.001&&Math.abs(C[1]-A[1]-.349)<.001);
+    Math.abs(A[1]-setDown(34.31,top))<.001&&Math.abs(C[1]-setDown(34.659,top))<.001);
   assert.equal(pots.length,8);
 });
 

@@ -5,6 +5,7 @@ import {horizonDoors,horizonWest} from './horizon-west.js';
 import {northTower} from './yihu-north-plan.js';
 import {riseTower} from './yihu-rise-plan.js';
 import {eastTower} from './yihu-east-plan.js';
+import {deckPart} from './wonderland-terrace.js';
 // Inferred entrances. Building numbers and footprints are from the map.
 // All coordinates use the clockwise rings produced by makeBuildings.
 import {oneDoor} from './yihu-one-entry.js';
@@ -27,6 +28,9 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
   const structures=buildings.map(b=>bounds(pts(b[4])));
   const pond=water.map(([,r])=>bounds(pts(r)));
   const mall=structures[buildings.findIndex(b=>b[0]===3&&b[3]==='祈福缤纷世界')];
+  // Lobbies of the shopping centre open onto the common deck, not onto the
+  // low roof along 鸿福路.
+  const plate=mall&&{...mall,p:deckPart(mall.p)};
   const streets=[];
   for(const r of roads)for(let i=1;i<r.p.length;i++){
     const a=r.p[i-1],b=r.p[i],dx=b[0]-a[0],dz=b[1]-a[1],len=dx*dx+dz*dz;
@@ -37,7 +41,7 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
     if(b[0]!==2||!b[2]||!b[3])return null;
     const {left,right,north,south}=bounds(p);
     const near=gap=>r=>r.right>left-gap&&r.left<right+gap&&r.south>north-gap&&r.north<south+gap;
-    const rings=structures.filter(near(6)).concat(pond.filter(near(6)));
+    const rings=structures.filter(near(6)).map(r=>deck!==null&&r===mall?plate:r).concat(pond.filter(near(6)));
     const paths=streets.filter(near(65));
     // A photographed lobby on the south side of 1座. The nearer west
     // kerb follows a solid sandstone end wall without a street door.
@@ -65,7 +69,7 @@ export function lobbyIndex({buildings,water,shore,yihuOne,yihuDrive,yihuEast,yih
       const entry={edge:i,x,z,dx,dz,half,depth,length:L,name:b[3]};
       const px=x-dz,pz=z+dx;
       if(rings.some(r=>{
-        if(inside(r.p,px,pz)!==(deck!==null&&r===mall))return true;
+        if(inside(r.p,px,pz)!==(deck!==null&&r===plate))return true;
         // Above the shops, leave circulation space between the stairs
         // and the parapet. A doorway in a narrow outer ledge is unusable.
         const clearance=deck===null?entry:{...entry,depth:5.5};

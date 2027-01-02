@@ -1,3 +1,4 @@
+import {hongfuClear} from '../hongfu-street.js';
 import {eightVerge,eightLift} from '../avenue-eight.js';
 import {avenueLift} from '../avenue-approach.js';
 import {crossingLift} from '../qifu-crossing.js';
@@ -35,7 +36,8 @@ test('every bracket points over the road or its parking apron, including both si
   const apron=(x,z)=>eightLift(x,z)||avenueLift(x,z)||crossingLift(x,z)||southAvenueLift(x,z);
   let parking=0;
   for(const {x,z,k:kind,s} of items){
-    if(kind!==3)continue;
+    // hongfu-street.js sets the lamps of 鸿福路 from the street view.
+    if(kind!==3||hongfuClear({x,z,k:kind}))continue;
     const lens=lensPosition({x,z,s});
     const pavement=(x,z)=>nearRoad(x,z,r=>r.c<=7);
     const reversed=pavement(2*x-lens.x,2*z-lens.z);
@@ -87,8 +89,8 @@ test('every bracket points over the road or its parking apron, including both si
     lenses.push(lens);
   }
   assert.deepEqual(shoulder,[-448.6,-403.4]);
-  assert.equal(lenses.length,3656);
-  assert.equal(before,45);
+  assert.equal(lenses.length,3635);
+  assert.equal(before,44);
   assert.equal(avenue,61);
   assert.equal(parking,22);
   const {width,rows,data:field}=bakeStreetLights(lenses,data.box);

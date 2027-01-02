@@ -21,13 +21,13 @@ async function check(page,quality){
       for(let i=0;i<Math.ceil(length/.27)+12;i++){
         const d=Math.hypot(x-b.x,z-b.z);if(d<.01){distance+=length;return}
         b.h=Math.atan2(x-b.x,b.z-z);const y=b.y;
-        tick(Math.min(.05,d/5.4));step=Math.max(step,Math.abs(b.y-y));
+        tick(Math.min(.05,d/7.1));step=Math.max(step,Math.abs(b.y-y));
       }
       throw Error('Blocked at '+[b.x,b.z]+' heading to '+[x,z]);
     }
     inspect(155,-616);
-    go(148.7,-609.6);inspect(147.6,-615);
-    go(148.7,-612.86);inspect(149.27,-615);
+    go(150.9,-607.4);inspect(149.2,-611);
+    go(150.9,-608.9);inspect(150.87,-611);
     go(159.2,-610);inspect(156,-616);
     go(165.45,-611.4);inspect(166.8,-619);go(167.85,-611.2);
     go(167.85,-618.47);go(165.22,-618.47);

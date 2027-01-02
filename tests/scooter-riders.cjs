@@ -68,9 +68,9 @@ async function run(){
       return {png:canvas.toDataURL(),adults:people.who.filter(w=>w.fit).length};
     },offline?'ride/':'./');
     assert.deepEqual(errors,[]);
-    assert.equal(result.adults,9);
+    assert.equal(result.adults,13);
     if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(result.png.split(',')[1],'base64'));
-    console.log('Rider assembly passed, 9 adult fits and 4 draws at both detail levels');
+    console.log('Rider assembly passed, 13 adult fits and 4 draws at both detail levels');
   }finally{await browser.close()}
 }
 run().catch(error=>{console.error(error);process.exitCode=1});

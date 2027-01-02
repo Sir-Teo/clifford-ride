@@ -24,7 +24,7 @@ for(const compact of [true,false])test('lane arrows, stop bar and solid to broke
   assert.ok(paint.ni/3<190);
   const check=([d,e,h])=>{
     if(e>0)assert.ok(d>16.5+.94&&d<46.5&&e>.30&&e<r.w/2-.25);
-    else assert.ok(d>58.35&&d<62.37&&e> -2.86&&e< -1.92);
+    else assert.ok(d>61.15&&d<64.05&&e> -2.83&&e< -1.95);
     const gap=h-surface(d,-e,0)[1];
     assert.ok(gap>.005&&gap<.019,'paint offset '+gap);
   };
@@ -45,9 +45,9 @@ for(const compact of [true,false])test('lane arrows, stop bar and solid to broke
   const divider=points.filter(([d,e])=>d>17.8&&e>=3&&e<3.2);
   for(let i=18;i<33;i++)assert.ok(divider.some(([d])=>Math.abs(d-i)<.5));
   const south=points.filter(([d,e])=>e<0);
-  assert.ok(south.some(([d,e])=>d>62.35&&Math.abs(e+2.39)<.02));
-  assert.ok(south.some(([d,e])=>d<58.37&&Math.abs(e+2.39)<.14));
-  assert.ok(south.some(([d,e])=>d>60.9&&e< -2.84));
+  assert.ok(south.some(([d,e])=>d>63.95&&Math.abs(e+2.39)<.02));
+  assert.ok(south.some(([d,e])=>d<61.25&&Math.abs(e+2.39)<.14));
+  assert.ok(south.some(([d,e])=>d>62.85&&e< -2.78));
 });
 
 test('portable sign ends at the first cone and the west billboard leaves the crossing clear',()=>{
@@ -70,11 +70,11 @@ test('portable sign ends at the first cone and the west billboard leaves the cro
   art.draw(new Proxy({},{get:(o,k)=>(...a)=>calls.push([k,...a])}),96,86);
   assert.ok(calls.some(([k,x])=>k==='arc'&&x<48));
   assert.ok(calls.some(([k,x])=>k==='lineTo'&&x>48));
-  const [x1,z1,x2,z2]=walls[2];
-  assert.ok(W.roadGap(x1,z1)>2.1&&W.roadGap(x2,z2)>2.1);
-  assert.ok(z1<z2&&z2<board[1]);
-  assert.equal(angle,Math.PI/2);
-  assert.ok(w>4&&h>2&&board[1]<b-w/2&&board[3]>b+w/2);
-  assert.ok(b-w/2<W.at(r,crossing)[1]&&b+w/2>W.at(r,crossing)[1]);
-  for(let z=board[1];z<=board[3];z+=.1)assert.ok(W.roadGap(a,z)>2.1);
+  // The skyline board stands behind the rounded corner, turned to the crossing.
+  assert.ok(Math.abs(angle-1.9)<.01&&w>3&&h>1.8);
+  const [x1,z1,x2,z2]=board;
+  assert.ok(Math.hypot(x2-x1,z2-z1)>w&&Math.hypot((x1+x2)/2-a,(z1+z2)/2-b)<.3&&b> -577&&b< -574.5);
+  for(const t of [0,.5,1])assert.ok(W.roadGap(x1+(x2-x1)*t,z1+(z2-z1)*t)>.3);
+  // Every later wall is a board or post behind the same kerb.
+  for(const [c,d,e,f] of walls.slice(2))assert.ok(Math.max(c,e)<230.3&&Math.max(d,f)< -577.6&&Math.min(d,f)> -579.6);
 });

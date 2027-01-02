@@ -50,7 +50,7 @@ async function run(){
           }
           b.h=Math.atan2(x-b.x,b.z-z);
           const y=b.y;
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           // A slide around a tree or a parked car can still reach the target.
           if(straight&&Math.abs((x-X)*(b.z-Z)-(z-Z)*(b.x-X))>.12*length)
             throw Error('Deflected at '+[b.x,b.z]+' heading for '+[x,z]);

@@ -1,6 +1,6 @@
 # The north side of 鸿福路
 
-[Look west from the bus lane](https://teozeng.dev/clifford-ride/#buswest2023). A white booth stands under two trees beyond the crossing at the north end of 学院路. [Look back east](../index.html#survey/196/-591/83/-4.5/54/2.42) and the same booth is on the left. The smaller kiosk with a red roof light is on the school side, near [the circular 30 sign](xueyuan-road.md).
+[Look west from the bus lane](https://teozeng.dev/clifford-ride/#buswest2023). The view crosses the junction with 学院路. [Look back east](../index.html#survey/196/-591/83/-4.5/54/2.42) for the other direction. The kiosk with a red roof light stands on the paved island on the school side.
 
 ## Two passes in the same ride
 
@@ -15,18 +15,8 @@ The Route 1 recording was made on 6 August 2023. The bus stays on 鸿福路. Its
 
 The [绿怡花园 flight near 02:58](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=178) gives wider context for the villa strip and tower blocks. The small roadside fittings come from the bus footage.
 
-## Fit and limits
+## Why the booth is gone
 
-[The model](../hongfu-shelter.js) uses a 2.57 m wide base, a shallow barrel roof, a framed door, a 4.2 m rail and three angled scooters. The dimensions, hoop shape, door hardware, hedge length, tree clearances, scooter count and parking angles are estimates. Coloured rules stand in for unreadable writing. The footage does not identify the booth's operator or establish that temporary objects are still there.
+The game now follows the December 2022 street views along this road. Stops 0844044196P and 0903181536P look straight at the place from two sides and show a planted island with a fig, a street name plate and a noticeboard. There is no booth. The film is later, from August 2023, and the two do not agree. Since everything else beside this road is taken from 2022, the booth, its rail and its three scooters were removed. Three parked scooters stand under the tree east of the slip road, as in stop 0829592526P.
 
-The striped markers in the footage extend into the carriageway. In the game they stand along the kerb with breaks across both side roads so traffic retains the full lane. [The checks](../tests/hongfu-shelter.test.mjs) cover road clearances, the passage behind the rail, the roof profile, the tree crowns and both tyre contacts on each scooter. The same procedural model runs in both graphics modes.
-
-## The curved roof from below
-
-[Face the east end window](../index.html#survey/223.8/-602.8/299/0/54/1.65). In [the westbound approach at 01:15.91–01:16.21](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=75) a thin white rim curves over the dark end window. The mirror progressively covers it. [The reverse view at 06:13.30–06:13.80](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=373) places the opposite end behind the same low rail. The [school entrance photographs and event guide](wechat-sources.md#division-and-event-searches) concern the campus farther down 学院路. They provide no basis for school signage on this booth.
-
-Twelve connected strips now describe the arch. Its 18 cm rise, 67 mm overhang beyond the recessed end panels and grey underside are estimates. The roof replaces 26 intersecting boxes with 72 quads, saving 168 triangles. Six chords per rail hoop save another 504 triangles with under 3 mm deviation from a semicircle. The booth and guardrail retain their collision outlines. No textures were added. The minified module grew 206 bytes under gzip with esbuild 0.28.2.
-
-A 20.23 m return walk between the rail and window sill took 90 steps in both full Chromium and compact WebKit. The largest vertical change was under 1 cm.
-
-At the linked view, both profiles drew 672 fewer triangles. Draw calls held at 470 in full and 185 in compact.
+The striped markers and their bars now stand on the centre line and along the south kerb where the 2022 pictures have them. See [鸿福路 against the street view](street-view-hongfu.md).

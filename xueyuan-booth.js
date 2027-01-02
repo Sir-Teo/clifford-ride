@@ -1,6 +1,7 @@
 // Small printed surfaces and shaded reflections on the 学院路 island.
 // One atlas for both profiles. The changing advert and conditions of
 // parking aren't legible enough to reproduce, so use place names only.
+import {gate} from './gate-island.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
 function artwork({mats,tx,cv}){
@@ -59,58 +60,26 @@ function artwork({mats,tx,cv}){
 
 export function boothPrint(env,centre,z0,north,soffit){
   artwork(env);
+  const k=gate.wide/.607,l=gate.long;
   const b=env.buf('xueyuanBooth',centre,z0),Y=env.ground(centre,z0)+.22;
   function sheet(a,d,h,n,l,t,r,v){
     const uv=[[l,v],[r,v],[r,t],[l,t]].map(([u,v])=>[u/1024,1-v/256]);
     b.quad(a,d,[d[0],d[1]+h,d[2]],[a[0],a[1]+h,a[2]],n,uv,[1,1,1]);
   }
   const z=north-.218,y=soffit+.258;
-  sheet([centre,y,z],[229.66,y,z],1.10,[0,0,-1],2,2,1022,110);
+  sheet([gate.banner[0],y,z],[gate.banner[1],y,z],1.10,[0,0,-1],2,2,1022,110);
   for(const s of [-1,1]){
-    const x=centre-.551*s,Z=z0-1.395*s;
-    sheet([x,Y+1.225,z0-1.29*s],[x,Y+1.225,z0+1.29*s],1.23,[-s,0,0],450,124,1021,253);
-    sheet([centre+.493*s,Y+1.225,Z],[centre-.493*s,Y+1.225,Z],1.23,[0,0,-s],641,124,793,253);
+    const x=centre-.551*k*s,Z=z0-1.395*l*s;
+    sheet([x,Y+1.225,z0-1.29*l*s],[x,Y+1.225,z0+1.29*l*s],1.23,[-s,0,0],450,124,1021,253);
+    sheet([centre+.493*k*s,Y+1.225,Z],[centre-.493*k*s,Y+1.225,Z],1.23,[0,0,-s],641,124,793,253);
   }
   const west=(u,v,h,w,H,...crop)=>{
-    const x=centre-u;
-    sheet([x,Y+h,z0+v-w/2],[x,Y+h,z0+v+w/2],H,[-1,0,0],...crop);
+    const x=centre-u*k;
+    sheet([x,Y+h,z0+v*l-w/2],[x,Y+h,z0+v*l+w/2],H,[-1,0,0],...crop);
   };
   west(.613,-.305,1.233,.39,.55,2,122,98,254);
   west(.605,.792,.503,.81,.59,105,123,319,254);
   west(.567,.297,1.629,.316,.316,329,128,435,240);
-}
-
-// The two red discs above the railing face the school exit approach.
-// This small sign is represented as a conventional crossed-out P.
-export function exitRailSigns({buf,box,ground,lin}){
-  for(const z of [-544.245,-543.12]){
-    const x=240.4-.4*(z+590.3)/194.5+5.95;
-    const h=ground(x,z)+2.158;
-    box('metal',x,h-.964,z,.045,.98,.045,'#969999');
-    const disc=buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
-    const p=(x,r,i)=>[x,h+r*Math.cos(i*Math.PI/10),z+r*Math.sin(i*Math.PI/10)];
-    const red=lin('#bd272d'),white=lin('#f3eee2'),grey=lin('#959994');
-    for(let i=0;i<20;i++){
-      const a=(i+.5)*Math.PI/10;
-      disc.quad(p(x-.032,.293,i),p(x-.032,.293,i+1),p(x+.019,.293,i+1),
-        p(x+.019,.293,i),[0,Math.cos(a),Math.sin(a)],uv,grey);
-      disc.quad(p(x-.032,.293,i+1),p(x-.032,.293,i),p(x-.032,.236,i),
-        p(x-.032,.236,i+1),[-1,0,0],uv,red);
-    }
-    for(let i=1;i<19;i+=2){
-      disc.quad(...[0,i,i+1,i+2].map(j=>p(x-.032,.236,j)),[-1,0,0],uv,white);
-      disc.quad(...[0,i+2,i+1,i].map(j=>p(x+.019,.293,j)),[1,0,0],uv,grey);
-    }
-    // Flat ink on the west face, just ahead of the white centre.
-    const ink=(v,y,w,H,a,c)=>{
-      const point=(u,t)=>[x-(a?.04:.036),h+y+t*Math.cos(a)-u*Math.sin(a),z+v+u*Math.cos(a)+t*Math.sin(a)];
-      disc.quad(point(-w,0),point(w,0),point(w,H),point(-w,H),[-1,0,0],uv,lin(c));
-    };
-    for(const [v,y,w,H] of [[-.069,-.145,.038,.29],[.005,.107,.14,.038],
-      [.005,-.026,.14,.038],[.065,-.007,.041,.13]])
-      ink(v,y,w/2,H,0,'#243748');
-    ink(-.016,-.016,.256,.044,.79,'#be2829');
-  }
 }
 
 // Keep the conifer inside the northern kerb and beside the eastern

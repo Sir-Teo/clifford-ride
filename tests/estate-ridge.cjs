@@ -37,7 +37,7 @@ async function run(){
           if(d<.01)return;
           b.h=Math.atan2(x-b.x,b.z-z);
           const y=b.y;
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           const step=Math.abs(b.y-y),lift=b.y-ground(b.x,b.z);
           if(!Number.isFinite(step+lift))throw Error('Invalid floor at '+[b.x,b.z]);
           if(lift<.05&&!(b.x>749.15&&b.x<784.35&&Math.abs(b.z-226)<.03))throw Error('Dropped off the paving at '+[b.x,b.z]);

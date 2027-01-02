@@ -15,6 +15,7 @@ export const activities={
   sitphone:{still:['sittext'],sit:1,prop:'phone'},
   sittalk:{still:['sittalk'],sit:1,voice:1},
   carry:{still:['bag'],move:'walkbag',prop:'bag'},
+  trolley:{still:['bag','stand'],move:'walkbag',prop:'trolley'},
   umbrella:{still:['umbrella'],move:'walkumbrella',prop:'umbrella'},
   pram:{still:['pram'],move:'walkpram',prop:'pram'},
   dog:{still:['dog'],move:'walkdog',prop:'dog'},
@@ -74,12 +75,22 @@ export function habit(o,w,sky,moving){
   if(moving){
     if(!adult)return null;
     if(r<habits.pram&&w.age>24)return 'pram';
-    if(r<habits.pram+habits.carry*(sky.morning?1:.5))return 'carry';
-    if(r<habits.pram+habits.carry*(sky.morning?1:.5)+habits.dog)return 'dog';
+    if(r<habits.pram+habits.carry*(sky.morning?1:.7))return w.age>48&&hash((o.i??0)+4.4)<.45?'trolley':'carry';
+    if(r<habits.pram+habits.carry*(sky.morning?1:.7)+habits.dog)return 'dog';
     if(r>1-habits.phone*.55)return 'phone';
     return r>.84&&r<.87?'call':null;
   }
   return null;
+}
+
+// How somebody carries themselves when their hands are free: their walk and
+// their way of waiting. Shares are our own guess. 背着手 is mostly for the old.
+const ways=[['behind','behindstand'],['pockets','pocketstand']];
+function bearing(o,w){
+  if(o.bearing!==undefined&&o.borne===w)return o.bearing;
+  const r=hash((o.i??0)*1.3+47.7);o.borne=w;
+  return o.bearing=w.age>76?['old',r<.5?'behindstand':null]:w.age>44&&r<(w.f?.14:.4)?ways[0]
+    :w.build>.7?['heavy',null]:w.age>12&&w.age<40&&r<(w.f?.1:.3)?ways[1]:null;
 }
 
 const FADE=.42,frame=[0,0,0,0];
@@ -91,10 +102,10 @@ export function actFrame(o,w,t,am,sky){
   const moving=o.chat||o.act&&activities[o.act]?.sit?false:o.stepping?am>.1:am>.2;
   o.stepping=moving;
   if(sky.beat!==o.beat||o.moved!==moving){o.beat=sky.beat;o.moved=moving;o.usual=habit(o,w,sky,moving)}
-  const A=activities[o.act]??(o.usual?activities[o.usual]:null);
+  const A=activities[o.act]??(o.usual?activities[o.usual]:null),own=bearing(o,w);
   let name,sole=0,voice=0;
   if(moving){
-    const base=w.age>62?'slow':o.pace??(o.pace=(o.path?.speed??o.sp)>1.36?'brisk':w.pupil||hash(i+1.9)<.55?'walk':'stroll');
+    const base=own?.[0]&&!A?.move&&!o.turning?own[0]:w.age>62||o.turning?'slow':o.pace??(o.pace=(o.path?.speed??o.sp)>1.36?'brisk':w.pupil||hash(i+1.9)<.55?'walk':'stroll');
     const held=A?.move?(base==='slow'?'slow'+A.move:A.move):null;
     name=held&&C[held]?held:A?.move?A.move:base;
     o.gait=gaitOf(w,held?(C[held]&&base==='slow'?'slow':'walk'):base);
@@ -108,11 +119,11 @@ export function actFrame(o,w,t,am,sky){
       const turn=(slot+(i%7?1:0))%2;
       list=turn?activities.listen.still:activities.talk.still;
       if(!turn)voice=1;
-    }else if(!A)list=hash(i*3.1+slot*.37)<.3?activities.phone.still:activities.stand.still;
+    }else if(!A){const r=hash(i*3.1+slot*.37);list=own?.[1]&&r>.35?[own[1]]:r<.3&&w.age<70?activities.phone.still:activities.stand.still}
     else voice=A.voice??0;
     name=list[Math.floor(hash(i*2.3+slot)*list.length)];
-    const [s,n,sec]=C[name],own=A?.together?0:hash(i+.4);
-    const u=((t/(sec*(A?.together?1:.94+own*.12))+own)%1)*n,f=Math.floor(u);
+    const [s,n,sec]=C[name],apart=A?.together?0:hash(i+.4);
+    const u=((t/(sec*(A?.together?1:.94+apart*.12))+apart)%1)*n,f=Math.floor(u);
     frame[0]=s+f;frame[1]=s+f+1;frame[2]=u-f;frame[3]=sole=w.sole??0;
   }
   o.prop=A?.prop??(name==='phone'?'phone':null);
@@ -133,6 +144,44 @@ export function actFrame(o,w,t,am,sky){
   }else{o.row=row;o.had=o.prop}
   o.drawn=t;
   return frame;
+}
+
+// How this person in particular walks: one arm livelier than the other, a
+// sway from foot to foot, a lean into speed and bends, and the head turned
+// to where the path goes before the body follows.
+const way=[0,0,0,0,0];
+export function manner(o,w,t){
+  way.fill(0);
+  if(o.rider)return way;
+  const i=o.i??0,dt=t-(o.minded??t),old=w.age>62?1:0;o.minded=t;
+  let turn=(o.h??0)-(o.was??o.h??0);turn-=2*Math.PI*Math.round(turn/(2*Math.PI));o.was=o.h;
+  if(dt>0&&dt<.3)o.bend=(o.bend??0)+(Math.max(-1,Math.min(1,turn/dt*.5))-(o.bend??0))*Math.min(1,dt*4);
+  const bend=o.bend??0;
+  if(o.stepping){
+    const held=!!o.prop,step=Math.sin(2*Math.PI*((o.gone??0)%1));
+    if(held){way[4]=bend*.5;return way}
+    way[0]=hash(i+21.3)*.62;way[1]=hash(i+34.9)*.62;
+    way[2]=(hash(i+8.8)-.35)*.03+old*.022;way[3]=step*(.005+.011*hash(i+5.5)+old*.006)-bend*.022;way[4]=bend*.5;
+  }else if(!o.prop){
+    // Weight goes from one leg to the other, never on a beat.
+    const a=t*(.19+.13*hash(i+2.6))+i;way[3]=.013*Math.sin(a+.8*Math.sin(a*.37));way[2]=.006*Math.sin(a*.61+1);
+  }
+  return way;
+}
+
+// Standing still is not being nailed down. Every quarter of a minute or so
+// somebody turns a little, on their feet, with two or three short steps.
+export function shuffle(o,w,home,t){
+  const i=o.i??0,wait=13+hash(i+3.9)*17,slot=Math.floor(t/wait+hash(i+12.7)*9),aim=home+(hash(slot*3.7+i)-.5)*1.1;
+  const dt=Math.min(.1,Math.max(0,t-(o.shuffled??t)));o.shuffled=t;
+  o.face??=aim;
+  let left=aim-o.face;left-=2*Math.PI*Math.round(left/(2*Math.PI));
+  if(Math.abs(left)>(o.turning?.02:.16)){
+    const go=Math.sign(left)*Math.min(Math.abs(left),dt*.85);
+    o.face+=go;o.turning=true;
+    o.shuffles=(o.shuffles??0)+Math.abs(go)*.34/(w.step*(o.S??1));
+  }else o.turning=false;
+  return o.face;
 }
 
 // The player standing close is somebody to look at, now and then.

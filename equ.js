@@ -1,7 +1,7 @@
 // E区 terraces and the contiguous 翠湖居 apartment buildings.
 import {rowBoundary} from './equ-site.js';
 import {equRow,rowDoors} from './equ-row.js';
-import {cuihuT} from './equ-t.js';
+import {cuihuT,cuihuTop} from './equ-t.js';
 import {cuihuWings} from './equ-wings.js';
 import {equGardens,drawTerraceFences} from './equ-gardens.js';
 import {drawEquPaths,equPaths} from './equ-paths.js';
@@ -9,6 +9,7 @@ import {drawEquHedges} from './equ-hedges.js';
 import {equCars} from './equ-parking.js';
 import {eastCourtLift} from './equ-east-court.js';
 import {spatialHash} from './navigation.js';
+import {raised,overDeck} from './lake-drive-plan.js';
 
 // Follow the grade under all four wheels. No independent metal edging,
 // markings or wheel stops are inferred from the aerial.
@@ -38,8 +39,10 @@ function paving({buf,ground,lin},cars){
   };
 }
 
-export function makeEqu(env,sites){
-  const {ground,roads,walls,tops}=env;
+export function makeEqu(site,sites){
+  // The gardens over the lake road are decks, not part of the terrain.
+  const natural=site.ground,ground=raised(natural),env={...site,ground};
+  const {roads,walls,tops}=env;
   for(const s of sites){
     const {p,floors}=s;
     let top,lo=s.base,outline=p;
@@ -52,7 +55,7 @@ export function makeEqu(env,sites){
       lo=Math.min(...levels);
     }else if(s.k==='T'){
       cuihuT(env,s);
-      top=s.base+16.05;
+      top=s.base+cuihuTop(s);
     }else{
       cuihuWings(env,s);
       top=s.base+18.85;
@@ -63,7 +66,7 @@ export function makeEqu(env,sites){
   const paths=equPaths(sites,ground,roads);
   drawEquPaths(env,paths);
   const cars=equCars(sites,ground,roads,paths),parking=paving(env,cars);
-  const plants=equGardens(sites,ground,roads,cars,paths);
+  const plants=equGardens(sites,ground,roads,cars,paths,natural);
   drawEquHedges(env,sites,paths,cars);
-  return {walks:paths.walks,items:[...cars,...plants],lift:(x,z)=>Math.max(paths.lift(x,z),parking(x,z))};
+  return {walks:paths.walks,items:[...cars,...plants],lift:(x,z)=>overDeck(Math.max(paths.lift(x,z),parking(x,z)),natural,ground,x,z)};
 }

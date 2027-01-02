@@ -1,5 +1,6 @@
 // The two planted islands and brick pedestrian refuge opposite 4座.
 // Photographs and estimated fit in docs/mingwang.md.
+import {streetFinish} from './road-wear.js';
 import {palmBed} from './hongfu-gardens.js';
 
 const crossing=758.75,up=[0,1,0];
@@ -26,8 +27,8 @@ export function bendCrossings(roads,marks){
   }
 }
 
-function base({ground,buf}){
-  const batch=buf('road',760,-600);
+function base({ground,buf,roads}){
+  const batch=buf(streetFinish(roads[11])[0],760,-600);
   let last;
   for(let i=0;i<=62;i++){
     const x=696+i*1.4,a=north(x),b=south(x);

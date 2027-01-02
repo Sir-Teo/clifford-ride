@@ -4,7 +4,7 @@
 // See docs/campus-evening.md for what is filmed and what is inferred.
 import {BufferAttribute,BufferGeometry,Color,Mesh,MeshStandardMaterial,Sphere,Vector3} from './lib/three.module.min.js';
 import {schoolLenses} from './school-lenses.js';
-import {X,Z,piers,mast,entryPalms,schoolGatehouses,galleryPair} from './academy-entrance-plan.js';
+import {X,Z,gate,piers,mast,entryPalms,schoolGatehouses,galleryPair} from './academy-entrance-plan.js';
 import {walkX,firstBay,pitch,bays,lampY} from './academy-arcade.js';
 import {entranceX,entranceZ} from './international-axis.js';
 import {beds} from './dorm-plan.js';
@@ -21,13 +21,13 @@ export function eveningFittings(ground,trees=[],canopies=[]){
 
   // Gate 1. The film and the portico model already fix the row of round
   // fittings under the eave. Recess four more between the ceiling seams.
-  const gz=-154.45,gate=ground(251.5,gz)+.39;
+  const {x:gx,z:gz,k}=gate,foot=ground(gx,gz),high=h=>foot+k*(h+.39);
   for(const s of [-1,1])for(const u of s<0?[0,...piers]:piers)
-    disc(251.5-(u<16?1.811:1.874),gate+(u<16?5.08:5.05)-.119,gz+s*u,.05);
-  for(const u of [-6.11,-2.14,2.14,6.11])
-    disc(251.5,gate+4.431,gz+u,.125,{reach:5.4,level:.24});
+    disc(gx-k*(u<13.5?1.811:2.294),high((u<13.5?5.08:5.05)-.119),gz+s*u,.05);
+  for(const u of [-5.46,-1.91,1.91,5.46])
+    disc(gx,high(4.431),gz+u,.125,{reach:5.4,level:.24});
   for(const z of [schoolGatehouses.north,schoolGatehouses.south]){
-    const {x,width}=schoolGatehouses,y=ground(x,z)+3.226;
+    const {x,width}=schoolGatehouses,y=ground(x,z)+4;
     for(const s of [-1,1])disc(x+s*(width/2+.4),y,z,.09,{reach:4.6,level:.44});
   }
   // Round lenses under both elementary porches and Administration.
@@ -89,8 +89,8 @@ export function eveningFittings(ground,trees=[],canopies=[]){
   for(const {tree:[x,z],s} of beds)spot(x-.9,z-s*.7,{reach:7.2,level:.44,lift:6});
   // Ceiling lamps under the first gallery of the kindergarten, flush with
   // the slab. The north and east walks join at the corner of the yard.
-  const play=ground(353,-40)+.081+3.394;
-  for(const [x,z] of [[346.57,-54.4],[353.7,-54.4],[360.3,-54.4],[363.8,-47.4],[363.8,-39.7],[355,-32.6],[348,-32.6]])
+  const play=ground(353,-40)+.081+4.03;
+  for(const [x,z] of [[346.57,-57.2],[353.7,-57.2],[361,-57.2],[366.6,-49.5],[366.6,-37.5],[355.2,-29.8],[346.4,-29.8],[339.9,-49.6],[339.9,-37.4]])
     disc(x,play,z,.13,{reach:8.4,level:.5});
   return list;
 }
@@ -130,7 +130,7 @@ function lensGeometry(list){
   return g;
 }
 
-export const mothLamp=ground=>new Vector3(251.5,ground(251.5,-154.45)+4.66,-156.59);
+export const mothLamp=ground=>new Vector3(gate.x,ground(gate.x,gate.z)+4.5,gate.z-1.9);
 function mothGeometry(n=11){
   const P=[],S=[],W=[];
   for(let i=0;i<n;i++)for(const s of [-1,1]){
@@ -189,6 +189,6 @@ export function campusEvening(scene,W,fittings,clock,calm=false){
     for(const m of group)m.visible=near;
     if(!near)return;
     if(!calm)time.value=clock.value%3600;
-    if(moths)moths.visible=hour===2&&rain<.2&&(x-251.5)**2+(z+154.45)**2<26**2;
+    if(moths)moths.visible=hour===2&&rain<.2&&(x-gate.x)**2+(z-gate.z)**2<26**2;
   };
 }

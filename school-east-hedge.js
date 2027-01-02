@@ -2,6 +2,7 @@
 // Baidu drive, 2 May 2017. See docs/school-back-north.md.
 import {railings,backGate} from './school-east-plan.js';
 import {clippedHedge} from './street-hedge.js';
+import {yardLevel} from './school-bar-yard.js';
 
 const stone='#d9d7cf',cap='#c9c6bb',iron='#20292a',uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -21,14 +22,45 @@ export function streetPier({box,buf,ground,lin},x,z,h=2.02,w=.42,body=true){
 
 // A panel between two piers, on a low plinth. The top band carries a
 // short lattice between its rails.
-function panel({box,buf,ground,lin},x,a,b){
+function panel(W,x,a,b){
+  const {buf,ground,lin}=W;
   const y=ground(x,a),Y=ground(x,b),at=v=>y+(Y-y)*(v-a)/(b-a),B=buf('metal',x,(a+b)/2),c=lin(iron);
   const bar=(l,r,h,H,col=c)=>B.quad([x,at(l)+h,l],[x,at(r)+h,r],[x,at(r)+H,r],[x,at(l)+H,l],[-1,0,0],uv,col);
   bar(a,b,-.2,.3,lin('#b9b7ac'));
   for(const h of [.36,1.5,1.74])bar(a,b,h,h+.05);
   const n=Math.round((b-a)/.15);
   for(let i=1;i<n;i++){const v=a+(b-a)*i/n;bar(v-.013,v+.013,.36,1.74)}
-  for(let i=1;i<n;i+=2){const v=a+(b-a)*i/n;bar(v-.04,v+.04,1.6,1.68)}
+  fenceBand(W,x,a,b,at,1.55,1.74,n/2);
+  fenceCoil(W,x,a-.21,b+.21,v=>at(v)+2.44);
+}
+
+// Square openings between the top rails, each with a four-petalled
+// flower. Spirit Week 2023, and behind the exercise yard.
+export function fenceBand(W,x,a,b,at,h,H,count){
+  const n=Math.max(1,Math.round(count)),d=(b-a)/n,B=W.buf('metal',x,(a+b)/2),c=W.lin(iron);
+  const r=Math.min(d,H-h)/2,m=(h+H)/2,t=.011;
+  for(let i=0;i<n;i++){
+    const v=a+(i+.5)*d,y=at(v)+m;
+    const q=(pts)=>B.quad(...pts.map(([u,w])=>[x,y+w,v+u]),[-1,0,0],uv,c);
+    for(const [s,k] of [[1,1],[1,-1],[-1,-1],[-1,1]]){
+      // One leaf out to each corner.
+      q([[.1*r*s,0],[.62*r*s,.3*r*k],[r*s,r*k],[.3*r*s,.62*r*k]]);
+    }
+    q([[-d/2-t,-r],[-d/2+t,-r],[-d/2+t,r],[-d/2-t,r]]);
+  }
+}
+// Spiral wire over the railings, seen along this street side in the
+// school's pictures. It shares the strip used on the garden walls.
+export function fenceCoil({buf,box,mats,lin},x,a,b,at){
+  if(!mats?.gardenCoil)return;
+  const C=buf('gardenCoil',x,(a+b)/2),n=8,r=.19,t=(b-a)*4.6;
+  for(let j=0;j<n;j++){
+    const p=(k,z)=>[x+r*Math.cos(k),at(z)+r*Math.sin(k),z],k=j*2*Math.PI/n,K=k+2*Math.PI/n;
+    C.quad(p(k,a),p(k,b),p(K,b),p(K,a),[Math.cos((k+K)/2),Math.sin((k+K)/2),0],
+      [[0,j/n],[t,j/n],[t,(j+1)/n],[0,(j+1)/n]],[.82,.83,.82]);
+  }
+  const B=buf('metal',x,a),c=lin('#8d9192');
+  for(const h of [-r,r])B.quad([x,at(a)+h-.004,a],[x,at(b)+h-.004,b],[x,at(b)+h+.004,b],[x,at(a)+h+.004,a],[-1,0,0],uv,c);
 }
 
 // One clipped block. Every face is a small grid with its corners pulled
@@ -63,7 +95,7 @@ export function figScreen(W,x,a,b,seed=0){
   let i=0;
   for(let z=a+.25;z<b-1.1;i++){
     const w=Math.min(b-z,1.86+.24*wave(i,2.3)),top=2.52+.13*wave(i,1.7),light=.84+.14*wave(i,3.1);
-    figBlock(W,x,z,z+w,1.06+.09*wave(i,4.1),.92+.1*wave(i,5.3),top,[1.28*light,1.34*light,.66*light],i+seed*7);
+    figBlock(W,x,z,z+w,1.06+.09*wave(i,4.1),.92+.1*wave(i,5.3),top,[.82*light,.92*light,.42*light],i+seed*7);
     for(const s of [.28,.7])box('plain',x+.05*wave(i,7),ground(x,z)-.1,z+w*s,.065,1.25,.065,'#6a5b47');
     z+=w+.34+.16*(1+wave(i,2.9));
   }
@@ -88,7 +120,7 @@ function gate(W){
     const l=x+.1+i*.95,r=l+.95,q=(u,v)=>[u,ground(u,v)+.045,v];
     buf('plain',l,m).quad(q(l,n+.25),q(l,s-.25),q(r,s-.25),q(r,n+.25),[0,1,0],uv,lin(i?'#9d978a':'#a8a294'));
   }
-  const foot=ground(404.6,m),head=ground(398.6,m),k=Math.max(3,Math.ceil((head-foot)/.165)),d=5.9/k;
+  const foot=ground(404.6,m),head=yardLevel(ground),k=Math.max(3,Math.ceil((head-foot)/.165)),d=5.9/k;
   for(let i=0;i<k;i++)box('plain',404.5-(i+.5)*d,foot+(head-foot)*(i+1)/k-.6,m,d+.02,.6,1.9,i%2?'#aba698':'#b3ae9f');
   for(const z of [n-.1,s+.1])clippedHedge(W,()=>z,398.8,404.5,.7,.62,[.55,.86,.38],-.3,true);
 }

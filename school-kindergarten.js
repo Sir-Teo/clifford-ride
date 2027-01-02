@@ -4,53 +4,48 @@ import {groundFinish} from './school-ground.js';
 import {playFrame,westTower as left,eastTower as right,towerZ as z} from './dorm-plan.js';
 import {kindergartenLink} from './school-kindergarten-link.js';
 import {sportsToys,awardsBay} from './school-kindergarten-sports.js';
+import {blueCourt} from './school-blue-court.js';
+import {R,xc,zc,at,hall,court,sides,first,inHall} from './school-blue-plan.js';
 const lift=.081,west=343,east=364.4,north=-55,south=-32;
-const white='#f3f1e8',stone='#d7d2c8',teal='#28a2ae',steel='#c1cbca',ink='#344d58';
+const white='#f3f1e8',steel='#c1cbca',ink='#344d58';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 export function kindergartenLift(x,z){
-  return x>=west&&x<=east&&z>=north&&z<=south?lift:0;
+  return inHall(x,z)?lift:0;
 }
 
+// Half-metre rubber tiles. The mat and its pale ring step along the joints.
+const tile=.5,tx=1.411,mat=[9.94,12.17],rim=5,halo=6.15;
 function pad(g,w,d){
-  g.fillStyle='#d4c5b2';g.fillRect(0,0,w+1,d+1);
+  g.fillStyle='#c9c4b9';g.fillRect(0,0,w+1,d+1);
+  // The west border follows the bow of the arcade.
+  const X=xc-west,Z=zc-north;
+  const area=(e,c)=>{
+    const a=Math.asin((Z-e)/(R+e));
+    g.fillStyle=c;g.beginPath();g.moveTo(w-e,e);g.lineTo(w-e,d-e);
+    g.arc(X,Z,R+e,a,-a,true);g.closePath();g.fill();
+  };
   // Blue square rubber tiles and the yellow border beside the gallery.
-  g.fillStyle='#71aec5';g.fillRect(.69,.69,w-1.38,d-1.38);
-  g.fillStyle='#edbf61';g.fillRect(1.12,1.12,w-2.24,d-2.24);
-  g.fillStyle='#3b8bbb';g.fillRect(1.39,1.39,w-2.78,d-2.78);
-  // Circles are in local court metres. A slightly paler edge separates
-  // the safety surface from the blue rubber around it.
-  for(const [r,c] of [[5.41,'#7196b2'],[5.28,'#804743'],[4.97,'#693e42']]){
-    g.fillStyle=c;g.beginPath();g.arc(9.94,12.17,r,0,Math.PI*2);g.fill();
+  area(.12,'#71aec5');area(1.12,'#edbf61');area(1.39,'#3582b8');
+  for(let i=0;i<39;i++)for(let j=0;j<41;j++){
+    const x=tx+i*tile,z=tx+j*tile,r=Math.hypot(x+tile/2-mat[0],z+tile/2-mat[1]);
+    if(r>halo)continue;
+    g.fillStyle=r<rim?'#7b4b4e':'#86bdd8';g.fillRect(x,z,tile,tile);
   }
   for(let i=0;i<8;i++){
     g.fillStyle='#1a22300e';
-    const e=.87+i*.162;
-    g.fillRect(0,0,e,d);g.fillRect(w-e,0,e,d);
-    g.fillRect(e,0,w-e*2,e);g.fillRect(e,d-e,w-e*2,e);
+    const e=.3+i*.162;
+    g.fillRect(w-e,0,e,d);g.fillRect(0,0,w-e,e);g.fillRect(0,d-e,w-e,e);
   }
   // The yellow line returns around the projecting frame, February 2024.
-  g.fillStyle='#edbf61';g.fillRect(7.37,1.12,6.66,.568);
-  g.fillStyle='#82bbcf';g.fillRect(7.62,.61,6.16,.89);
-  // The small wheels and balls sit just outside the north gallery.
-  for(const [x,z,r,h] of [[9.58,1.77,.2,.33],[10.45,1.77,.35,.4],
-    [11.29,1.7,.26,.16],[11.87,1.69,.19,.09],[12.57,1.67,.31,.15]]){
-    for(let i=1;i<=4;i++){
-      g.beginPath();g.ellipse(x,z,r*i/4,h*i/4,0,0,Math.PI*2);
-      g.fillStyle='#1124442f';g.fill();
-    }
-  }
-  // The awards gallery stands on the tan strip behind the border.
-  g.fillStyle='#3522204f';g.fillRect(9.29,.452,2.82,.852);
-  for(const x of [7.044,14.356]){
-    g.beginPath();g.ellipse(x,1.26,.336,.31,0,0,Math.PI*2);g.fill();
-  }
+  g.fillStyle='#edbf61';g.fillRect(7.0,1.12,7.4,.568);
+  g.fillStyle='#82bbcf';g.fillRect(7.25,.5,6.9,1);
   g.fillStyle='#deb64d';
   for(let i=0;i<8;i++){
     g.beginPath();g.ellipse(8.39+i*1.5,3.39,.077,.077,0,0,Math.PI*2);g.fill();
   }
   // Soft contact shadows keep the platforms legible in flat light.
   g.fillStyle='#271b273d';
-  for(const [x,z,r,h] of [[9.97,11.17,2.97,1.27],[8.42,13.48,.72,1.94],[13.66,11.17,1.75,.72],[8.42,9.49,.82,1.22]]){
+  for(const [x,z,r,h] of [[9.97,11.17,2.97,1.27],[8.42,13.48,.72,1.94],[13.66,11.17,1.75,.72],[8.42,9.49,.82,1.22],[16.2,8.1,1.7,.8]]){
     for(let i=1;i<=6;i++){
       g.beginPath();g.ellipse(x,z,r*i/6,h*i/6,0,0,Math.PI*2);
       g.fill();
@@ -58,181 +53,139 @@ function pad(g,w,d){
   }
 }
 
-// White square piers, double rails, shaded teal fascias and inset classroom
-// windows use the detailing of the adjoining lower elementary courtyard.
-function galleries(W,Y){
-  const step=3.68;
-  function row(x,z,X,Z,count,bow=false,above=false){
-    const front=z===north&&Z===north;
-    const L=Math.hypot(X-x,Z-z),dx=(X-x)/L,dz=(Z-z)/L,yaw=Math.atan2(-dz,dx);
-    const pitch=L/count,out=bow?.51:1.17;
-    const P=(u,y,d)=>[x+dx*u-dz*d,Y+y,z+dz*u+dx*d];
-    const box=(u,y,d,w,h,b,c=white,m='plain')=>W.box(m,...P(u,y,d),w,h,b,c,yaw);
-    const panel=(u,y,d,w,h,c,m='plain')=>{
-      const l=u-w/2,r=u+w/2;
-      W.buf(m,x,z).quad(P(l,y,d),P(r,y,d),P(r,y+h,d),P(l,y+h,d),
-        [-dz,0,dx],uv,Array.isArray(c)?c:W.lin(c));
+// The north bay of the awards photographs, now set back under the gallery.
+function awardsWall(W,Y){
+  const z=hall.north,b=W.buf('plain',353.7,z),n=[0,0,1];
+  const panel=(u,y,d,w,h,c,m)=>(m?W.buf(m,353.7,z):b).quad(...[[-1,0],[1,0],[1,1],[-1,1]]
+    .map(([s,t])=>[353.7+u+s*w/2,Y+y+t*h,z+d]),n,uv,typeof c==='string'?W.lin(c):c);
+  // In both the 2021 awards portrait and 2024 dragon dance, doors flank
+  // the same centred five-part window.
+  const w=3.586,y=.846,h=1.912,d=.115;
+  panel(0,y-.036,d-.021,w+.105,h+.072,ink);
+  panel(0,y,d,w,h,[.65,.81,.86],'foyer');
+  for(const f of [-.25,-.11,.11,.25])panel(w*f,y,d+.016,.052,h,steel);
+  for(const f of [.25,.5,.75])panel(0,y+f*h,d+.025,w,.052,steel);
+  // Project the two narrow top-hinged panes. The opening direction
+  // follows the graduation arcade. The tilt is approximate.
+  for(const side of [-1,1]){
+    const leaf=(a,b,A,B,col,m='plain')=>{
+      const pt=(s,t)=>[353.7+w*(side*.18+s),Y+y+h*(.75-.22*t),z+d+.042+.16*t],l=Math.hypot(.16,.22*h);
+      W.buf(m,353.7,z).quad(pt(a,B),pt(A,B),pt(A,b),pt(a,b),[0,.16/l,.22*h/l],uv,typeof col==='string'?W.lin(col):col);
     };
-    const glass=(u,y,d,w,h,n)=>{
-      panel(u,y-.036,d-.021,w+.105,h+.072,ink);
-      panel(u,y,d,w,h,[.65,.81,.86],'foyer');
-      if(n===5){
-        for(const f of [-.25,-.11,.11,.25])panel(u+w*f,y,d+.016,.052,h,steel);
-        // Project the two narrow top-hinged panes. The opening direction
-        // follows the graduation arcade. The tilt is approximate.
-        for(const side of [-1,1]){
-          const leaf=(a,b,A,B,col,m='plain')=>{
-            const pt=(s,t)=>P(u+w*(side*.18+s),y+h*(.75-.22*t),d+.042+.16*t);
-            const length=Math.hypot(.16,.22*h);
-            W.buf(m,x,z).quad(pt(a,B),pt(A,B),pt(A,b),pt(a,b),[0,.16/length,.22*h/length],
-              uv,typeof col==='string'?W.lin(col):col);
-          };
-          leaf(-.061,.085,.061,.916,[.55,.69,.78],'foyer');
-          for(const a of [-.068,.061])leaf(a,0,a+.007,1,steel);
-          for(const b of [0,.916])leaf(-.061,b,.061,b+.085,steel);
-        }
-      }else for(let k=1;k<n;k++)panel(u+w*(k/n-.5),y,d+.016,.052,h,steel);
-      for(const f of front&&y<step?[.25,.5,.75]:[.335,.695])panel(u,y+f*h,d+.025,w,.052,steel);
-    };
-    // In plan the three-storey bow projects into the west of the yard.
-    if(bow){
-      const back=(x+X)/2-west;
-      box(L/2,-.21,-back/2,L+.09,11.95,back+.119);
-      const [a,,b]=P(L/2,0,.17);
-      W.solid(a,b,L,.74,yaw);
-    }else if(W.compact&&!front){
-      // Compact's long wall repeats the neighbouring street windows.
-      // Leave the ground-level opening in the south return clear.
-      const bottom=above?3.36:-.095;
-      panel(L/2,bottom,.045,L,11.55-bottom,white);
-    }
-    for(let i=0;i<count;i++){
-      const u=(i+.5)*pitch,b=bow||above;
-      for(let j=above?1:0;j<3;j++){
-        // The first ground-floor window gives way to the lawn passage.
-        if(front&&!i&&!j)continue;
-        const y=step*j,d=bow?.198:.115,w=b?pitch*.713:pitch*.552;
-        // The curved wall already closes each bay behind its coloured face.
-        if(bow&&j===1)panel(u,y-.15,.1565,pitch-.05,3.75,teal);
-        const awards=front&&i===1&&!j;
-        if(awards){
-          // In both the 2021 awards portrait and 2024 dragon dance,
-          // doors flank the same centred five-part window.
-          glass(u,y+.846,d,3.586,1.912,5);
-          for(const s of [-1,1]){
-            const v=u+2.57*s;
-            panel(v,y,.07,1.014,2.41,'#b99555');
-            panel(v,y+.025,.092,.935,2.341,'#223541');
-            panel(v,y+.041,.116,.714,2.295,s<0?'#996d38':'#254b5b');
-            panel(v,y+.998,.126,.226,1.106,'#202e36');
-          }
-          // 2021 awards portrait. A pale landscape to the left, a dark
-          // plaque above a switch plate on the right. No legible text.
-          panel(u-1.95,1.28,.136,.19,.157,'#9ac4d0');
-          panel(u-1.95,1.28,.143,.19,.061,'#709d61');
-          panel(u+1.951,1.368,.136,.147,.058,'#243749');
-          panel(u+1.951,1.271,.136,.129,.077,white);
-          panel(u+1.951,1.28,.142,.068,.043,'#88aabd');
-          // Red indicator and pale box left of the brown door, February 2024.
-          const v=u-3.323;
-          panel(v,2.059,.12,.18,.239,steel);
-          panel(v,2.077,.128,.158,.21,white);
-          panel(v,2.146,.134,.071,.079,ink);
-          panel(v,2.298,.128,.119,.034,ink);
-          panel(v,2.332,.134,.097,.092,'#bf3137');
-          continue;
-        }
-        glass(u+(b?0:.43),y+.846,d,w,1.912,b?3:6);
-        if(!b){
-          const v=u-pitch*.371;
-          panel(v,y,.07,1.126,2.65,ink);
-          panel(v,y+.05,.092,1.043,2.55,'#24797c');
-          panel(v,y+.997,.121,.465,1.295,'#324f54');
-          panel(v+.427,y+.844,.127,.055,.326,steel);
-        }
-        if(!j&&!b&&(!front||i===2)){
-          // The 2024 dragon dance shows two rows of pale sheets in the
-          // right bay and clear glass at left. Other walls are inferred.
-          for(let r=0;r<(front?2:1);r++){
-            const h=y+.924+r*.478;
-            if(front)panel(u+.43,h+.284,d+.037,w,.053,ink,'metal');
-            for(let k=0;k<6;k++){
-              const v=u+.43+(k-2.5)*w/6;
-              panel(v,h,d+.049,.248,.322,k%2?'#f1ede1':'#d9e6ed','white');
-              if(front)panel(v,h+.304,d+.055,.048,.041,steel,'metal');
-            }
-          }
-        }
-      }
-    }
-    for(let i=0;i<=count;i++){
-      if(front&&(i===1||i===2)){
-        const side=i===1?-1:1;
-        const a=L/2+side*2.69;
-        box(a,-.145,1.158,.846,7.515,.712);
-        box(a,-.112,1.158,.87,.244,.735,stone);
-        box(a,7.37,out,.526,3.732,.42);
-        W.solid(x+a,z+1.158,.87,.735);
-        const X=x+L/2+side*5.542;
-        W.cyl('plain',X,Y-.067,z+out,.146,7.367,white,8);
-        W.solid(X,z+out,.292,.292);
-        continue;
-      }
-      const u=i===0?.284:i===count?L-.284:i*pitch;
-      const w=bow?.336:.526;
-      if(!above){
-        // Return the last pier to the east jamb, clear of the passage.
-        const d=X===east&&Z===south&&i===count?.32:out;
-        box(u,-.145,d,w,11.247,.42);
-        box(u,-.112,d,w+.059,.267,.477,stone);
-        const [a,,b]=P(u,0,d);
-        W.solid(a,b,w+.059,.477,yaw);
-      }
-      if(!bow)box(u,11.146,.67,.207,.274,1.88,stone);
-    }
-    if(front){
-      box(L/2,6.874,1.151,6.226,.49,.704);
-      box(L/2,3.286,1.04,8.542,.394,.799);
-      box(L/2,3.68,1.04,8.542,.89,.797,teal);
-    }
-    for(const y of [step,2*step]){
-      box(L/2,y-.28,out/2,L,.28,out+.345,stone);
-      if(!bow){
-        box(L/2,y-.273,out,L,1.125,.217,teal);
-        for(const v of [.915,1.086])box(L/2,y+v,out,L,.055,.061,steel,'metal');
-        const n=Math.ceil(L/1.58);
-        // Both ends of each upright are concealed by the rail and
-        // parapet. Retain the four outside faces in the same batch.
-        const rails=W.buf('metal',x,z),colour=W.lin(steel);
-        for(let i=0;i<n;i++){
-          const t=(i+.5)*L/n;
-          // Two uprights fall entirely inside the broad awards piers.
-          if(front&&y===step&&Math.abs(Math.abs(t-L/2)-2.69)<.423-.024)continue;
-          const [a,h,b]=P(t,y+.845,out);
-          for(const [u,v] of [[0,1],[1,0],[0,-1],[-1,0]]){
-            const pt=(s,k)=>[a+.024*(u+s*v),h+k,b+.024*(v-s*u)];
-            rails.quad(pt(-1,0),pt(1,0),pt(1,.263),pt(-1,.263),[u,0,v],uv,colour);
-          }
-        }
-      }
-    }
-    box(L/2,10.835,out/2,L+.053,.31,out+.534);
-    box(L/2,11.54,.151,L+.028,.185,.363,stone);
+    leaf(-.061,.085,.061,.916,[.55,.69,.78],'foyer');
+    for(const a of [-.068,.061])leaf(a,0,a+.007,1,steel);
+    for(const b of [0,.916])leaf(-.061,b,.061,b+.085,steel);
+    const v=2.57*side;
+    panel(v,0,.07,1.014,2.41,'#b99555');
+    panel(v,.025,.092,.935,2.341,'#223541');
+    panel(v,.041,.116,.714,2.295,side<0?'#996d38':'#254b5b');
+    panel(v,.998,.126,.226,1.106,'#202e36');
   }
-  row(west,north,east,north,3);
-  row(east,north,east,south,3);
-  row(360.5,south,west,south,3);
-  row(east,south,360.5,south,1,false,true);
-  const x=k=>west+1.32*(1-(k/3-1)**2),z=k=>south-23*k/6;
-  for(let i=0;i<6;i++)row(x(i),z(i),x(i+1),z(i+1),1,true);
-  // Clear the slab nose so it cannot cover the English line from below.
-  W.sign(['祈福英语实验幼儿园','CLIFFORD KINDERGARTEN'],353.7,Y+4.123,-53.55,0,4.297,.739,
-    {fg:'#fffbea',bg:'#21818b',pixelsPerMetre:71,fill:.83,glow:.32});
+  // 2021 awards portrait. A pale landscape to the left, a dark
+  // plaque above a switch plate on the right. No legible text.
+  panel(-1.95,1.28,.136,.19,.157,'#9ac4d0');
+  panel(-1.95,1.28,.143,.19,.061,'#709d61');
+  panel(1.951,1.368,.136,.147,.058,'#243749');
+  panel(1.951,1.271,.136,.129,.077,white);
+  panel(1.951,1.28,.142,.068,.043,'#88aabd');
+  // Red indicator and pale box left of the brown door, February 2024.
+  const v=-3.323;
+  panel(v,2.059,.12,.18,.239,steel);
+  panel(v,2.077,.128,.158,.21,white);
+  panel(v,2.146,.134,.071,.079,ink);
+  panel(v,2.298,.128,.119,.034,ink);
+  panel(v,2.332,.134,.097,.092,'#bf3137');
+  // The 2024 dragon dance shows two rows of pale sheets in the right bay.
+  for(let r=0;r<2;r++){
+    const h=1.03+r*.52;
+    panel(7.4,h+.284,.1,3.5,.03,ink,'metal');
+    for(let k=0;k<6;k++){
+      const u=7.4+(k-2.5)*.56+.03*Math.sin(5*k+r);
+      panel(u,h-.01*(k%3),.11,.248,.322,k%2?'#f1ede1':'#d9e6ed','white');
+      panel(u,h+.3-.01*(k%3),.118,.048,.036,ink,'metal');
+    }
+  }
+  W.sign(['祈福英语实验幼儿园','CLIFFORD KINDERGARTEN'],353.7,Y+first+.5,court.north-.03,0,4.297,.739,
+    {fg:'#fffbea',bg:'#1f8f84',pixelsPerMetre:71,fill:.83,glow:.32});
+}
+
+// A frieze of small children below the south window. Original figures, the
+// painted ones in the photograph are only a few pixels high.
+function frieze(W,Y){
+  const b=W.buf('plain',sides.sx,hall.south),z=hall.south-.032,n=[0,0,-1];
+  const mark=(u,y,w,h,c,k=1,d=0)=>b.quad(...[[-1,0],[1,0],[k,1],[-k,1]].map(([s,t])=>[sides.sx+.5-u-s*w/2,Y+y+t*h,z-d]),n,uv,W.lin(c));
+  mark(0,.17,3.1,.1,'#8fc06a');
+  for(let i=0;i<7;i++){
+    const u=(i-3)*.42+.05*Math.sin(i*4),c=['#d8574c','#3f7fc1','#f0b83c','#58a65e','#b8639f'][i*3%5],y=.24+.02*(i%3);
+    for(const s of [-1,1]){mark(u+s*.035,y,.03,.1,'#38424e');mark(u+s*.1,y+.17+.03*(i%2),.09,.03,'#efc19a')}
+    mark(u,y+.09,.16,.17,c,i%2?.55:.9,.002);
+    mark(u,y+.26,.1,.1,'#efc19a',.9,.003);
+    mark(u,y+.33,.12,.05,['#3b2a22','#20211f','#6b4023'][i%3],.7,.004);
+  }
+}
+
+// Round palms in white pots at the stair, darker shrubs at the south frame.
+function planting(W,Y){
+  const plants=[];
+  for(const s of [-1,1]){
+    const [x,z]=at(s*2.55,-1.02);
+    W.cyl('plain',x,Y-.02,z,.31,.44,'#e9e5da',10,.4);
+    W.cyl('plain',x,Y+.4,z,.43,.07,'#f1eee5',10);
+    W.solid(x,z,.72,.72);
+    plants.push({x,z,k:2,s:1.02,lift:.4,c:[1.05,1.5,.5]});
+    const X=sides.sx+s*4.15,Z=court.south-.45;
+    W.cyl('plain',X,Y-.02,Z,.25,.36,'#8a5140',10,.33);
+    W.solid(X,Z,.6,.6);
+    plants.push({x:X,z:Z,k:2,s:.98,lift:.3,c:[.55,.8,.5]});
+  }
+  if(W.compact)return plants;
+  // Flower pots hooked on a rail below the west windows.
+  const leaf=W.buf('plain',hall.west,sides.z);
+  for(const c of [-10.9,-4.6,4.6,10.9]){
+    const x=hall.west+.22,z=sides.z+c;
+    W.box('metal',x,Y+.72,z,.04,.04,3.2,ink);
+    for(const k of [-1.5,1.5])W.box('metal',x-.1,Y+.72,z+k,.22,.04,.04,ink);
+    for(let i=0;i<5;i++){
+      const Z=z+(i-2)*.62+.07*Math.sin(i*3+c),h=.13+.03*Math.cos(i*5+c);
+      W.cyl('plain',x+.02,Y+.63,Z,.07,h,['#9c5744','#d9d3c6','#7b4a3b'][(i+(c>0))%3],6,.1);
+      for(let j=0;j<5;j++){
+        const a=j*1.257+i,u=Math.cos(a),v=Math.sin(a),r=.13+.05*Math.sin(j*3+i);
+        const p=(t,y,w)=>[x+.02+u*r*t-v*w,Y+.63+h+y,Z+v*r*t+u*w];
+        const q=[p(.1,-.02,-.02),p(.1,-.02,.02),p(1,.1+.05*(j%2),.05),p(1,.1+.05*(j%2),-.05)],g=W.lin(['#4d7a3c','#6f9a48','#3b6234'][(i+j)%3]);
+        leaf.quad(...q,[0,1,0],uv,g);
+        leaf.quad(q[1],q[0],q[3],q[2],[0,-1,0],uv,g);
+      }
+    }
+  }
+  return plants;
+}
+
+// Hollow plastic blocks with a wavy bridge and steps, beside the pad.
+function blocks(W,Y){
+  const x=359.1,z=-46.9,r=.62,c=Math.cos(r),s=Math.sin(r),red='#d5342d',blue='#2f74c9',green='#2f9d4a';
+  const box=(u,y,v,w,h,d,col,roll=0)=>W.box('plain',x+u*c+v*s,Y+y,z-u*s+v*c,w,h,d,col,r,0,roll);
+  for(const u of [-1.15,-.3,.72]){
+    const w=u>.5?.72:.3;
+    box(u,.12,0,w,.3,.7,red);
+    for(const e of [-1,1])for(const k of [-1,1])box(u+e*(w/2-.06),0,k*.27,.12,.13,.15,red);
+    for(let i=0;i<(u>.5?6:3);i++)for(const k of [-1,1])box(u+(i-(u>.5?2.5:1))*.11,.15,k*.352,.05,.24,.02,'#b92923');
+  }
+  box(-.78,.42,0,.72,.05,.6,blue);
+  const n=W.compact?6:9;
+  for(let i=0;i<n;i++){
+    const a=Math.PI*(i+.5)/n,l=.56*Math.sin(Math.PI/2/n)*1.1;
+    box(.06-.28*Math.cos(a),.42+.26*Math.sin(a)-.025,0,l,.05,.6,blue,Math.PI/2-a);
+  }
+  for(let i=0;i<3;i++)box(1.2+i*.2,0,0,.21,.32-i*.1,.6,i%2?'#3aa957':green);
+  box(-1.42,0,0,.2,.14,.5,green);
+  W.solid(x+.12*c,z-.12*s,3.1,.72,r);
 }
 
 // Swept slides and folded canopies share the solid colour batch.
 function play(W,y){
-  const post='#196d72',gold='#ffc83b',amber='#d68320',red='#bf4934',blue='#276ea3';
+  const post='#21428c',gold='#ffc83b',amber='#e59a24',red='#c9372f',blue='#21428c';
+  // The frame stands on a low black rubber base.
+  W.box('plain',352.97,y+.004,z,5.2,.06,2.3,'#2c2b2e');
   const box=(x,h,z,w,H,d,c,...angles)=>W.box('plain',x,y+h,z,w,H,d,c,...angles);
   const cyl=(x,h,z,r,H,c,n=8,R=r)=>W.cyl('plain',x,y+h,z,r,H,c,n,R);
   const mesh=W.buf('plain',353,-43);
@@ -266,15 +219,14 @@ function play(W,y){
     }
     // Faceted projecting eaves, alternating shallow and steep pitches.
     const p=(j,r,h)=>[X+r*Math.cos(j*Math.PI/2+Math.PI/4),y+h,z+r*Math.sin(j*Math.PI/2+Math.PI/4)];
-    const radii=[[1.36,2.846],[1.46,2.948],[.776,3.213],[.11,X===left?3.847:3.624]];
+    const radii=[[1.3,2.846],[1.36,2.948],[.74,3.37],[.05,3.8]];
     for(let j=0;j<4;j++){
       for(let k=1;k<radii.length;k++){
         const a=radii[k-1],b=radii[k];
-        sheet(p(j+1,...a),p(j,...a),p(j,...b),p(j+1,...b),k===1?amber:gold);
+        sheet(p(j+1,...a),p(j,...a),p(j,...b),p(j+1,...b),k===1?amber:k===2?'#f2bb3a':gold);
       }
-      sheet(p(j,1.36,2.846),p(j+1,1.36,2.846),p(j+1,.02,2.846),p(j,.02,2.846),'#c68732');
+      sheet(p(j,1.3,2.846),p(j+1,1.3,2.846),p(j+1,.02,2.846),p(j,.02,2.846),'#c68732');
     }
-    cyl(X,radii[3][1]-.047,z,.129,.205,red,8,.062);
   }
   for(let i=0;i<9;i++)box(352.97+(i-4)*.166,deck-.098,z,.158,.098,1.167,'#a76c45');
   function rail(x,v,across,c){
@@ -284,16 +236,55 @@ function play(W,y){
     for(let i=-3;i<=3;i++)upright(x+(across?i*.19:0),v+(across?0:i*.19),
       deck+.13,deck+.892,.028,5,c);
   }
-  for(const j of [-1,1])rail(352.97,z+j*.592,true,red);
-  rail(left-.748,z,false,blue);
-  for(const j of [-1,1])rail(right,z+j*.745,true,blue);
+  // Yellow crawl tube between the towers, red beams over it.
+  {
+    const n=W.compact?8:12,r=.43,h=deck+.47,a=left+.72,b=right-.72;
+    const at=(x,i,k)=>[x,y+h+k*Math.cos(2*i*Math.PI/n),z+k*Math.sin(2*i*Math.PI/n)];
+    for(let i=0;i<n;i++){
+      sheet(at(a,i,r),at(a,i+1,r),at(b,i+1,r),at(b,i,r),gold);
+      sheet(at(a,i+1,r-.03),at(a,i,r-.03),at(b,i,r-.03),at(b,i+1,r-.03),'#b98417');
+      for(const [x,X] of [[a,a+.07],[b-.07,b]]){
+        sheet(at(x,i,r+.05),at(x,i+1,r+.05),at(X,i+1,r+.05),at(X,i,r+.05),amber);
+        sheet(at(x,i+1,r-.03),at(x,i+1,r+.05),at(x,i,r+.05),at(x,i,r-.03),amber);
+        sheet(at(X,i,r-.03),at(X,i,r+.05),at(X,i+1,r+.05),at(X,i+1,r-.03),amber);
+      }
+    }
+    for(const j of [-1,1])box(352.97,deck+.99,z+j*.762,1.5,.07,.07,red);
+  }
+  // Noughts and crosses. Nine yellow drums turn on three bars.
+  for(let i=0;i<3;i++){
+    const h=deck+.12+i*.29;
+    box(left-.76,h+.1,z,.035,.035,1.5,blue);
+    for(let j=0;j<3;j++){
+      const v=z+(j-1)*.43;
+      box(left-.76,h,v,.2,.25,.37,i+j&1?'#f6c231':gold);
+      for(const s of [-1,1]){
+        const X=left-.76+s*.104,p=(a,b)=>[X,y+h+.125+b,v-s*a];
+        if((i*2+j)%3)for(const k of [-1,1]){
+          sheet(p(k*.06-.014,-.06),p(k*.06+.014,-.06),p(k*.06+.014,.06),p(k*.06-.014,.06),ink);
+          sheet(p(-.046,k*.06-.014),p(.046,k*.06-.014),p(.046,k*.06+.014),p(-.046,k*.06+.014),ink);
+        }
+        else for(const k of [-1,1])
+          sheet(p(-.07,-k*.07-.016),p(.07,k*.07-.016),p(.07,k*.07+.016),p(-.07,-k*.07+.016),ink);
+      }
+    }
+  }
+  // Moulded yellow shields with a round window over each slide.
+  for(const [X,v,across] of [[left,z+.76,true],[right+.76,z,false]])for(const k of [-1,1])
+    box(X+(across?k*.64:0),deck,v+(across?0:k*.64),across?.25:.07,1,across?.07:.25,gold);
+  rail(right,z+.745,true,red);
   const section=[[-.493,.042],[-.487,.258],[-.395,.315],[-.311,.243],[-.268,.051],
     [0,.017],[.268,.051],[.311,.243],[.395,.315],[.487,.258],[.493,.042],[.368,-.07],[-.368,-.07]];
   function slide(x,v,side,len){
+    const path=typeof side==='function'&&side;
     function row(t){
       const a=len*t,b=deck-(deck-.252)*t*t*(3-2*t);
       return section.map(([u,h])=>{
         const w=u*(1+.138*t**4),H=y+b+h*(1-.434*t**4);
+        if(path){
+          const [X,Z,c,s]=path(t);
+          return [x+X-s*w,H,v+Z+c*w];
+        }
         return side?[x+a,H,v+w]:[x-w,H,v+a];
       });
     }
@@ -315,11 +306,16 @@ function play(W,y){
     q.push(q[12].map((v,i)=>(v+q[11][i])/2));
     for(const [a,b,c,d] of [[0,1,2,3],[0,3,4,12],[12,4,5,13],[13,5,6,11],[6,7,10,11],[7,8,9,10]])
       sheet(q[a],q[b],q[c],q[d],gold);
-    const X=side?x+len-.23:x,V=side?v:v+len-.23;
-    box(X,.014,V,side?.128:.57,.24,side?.57:.128,post);
+    const foot=path?path(.93):side?[len-.23,0]:[0,len-.23];
+    box(x+foot[0],.014,v+foot[1],side?.128:.57,.24,side?.57:.128,post);
   }
   slide(left,z+.755,false,playFrame[1][3]);
   slide(right+.755,z,true,playFrame[2][2]);
+  // A shorter chute bends away from the east tower on the other side.
+  slide(right,z-.755,t=>{
+    const r=1.5,a=Math.min(Math.PI/2,t*(Math.PI/2+.45)),rest=Math.max(0,t*(Math.PI/2+.45)-Math.PI/2)*r;
+    return [r*(1-Math.cos(a))+rest,-r*Math.sin(a),Math.sin(a),-Math.cos(a)];
+  },2.4);
   // Low, open access stair on the back of the first platform.
   for(let i=1;i<=7;i++)box(left,i*deck/8-.078,z-2.618+i*.246,1.16,.078,.253,i%2?gold:amber);
   for(const s of [-1,1]){
@@ -336,18 +332,16 @@ export function makeKindergarten(W){
     {
       vec2 q=groundPoint-vec2(${west.toFixed(3)},${north.toFixed(3)}),w=fwidth(q);
       vec2 size=vec2(${(east-west).toFixed(3)},${(south-north).toFixed(3)});
-      float px=max(w.x,w.y),r=length(q-vec2(9.94,12.17));
-      bool inner=all(greaterThan(q,vec2(1.39)))&&all(lessThan(q,size-1.39));
-      float rings=abs(r-5.41)<.07||abs(r-5.28)<.07||abs(r-4.97)<.07?1.:0.;
-      if(rings>.5){
-        // Redraw the three rims, which would otherwise show their texels.
-        vec3 mat=vec3(.141,.048,.054);
-        mat=mix(mat,vec3(.215,.058,.056),smoothstep(4.97-px*.5,4.97+px*.5,r));
-        mat=mix(mat,vec3(.161,.304,.444),smoothstep(5.28-px*.5,5.28+px*.5,r));
-        mat=mix(mat,vec3(.044,.258,.497),smoothstep(5.41-px*.5,5.41+px*.5,r));
-        diffuseColor.rgb=mat;
+      float px=max(w.x,w.y);
+      bool inner=all(greaterThan(q,vec2(1.39)))&&all(lessThan(q,size-1.39))&&
+        length(q-vec2(${(xc-west).toFixed(3)},${(zc-north).toFixed(3)}))>${(R+1.39).toFixed(3)};
+      if(inner){
+        // Repaint the stepped mat, whose edges would show their texels.
+        float r=length((floor((q-${tx})/${tile})+.5)*${tile}+${tx}-vec2(${mat.map(v=>v.toFixed(2))}));
+        vec3 paint=r<${rim.toFixed(2)}?vec3(.198,.071,.076):vec3(.238,.509,.686);
+        if(r<${halo.toFixed(2)})diffuseColor.rgb=mix(diffuseColor.rgb,paint,.72);
       }
-      if(inner&&r>5.41){
+      if(inner){
         vec2 t=(q-1.411)/.5,j=abs(fract(t+.5)-.5)*.5;
         // Short fingers lock each tile into the next.
         float key=.006*sign(sin(q.x*78.5)*sin(q.y*78.5))*resolved(.012,px);
@@ -358,8 +352,12 @@ export function makeKindergarten(W){
   `});
   const y=W.ground(353,-40)+lift;
   kindergartenLink(W);
-  galleries(W,y);
+  blueCourt(W,y);
+  awardsWall(W,y);
+  frieze(W,y);
+  blocks(W,y);
   play(W,y-.013);
   sportsToys(W,lift);
   awardsBay(W,lift);
+  return planting(W,y);
 }

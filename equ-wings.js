@@ -241,28 +241,30 @@ export function cuihuWings(env,s){
   const win=(f,x,j,w,y,h,k,n=2)=>f.light(x,j*floor+y,w,h,wallSeed(s.seed,k,j),n);
   // The garden side has two adjacent bowed balconies. These are
   // flanked by projecting bedroom bays with a stacked condenser recess.
+  // Along 绿怡南路 the balconies look north over the street.
+  const turned=s.tag==='M1',garden=turned?view(0,-b,0,-1):south,outer=turned?view(0,-b*back,0,-1):south;
   for(const side of [-1,1]){
     const key=60+side*20;
     const centre=side*.231*a,width=.341*a;
     const north=d=>view(0,-b*d,0,-1);
-    const northOuter=north(back);
-    const northInner=north(s.k==='Q'?.90:1);
-    B(south,side*.613*a,.202*a,key);
-    B(south,side*.857*a,.207*a,key+1);
+    const northOuter=turned?south:north(back);
+    const northInner=turned?south:north(s.k==='Q'?.90:1);
+    B(garden,side*(turned?.545:.613)*a,.202*a,key);
+    B(outer,side*.857*a,.207*a,key+1);
     B(northOuter,side*.839*a,.213*a,key+2);
     if(s.k==='J')B(northOuter,side*.55*a,.175*a,key+3);
     else B(northInner,side*.497*a,.208*a,key+3);
     const end=view(side*a,0,side,0),backroom=view(0,b*lo,0,1),service=view(0,b*hi,0,-1);
     for(let j=0;j<s.floors;j++){
       const h=floor*j,id=wallSeed(s.seed,key+4,j);
-      win(south,centre,j,width-.48,j?.09:1.06,j?2.30:1.37,key+4,4);
-      if(j)balcony(south,centre,width,h,j===s.floors-1,id);
-      if(j&&id%5!==0)south.ac(side*.458*a,h+1.52);
+      win(garden,centre,j,width-.48,j?.09:1.06,j?2.30:1.37,key+4,4);
+      if(j)balcony(garden,centre,width,h,j===s.floors-1,id);
+      if(j&&id%5!==0)(turned?outer:south).ac(side*(turned?.73:.458)*a,h+1.52);
       if(s.k==='J'){
         win(northInner,side*.269*a,j,.177*a,.733,1.59,key+5,3);
         win(view(0,-.34*b,0,-1),side*.063*a,j,1.01,1.07,1.15,key+6);
       }else{
-        win(north(1),side*.167*a,j,.232*a,.675,1.67,key+5,3);
+        win(turned?south:north(1),side*.167*a,j,.232*a,.675,1.67,key+5,3);
       }
       // End windows follow the two broad wings. The short faces
       // flanking the breezeway have frosted service windows.
@@ -274,6 +276,14 @@ export function cuihuWings(env,s){
       win(backroom,.823*side*a,j,1.26,1.31,.98,key+11);
       win(service,-.763*side*a,j,1.14,1.24,1.01,key+12);
       if(j&&id%3)end.ac(.497*side*b,h+1.53);
+    }
+    if(turned&&!env.compact){
+      // Grey sheet over the garden doors, with washing on a pole below.
+      block(centre,2.66,-b-.5,width+.9,.05,1.05,'#8f938f');
+      for(let i=0;i<6;i++){
+        const k=wallSeed(s.seed,key,i),h=.45+.1*(k%4);
+        block(centre-width*.42+i*width*.16,2.5-h,-b-.62,.34+.05*(k%3),h,.03,['#b8c4cf','#8d2f33','#e4e2da','#37506f','#d8a7a0','#6d7a5c'][k%6]);
+      }
     }
     // Pipe stacks on the returns behind the balconies.
     for(const v of [-.719*b,.942*b]){

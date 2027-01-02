@@ -16,7 +16,8 @@ test('north gardens leave both T paths and the outside of lane eight continuous'
     const a=Math.PI*i/500;
     clear(305.5+46.5*Math.cos(a),-531.5-46.5*Math.sin(a));
   }
-  for(const x of [258,353])for(let z=-577;z<=-551;z+=.12)clear(x,z);
+  // The rounded corner at 学院路 cuts the west path short.
+  for(const [x,n] of [[258,-563],[353,-577]])for(let z=n;z<=-551;z+=.12)clear(x,z);
   for(const x of [269.1,341.5]){
     for(let z=-577;z<=-566;z+=.12)clear(x,z);
     for(let t=-5;t<=5;t+=.1)clear(x+t,-566.4);

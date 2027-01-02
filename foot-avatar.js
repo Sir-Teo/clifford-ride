@@ -4,139 +4,139 @@
 // See models/ROCKETBOX-LICENSE.txt.
 import * as T from './lib/three.module.min.js';
 import {loadPicture,dropPicture} from './texture-copies.js';
-import {peopleSource} from './model-pack.js';
+import {fetchAsset} from './loading.js';
+import {readMesh,unrollMotion,unzip,playerPaint} from './folk.js';
 import {merge} from './models.js';
+import {litWithPlayer} from './figure-light.js';
 import {bodyMotion,builds,boneCount} from './body-motion.js';
+import {profile} from './walk.js';
 import {resident,savedResident,saveResident} from './residents.js';
 
-const clamp=x=>Math.min(1,Math.max(0,x));
+const BONES=boneCount,clamp=x=>Math.min(1,Math.max(0,x));
 
-async function loadPerson(who,readPeople){
-  const name=who.model,files=['./models/'+name+'.webp','./models/'+name+'_n.jpg'];
-  const [{h,b:bytes},...pictures]=await Promise.all([readPeople.resident(name),...files.map(loadPicture)]);
-  const w=h.who.find(p=>p.name===name);
-  if(!w||h.bones!==boneCount)throw Error('Missing '+name);
-  const g=w.geo,mesh=new T.BufferGeometry(),p=new Float32Array(3*g.n);
-  const q=new Uint16Array(bytes,...g.p);
-  for(let i=0;i<g.n;i++)for(let k=0;k<3;k++)p[i*3+k]=g.mn[k]+q[i*4+k]*g.s[k]/65535;
-  mesh.setAttribute('position',new T.BufferAttribute(p,3));
-  mesh.setAttribute('normal',new T.BufferAttribute(new Int8Array(bytes,...g.nn),4,true));
-  mesh.setAttribute('uv',new T.BufferAttribute(new Uint16Array(bytes,...g.u),2,true));
-  mesh.setIndex(new T.BufferAttribute(new Uint16Array(bytes,...g.lod[0]),1));
-  mesh.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(bytes,...w.j),4));
-  mesh.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(bytes,...w.w),4,true));
+const base='./models/folk/',seats={man:'m',woman:'f',child:'m'},CHILD=.79;
+// Who is who in the crowd's pack: eye centres and mesh sizes.
+let steps;
+const readSteps=()=>steps??=fetchAsset(base+'steps.bin',unzip).then(async bytes=>{
+  const view=new DataView(bytes.buffer,bytes.byteOffset),a=view.getUint32(0,true);
+  const head=JSON.parse(new TextDecoder().decode(bytes.subarray(8,8+a)));
+  return {head,...await unrollMotion(bytes,8+a,head)};
+}).catch(error=>{steps=null;throw error});
+
+// The same figure the crowd shows at arm's length, skinned here instead.
+async function loadPerson(who,small){
+  const name=who.model,near=small?'':'_near',files=[base+name+near+'.webp',base+name+near+'_n.jpg'];
+  const [{head,data},bytes,...pictures]=await Promise.all([readSteps(),fetchAsset(base+name+'.bin',unzip),...files.map(loadPicture)]);
+  const w=head.who[name],f=seats[who.build]==='f',child=who.build==='child';
+  if(!w)throw Error('Missing '+name);
+  const a=readMesh(bytes,0,...w.near),mesh=new T.BufferGeometry();
+  if(child)for(let i=0,p=a.position.array;i<p.length;i++)p[i]*=CHILD;
+  for(const [k,v] of [['position',a.position],['normal',a.normal],['uv',a.uv],['skinIndex',a.sj],['skinWeight',a.sw],['fx',a.fx]])mesh.setAttribute(k,v);
+  mesh.setIndex(new T.BufferAttribute(a.index,1));
   const [map,normalMap]=pictures.map(source=>{
     const t=new T.Texture();
-    t.source=source;t.flipY=false;t.anisotropy=4;
+    t.source=source;t.flipY=false;t.anisotropy=8;
     return t;
   });
   map.colorSpace=T.SRGBColorSpace;
   map.needsUpdate=normalMap.needsUpdate=true;
-  const mat=new T.MeshStandardMaterial({map,normalMap,roughness:.78,alphaTest:.42,side:T.DoubleSide});
-  if(who.dye||who.grey)wardrobe(mat,who);
+  const mat=playerPaint({map,normalMap,nape:head.sets[f?'f':'m'].joints[5],eyes:w.eyes,scale:child?CHILD:1});
   const motion=bodyMotion(builds[who.build],who.style);
-  const {walk,idle}=h.clips,frames=Math.max(walk[0]+walk[1],idle[0]+idle[1])+1;
-  const pose=Float32Array.from(new Uint16Array(bytes,w.anim[0],frames*boneCount*12),T.DataUtils.fromHalfFloat);
-  motion.load({pose,walk,idle,seconds:h.dur.idle,step:w.step});
+  // Walking and standing, out of the crowd's own rows.
+  const {walk,idle}=head.sets.m.clips,frames=Math.max(walk[0]+walk[1],idle[0]+idle[1])+1,wide=BONES*12;
+  const pose=new Float32Array(frames*wide);
+  for(let i=0;i<frames;i++)for(let j=0;j<wide;j++)pose[i*wide+j]=T.DataUtils.fromHalfFloat(data[(i*2+f)*wide+j])*(child&&j%4===3?CHILD:1);
+  motion.load({pose,walk,idle,seconds:idle[2],gait:profile(w.walk.travel.map(mm=>mm*(child?CHILD:1)),w.walk.height.map(mm=>mm*(child?CHILD:1)))});
   return {mesh,mat,motion,files};
 }
 
-// Dyed cloth keeps its folds and prints. Skin is left alone by its hue,
-// since arms and sleeves share one part of the picture.
-function wardrobe(mat,{dye,grey}){
-  const {boxes:[box,sleeves],colour}=dye??{boxes:[[1,1,0,0],[1,1,0,0]],colour:[0,0,0]};
-  mat.customProgramCacheKey=()=>'resident-cloth';
-  mat.onBeforeCompile=s=>{
-    s.uniforms.clothBox={value:new T.Vector4(...box)};
-    s.uniforms.sleeveBox={value:new T.Vector4(...sleeves)};
-    s.uniforms.clothDye={value:new T.Vector3(...colour)};
-    s.uniforms.greyHair={value:grey};
-    s.fragmentShader='uniform vec4 clothBox,sleeveBox;uniform vec3 clothDye;uniform float greyHair;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-      {
-        vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.25,.65,.1));
-        float skin=smoothstep(1.25,1.6,c.r/max(c.b,.002))*smoothstep(.06,.12,c.r);
-        vec2 a=step(clothBox.xy,vMapUv)*step(vMapUv,clothBox.zw),b=step(sleeveBox.xy,vMapUv)*step(vMapUv,sleeveBox.zw);
-        diffuseColor.rgb=mix(c,clothDye*min(1.3,.55+l*9.),max(a.x*a.y,b.x*b.y)*(1.-skin));
-        // Hair is the darkest part of the head half of the picture.
-        float hair=step(.5,vMapUv.x)*(1.-smoothstep(.02,.07,l))*greyHair;
-        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.29,.28)+l*4.,hair);
-      }`);
-  };
-}
-
-// One draw for the canvas sling. The piping follows the curved outer
-// pocket. Both sections of the strap meet over the left shoulder.
-function satchel(){
-  const list=[],navy='#172b34',teal='#236061',zip='#101c22',trim='#829591',orange='#fe8829';
-  function panel(x,y,z,w,h,d,c,r=0){
-    const m=new T.Matrix4().makeRotationZ(r).setPosition(x,y,z);
-    list.push([new T.BoxGeometry(w,h,d),m,c]);
+// One draw for the canvas sling: a soft pouch, a webbing strap laid over the
+// shirt it was fitted to, and piping round the outer pocket.
+function satchel(cloth){
+  const list=[],navy='#172b34',teal='#236061',zip='#101c22',trim='#829591',orange='#fe8829',V=T.Vector3;
+  function panel(x,y,z,w,h,d,c,r=0,soft=0){
+    const m=new T.Matrix4().makeRotationZ(r).setPosition(x,y,z),g=soft?new T.BoxGeometry(w,h,d,8,8,4):new T.BoxGeometry(w,h,d);
+    if(soft){
+      // Round every edge: shrink to an inner box and go out again evenly.
+      const P=g.attributes.position,N=g.attributes.normal,p=new V(),q=new V(),f=(v,l)=>Math.min(l,Math.max(-l,v));
+      for(let i=0;i<P.count;i++){
+        p.fromBufferAttribute(P,i);q.set(f(p.x,w/2-soft),f(p.y,h/2-soft),f(p.z,d/2-Math.min(soft,d*.45)));
+        p.sub(q).normalize();N.setXYZ(i,p.x,p.y,p.z);p.multiplyScalar(Math.min(soft,d*.45)).add(q);
+        // A full pouch bellies out a little and sags.
+        p.z-=.012*Math.cos(Math.PI*f(p.x/w,.5))*Math.cos(Math.PI*f(p.y/h+.12,.5));
+        P.setXYZ(i,p.x,p.y,p.z);
+      }
+    }
+    list.push([g,m,c]);
   }
   function cord(points,r,c){
-    const curve=new T.CatmullRomCurve3(points.map(p=>new T.Vector3(...p)));
-    list.push([new T.TubeGeometry(curve,24,r,7),null,c]);
+    const curve=new T.CatmullRomCurve3(points.map(p=>new V(...p)));
+    list.push([new T.TubeGeometry(curve,24,r,6),null,c]);
   }
-  const strap=[[-.118,1.27,-.171],[-.14,1.46,-.114],[-.13,1.531,-.014],
-    [-.116,1.484,.093],[-.075,1.376,.144],[.036,1.239,.16],[.153,1.125,.096],
-    [.185,1.102,-.022],[.127,1.098,-.151]];
-  for(const dx of [-.013,0,.013])cord(strap.map(([x,y,z])=>[x+dx,y,z]),.011,navy);
-  cord(strap.map(([x,y,z])=>[x+.019,y,z+.006]),.003,trim);
-  panel(-.058,1.352,.157,.074,.045,.017,zip,.665);
-  panel(-.058,1.352,.166,.048,.014,.006,trim,.665);
-  // Horizontal ribs with shrinking corners give the main pouch a soft edge.
-  for(let i=-6;i<=6;i++){
-    const t=Math.max(0,Math.abs(i)-4);
-    panel(.004,1.185+i*.021,-.154,.287-.012*t*t,.024,.109-.01*t*t,navy);
+  // Webbing lies flat: its broad side faces away from the spine.
+  function facing(curve,u,p,t,o,s){
+    curve.getPointAt(u,p);curve.getTangentAt(u,t);
+    o.set(p.x*(p.y>1.45?.35:1),Math.max(0,p.y-1.44)*2.2,p.z+.01);o.addScaledVector(t,-o.dot(t)).normalize();s.crossVectors(t,o);
   }
-  panel(.004,1.15,-.212,.252,.147,.035,teal);
-  panel(.004,1.216,-.233,.256,.012,.011,zip);
-  cord([[-.126,1.217,-.232],[-.126,1.097,-.23],[-.108,1.077,-.23],[.11,1.077,-.23],
-    [.13,1.097,-.23],[.13,1.217,-.232]],.003,trim);
-  panel(-.081,1.215,-.24,.022,.013,.007,trim);
-  panel(-.086,1.193,-.243,.012,.041,.008,orange,-.24);
-  panel(.073,1.126,-.231,.059,.033,.005,navy);
-  for(let i=0;i<3;i++)panel(.059+i*.014,1.126,-.235,.009,.017,.003,i===2?orange:'#dee8cd',.36);
-  panel(.006,1.289,-.206,.235,.009,.009,zip);
-  panel(.086,1.28,-.212,.016,.031,.01,orange,.16);
-  return new T.Mesh(merge(list,true),new T.MeshStandardMaterial({vertexColors:true,roughness:.84}));
+  function web(curve,width,thick,c,shift=0,lift=0){
+    const n=52,P=[],N=[],I=[],p=new V(),t=new V(),o=new V(),s=new V();
+    for(let i=0;i<=n;i++){
+      facing(curve,i/n,p,t,o,s);
+      for(const [a,b] of [[-1,0],[-.8,1],[.8,1],[1,0]]){
+        const q=p.clone().addScaledVector(s,shift+a*width/2).addScaledVector(o,lie[i]+lift+b*thick);P.push(q.x,q.y,q.z);
+        q.copy(o).multiplyScalar(.5+b).addScaledVector(s,a*(1.2-b)).normalize();N.push(q.x,q.y,q.z);
+      }
+      if(i<n)for(let k=0;k<3;k++){const a=i*4+k;I.push(a,a+1,a+4,a+1,a+5,a+4)}
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);
+    list.push([g,null,c]);
+  }
+  // Lay the strap on the shirt below it, so no fold cuts through its edge.
+  function rest(curve){
+    const n=52,p=new V(),t=new V(),o=new V(),s=new V(),q=new V(),high=new Float32Array(n+1);
+    if(!cloth)return high;
+    for(let i=0;i<=n;i++){
+      facing(curve,i/n,p,t,o,s);let top=-.02;
+      for(let k=0;k<cloth.count;k++){
+        q.fromBufferAttribute(cloth,k).sub(p);
+        if(Math.abs(q.x)>.06||Math.abs(q.y)>.06||Math.abs(q.z)>.06)continue;
+        const h=q.dot(o);
+        if(h>top&&h<.035&&Math.abs(q.dot(s))<.028&&Math.abs(q.dot(t))<.016)top=h;
+      }
+      high[i]=top+.0035;
+    }
+    const near=(a,i,d)=>a[Math.min(n,Math.max(0,i+d))],wide=high.map((v,i)=>Math.max(v,near(high,i,-1),near(high,i,1)));
+    return wide.map((v,i)=>(near(wide,i,-2)+near(wide,i,-1)+v+near(wide,i,1)+near(wide,i,2))/5);
+  }
+  const strap=new T.CatmullRomCurve3([[-.118,1.27,-.166],[-.14,1.394,-.142],[-.15,1.478,-.12],[-.14,1.531,-.066],
+    [-.13,1.53,-.004],[-.118,1.478,.066],[-.092,1.428,.098],[-.043,1.361,.12],[.017,1.254,.128],[.075,1.19,.125],
+    [.152,1.124,.1],[.205,1.113,.037],[.197,1.1,-.036],[.178,1.1,-.098],[.127,1.098,-.151]].map(p=>new V(...p)));
+  const lie=rest(strap);
+  web(strap,.042,.005,navy);
+  for(const k of [-1,1])web(strap,.0028,.0012,trim,k*.0155,.0045);
+  panel(-.06,1.378,.124,.056,.036,.013,zip,.9,.005);
+  panel(-.06,1.378,.132,.036,.011,.005,trim,.9);
+  panel(.004,1.185,-.161,.292,.262,.112,navy,0,.034);
+  panel(.004,1.148,-.219,.252,.15,.036,teal,0,.017);
+  panel(.004,1.217,-.238,.244,.01,.009,zip);
+  cord([[-.12,1.215,-.232],[-.122,1.1,-.233],[-.103,1.079,-.235],[.107,1.079,-.235],[.126,1.1,-.233],[.124,1.215,-.232]],.0028,trim);
+  panel(-.081,1.217,-.244,.022,.012,.006,trim);
+  panel(-.085,1.197,-.246,.011,.036,.006,orange,-.2,.0025);
+  panel(.073,1.122,-.249,.059,.033,.004,navy);
+  for(let i=0;i<3;i++)panel(.059+i*.014,1.122,-.252,.009,.017,.003,i===2?orange:'#dee8cd',.36);
+  panel(.006,1.286,-.207,.225,.008,.008,zip);
+  panel(.086,1.277,-.213,.014,.028,.008,orange,.16,.003);
+  return new T.Mesh(merge(list,true),litWithPlayer(new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide})));
 }
 
-// A small articulated stand-in is immediately playable offline. Its bind
-// pose and shirt colour match the packed model, as do its joint numbers.
-function proxy(){
-  const list=[],joints=[],shirt='#c73634',dark='#17232a',skin='#be8662';
-  const ball=new T.SphereGeometry(1,10,8);
-  function part(j,c,x,y,z,a,b,d,r=0){
-    const m=new T.Matrix4().makeRotationZ(r).scale(new T.Vector3(a,b,d)).setPosition(x,y,z);
-    list.push([ball,m,c]);joints.push(j);
-  }
-  part(0,dark,0,.87,0,.184,.141,.139);
-  part(2,shirt,0,1.18,0,.204,.386,.156);
-  part(4,skin,0,1.56,0,.074,.12,.08);
-  part(5,skin,0,1.669,.019,.101,.134,.111);
-  part(5,'#1e191a',0,1.744,-.009,.111,.091,.128);
-  part(5,skin,0,1.658,.126,.018,.028,.018);
-  part(5,'#57322f',0,1.62,.119,.027,.004,.004);
-  for(const s of [-1,1]){
-    const a=s>0?7:11,l=s>0?14:18;
-    part(5,dark,.04*s,1.683,.12,.012,.007,.006);
-    part(5,skin,.097*s,1.666,.01,.018,.031,.017);
-    part(a,shirt,.26*s,1.349,-.022,.092,.16,.108,.82*s);
-    part(a,skin,.354*s,1.269,-.021,.061,.134,.06,.82*s);
-    part(a+1,skin,.493*s,1.134,.016,.052,.158,.063,.79*s);
-    part(a+1,skin,.562*s,1.055,.059,.045,.071,.046,.68*s);
-    part(a+2,skin,.606*s,.995,.085,.048,.102,.052,.68*s);
-    part(l,dark,.102*s,.691,.024,.096,.276,.106);
-    part(l+1,dark,.108*s,.3,.023,.073,.255,.076);
-    part(l+2,'#f4ecd4',.117*s,.034,.048,.071,.033,.158);
-    part(l+2,'#273745',.117*s,.081,.038,.071,.066,.148);
-  }
-  const g=merge(list,true),n=g.attributes.position.count;
-  const ids=new Uint8Array(n*4),weights=new Uint8Array(n*4);
-  for(let i=0;i<n;i++){ids[i*4]=joints[Math.floor(i/ball.attributes.position.count)];weights[i*4]=255}
-  g.setAttribute('skinIndex',new T.BufferAttribute(ids,4));
-  g.setAttribute('skinWeight',new T.BufferAttribute(weights,4,true));
-  return new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true}));
+// Until somebody is dressed there is nobody to see. If their files never
+// arrive, a plain figure cut from the crowd's distant level takes over.
+function unseen(){
+  const g=new T.BufferGeometry();
+  for(const [k,n,A] of [['position',3,Float32Array],['normal',3,Float32Array],['skinIndex',4,Uint8Array],['skinWeight',4,Float32Array]])g.setAttribute(k,new T.BufferAttribute(new A(n*3),n));
+  return new T.SkinnedMesh(g,litWithPlayer(new T.MeshStandardMaterial({vertexColors:true,roughness:.85})));
 }
 
 function shadow(){
@@ -157,8 +157,8 @@ function shadow(){
 
 // dressed({mesh,mat}) hears about each figure once it is on screen and may
 // return a function to call before that figure is freed.
-export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=()=>{},id=savedResident(),remember=true){
-  const root=new T.Group(),rig=new T.Group(),body=proxy(),shade=shadow();
+export function createWalker(W,ready=()=>true,small=false,dressed=()=>{},id=savedResident(),remember=true){
+  const root=new T.Group(),rig=new T.Group(),body=unseen(),shade=shadow();
   root.name='Walker';
   const bones=Array.from({length:boneCount},()=>new T.Bone());
   const skeleton=new T.Skeleton(bones,bones.map(()=>new T.Matrix4()));
@@ -168,7 +168,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
   rig.add(...bones,body);
   root.add(rig,shade);
   let who=resident(id),shown=who,bag=null,model=null,started=false,closed=false,ticket=0;
-  let motion=bodyMotion(builds.man),waiting=[],solid=true,slopeX=0,slopeZ=0,act=null;
+  let motion=bodyMotion(builds.man),waiting=[],solid=true,slopeX=0,slopeZ=0,act=null,shownAt=0,plain=false,again=0;
   const spin=new T.Matrix4();
   const input={x:0,z:0,yaw:0,distance:0,scale:.94,motion:null,act:null,slopeX:0,slopeZ:0,gaze:0};
   rig.scale.setScalar(input.scale);
@@ -179,10 +179,10 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
     if(model)for(const f of model.files)dropPicture(f);
   }
   // The bag was cut for one body. Nobody else wears it.
-  function dress(person){
-    if(person.satchel===!!bag)return;
-    if(bag){bag.removeFromParent();free(bag.geometry,bag.material);bag=null;return}
-    bag=satchel();bag.matrixAutoUpdate=false;bag.frustumCulled=false;bag.receiveShadow=true;
+  function dress(person,cloth){
+    if(person.satchel===!!bag&&(!bag||bag.userData.fitted||!cloth))return;
+    if(bag){bag.removeFromParent();free(bag.geometry,bag.material);bag=null;if(!person.satchel)return}
+    bag=satchel(cloth);bag.userData.fitted=!!cloth;bag.matrixAutoUpdate=false;bag.frustumCulled=false;bag.receiveShadow=true;
     rig.add(bag);
   }
   async function load(){
@@ -190,7 +190,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
     const mine=++ticket,person=who,done=waiting;
     waiting=[];
     try{
-      const next=await loadPerson(person,readPeople);
+      const next=await loadPerson(person,small);
       if(closed||mine!==ticket){
         free(next.mesh,next.mat);
         for(const f of next.files)dropPicture(f);
@@ -201,7 +201,8 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
       model=next;motion=next.motion;shown=person;solid=true;
       body.geometry=next.mesh;body.material=next.mat;
       input.scale=person.scale;rig.scale.setScalar(person.scale);
-      dress(person);
+      dress(person,next.mesh.attributes.position);
+      shownAt=0;
       draw(0);
       model.undress=dressed(next);
       for(const {resolve} of done)resolve(true);
@@ -209,6 +210,11 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
       console.warn('Using the built-in walker',e);
       // Keep whoever is on screen. Another choice starts a new load.
       if(mine===ticket&&model)who=shown;
+      else if(mine===ticket&&!plain){
+        // Try again in a moment; meanwhile nobody is left without a body.
+        plain=true;again=Date.now()+8000;started=false;
+        import('./foot-figure.js').then(({figure})=>{if(!model&&!closed){body.geometry.dispose();body.geometry=figure(T)}},()=>{});
+      }
       for(const {resolve} of done)resolve(false);
     }
   }
@@ -256,7 +262,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
     root.rotation.y=Math.PI-heading;
     opacity=clamp(opacity);
     rig.visible=opacity>.005;
-    if(!started&&rig.visible&&ready()&&typeof Image!=='undefined')load();
+    if(!started&&rig.visible&&Date.now()>again&&ready()&&typeof Image!=='undefined')load();
     slopeX=slopeZ=0;
     let dx=0,dz=0;
     if(W?.ground){
@@ -274,7 +280,10 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
     draw(dt);
     shade.visible=rig.visible;
     if(!rig.visible)return;
-    look(body,opacity);if(bag)look(bag,opacity);
+    // Newly dressed, they come into view over a third of a second.
+    if(model||plain){shownAt=Math.min(1,shownAt+Math.max(dt,.001)*3);opacity*=shownAt}else opacity=0;
+    if(model)body.material.userData.time.value+=dt;
+    look(body,opacity);if(bag)look(bag,opacity);body.visible=opacity>.004;if(bag)bag.visible=body.visible;
     solid=opacity>=.998;
     if(model)body.material.alphaTest=.42*opacity;
     // The contact shade stays on the ground below a jump.

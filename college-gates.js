@@ -3,8 +3,10 @@
 import {CylinderGeometry} from './lib/three.module.min.js';
 import {straightAhead,speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
+import {looseStrip,tones} from './loose-planting.js';
 import {gardenBorder,vergeSprays} from './xueyuan-planting.js';
 import {gardenGates} from './college-road.js';
+import {edges} from './xueyuan-edges.js';
 import {avenueTree,diagonalCone,gateFive,wicketPaving} from './gate-five.js';
 
 const ivory='#f4f1e5',yellow='#efb50d',red='#b73231',green='#2d5747',steel='#a6aeb0',ink='#263235';
@@ -61,10 +63,10 @@ export function discs(W,x,z,side=1){
 // Shaded desk behind booth 28. Fine fabric folded over the ribs ends
 // in a scalloped edge with contrasting piping on each panel.
 function umbrella(W,a,b){
-  const {box,ground,cyl,solid,V,beam}=W,h=ground(a,b),rose='#ac7b83';
+  const {box,ground,cyl,solid,V,beam}=W,h=ground(a,b),rose='#8a3f45';
   cyl('metal',a,h-.07,b,.034,2.497,steel,8);
-  cyl('white',a,h+2.024,b,1.55,.355,'#be949b',10,.156);
-  cyl('white',a,h+2.38,b,.664,.109,'#c6969f',10,.101);
+  cyl('white',a,h+2.024,b,1.55,.355,'#9a4a50',10,.156);
+  cyl('white',a,h+2.38,b,.664,.109,'#a4565b',10,.101);
   const B=W.buf('white',a,b),uv=[[0,0],[1,0],[1,1],[0,1]];
   for(let i=0;i<10;i++){
     const t=i*pi/5,d=t+pi/5,s=Math.sin(t),c=Math.cos(t);
@@ -76,7 +78,7 @@ function umbrella(W,a,b){
     for(let j=0;j<4;j++){
       const F=j/4,G=(j+1)/4;
       B.quad(p(F,0),p(G,0),p(G,dip(G)),p(F,dip(F)),normal,uv,W.lin(rose));
-      B.quad(p(F,dip(F)),p(G,dip(G)),p(G,dip(G)-.022),p(F,dip(F)-.022),normal,uv,W.lin('#dcadb2'));
+      B.quad(p(F,dip(F)),p(G,dip(G)),p(G,dip(G)-.022),p(F,dip(F)-.022),normal,uv,W.lin('#b9777b'));
     }
   }
   solid(a,b,.08,.08);
@@ -121,32 +123,34 @@ function boothHedge(W){
 function sixteen(W){
   const {ground,box,cyl,solid,sign}=W;
   const x=231.56,z=-399.64,y=ground(x,z);
+  // The booth is cream, unlike the white arms beside it.
+  const cream='#efe4c2';
   const panel=(u,h,v,w,H,d,c)=>box('white',x+u,y+h,z+v,w,H,d,c);
-  panel(0,-.25,0,1.628,1.25,1.667,ivory);
-  panel(0,1.946,0,1.628,.404,1.667,ivory);
+  panel(0,-.25,0,1.628,1.25,1.667,cream);
+  panel(0,1.946,0,1.628,.404,1.667,cream);
   // Through view to the lawn. Leave one half of each sliding sash open.
   const glass=W.buf('foyer',x,z),uv=[[0,0],[.55,0],[.55,1],[0,1]];
   const pane=(point,n)=>glass.quad(point(-.55,1),point(0,1),point(0,1.95),point(-.55,1.95),
     n,uv,[.23,.368,.396]);
   panel(0,.06,0,1.725,.104,1.765,'#c2c0b6');
   panel(0,2.347,0,1.777,.089,1.83,'#d7d4c8');
-  W.put('plain',new CylinderGeometry(1.019,1.277,.133,4),W.at(x,y+2.496,z,pi/4),ivory);
+  W.put('plain',new CylinderGeometry(1.019,1.277,.133,4),W.at(x,y+2.496,z,pi/4),cream);
   cyl('metal',x,y+2.564,z,.081,.097,red,8);
   for(const k of [-1,1]){
     pane((u,h)=>[x+.799*k,y+h,z-u],[k,0,0]);
     pane((u,h)=>[x+u,y+h,z+.817*k],[0,0,k]);
     for(const s of [-1,1]){
-      panel(.682*k,.998,.692*s,.264,.952,.283,ivory);
+      panel(.682*k,.998,.692*s,.264,.952,.283,cream);
       panel(.814*k,.979,.563*s,.074,1.002,.056,steel);
       panel(.563*s,.979,.833*k,.056,1.002,.074,steel);
     }
-    panel(.818*k,.974,0,.059,1.022,.057,ivory);
-    panel(0,.974,.837*k,.057,1.022,.059,ivory);
+    panel(.818*k,.974,0,.059,1.022,.057,cream);
+    panel(0,.974,.837*k,.057,1.022,.059,cream);
     for(const h of [.961,1.945]){
       panel(.84*k,h,0,.058,.051,1.27,'#d5d3cd');
       panel(0,h,.857*k,1.27,.051,.058,'#d5d3cd');
     }
-    panel(0,.14,.843*k,1.04,.806,.043,'#e8e6dc');
+    panel(0,.14,.843*k,1.04,.806,.043,'#e9dfc2');
   }
   panel(0,.949,0,1.365,.043,1.355,'#7c715d');
   panel(.106,.99,-.216,.417,.151,.072,ink);
@@ -159,15 +163,18 @@ function sixteen(W){
   for(const a of [-1,1])panel(.838,1.01,a*.586,.058,.963,.052,'#cccac0');
   for(const h of [.245,.631]){
     panel(.82,h,0,.029,.327,1.14,'#c3c0b6');
-    panel(.84,h+.032,0,.021,.274,1.09,'#ebe8db');
+    panel(.84,h+.032,0,.021,.274,1.09,'#e6dcbd');
   }
   W.ball('metal',x+.875,y+1.133,z-.716,.055,steel);
   solid(x,z,1.73,1.77);
   sign('28',x+.846,y+2.173,z+.408,pi/2,.314,.20,{fg:red,fill:.94,glow:.06,pixelsPerMetre:223});
   sign(['紧急援助','Emergency Aid'],x+.846,y+2.148,z-.19,pi/2,.72,.255,
     {bg:'#e8c482',fg:'#912b22',fill:.77,pixelsPerMetre:266,glow:.06});
+  // A creeper hangs over the eaves on the villa side.
+  for(const [at,l,out] of [[t=>[x-.86,y+2.42,z-.8+t],1.6,[-1,0]],[t=>[x-.8+t,y+2.42,z-.88],1,[0,-1]]])
+    looseStrip(W,at,l,out,{h:.95,w:.16,tone:tones.weed,hang:true,seed:28});
   // Umbrella and striped post nestled in the planting behind the booth.
-  umbrella(W,228.47,-400.41);
+  umbrella(W,229.72,-400.41);
   boothHedge(W);
   const Y=ground(231.77,-401.74);
   for(let i=0;i<4;i++)cyl('metal',231.77,Y+i*.321,-401.74,.084,.321,i%2?red:ivory,8);
@@ -213,17 +220,23 @@ function sixteen(W){
     const h=.34+i*.378;
     bands(u+.259,H+.901+h*Math.cos(.1),Z+h*Math.sin(.1),.046,.081,.042,.1);
   }
-  const post=232.42,v=-391.29,g=ground(post,v);
-  cyl('metal',post,g-.063,v,.09,1.122,red,8);
-  box('metal',post,g+.96,v-1.25,.088,.102,2.68,ivory);
-  for(let i=0;i<6;i++)bands(post,g+1.012,v-.147-.445*i,.049,.0365,.078,0);
-  const leg=ground(post,v-2.51);
-  box('metal',post,leg+.033,v-2.51,.127,.052,.131,ink);
-  cyl('metal',post,leg+.085,v-2.51,.028,g+.875-leg,red,7);
-  cyl('metal',post,leg+.085,v-2.51,.029,.46,ink,7);
-  solid(post,v-1.25,.155,2.68);
-  diagonalCone(W,232.88,-393.74,'#172844',.124);
-  discs(W,217.96,-399.06);
+  // The long arm of the way out rests on two legs. A thicker post stands
+  // in the bushes at its north end.
+  {
+    const x=233.3,a=-394.1,b=-388.4,m=(a+b)/2,l=b-a,g=ground(x,m);
+    box('metal',x,g+.95,m,.07,.11,l,ivory);
+    for(let i=0;i<9;i++)bands(x,g+1.005,b-.35-i*.62,.037,.04,.16,0);
+    for(const z of [-393.85,-389.9]){
+      const h=ground(x,z)+.13;
+      cyl('metal',x,h,z,.03,g+.95-h,red,7);cyl('metal',x,h+.3,z,.032,.2,ivory,7);box('metal',x,h,z,.14,.04,.14,ink);
+    }
+    solid(x,(b-393.9)/2,.12,b+393.9);
+    const X=232.3,z=-388.2,y=ground(X,z);
+    cyl('metal',X,y,z,.085,1.1,red,8);for(const u of [.1,.62])cyl('metal',X,y+u,z,.088,.24,ivory,8);
+    solid(X,z,.18,.18);
+  }
+  diagonalCone(W,233.75,-393.7,'#172844',.124);
+  discs(W,224.05,-399.6);
 }
 
 // The former through line is a continuous hedge and green wire fence.
@@ -245,6 +258,9 @@ export function wireHedge(W,x,Z,end,border=gardenBorder){
 function gardenFence(W){
   // Continue the diamond fence south from 十六街. The taller planting
   // behind the mesh is intermittent, leaving views through to the villas.
+  // The full street now has its clipped bushes and galvanised wire in
+  // xueyuan-verge.js. Keep this run for the older survey without them.
+  if(edges(W.roads)){discs(W,223.75,-308.9);slowBoard(W,230.9);return}
   wireHedge(W,231.52,-390.6,-321.29,(W,x,a,b)=>{
     clippedHedge(W,()=>x+.454,a,b,.872,.517,[.34,.734,.389]);
     // The low sprays show most clearly in the openings between crowns.
@@ -286,8 +302,8 @@ function clippedCrown({V,beam,ground,buf},z){
 
 // The green cantilever is visible from each direction. Both sides
 // carry the warning in the May 2017 views beside 十三街.
-function slowBoard({ground,sign,box,cyl,put,at}){
-  const x=232.18,z=-316.44,y=ground(x,z),blue='#18294e',paint='#23634e';
+function slowBoard({ground,sign,box,cyl,put,at},x=232.18){
+  const z=-316.44,y=ground(x,z),blue='#18294e',paint='#23634e';
   const arm=(u,r,w,c)=>put('metal',new CylinderGeometry(r,r,w,12),
     at(x+u,y+3.435,z,0,0,pi/2),c);
   cyl('metal',x,y-.03,z,.059,3.47,paint,12);

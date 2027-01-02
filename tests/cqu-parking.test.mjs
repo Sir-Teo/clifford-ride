@@ -13,7 +13,7 @@ const cars=cquCars(),trees=cquTrees();
 const props=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
 const bays=data.bays.map(([x,z])=>({x:x/10,z:z/10,k:4}));
 const limits=(x,z,id)=>{
-  const s=cquSites.find(s=>s.road===id&&Math.abs(x-s.x)<=s.width/2&&(z-s.z)*s.side>0&&Math.abs(z-s.z)<s.kerb(x-s.x)+.65);
+  const s=cquSites.find(s=>s.road===id&&Math.abs(x-s.x)<=s.width/2&&(z-s.z)*s.side>0&&Math.abs(z-s.z)<s.kerb(x-s.x)+1.95);
   assert.ok(s,JSON.stringify({x,z,id}));
   const u=x-s.x,v=(z-s.z-s.slope*u)*s.side;
   assert.ok(Math.abs(u)>1.25&&v>13,JSON.stringify({u,v,x,z,id}));
@@ -33,7 +33,7 @@ test('legacy filters preserve avenue traffic, school grounds and the opposite ke
   for(const x of [412,606])for(const k of [0,1,2,3,4])assert.ok(!cquBlocked({x,z:-176,k}));
 });
 
-test('projected car corners clear gate paths, walls, 4.2 m through lanes and full avenue sidewalks',()=>{
+test('projected car corners clear gate paths, walls, open through lanes and full avenue sidewalks',()=>{
   const used=new Set();
   assert.ok(cars.length>140);
   for(const {x,z,s,parkModel,k} of cars){
@@ -48,7 +48,9 @@ test('projected car corners clear gate paths, walls, 4.2 m through lanes and ful
       assert.equal(site.side,id===4?1:-1);
       const {r,e,d}=near(X,Z);
       assert.ok(cquRoads.includes(id));
-      assert.ok(r.s?e>2.1:d>2.1,JSON.stringify({X,Z,id,e,d}));
+      // Cars stand at the verge kerb on their side only, which leaves 5.6 m.
+      assert.ok(r.s?e>2.1:d>.99,JSON.stringify({X,Z,id,e,d}));
+      if(id!==4)assert.ok((Z-site.z-site.slope*(X-site.x))*site.side>14.15);
     }
   }
   assert.equal(used.size,cquRoads.length-1);
@@ -56,12 +58,12 @@ test('projected car corners clear gate paths, walls, 4.2 m through lanes and ful
 
 test('kerb planting, lamps and parked vehicles give each other room',()=>{
   assert.ok(trees.filter(t=>t.k===0).length>440);
-  for(const {x,z,k,s} of trees){
+  for(const {x,z,k,s,lean} of trees){
     const {r,e}=near(x,z);
-    assert.ok(e>(r.s?2.1:0)+.6);
+    assert.ok(e>(r.s?2.1:0)+.6,JSON.stringify([x,z,k,e]));
     const site=limits(x,z,nearRoad(x,z,q=>cquRoads.includes(q.i)).r.i);
     assert.ok(Math.abs(x-site.x)>(k===0?2:1.9));
-    if(k===0)assert.ok((z-site.z-site.slope*(x-site.x))*site.side-site.depth>6.3*s);
+    if(k===0&&!lean)assert.ok((z-site.z-site.slope*(x-site.x))*site.side-site.depth>6.3*s);
   }
   const solids=[...trees,...props.filter(t=>t.k<4&&t.x>412&&t.x<604&&!cquBlocked(t))];
   for(const [i,car] of cars.entries()){
@@ -70,7 +72,7 @@ test('kerb planting, lamps and parked vehicles give each other room',()=>{
       const dx=t.x-car.x,dz=t.z-car.z;
       if(Math.abs(dx)>5||Math.abs(dz)>5)continue;
       const gap=Math.max(Math.abs(dx*sn+dz*cs)-2.6,Math.abs(dx*cs-dz*sn)-1.2);
-      assert.ok(gap>(t.k===2?t.s*.84:.48));
+      assert.ok(gap>(t.k===2?t.s*.84:.48),JSON.stringify([t,car,gap]));
     }
     for(const other of cars.slice(i+1)){
       const dx=other.x-car.x,dz=other.z-car.z;

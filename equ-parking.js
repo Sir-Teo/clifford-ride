@@ -11,8 +11,7 @@ const pockets=[
   [679,1,151,226,-28,.6],[679,1,253,388,-28,.69],
   [675,1,154,222,7,.91],[675,1,252,398,31,.92],
   [681,-1,183,209,90,.83],
-  [651,-1,164,227,-59,.9],[673,-1,311,319,0,1],[673,-1,337,349,0,.86],
-  [620,-1,252,401,0,.69],[620,-1,430,518,0,.81]
+  [651,-1,164,227,-59,.9],[673,-1,311,319,0,1],[673,-1,337,349,0,.86]
 ];
 const models=[0,1,4,2,3,1,0,5,4,6,1,2,7];
 const rect=(x,z,a,w,d)=>({x,z,c:Math.cos(a),s:Math.sin(a),u:w/2,v:d/2});
@@ -45,8 +44,7 @@ export function equCars(sites,ground,roads,paths=equPaths(sites,ground,roads)){
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   for(const [id,side,lo,hi,tilt,chance] of pockets){
     const road=roads[id],vertical=id===681||id===673;
-    // Only use the straight section of the lakeside avenue.
-    const start=id===620?road.p[16]:id===4?road.p[1]:road.p[0],end=id===620?road.p[18]:id===4?road.p[4]:road.p.at(-1);
+    const start=id===4?road.p[1]:road.p[0],end=id===4?road.p[4]:road.p.at(-1);
     const slope=vertical?(end[0]-start[0])/(end[1]-start[1]):(end[1]-start[1])/(end[0]-start[0]);
     const lean=tilt*Math.PI/180,across=2.6*Math.abs(Math.sin(lean))+1.2*Math.cos(lean);
     const depth=road.w/2+(road.s?2.1:0)+.105+across;

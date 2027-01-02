@@ -154,7 +154,8 @@ export function tiledColumn(W,x,z,top,lift=.224){
     const a=TAU*(i+.5)/sides,n=[Math.cos(a),0,Math.sin(a)];
     for(let j=1;j<rings.length;j++){
       const [h,,l]=rings[j-1],[H,t,r]=rings[j];
-      const u=i/(j===1?3:6),v=(i+1)/(j===1?3:6);
+      // Two narrow upright tiles to each facet, about 40 mm wide.
+      const u=i/3,v=(i+1)/3;
       b.quad(point(i,h),point(i+1,h),point(i+1,H),point(i,H),n,
         [[u,0],[v,0],[v,t],[u,t]],tone,undefined,[l,l,r,r]);
     }
@@ -181,6 +182,8 @@ export function galleryGarden(W,x,z,sx,sz){
   W.solid(X,Z,1.13,5.34,-sx*sz*Math.PI/4);
   for(let k=0;k<5;k++){
     const [X,h,Z]=pos(a,-2.12+1.06*k,.13);
+    if(leafy(W)&&k===2)clippedGlobe(W,X,h+.98,Z,.62,.96,
+      {panels:10,courses:6,shoots:W.compact?30:80,leaf:W.compact?1.5:1.1,tint:[.17,.37,.075]});
     if(leafy(W))clippedGlobe(W,X,h+.3,Z,.56+.05*Math.sin(k*2.1+z),.78,
       {panels:8,courses:4,shoots:W.compact?26:64,leaf:W.compact?1.5:1.15,tint:[.16,.345,.07]});
     else creeper(W,X,h,Z,.672,.746+.063*Math.sin(k),.662,W.rng(Math.round(z*139+k)));

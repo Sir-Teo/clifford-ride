@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {seg} from '../navigation.js';
-import {cquPoint,cquSites,fitCqu} from '../cqu-site.js';
+import {cquPoint,cquSites,fitCqu,vergeGaps,vergeKerb} from '../cqu-site.js';
 import {cquTrees} from '../cqu-parking.js';
 import {cquGate,cquLift,makeCquGardens} from '../cqu-gardens.js';
 
@@ -36,9 +36,11 @@ test('oblique ironwork blends partial coverage and leaves the depth buffer open'
 test('paired gate piers leave 1.9 m clear across each stair',()=>{
   assert.ok(faces.bquTile.length>sites.length);
   assert.equal(faces.cquPlate.length,2*sites.length);
-  assert.equal(faces.cquIron.length,4*sites.length);
+  // Some two storey homes have boards or pots in place of a rail.
+  const rails=2*sites.length-faces.cquIron.length;
+  assert.ok(rails>60&&rails<150,rails+' fronts without iron');
   assert.ok(walls.every(w=>w.length===4&&w.every(Number.isFinite)));
-  assert.ok(Object.values(faces).reduce((sum,b)=>sum+2*b.length,0)<300*sites.length);
+  {const n=Object.values(faces).reduce((sum,b)=>sum+2*b.length,0);assert.ok(n<350*sites.length,n+" triangles");}
   for(const s of sites){
     const {v,half,reach}=cquGate(s);
     assert.ok(labels.includes(W.roads[s.road].n));
@@ -60,13 +62,19 @@ test('thresholds reach the kerb or the raised pavement on 绿怡南路',()=>{
     const {v,reach}=cquGate(s);
     const point=(u,z)=>cquPoint(s,u,z);
     close(height(...point(0,10.8)),s.base,.012);
-    close(lift(...point(0,reach)),s.road===4?.26:.13,.008);
-    close(lift(...point(3,(v+s.kerb(3)-(s.road===4?2.1:0))/2)),.07);
-    close(lift(...point(0,reach+.05)),0);
+    // A 24 cm kerb closes the planting. Beyond it the road is level.
+    const edge=vergeKerb(s)?vergeKerb(s)-.001:reach;
+    close(lift(...point(0,edge)),s.road===4?.26:.24,.008);
+    if(s.road!==4){
+      close(lift(...point(3,13.4)),.24);
+      close(lift(...point(3,14.3)),.124);
+      close(lift(...point(0,14.3)),.124);
+    }else close(lift(...point(3,(v+s.kerb(3)-2.1)/2)),.07);
+    close(lift(...point(0,reach+.08)),0);
     close(lift(...point(0,10.76)),0);
     let last=height(...point(0,10.8));
     for(let i=1;i<=60;i++){
-      const p=point(0,10.8+(reach-10.8)*i/60);
+      const p=point(0,10.8+(edge-10.8)*i/60);
       assert.ok(lift(...p)>.03,'submerged '+s.index);
       const y=height(...p);
       assert.ok(Math.abs(y-last)<.095,'surface jump at '+s.index);
@@ -77,7 +85,10 @@ test('thresholds reach the kerb or the raised pavement on 绿怡南路',()=>{
 
 test('bicycle contact follows the paving triangles and smooths stair nosings',()=>{
   let treads=0;
-  for(const p of faces.pave){
+  // The slab across the planting is cement, the rest of the kerb batch is
+  // the kerb itself and the edges of the passages.
+  const slabs=faces.kerb.filter(p=>sites.some(s=>Math.abs((p[0][0]+p[2][0])/2-s.x)<.01&&Math.abs(Math.abs(p[0][0]-s.x)-.95)<.01&&Math.abs(Math.abs(p[2][0]-p[0][0])-1.9)<.01));
+  for(const p of [...faces.pave,...slabs]){
     const step=p[0][1]===p[1][1]&&p[2][1]===p[3][1];
     if(step)treads++;
     for(const ids of [[0,1,2],[0,2,3]]){
@@ -91,16 +102,26 @@ test('bicycle contact follows the paving triangles and smooths stair nosings',()
 test('planted beds and pots clear the central passage and facade',()=>{
   assert.ok(plants.length>sites.length*2);
   for(const {x,y,z,k,s} of plants){
-    assert.ok(k===2&&s>0&&y>W.ground(x,z));
+    assert.ok(k===2&&s>0&&y>W.ground(x,z),[k,s,y,x,z].join());
     const site=sites.find(t=>Math.abs(x-t.x)<=t.width/2+.001&&Math.abs(z-t.z-12.5*t.side)<1);
     assert.ok(site&&!W.inside(site.p,x,z));
     const u=x-site.x,v=site.side*(z-site.z-u*site.slope);
+    // Jars stand on the gate piers, above head height. Beds stay clear.
+    if(Math.abs(Math.abs(u)-1.28)<.001){
+      assert.ok(s<.38&&y>site.base+1.1&&Math.abs(v-cquGate(site).v+.12)<.3,[s,y-site.base,v-cquGate(site).v].join());
+      continue;
+    }
+    if(s<.245&&site.pitched){
+      assert.ok(Math.abs(v-cquGate(site).v+.12)<.02&&Math.abs(u)>1.5&&y<site.base+1.6);
+      continue;
+    }
     assert.ok(v<=12.8&&v-.85*s>11.78&&Math.abs(u)-s>1.56);
   }
 });
 
 test('each tree well sits flush with the apron under one adjusted street trunk',()=>{
-  const trunks=cquTrees().filter(t=>t.k===0),used=new Set();
+  const avenue=sites.filter(s=>s.road===4);
+  const trunks=cquTrees().filter(t=>t.k===0&&!t.lean&&avenue.some(s=>Math.abs(t.x-s.x)<s.width/2&&Math.abs(t.z-s.z)<22)),used=new Set();
   assert.equal(soil.length,trunks.length);
   for(const p of soil){
     const x=(p[0][0]+p[2][0])/2,z=(p[0][2]+p[2][2])/2;
@@ -138,5 +159,24 @@ test('two pinwheels on the north side of Fifth stay off the open path',()=>{
     const blades=faces.metal.filter(([[a,,b]])=>Math.hypot(x-a,z-b)<.001);
     assert.equal(blades.length,6);
     for(const q of blades)assert(q.every(([a])=>a>s.x+1.56&&a<s.x+s.width/2));
+  }
+});
+
+test('trees and their beds keep inside the kerb, and passages carry it across',()=>{
+  const rows=sites.filter(s=>s.road!==4);
+  let n=0;
+  for(const t of cquTrees().filter(t=>t.k===0)){
+    const s=rows.find(s=>Math.abs(t.x-s.x)<s.width/2&&Math.abs((t.z-s.z-(t.x-s.x)*s.slope)*s.side-13.57)<.01);
+    if(!s)continue;
+    n++;
+    assert.ok(t.lean[1]*s.side>.12&&t.lean[1]*s.side<.31,'leans to the road');
+    assert.ok(Math.abs(t.x-s.x)>1.9);
+    close(lift(t.x,t.z),.24);
+  }
+  assert.ok(n>600);
+  for(const {s,u,U} of vergeGaps.filter(g=>!g.end)){
+    const x=(u+U)/2;
+    close(lift(...cquPoint(s,x,15)),.124);
+    assert.ok(lift(...cquPoint(s,x,14.06))>=.17);
   }
 });

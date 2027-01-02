@@ -75,6 +75,7 @@ import {benchPlan,benchCut} from './xiaofeng-parking.js';
 import {utilityPlan,utilityCut} from './yihu-utility-plan.js';
 import {eastLine} from './luyi-east-axis.js';
 import {luyiEastParking,southRow,shadeApron} from './luyi-east-parking.js';
+import {frontCut,frontWide} from './college-front-plan.js';
 import {shopPlan,shopCut} from './yihu-shops-plan.js';
 import {releaseSurfaceCopies,releasePixels} from './texture-copies.js';
 import {releasePaint} from './static-paint.js';
@@ -87,7 +88,7 @@ import {kangyiLoggias} from './kangyi-loggias.js';
 import {kangyiParapet} from './kangyi-parapet.js';
 import {kangyiVerge} from './kangyi-verge.js';
 import {castIron,streetConcrete} from './garden-corner.js';
-import {pierBed} from './lake-pier.js';
+import {beachBed,pierBed} from './lake-pier.js';
 import {shoreCourtGrade} from './lake-court-plan.js';
 import {lakeReflection} from './lake-reflection.js';
 import {eastWorksModel,worksGround} from './east-works.js';
@@ -241,6 +242,7 @@ import {junctionController,inJunction} from './fuhua-junction.js';
 import {fuhuaKerb} from './fuhua-paving.js';
 import {wonderlandWestCuts} from './wonderland-west.js';
 import {schoolFace,wonderlandSkyline} from './wonderland-skyline.js';
+import {terraced,onTerrace,drop} from './wonderland-terrace.js';
 import {streetElevation} from './wonderland-front.js';
 import {isSuites,suitesModel} from './wonderland-plaza.js';
 import {funingCut} from './funing-verge.js';
@@ -256,7 +258,9 @@ import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
 import {bquModel} from './bqu-site.js';
-import {cquModel} from './cqu-site.js';
+import {cquModel,vergeCut as bedCut,vergeReach} from './cqu-site.js';
+import {coverCut,slipCut} from './fuhua-fork.js';
+import {mouthCut,yardCut} from './cqu-mouths.js';
 import {hujingModel} from './hujing-site.js';
 import {springGrade} from './spring-grade.js';
 import {shanModel,shanBasin} from './shan-site.js';
@@ -279,11 +283,16 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
-import {gardenGates,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
+import {gardenGates,serviceLane,collegeApron,schoolParking,schoolSlab,schoolVerge,dormFront,dormApron} from './college-road.js';
+import {gatePlaza,garageBay,inGateMouth,edges as schoolEdges,wide as wideSlab,slabEdge,westCut,west as westSide,wideFrom,wideTo,centre as schoolAxis,westGrates,eastGrates} from './xueyuan-edges.js';
 import {zebraCrossings} from './tactile.js';
+import {cornerLaneCut} from './hongfu-corner-plan.js';
+import {planHongfu,ownEdge,funnels} from './hongfu-plan.js';
+import {planDrive,driveEdge} from './lake-drive-plan.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {paveShanBay} from './shan-pavers.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
+import {bendGrade} from './lake-bend-plan.js';
 import {setbackParking} from './parking-setback.js';
 import {approachGrade} from './approach-grade.js';
 import {innerFuningPlan,innerCut} from './funing-inner-plan.js';
@@ -370,6 +379,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
     D.zhongfu=zhongfuSite(D);
   }
   xueyuanGrade(D,terr,box);
+  bendGrade(terr,box);
   gradedBays=parkingGrade(D,terr,box);
   haiqingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);
@@ -453,11 +463,15 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   mergeGrade(D,terr,box);
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
+  beachBed(D,terr,box);
   warehouseGrade(D,terr,box);
   D.shoreCourt=shoreCourtGrade(D,terr,box);
   terr.qingyi=qingyiGrade(grid,D);
   terr.porches=porchGrid(grid,D);
   terr.sixth=sixthGrade(grid,D);
+  // Cut the bus yard of Upper Elementary into the bank above 学院路.
+  if(D.academy?.west&&terr.step===12&&box[0]===-2350&&box[2]===-1900)
+    terr.coach=coachGrade(grid);
   if(D.shan){
     starLanding(terr,box);
     terr.star=starGrade(grid);
@@ -497,6 +511,8 @@ export const IM={};
 import {tileUV,splitWide} from './pack-geometry.js';
 import {measureArt} from './art-density.js';
 import {loadImage} from './loading.js';
+import {coachGrade} from './school-yard-plan.js';
+import {gateLoop} from './academy-entrance-plan.js';
 // The scans in real-surfaces.js replace these. Their copies then only serve
 // the grit in the road wear and can stay small.
 export async function loadTextures(small,compact=false,scans=false) {
@@ -670,7 +686,8 @@ function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s
     else{float cab=step(w.y,.68)*step(abs(z-.6),.2);c=mix(c*.85,vec3(.3,.2,.13),cab*step(.45,h2));}
     ${home?roomLayers:''}
     ${home?`{float tc=.2/max(-dot(d,n),.06);vec2 wc=f+g*tc;float h3=wh(id*.311+bs+7.1),h4=wh(id*.173+bs+1.9),cw=mix(.24,.44,h3),on=0.;if(h4<.72)on=step(.5-cw,abs(wc.x-.5));else if(h4<.9)on=step(mix(.35,.62,h3),wc.y);
-      if(tc<t&&on>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}}`:''}
+      // Nearly black glass marks a dim flat with few curtains.
+      float dim=smoothstep(.014,.026,vColor.g);if(tc<t&&on*step(h3,.3+dim)>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}c*=mix(.34,1.,dim);}`:''}
     c*=mix(1.,.28,z)*(.75+.5*h);totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*c*c*3.4+c*roomL*(.5+.5*(1.-smoothstep(0.,1.,z))),k);}}`)};
   const rk='rooms-'+(home?'h':'n')+(bay?'b':'')+(m.emissiveMap?.format===T.RedFormat?'r':'');
   const prev=m.customProgramCacheKey;
@@ -1007,10 +1024,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;GM=new Uint8Ar
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi,porches,sixth,fanBank},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi,porches,sixth,fanBank,coach},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,...(porches??[]),sixth,fanBank,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,...(porches??[]),sixth,fanBank,coach,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -1116,6 +1133,11 @@ export function prepRoads(overlay=junctions){
     const raw=pts(i===580&&east?fittedEast:i===576&&D.cuiyiEast?path576(line):
       (i===586||i===587||i===588||i===589||i===590||i===591||i===592||i===594)&&D.luyiNine?nineLine(i,line,east):
       (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):i===593?tenthLine(line,east):line);
+    // 学院路 meets both mouths of the drop-off loop where the gates stand.
+    if(i===192&&D.academy&&raw[3]?.join()==='239.5,-180.4'){raw[3]=gateLoop.at(-1).slice();raw[4]=gateLoop[0].slice()}
+    // The lane behind the villas opens onto 绿怡南路 beside the booth, three
+    // metres east of the mapped line.
+    if(D.academy&&(i===4||i===635||i===636))for(const p of raw)if(p[0]===222.8&&(p[1]===89.1||p[1]===71.6))p[0]=225.8;
     if(i===78&&D.eastArm)raw.splice(1,0,...sixthBends.map(p=>p.slice()));
     if(i===12&&D.shan)raw.splice(1,raw.length-1,...fifthLine.map(p=>p.slice()));
     // The fence between 十三街 and 学院路 is continuous. End the
@@ -1177,6 +1199,8 @@ export function prepRoads(overlay=junctions){
     roads[i].ramp=true;
     roads[i].s=0;
   }
+  planHongfu(roads);
+  planDrive(roads);
   fuhuaJunction=D.office&&D.waterClub?junctionController(roads):undefined;
 }
 
@@ -1193,6 +1217,7 @@ function ribbonStations(r,a,b){
   const st=new Set([a,b]);
   for(const l of r.L)if(l>a&&l<b)st.add(l);
   for(let d=a;d<b;d+=3)st.add(d);
+  if(r.slab)for(const d of [wideFrom,wideFrom+.06,wideFrom+4,wideTo-4,wideTo-.06,wideTo])if(d>a&&d<b)st.add(d);
   // The one-way court meets the southbound kerb here. Its logical
   // centre line carries on to the east branch across the median.
   if(D.fuyiCourt&&r.i===461)st.add(267.71);
@@ -1230,6 +1255,7 @@ function ribbon(m,r,cols,yo,uv,shut){
   const ramp=m==='pave'&&cols[0][0]>0&&clubZebraRoad(r);
   const villa=shut&&cols[0][0]>0&&lakeviewStreet(r);
   const mouth=shut&&cols[0][0]>0&&stationRoad(r);
+  const h0=r.w/2;
   const all=ribbonStations(r,0,r.len),base=villa?thresholdSamples(r,all):ramp?clubZebraStations(r,all):mouth?stationSamples(r,all):all;
   const stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv,start=batch.ni;
@@ -1244,7 +1270,8 @@ function ribbon(m,r,cols,yo,uv,shut){
     const mi=Math.min(1.6,1/Math.max(.5,tx*e1[2]+tz*e1[3]));
     const east=surface&&D.eastArm&&r.i===78&&d<96?eastArmWear(d):null;
     const width=r.widths?laneWidth(q[0]):r.w,cut=(r.w-width)/2;
-    const profile=surface?(east?east[0]:roadProfile(r,d,false,width)):65535,row=batch.nv;
+    const slab=surface&&r.slab&&d>wideFrom&&d<wideTo?westSide.slab-h0:0;
+    const profile=surface?(east?east[0]:roadProfile(r,d,false,width+slab+(shut===undefined&&D.academy?frontWide(r.i,...q):0))):65535,row=batch.nv;
     // Compact pavements used to carry their tan tiles across side streets.
     // Lower both edges together ahead of each opening and through bay cuts.
     let y=yo;
@@ -1258,16 +1285,17 @@ function ribbon(m,r,cols,yo,uv,shut){
         // The tiled apron replaces the two middle panels.
         y=inThreshold(q[1])?.056:yo;
       }
-      if(drops)drops.push(d,yo-y);
+      const own=(r.finish||r.median)&&ownEdge(r,q[0],cols[0][0],q[1])||driveEdge(r,q[0],q[1],cols[0][0]);
+      if(drops)drops.push(d,own?0:yo-y);
     }
     const verge=r.i===649&&m==='pave'&&cols[0][0]>0&&villaMargins(r,q[1]);
     const bend=bends&&bends.get(d),extra=shut?outerStep(r.i,d):0;
     for(const [o,c,drop=0] of cols){
       const fraction=.5+o/r.w;
-      const offset=verge?villaOffset(verge,o):cut?(surface?o*width/r.w:o-Math.sign(o)*cut):o>0?o+extra:o;
+      const offset=r.slab&&o>h0+1?slabEdge(d):verge?villaOffset(verge,o):cut?(surface?o*width/r.w:o-Math.sign(o)*cut):o>0?o+extra:o;
       const x=bend?bend[0][0]+fraction*(bend[1][0]-bend[0][0]):q[0]-tz*offset*mi;
       const z=bend?bend[0][1]+fraction*(bend[1][1]-bend[0][1]):q[1]+tx*offset*mi;
-      const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset:x*uv;
+      const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset-slab/2:x*uv;
       const i=batch.v(x,ground(x,z)-(villa&&y===yo?thresholdDrop(q[1]):ramp?clubZebraDrop(x,z):mouth&&y===yo?stationDrop(x):0)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
@@ -1277,7 +1305,7 @@ function ribbon(m,r,cols,yo,uv,shut){
     // At the closed villa gate the poured apron replaces exactly three
     // compact pavement panels. Leave both adjoining slabs level.
     if(shut&&r.i===649&&cols[0][0]>0&&D.kornvilleEntry?.islandCars&&d>1599&&d<=1608)continue;
-    if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0],d)))for(let k=0;k<cols.length-1;k++){
+    if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0],d)&&!ownEdge(r,q[0],cols[0][0],q[1])&&!driveEdge(r,q[0],q[1],cols[0][0])))for(let k=0;k<cols.length-1;k++){
       const a=row+k,b=a-cols.length;
       batch.tri(b,a,a+1,b,a+1,b+1);
     }
@@ -1332,7 +1360,9 @@ export function kerbCuts(bays){
   if(gates)on(192,(x,z)=>collegeApron(x,z));
   if(shade)on(4,(x,z)=>shadeApron(x,z));
   if(dorm)on(4,(x,z)=>dormApron(x,z));
-  if(front)on(192,(x,z)=>schoolParking(x,z));
+  if(dorm&&D?.equ)on([4,192,635],(x,z,r)=>frontCut(r.i,x,z));
+  if(front)on(192,(x,z)=>schoolParking(x,z)||schoolSlab(x,z)||westCut(x,z)||garageBay(x,z)||gatePlaza(x,z)||cornerLaneCut(x,z));
+  if(front)on([630,635],(x,z)=>inGateMouth(x,z,.4));
   if(D?.yue)on(20,(x,z)=>yueParking(x,z,.16)||yueThroat(x,z));
   if(D?.yihuBend)on([5,19,622],(x,z,r)=>bendCut(x,z,r.i));
   if(D?.yihuEast)on([19,623],(x,z,r)=>eastCut(x,z,r.i));
@@ -1533,11 +1563,37 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
       yield side===-1?1012.5:1015.5;
     }
   }
+  // The surveyed grates of 学院路 lie in the slabs along its own kerb lines
+  // and are smaller than the ones on the avenues.
+  const school=r.i===192&&schoolEdges(roads);
+  // Height on the two triangles of the road cell that carries the slab.
+  const slabTop=(x,z)=>{
+    const d=z+590.3,a=3*Math.floor(d/3),u=(d-a)/3,v=(schoolAxis(z)-x-5.5)/(westSide.slab-5.5);
+    const p=(d,o)=>{const q=at(r,d);return ground(q[0]-q[3]*o,q[1]+q[2]*o)};
+    const start=p(a,5.5),end=p(a+3,westSide.slab);
+    if(v<=u){const near=p(a+3,5.5);return start+u*(near-start)+v*(end-near)}
+    const far=p(a,westSide.slab);
+    return start+v*(far-start)+u*(end-far);
+  };
+  if(school)for(const [side,row,offsets] of [[-1,eastGrates,[-.24,.24]],[1,westGrates,[0]]])for(const z of row)for(const o of offsets){
+    const X=side<0?246.2:schoolAxis(z)-westSide.slab+.02,k=offsets.length>1?.5:.62;
+    emit(buf('kerb',X,z),(u,v)=>{
+      const a=X+side*v*k,b=z+o-side*u*k;
+      return [a,(side<0?ground(a,b):slabTop(a,b))+RY[r.c]+.011,b];
+    },z+590.3+o,side);
+  }
   for(const side of [-1,1])for(const d of locations(side)){
+    if(school&&d>62&&d<wideTo)continue;
     if(r.L.some(l=>Math.abs(l-d)<2))continue;
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
     if(!hillside&&!fork&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
     const apron=side>0?outerStep(r.i,d):0;
+    // 福华 streets are wider than mapped. The slots lie at the verge kerb.
+    const reach=D?.cqu&&!r.s?vergeReach(r.i,nz<0?-1:1):0;
+    if(reach){
+      emit(buf('kerb',x,z),(u,v)=>{const o=v-reach,a=x+tx*u+nx*o,b=z+tz*u+nz*o;return [a,ground(a,b)+.147,b]},d,side);
+      continue;
+    }
     const X=x-nx*(r.w/2+apron),Z=z-nz*(r.w/2+apron);
     if(qingyi&&D.qiVerge&&vergeInlet(ground,buf('kerb',x,z),emit,d,side))continue;
     // The kerb cut along 青怡路 opens the shoulder to the parking
@@ -1668,7 +1724,7 @@ function kerbs(bays,compact){
   const cuts=kerbCuts(bays);
   const shut=fuhuaJunction?(x,z,r,pad)=>inJunction(x,z,.65)||cuts(x,z,r,pad):cuts;
   const terminal=isTerminal(D.buildings?.[38]);
-  const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=lin('#bfd6ed');
+  const C=lin('#c9c6bd'),F=lin('#a9a69d'),pale=lin('#bfd6ed'),cementTone=lin('#a9adae'),wornTop=lin('#6d7072'),wornFace=lin('#565a5c');
   const walkCols=[-.965,.065,.965,1.255].map(o=>walkU(0)+o);
   for(const r of roads){
     if(r.drops)r.drops=undefined; // a rebuild starts from unbroken slabs
@@ -1693,7 +1749,7 @@ function kerbs(bays,compact){
     });
     // Road 7 is the unnamed southbound half of the main entrance.
     if(compact&&!entry&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
-    const n=Math.max(1,Math.round(r.len/1.5));
+    const n=Math.max(1,Math.round(r.len/1.5)),cement=!!D.cqu&&r.i===230;
     const base=compact&&!entry&&!garden?ribbonStations(r,0,r.len):null;
     const stations=base&&D.qiWest?turnStations(r,base):base;
     for(const s of[-1,1]){
@@ -1709,7 +1765,9 @@ function kerbs(bays,compact){
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n;
         if(entry&&(d<12.8||d>25.5))continue;
-        const q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+        const q=at(r,d);
+        if((r.finish||r.median)&&ownEdge(r,q[0],s,q[1])||driveEdge(r,q[0],q[1],s)){p0=w0=null;previous=d;continue}
+        const e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const mitre=compact&&!entry?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
         const h=(r.widths?laneWidth(q[0]):r.w)/2,extra=s>0?outerStep(r.i,d):0;
         const P=(o,yy)=>{const x=q[0]-tz*(o+extra)*s*mitre,z=q[1]+tx*(o+extra)*s*mitre;return[x,ground(x,z)+yy-(ramp&&yy>y?clubZebraDrop(x,z):0),z]},k=P(h+.08,0);
@@ -1725,13 +1783,13 @@ function kerbs(bays,compact){
         // Only the outside shoulders of the two 月明轩 drives return
         // around the grass banks. Their last stones are in yue-entrance.
         const gateReturn=D.yue&&s===1&&(r.i===D.yue.start+2&&d<13.7||r.i===D.yue.start+7&&d>15.4);
-        const nx=tz*s,nz=-tx*s,K=gateReturn||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
-        const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour);
+        const nx=tz*s,nz=-tx*s,K=gateReturn||!compact&&D.cqu&&r.s&&slipCut(r.i,s,k[0],k[2])||cement&&(s<0?!compact&&mouthCut(q[1]):yardCut(q[1]))||D.cqu&&!r.s&&bedCut(r,k[0],k[2])||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour),top1=paint||(cement?wornTop:C),face1=paint||(cement?wornFace:F);
         if(compact&&!entry){
           // Keep the short red and white stones separate to avoid
           // interpolating their colours across shared compact vertices.
           if(paint&&p0)p0.index=undefined;
-          p0=compactKerb(B,K,d,nx,nz,p0,paint||C,paint||F);
+          p0=compactKerb(B,K,d,nx,nz,p0,top1,face1);
           if(paint&&p0)p0.index=undefined;
           continue;
         }
@@ -1740,7 +1798,7 @@ function kerbs(bays,compact){
           for(let j=0;j<(r.s?2:3);j++){
             const uv=[[d,h[j]],[previous,h[j]],[previous,h[j+1]],[d,h[j+1]]];
             const n=j===1?[0,1,0]:j?[-nx,0,-nz]:[nx,0,nz];
-            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,paint||(j===1?C:F),kerbstone);
+            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,j===1?top1:face1,kerbstone);
           }
         }
         // The paved median by 名望天下 meets its two roads at lane level.
@@ -1757,16 +1815,16 @@ function kerbs(bays,compact){
         if(r.s){
           const verge=r.i===649&&s>0&&villaMargins(r,q[1]);
           const edge=verge?(o,y)=>P(villaOffset(verge,o),y):P;
-          const a=edge(h+1.1,0),O=!K||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
+          const a=edge(h+1.1,0),O=!K||!compact&&D.cqu&&coverCut(r.i,s,k[0],k[2])||cement&&s<0&&mouthCut(q[1])||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
             [edge(h+.17,top-.01),edge(h+1.2,top-.01),edge(h+2.1,top-.01),edge(h+2.1,-.05)];
           if(O&&verge)O.push(edge(h+.17,-.05));
           if(O&&w0){
-            const V=buf('pave',q[0],q[1]);
+            const V=buf(cement&&s<0?'lane':'pave',q[0],q[1]),W1=cement&&s<0?cementTone:pale;
             const a=s>0?O:w0,b=s>0?w0:O,d0=s>0?d:previous,d1=s>0?previous:d;
             if(a[4]&&b[4])V.quad(a[4],b[4],b[0],a[0],[nx,0,nz],
               [[0,d0],[0,d1],[.3,d1],[.3,d0]],W1);
             for(let m=0;m<3;m++){
-              const u=walkCols[m],v=walkCols[m+1],uv=[[u,d0],[u,d1],[v,d1],[v,d0]];
+              const u=walkCols[m],v=walkCols[m+1],f=cement&&s<0?.31:1,uv=[[u*f,d0*f],[u*f,d1*f],[v*f,d1*f],[v*f,d0*f]];
               V.quad(a[m],b[m],b[m+1],a[m+1],m<2?[0,1,0]:[-nx,0,-nz],uv,W1);
             }
           }
@@ -1803,7 +1861,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   if(D.kornvilleEntry?.islandCars&&roads.some(r=>r.i===1099))islandFloor({buf,ground});
   if(D.kornvilleEntry?.innerCars&&roads.some(r=>r.i===1097))villaCourtFloor({buf,ground});
   const crossings=zebraCrossings(roads);
-  const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9');
+  const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9'),blocks=lin('#8a9199');
   const tints=Object.fromEntries(Object.entries(streetTints).map(([k,v])=>[k,lin(v)]));
   causewayBanks(cause,buf,grid);
   if(D.ninthJunction)ninthSkirt({ground,buf});
@@ -1835,6 +1893,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
     // The cross-slope transitions on these streets can hide the lane
     // surface under a terrain triangle if a single face spans its width.
     const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/(r.i===191?1.3:2.6)));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);
+    // The villa side of 学院路 is concrete up to a kerb two metres farther out.
+    if(r.i===192&&schoolEdges(roads)){r.slab=true;cs.push([westSide.slab,c])}
     let surface;
     if(D.qiWest?.parallel&&r.i===224)parallelPaving({ground,buf,lin},(d,v)=>{
       const [x,z,tx,tz]=at(r,d);return [x-tz*v,z+tx*v];
@@ -1849,7 +1909,8 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.qiEntry&&onEntry(r)){entryPaving({ground,buf,lin});continue}
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else if(D.gardenStalls&&r.i===467)surface=ribbon(m,gardenOpening({ground,buf,mats,lin},r),cs,y,.4);
-    else surface=ribbon(m,r,cs,y,main?.21:.4);
+    else surface=serviceLane(r)?ribbon('pave',r,cs.map(([o])=>[o,blocks]),y+.012,.62):ribbon(m,r,cs,y,main?.21:.4);
+    if(r.i===569&&r.finish)for(const f of funnels)ribbon(m,f,Array.from({length:9},(_,i)=>[f.w*(i/8-.5),c]),y-.006,.21);
     for(const d of[0,r.len]){
       if(d&&D.fuyiCourt&&r.i===461)continue;
       const q=at(r,d);disc(m,q[0],q[1],r.widths?laneWidth(q[0])/2:h,y-.002,main?.21:.4,c);
@@ -1867,7 +1928,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(r.s&&compact){
       // Turn down both sides of the pavement. This meets walking height
       // at lamp posts and keeps a visible riser on streets with no 3D kerb.
-      for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
+      for(const s of island?[1]:[-1,1])ribbon(D.cqu&&r.i===230&&s<0?'lane':'pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
         [s*(h+2.1),W],[s*(h+2.13),stone,.32]],y+.11,.45,shut);
     }
     else if(r.s){for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
@@ -1875,7 +1936,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       // Sit below the 7 cm parking aprons at openings. The pale bevel
       // catches the light at a lane edge without obstructing the drives.
       if(compact&&r.i!==628)ribbon('pave',r,[[s*(h-.018),stone,.037],
-        [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
+        [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,D.cqu?(x,z,...q)=>bedCut(r,x,z)||shut(x,z,...q):shut);
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.haiqing&&r.i===457)westPlates(r,surface,buf,lin);
@@ -2080,7 +2141,7 @@ export function makeBuildings(){
       return;
     }
     const streetBase=hi;
-    if(deck!==null){hi=stacks.base;lo=hi-.32}
+    if(deck!==null){hi=stacks.base;lo=p.some(q=>onTerrace(...q))?stacks.podiumHeight-drop-1.5:hi-.32}
     const lobby=stacks&&entryFor(bi,p,hi,deck===null?null:hi-shoppingCentre.threshold);
     // The 5座 entrance spans two shop bays. Retain the map approach
     // and number, with a dedicated canopy and wider glazed lobby.
@@ -2090,7 +2151,7 @@ export function makeBuildings(){
     // 54 storeys and the datum of each original footprint.
     const approved=crown&&D.mingwang&&crownHeights[bi];
     const fh=approved?(approved-11.6)/F:height?(height-1)/F:st===4?4.5:st===3||st===9?4.2:st===7?3.6:3.1,top=hi+F*fh,o=obb(p),hip=!cuiyi&&!luyi&&rf!==2&&(st===0||(st===1&&A<520))&&F<=7&&o&&A/o.A>.55&&A<900,par=hip?0:st===2?1.4:own?.72+bi*37%10*.075:(luyi?.par??1),
-      B=buf(kd,cx,cz),Q=buf('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
+      put=mall?terraced({buf},top+par).buf:buf,B=put(kd,cx,cz),Q=put('plain',cx,cz),stone=lin(sty==='old'?'#cfccc1':sty?'#dad7ce':st===0?'#a8957c':'#8e877c'),trim=lin(sty==='old'?'#e9e6de':sty?'#fbfaf5':st===2?'#d9cdbd':'#efe8da'),shop=st===3||(st===6&&F>2&&r()<.4)||(st===2&&F>25&&r()<.4&&sty!=='hi'&&deck===null);
     tops.push({p,top:top+(approved?11.6:par),lo:streetBase,st,name,shop,academy,hospitalCourt,floors:levels,podium,crown,lobby,lake,breeze:!!breeze,huoli:!!huoli,mingdu:!!mingdu,banshan:!!banshan,huoli2:!!huoli2,mall,deck,suites,diewu,walkup,qingyi,cuiyi,luyi,members:pair?.members});let shopAt=r()*16|0;
     const hall=loadingTop(tops.at(-1),D,ground)||logisticsTop(tops.at(-1),D,ground);
     if(hall)Object.assign(tops.at(-1),hall);
@@ -2164,7 +2225,9 @@ export function makeBuildings(){
       const N=Math.ceil(L/10.5),at=t=>[a[0]+dx*t,a[1]+dz*t],sb=nb/N;
       if(deck!==null&&schoolFace(bi,i,a,b)){
         if(!entry)W(B,hi,hi+fh,u0/4,(u0+nb)/4,v0/4,(v0+1)/4,tint);
-        wonderlandSkyline({buf,lin,rng},bi,i,a,b,hi,fh,F,par);
+        // Towers over the low front start two floors further down.
+        const more=onTerrace((a[0]+b[0])/2,(a[1]+b[1])/2)?2:0;
+        wonderlandSkyline({buf,lin,rng},bi,i,a,b,hi-more*fh,fh,F+more,par);
         continue;
       }
       if(mall&&streetElevation(i)||st===3&&zhongfuWall(D,p,i)){
@@ -2178,7 +2241,7 @@ export function makeBuildings(){
       if(retail||(!noShop&&!entry&&!district&&!diewu&&!hospitalFace&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
         if(retail){const gl=Math.min(y0-fh,Math.max(lo+.5,g0+.12)),m=Math.max(1,Math.floor((y0-gl)/fh+.02)),w=Math.max(1,Math.round(sb));
           const s=shopAt;
-          shopAt=(shopAt+w)%16;const mt=cx>250&&cx<620&&cz>-890&&cz<-615?'mall'+((s+i)%32>>4):cx<-500&&cx>-545&&cz>-780&&cz<-455?cz<-585?'mall2':'mall3':'shop';q(buf(mt,cx,cz),gl,gl+fh,s/16,(s+w)/16,0,1,[1,1,1]);if(l/w>1.8&&!(mall&&i===6&&e>=10&&e<=12))shopTrim(mt,s,w,l,gl,fh,cx,cz,(t,d,y)=>[A[0]+dx/L*t+n[0]*d,y,A[1]+dz/L*t+n[2]*d],n,dx/L,dz/L);if(m>1)q(buf('retail',cx,cz),gl+fh,gl+m*fh,0,w/4,0,(m-1)/4,tint);if(y0-gl-m*fh>.02)q(Q,gl+m*fh,y0+.02,0,l/3,0,(y0-gl-m*fh)/3,trim)}
+          shopAt=(shopAt+w)%16;const mt=cx>250&&cx<620&&cz>-890&&cz<-615?'mall'+((s+i)%32>>4):cx<-500&&cx>-545&&cz>-780&&cz<-455?cz<-585?'mall2':'mall3':'shop';q(put(mt,cx,cz),gl,gl+fh,s/16,(s+w)/16,0,1,[1,1,1]);if(l/w>1.8&&!(mall&&(i===6&&e>=10&&e<=12||onTerrace(...M))))shopTrim(mt,s,w,l,gl,fh,cx,cz,(t,d,y)=>[A[0]+dx/L*t+n[0]*d,y,A[1]+dz/L*t+n[2]*d],n,dx/L,dz/L);if(m>1)q(buf('retail',cx,cz),gl+fh,gl+m*fh,0,w/4,0,(m-1)/4,tint);if(y0-gl-m*fh>.02)q(Q,gl+m*fh,y0+.02,0,l/3,0,(y0-gl-m*fh)/3,trim)}
         else{const m=Math.floor((hi-g0-.3)/fh);if(m>0&&!hotel&&!suites&&st!==0&&l>2)q(B,hi-m*fh,hi,(u0+e*sb)/4,(u0+(e+1)*sb)/4,(v0+4-m%4)/4,(v0+4-m%4+m)/4,tint)}}
       // outlines: stair towers that rise past the roof, rooms built out over the garden, or pilasters between the bays. Which house has which is made up
       const shape=own&&!own.bay&&F>1&&L>2.8?(/绿怡居/.test(lk&&lk[7]||'')&&bi%3?3:[1,2,3,2,1,0,2,3][(row+(bi*11%5<3?bi:0))%8]):0,pd=hip?.62:.85,
@@ -2505,7 +2568,7 @@ export function makeWater(scene,trees=D.items){
       const b=new Buf();
       for(const q of all)b.v(q[0],y,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);
       for(const t of f)b.tri(t[0],t[1],t[2]);
-      const mat=lakeReflection(waterMat,trees,ground,y,tops,night);
+      const mat=lakeReflection(waterMat,trees,ground,y,tops,night,{o,h,y});
       const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);
     }else{
       const base=shared.nv;

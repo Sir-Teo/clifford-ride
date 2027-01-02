@@ -1,9 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
 import {residents,resident,savedResident,saveResident} from '../residents.js';
 
-const pack=JSON.parse(readFileSync(new URL('../models/people-index.json',import.meta.url)));
+// The crowd's pack names every figure there is.
+const bytes=gunzipSync(readFileSync(new URL('../models/folk/folk.bin',import.meta.url)));
+const pack=JSON.parse(bytes.subarray(8,8+bytes.readUInt32LE(0)));
 
 test('every resident has a figure, two names and a short line about them',()=>{
   assert.ok(residents.length>=12);
@@ -14,9 +17,13 @@ test('every resident has a figure, two names and a short line about them',()=>{
     assert.match(r.id,/^[a-z]+$/);
     assert.match(r.zh,/^[\u4e00-\u9fff]{2,6}$/);
     assert.ok(r.en.length<=20&&r.role.en.length<=44&&r.role.zh.length<=16,r.id);
-    assert.ok(pack.who.some(w=>w.name===r.model),r.model);
-    for(const end of ['.webp','_n.jpg'])assert.ok(existsSync(new URL('../models/'+r.model+end,import.meta.url)));
-    assert.equal(r.build,/child/.test(r.model)?'child':/female/.test(r.model)?'woman':'man');
+    const w=pack.who.find(w=>w.id===r.model);
+    assert.ok(w,r.model);
+    for(const end of ['.bin','.webp','_n.jpg','_near.webp','_near_n.jpg'])assert.ok(existsSync(new URL('../models/folk/'+r.model+end,import.meta.url)),r.model+end);
+    assert.ok(existsSync(new URL('../'+r.portrait,import.meta.url)),r.portrait);
+    assert.equal(r.build,r.id==='kid'?'child':w.f?'woman':'man');
+    // As tall as the figure's own record says.
+    assert.ok(Math.abs(r.scale*w.height*(r.build==='child'?.79:1)-w.stature)<.02,r.id+' '+w.stature/w.height);
     // Children go on foot.
     assert.equal(r.drives,r.build!=='child');
   }

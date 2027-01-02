@@ -16,25 +16,31 @@ const mesh=crossingTiles(marks,data,inBld);
 
 test('paint retains street endpoints, skips the two tunnel ramps and adds both office approaches',()=>{
   for(const i of [267,291])assert.ok(!marks.has(W.roads[i]));
-  assert.equal(marks.size,140);
-  assert.equal([...marks.values()].flat().length,277);
+  assert.equal(marks.size,138);
+  assert.equal([...marks.values()].flat().length,271);
   const ring=W.roads[620];
-  assert.deepEqual(marks.get(ring),[9.5,169.4,186.4,ring.len-10.5]);
-  assert.deepEqual(zebraCrossings(W.roads.with(624,{...W.roads[624],n:''})).get(ring),[9.5,ring.len-10.5]);
-  assert.deepEqual(marks.get(W.roads[621]),[9.5,68.4,166.2]);
+  // No zebra crosses the ring at the roundabout. See docs/street-view-lake.md.
+  assert.deepEqual(marks.get(ring),[9.5,169.4,186.4]);
+  assert.deepEqual(zebraCrossings(W.roads.with(624,{...W.roads[624],n:''})).get(ring),[9.5]);
+  assert.deepEqual(marks.get(W.roads[621]),[68.4,166.2]);
   assert.ok(!zebraCrossings(W.roads.with(716,{...W.roads[716],p:[]})).get(W.roads[621])?.includes(68.4));
   assert.deepEqual(marks.get(W.roads[1]),[11.5]);
-  assert.deepEqual(marks.get(W.roads[4]),[14.5,340.1,W.roads[4].L[7]-7.65,W.roads[4].L[7]+7.65,W.roads[4].len-10]);
+  assert.deepEqual(marks.get(W.roads[4]),[14.5,343.6,W.roads[4].L[7]-7.65,W.roads[4].L[7]+7.65,W.roads[4].len-10]);
   assert.deepEqual(marks.get(W.roads[705]),[9.25]);
-  assert.deepEqual(zebraCrossings(W.roads.with(48,{...W.roads[48],w:8})).get(W.roads[4]),[14.5,340.1,W.roads[4].len-10]);
+  assert.deepEqual(zebraCrossings(W.roads.with(48,{...W.roads[48],w:8})).get(W.roads[4]),[14.5,343.6,W.roads[4].len-10]);
   assert.equal(zebraCrossings([W.roads[4]]).size,0);
 });
 
 test('one batch of tiled strips stays entirely on the pavement beside zebra crossings',()=>{
   const {nearRoad}=roadIndex(W.roads);
   const {position:p,uv}=mesh.geometry.attributes;
-  assert.equal(p.count/4,259);
-  assert.equal(mesh.geometry.index.count/3,518);
+  // No studs at the villa side of the two zebras of 学院路 by Gate 5 and the
+  // main gate: the circles of 2017, the newest there, show bare slabs up to
+  // the kerb. The school side keeps its strips.
+  assert.equal(p.count/4,249);
+  assert.equal(mesh.geometry.index.count/3,498);
+  const near=(x,z)=>{let n=0;for(let i=0;i<p.count;i+=4)if(Math.hypot(p.getX(i)-x,p.getZ(i)-z)<4)n++;return n};
+  for(const z of [-298.8,-121.8])assert.equal(near(233,z),0);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
   for(let i=0;i<p.count;i+=4){

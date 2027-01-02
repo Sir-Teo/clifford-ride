@@ -33,8 +33,8 @@ test('four pedestrian passages meet the low kerbs without touching either terrac
     assert.equal(linkLift(u,a),0);
     assert.equal(linkLift(u,b),0);
     const nearby=D.cqu.sites.filter(t=>Math.abs(t.x-u)<10&&t.z>a&&t.z<b);
-    for(let z=a+3;z<b-3;z+=.25)for(const x of [u-.77,u,u+.77]){
-      assert.equal(cquLift(x,z,D.cqu.sites,ground),.07);
+    for(let z=a+5.4;z<b-5.4;z+=.25)for(const x of [u-.77,u,u+.77]){
+      assert.equal(cquLift(x,z,D.cqu.sites,ground),.07,[x,z,a,b].join());
       assert.ok(!nearby.some(t=>W.inside(t.p,x,z)));
       for(const [v,w,d,l] of stops)assert.ok(Math.abs(v-x)>d/2+.29||Math.abs(w-z)>l/2+.29);
     }
@@ -58,7 +58,7 @@ test('the blue bins and globe lamps leave a walking line clear of trunks and car
 test('corner slabs match the walking height and leave all five carriageways open',()=>{
   const slabs=[];
   cquLinks({...W,canopyLamps:[],buf:()=>new W.Buf(),solid(){},cyl(){},put(){},at(){},
-    box:(m,...p)=>{if(m==='pave')slabs.push(p)}});
+    box:(m,...p)=>{if(m==='pave'||m==='lane')slabs.push(p)}});
   assert.equal(slabs.length,64);
   const estate=W.pts(data.estate[0]);
   for(const [x,y,z,w,h,d] of slabs){

@@ -1,0 +1,74 @@
+{"stop":"09004800121705021545196919B","n":1,"side":"E","walk":{"real":"gate forecourt, no footway; brick paved lane to 一街"},"wall":{"real":"low bed wall none"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545196919B","n":1,"side":"W","walk":{"real":"gate island with granite plinths; cement"},"wall":{"real":"none"},"fence":{"real":"lifting arms, mesh stand"}}
+{"stop":"09004800121705021545261839B","n":2,"side":"E","walk":{"real":"low kerb, strip of grass 0.5 m, no footway at the bed"},"wall":{"real":"none"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545261839B","n":2,"side":"W","walk":{"real":"cement footway 1.5 m almost level with the lane, kerb worn"},"wall":{"real":"none"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545312359B","n":3,"side":"E","walk":{"real":"island with low kerb and planting to the edge"},"wall":{"real":"none"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545312359B","n":3,"side":"W","walk":{"real":"cement footway 1.5 m, flush ramp at 二街, kerb 10 cm"},"wall":{"real":"none; bed"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545346779B","n":4,"side":"E","walk":{"real":"island kerb 12 cm; white cobbles 2 m round the pool"},"wall":{"real":"pool rim 0.4 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545346779B","n":4,"side":"W","walk":{"real":"cement footway 1.25 m at a dark kerb, hedge 0.7 m behind"},"wall":{"real":"tiled gable and white court wall 3 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545402109B","n":5,"side":"E","walk":{"real":"cobbled footway 2 m, kerb 12 cm"},"wall":{"real":"pool rim and rock planters"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545402109B","n":5,"side":"W","walk":{"real":"cement 1.25 m then loose slabs 0.5 m, dark kerb"},"wall":{"real":"low white wall under the rails, court wall 3 m"},"fence":{"real":"black spear rails 1.3 m with gilt rings, white piers"}}
+{"stop":"09004800121705021545441739B","n":6,"side":"E","walk":{"real":"cobbled footway 2 m, yellow and black posts at the kerb"},"wall":{"real":"sandstone planter 0.42 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545441739B","n":6,"side":"W","walk":{"real":"cement 1.25 m then loose slabs 0.5 m, dark kerb"},"wall":{"real":"court wall 3 m, tiled gable"},"fence":{"real":"spear rails at 三街 corner"}}
+{"stop":"09004800121705021545506489B","n":7,"side":"E","walk":{"real":"paved 3 m, under repair in the picture"},"wall":{"real":"planter walls 0.5 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545506489B","n":7,"side":"W","walk":{"real":"cement 1.25 m, loose slabs, dark kerb rounded at 五街"},"wall":{"real":"gable, paved court behind hoops"},"fence":{"real":"steel hoop rails"}}
+{"stop":"09004800121705021545546639B","n":8,"side":"E","walk":{"real":"paved 2.5 m, kerb worn"},"wall":{"real":"planter walls 0.5 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545546639B","n":8,"side":"W","walk":{"real":"cement 1.25 m, loose slabs, covers"},"wall":{"real":"low tiled wall 0.62 m, court wall 3 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545574959B","n":9,"side":"E","walk":{"real":"paved 2.5 m"},"wall":{"real":"planter with hedge"},"fence":{"real":"none"}}
+{"stop":"09004800121705021545574959B","n":9,"side":"W","walk":{"real":"cement 1.25 m, double gully"},"wall":{"real":"low tiled wall at 六街, gable"},"fence":{"real":"black gate in the low wall"}}
+{"stop":"09004800121705021546032219B","n":10,"side":"E","walk":{"real":"paved 2.5 m to the trellis, then open yard"},"wall":{"real":"stone planter 0.5 m"},"fence":{"real":"brown trellis"}}
+{"stop":"09004800121705021546032219B","n":10,"side":"W","walk":{"real":"cement 1.25 m, slabs by the strip"},"wall":{"real":"gable, court wall 3 m"},"fence":{"real":"bamboo lattice 1.5 m"}}
+{"stop":"09004800121705021546076249B","n":11,"side":"E","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"white court wall 3 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021546076249B","n":11,"side":"W","walk":{"real":"cement 1.2 m round the corner, ends at the strip; then hedge at the lane edge"},"wall":{"real":"tiled gable, court wall 1.9 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021546136809B","n":12,"side":"E","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"white court wall 3 m, low wall 0.8 m at the corner"},"fence":{"real":"black rails with hedge at the corner"}}
+{"stop":"09004800121705021546136809B","n":12,"side":"W","walk":{"real":"none; hedge at the lane edge, short cement corner"},"wall":{"real":"tiled gable"},"fence":{"real":"none"}}
+{"stop":"09004800121705021546188619B","n":13,"side":"E","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"white court wall 2.8 m"},"fence":{"real":"black spear gate at the mouth"}}
+{"stop":"09004800121705021546188619B","n":13,"side":"W","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"tiled gable with court wall flush"},"fence":{"real":"none"}}
+{"stop":"09004800121705021546226939B","n":14,"side":"E","walk":{"real":"none; paved corner behind a hedge block"},"wall":{"real":"white court walls 2-3 m with a tiled lean-to"},"fence":{"real":"black gate at the porch"}}
+{"stop":"09004800121705021546226939B","n":14,"side":"W","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"tiled gable, court wall 1.8 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021546265919B","n":15,"side":"E","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"white court wall 2.5 m"},"fence":{"real":"mesh under bamboo 4 m"}}
+{"stop":"09004800121705021546265919B","n":15,"side":"W","walk":{"real":"none; hedge at the lane edge, cement corner with the bin"},"wall":{"real":"tiled gable"},"fence":{"real":"none"}}
+{"stop":"09004800121705021546304049B","n":16,"side":"E","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"court wall 2.5 m in the middle only"},"fence":{"real":"timber gate"}}
+{"stop":"09004800121705021546304049B","n":16,"side":"W","walk":{"real":"none; hedge at the lane edge"},"wall":{"real":"tiled gable and court wall 2 m"},"fence":{"real":"none"}}
+{"stop":"09004800121705021616127749B","n":17,"side":"N","walk":{"real":"none; verge 1.2 m with dark kerb 12 cm"},"wall":{"real":"stained tile wall 1.05 m, piers 2.05 m"},"fence":{"real":"black rails 1 m, ring band"}}
+{"stop":"09004800121705021616127749B","n":17,"side":"S","walk":{"real":"none; verge 1.2 m, slab at each door"},"wall":{"real":"tile wall 0.9 m, piers"},"fence":{"real":"rails with sheets"}}
+{"stop":"09004800121705021616077429B","n":18,"side":"N","walk":{"real":"none; verge 1.2 m with dark kerb"},"wall":{"real":"tile wall, piers 2.05 m"},"fence":{"real":"dark rails under bamboo"}}
+{"stop":"09004800121705021616077429B","n":18,"side":"S","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"tile wall, piers"},"fence":{"real":"rails with white and green sheets"}}
+{"stop":"09004800121705021614307559B","n":19,"side":"N","walk":{"real":"none; verge 1.2 m with dark kerb"},"wall":{"real":"tile wall 1.05 m"},"fence":{"real":"bowed rails with gilt tips and rings"}}
+{"stop":"09004800121705021614307559B","n":19,"side":"S","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"tile wall"},"fence":{"real":"rails with netting"}}
+{"stop":"09004800121705021624252109B","n":20,"side":"N","walk":{"real":"none; verge 1.2 m of weeds"},"wall":{"real":"tile wall 1.05 m, piers"},"fence":{"real":"ring rails with diamond ornament"}}
+{"stop":"09004800121705021624252109B","n":20,"side":"S","walk":{"real":"none; verge 1.2 m, slabs"},"wall":{"real":"tile wall, steel panel"},"fence":{"real":"ring rails"}}
+{"stop":"09004800121705021618542229B","n":21,"side":"N","walk":{"real":"none; verge 1.2 m, old blocks at the door"},"wall":{"real":"tile wall 1.1 m"},"fence":{"real":"rails with white, green sheets, ring band, gilt tips"}}
+{"stop":"09004800121705021618542229B","n":21,"side":"S","walk":{"real":"none; verge 1.2 m behind the cars"},"wall":{"real":"tile wall"},"fence":{"real":"rails with green sheets"}}
+{"stop":"09004800121705021632217249B","n":22,"side":"N","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"stained tile wall 1.1 m"},"fence":{"real":"rails with orange sheet, rings"}}
+{"stop":"09004800121705021632217249B","n":22,"side":"S","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"tile wall 0.9 m"},"fence":{"real":"rails with blue, brown, green sheets"}}
+{"stop":"09004800121705021625046889B","n":23,"side":"N","walk":{"real":"none; verge 1.2 m, slab"},"wall":{"real":"tile wall 1.1 m"},"fence":{"real":"rails with netting and climber"}}
+{"stop":"09004800121705021625046889B","n":23,"side":"S","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"tile wall"},"fence":{"real":"rails with green sheet"}}
+{"stop":"09004800121705021639199739B","n":24,"side":"N","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"stained tile wall 1.2 m"},"fence":{"real":"bowed ring rails"}}
+{"stop":"09004800121705021639199739B","n":24,"side":"S","walk":{"real":"none; verge behind the cars"},"wall":{"real":"tile wall 0.7 m"},"fence":{"real":"rails under shrubs"}}
+{"stop":"09004800121705021632552229B","n":25,"side":"N","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"tile wall 1.1 m"},"fence":{"real":"bowed ring rails under a climber"}}
+{"stop":"09004800121705021632552229B","n":25,"side":"S","walk":{"real":"none; verge behind the cars"},"wall":{"real":"tile wall"},"fence":{"real":"ring rails"}}
+{"stop":"09004800121705021641337509B","n":26,"side":"N","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"mossy tile wall 1.1 m"},"fence":{"real":"bowed ring rails"}}
+{"stop":"09004800121705021641337509B","n":26,"side":"S","walk":{"real":"none; verge 1.2 m"},"wall":{"real":"tile wall"},"fence":{"real":"rails with green sheet and climber"}}
+{"stop":"09004800121705021640068049B","n":27,"side":"N","walk":{"real":"none; verge 1.2 m, gully at the kerb"},"wall":{"real":"tile wall 1 m, piers 2.1 m"},"fence":{"real":"ring rails with climber"}}
+{"stop":"09004800121705021640068049B","n":27,"side":"S","walk":{"real":"none; verge, bikes at the kerb"},"wall":{"real":"tile wall"},"fence":{"real":"rails with grey sheet"}}
+{"stop":"09004800121705021612367089B","n":28,"side":"N","walk":{"real":"cement footway 1.2 m at the corner, slotted slabs at the kerb"},"wall":{"real":"stone pier, low plinth"},"fence":{"real":"black spear rails with rings 1 m, black gate"}}
+{"stop":"09004800121705021612367089B","n":28,"side":"S","walk":{"real":"slotted slabs, no footway"},"wall":{"real":"none"},"fence":{"real":"closed shrubs 2 m over a clipped hedge 0.5 m"}}
+{"stop":"09004800121705021615097049B","n":29,"side":"N","walk":{"real":"worn slabs 0.5 m, no footway"},"wall":{"real":"mosaic wall 0.9 m with a shelf of jars"},"fence":{"real":"orange boards, metal gate"}}
+{"stop":"09004800121705021615097049B","n":29,"side":"S","walk":{"real":"none, corner kerb radius 2 m"},"wall":{"real":"none"},"fence":{"real":"low black hoop rails at the corner"}}
+{"stop":"09004800121705021623552449B","n":30,"side":"N","walk":{"real":"worn slabs 0.6 m"},"wall":{"real":"none"},"fence":{"real":"white pickets 0.9 m, white scroll gate, hedge 2 m"}}
+{"stop":"09004800121705021623552449B","n":30,"side":"S","walk":{"real":"none, kerb at the bed"},"wall":{"real":"mosaic plinth 0.8 m, piers 1.7 m"},"fence":{"real":"black spear rails 1.1 m"}}
+{"stop":"09004800121705021619292299B","n":31,"side":"N","walk":{"real":"none, kerb at the bed"},"wall":{"real":"mosaic plinth 0.8 m stepped, piers 1.7 m"},"fence":{"real":"fleur spear rails 1.2 m with rings"}}
+{"stop":"09004800121705021619292299B","n":31,"side":"S","walk":{"real":"none, kerb at the bed"},"wall":{"real":"mosaic plinth 0.8 m"},"fence":{"real":"black rails 1.1 m"}}
+{"stop":"09004800121705021631222489B","n":32,"side":"N","walk":{"real":"none, kerb at the bed"},"wall":{"real":"mosaic plinth 0.9 m, pier and wing wall 1.8 m"},"fence":{"real":"fleur spear rails 1.2 m with rings"}}
+{"stop":"09004800121705021631222489B","n":32,"side":"S","walk":{"real":"none, kerb at the bed"},"wall":{"real":"mosaic plinth 0.9 m"},"fence":{"real":"black spear rails 1.1 m"}}
+{"stop":"09004800121705021626267999B","n":33,"side":"N","walk":{"real":"none; footway behind the hedge on 福华路"},"wall":{"real":"mosaic plinth 0.9 m, wing wall 1.9 m"},"fence":{"real":"spear rails 1.2 m with rings"}}
+{"stop":"09004800121705021626267999B","n":33,"side":"S","walk":{"real":"none"},"wall":{"real":"mosaic plinth 0.8 m"},"fence":{"real":"black rails 1.1 m"}}
+{"stop":"09004800121705021626397669B","n":34,"side":"N","walk":{"real":"cement corner, kerb wall 0.3 m under the bamboo"},"wall":{"real":"marble piers 1 m"},"fence":{"real":"white scroll gates, bamboo 4 m"}}
+{"stop":"09004800121705021626397669B","n":34,"side":"S","walk":{"real":"cement corner behind a clipped hedge"},"wall":{"real":"brick piers 1 m"},"fence":{"real":"black gates 1 m, white balusters"}}
+{"stop":"09004800121705021638412749B","n":35,"side":"N","walk":{"real":"none; paved 1 m strip behind the hedge on 福华路"},"wall":{"real":"mosaic plinth 0.9 m, wing wall 1.8 m with lost tiles"},"fence":{"real":"fleur spear rails 1.1 m"}}
+{"stop":"09004800121705021638412749B","n":35,"side":"S","walk":{"real":"none"},"wall":{"real":"stained plinth 0.8 m, pier 2 m"},"fence":{"real":"black rails 0.9 m with pots"}}
+{"stop":"09004800121705021633342369B","n":36,"side":"N","walk":{"real":"none, kerb at the bed"},"wall":{"real":"mosaic plinth 1 m bending"},"fence":{"real":"fleur spear rails 1.1 m"}}
+{"stop":"09004800121705021633342369B","n":36,"side":"S","walk":{"real":"none, kerb at the lawn"},"wall":{"real":"mosaic plinth 0.8 m"},"fence":{"real":"black rails 1 m; lawn open"}}
+{"stop":"09004800121705021641012069B","n":37,"side":"N","walk":{"real":"kerb at the lawn, slab path in the garden"},"wall":{"real":"none"},"fence":{"real":"clipped hedge 0.6 m"}}
+{"stop":"09004800121705021641012069B","n":37,"side":"S","walk":{"real":"none, kerb at the bed"},"wall":{"real":"mosaic plinth 0.9 m"},"fence":{"real":"plain spear rails 1.2 m with rings"}}

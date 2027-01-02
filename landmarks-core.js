@@ -47,6 +47,7 @@ import {isOffice,isTerminal,northernSite} from './north-landmarks.js';
 import {laundryFront} from './laundry-view.js';
 import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
 import {yihuCorner,yihuJunction} from './yihu-junction.js';
+import {lakeCircuit,lakeLip} from './lake-circuit.js';
 import {lakeRecreation,promenadeRail} from './lake-recreation.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
 import {vergeSpan} from './lakeview-verge.js';
@@ -93,6 +94,13 @@ import {nineteenthGarden} from './nineteenth-garden.js';
 import {fuhuaPool} from './fuhua-pool.js';
 import {eastPortals} from './east-portals.js';
 import {cquLinks} from './cqu-links.js';
+import {cquCorners} from './cqu-corners.js';
+import {fuhuaCourtGates} from './fuhua-25.js';
+import {cquLawn} from './cqu-lawn.js';
+import {hedgeTops} from './xueyuan-ride.js';
+import {bikeRows,coverCollar,gutterSlabs} from './street-kit.js';
+import {cornerBikes} from './cqu-growth.js';
+import {hallCycles} from './culture-hall.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
 import {fuhuaFronts} from './fuhua-courts.js';
@@ -139,6 +147,8 @@ import {junctionSignals} from './fuhua-signals.js';
 import {inJunction} from './fuhua-junction.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
+import {covers as schoolCovers} from './xueyuan-edges.js';
+import {frontCovers,onFront} from './college-front-plan.js';
 import {collegeJunction,collegeStripe,schoolVerge,schoolParking,gardenGates,dormFront,dormApron} from './college-road.js';
 import {xueyuanSite} from './school-approach.js';
 import {xueyuanCrossing} from './xueyuan-crossing.js';
@@ -449,7 +459,13 @@ export const roadGap=W.roadGap;
 let BG=null,BN=0;export const inBld=(x,z)=>{if(!BG||BN!==tops.length){BG=new Map();BN=tops.length;for(const t of tops){const X=t.p.map(q=>q[0]),Z=t.p.map(q=>q[1]);for(let i=Math.floor(Math.min(...X)/32);i<=Math.floor(Math.max(...X)/32);i++)for(let j=Math.floor(Math.min(...Z)/32);j<=Math.floor(Math.max(...Z)/32);j++){const k=i*8192+j;BG.has(k)?BG.get(k).push(t.p):BG.set(k,[t.p])}}}
   return(BG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]).some(p=>inside(p,x,z))};
 // iron railings between white piers, left open where a street passes
-let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle='#15191a';for(let i=0;i<16;i++)g.fillRect(i*16+5,10,5,246);for(const y of[24,120,236])g.fillRect(0,y,256,8);const t=tx(c);t.wrapS=T.RepeatWrapping;FM=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.5,metalness:.4})}
+let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle='#15191a';for(let i=0;i<16;i++)g.fillRect(i*16+5,10,5,246);for(const y of[24,120,236])g.fillRect(0,y,256,8);const t=tx(c);t.wrapS=T.RepeatWrapping;FM=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.5,metalness:.4});
+    // Past about fourteen metres the bars blend into less than the cut-off
+    // and used to vanish. Let their share of a pixel decide instead. Without
+    // multisampling every third column of pixels stands for the bars.
+    FM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',
+      '#ifdef ALPHA_TO_COVERAGE\nif(diffuseColor.a<.08)discard;\n#else\nfloat spread=fwidth(vMapUv.x)*64.;\nif(diffuseColor.a<(spread<1.?.4:mod(gl_FragCoord.x,3.)<1.?.15:.5))discard;\n#endif')};
+    FM.customProgramCacheKey=()=>'estate-fence'}
   mats.estateFence??=FM;
   for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/step)),q=i=>[a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m];const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,l=L/m/1.6;for(let i=0;i<m;i++){const s=q(i),e=q(i+1),c=[(s[0]+e[0])/2,(s[1]+e[1])/2];if(Math.min(roadGap(...s),roadGap(...e),roadGap(...c))<.6||inBld(...c))continue;const y=ground(...s),y1=ground(...e);buf('estateFence',c[0],c[1]).quad([s[0],y,s[1]],[e[0],y1,e[1]],[e[0],y1+h,e[1]],[s[0],y+h,s[1]],[nx,0,nz],[[0,0],[l,0],[l,1],[0,1]],[1,1,1]);walls.push([...s,...e]);box('white',s[0],y-.3,s[1],.42,h+.55,.42,WH);box('white',s[0],y+h+.25,s[1],.56,.12,.56,WH)}}}
 // a painted patch of ground: px pixels per metre
@@ -542,7 +558,7 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level,fitted){
 const lawn=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=1.-smoothstep(1.12,1.3,diffuseColor.g/max(diffuseColor.r,1e-3))*(1.-smoothstep(.36,.46,diffuseColor.b/max(diffuseColor.g,1e-3)));')};m.customProgramCacheKey=()=>'patch'};
 const speck=(g,w,d,n,a)=>{const r=rng(w*31+d);for(let i=0;i<n;i++){g.fillStyle=r()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;g.fillRect(r()*w,r()*d,.15+r()*.5,.15+r()*.5)}};
 const hedge=(x,z,R,a0,a1,h=.8,w=.9,c='#2f4a20')=>{const n=Math.ceil((a1-a0)*R/1.1),r=rng(R*7|0);for(let i=0;i<n;i++){const a=a0+(a1-a0)*(i+.5)/n,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R,k=C(c).map(v=>v*(.75+r()*.6));PLANTS.push([X,Z,ground(X,Z)-.06,w*.62,[k[0]*22+.35,k[1]*17+.3,k[2]*24+.25]])}};
-let WM;const water=(g,x,y,z)=>{WM??=new T.MeshStandardMaterial({color:0x2f9fc4,roughness:.06,metalness:.1,normalMap:W.waterMat.normalMap,normalScale:new T.Vector2(.25,.25),envMapIntensity:1.2});mats.poolWater??=WM;const pos=g.attributes.position,uv=g.attributes.uv,cx=x+(pos.count?pos.getX(0):0),cz=z+(pos.count?pos.getZ(0):0),b=buf('poolWater',cx,cz),base=b.nv;b.room(pos.count);for(let i=0;i<pos.count;i++)b.v(pos.getX(i)+x,pos.getY(i)+y,pos.getZ(i)+z,0,1,0,uv?uv.getX(i):0,uv?uv.getY(i):0,1,1,1);const idx=g.index?.array;if(idx)for(let i=0;i<idx.length;i+=3)b.tri(base+idx[i],base+idx[i+1],base+idx[i+2]);else for(let i=0;i<pos.count;i+=3)b.tri(base+i,base+i+1,base+i+2)};
+let WM;const water=(g,x,y,z,tint)=>{WM??=new T.MeshStandardMaterial({color:0x2f9fc4,roughness:.06,metalness:.1,normalMap:W.waterMat.normalMap,normalScale:new T.Vector2(.25,.25),envMapIntensity:1.2});mats.poolWater??=WM;if(tint)mats.dimWater??=Object.assign(WM.clone(),{color:new T.Color(tint),envMapIntensity:.5});const pos=g.attributes.position,uv=g.attributes.uv,cx=x+(pos.count?pos.getX(0):0),cz=z+(pos.count?pos.getZ(0):0),b=buf(tint?'dimWater':'poolWater',cx,cz),base=b.nv;b.room(pos.count);for(let i=0;i<pos.count;i++)b.v(pos.getX(i)+x,pos.getY(i)+y,pos.getZ(i)+z,0,1,0,uv?uv.getX(i):0,uv?uv.getY(i):0,1,1,1);const idx=g.index?.array;if(idx)for(let i=0;i<idx.length;i+=3)b.tri(base+idx[i],base+idx[i+1],base+idx[i+2]);else for(let i=0;i<pos.count;i+=3)b.tri(base+i,base+i+1,base+i+2)};
 function pool(x0,z0,x1,z1,lanes){const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2,y=ground(x,z)+.1;for(const[a,b,c,e]of[[x,z0-.9,w+3.6,1.8],[x,z1+.9,w+3.6,1.8],[x0-.9,z,1.8,d],[x1+.9,z,1.8,d]])box('pave',a,y-.5,b,c,.62,e,'#e6dcc6');const g=new T.PlaneGeometry(w,d).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w/7,u.getY(i)*d/7);water(g,x,y+.02,z);solid(x,z,w+1,d+1);if(lanes)for(let i=1;i<lanes;i++)box('white',x0+w*i/lanes,y+.03,z,.1,.05,d,i%2?'#d8432b':'#f3f3ee')}
 // a pool of any outline: smooth closed line through P, level water, stone rim that reaches down on the low side
 function pond(P,o={}){const c=o.sharp?null:new T.CatmullRomCurve3(P.map(p=>V(p[0],0,p[1])),true),R=c?c.getPoints(o.n||40).slice(0,-1).map(p=>[p.x,p.z]):P,ys=R.map(p=>ground(...p)),y=o.y??Math.max(...ys)+.12,lo=Math.min(...ys)-.5,g=new T.ShapeGeometry(new T.Shape(R.map(p=>new T.Vector2(p[0],-p[1])))).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/7,u.getY(i)/7);water(g,0,y,0);
@@ -808,6 +824,13 @@ function northernApproaches(site,items=lakeItems){
   if(W.D.aqu&&W.D.bqu)items.push(...fuhuaPool({...site,water}));
   if(W.D.aqu&&W.D.bqu)eastPortals(site);
   if(W.D.cqu)items.push(...cquAvenue(site),...cquLinks({...site,put,at,canopyLamps}));
+  if(W.D.cqu){
+    const corner={...site,compact:!!site.compact,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid,lin,rng,walls,fits:W.fits};
+    items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
+    if(!schoolVerge(W.roads))hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
+    bikeRows(corner,cornerBikes);
+    if(W.D.cultureClub&&!corner.compact)hallCycles(corner);
+  }
   if(W.D.cqu)items.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);
   items.push(...wonderlandLetters({...site,put}));
@@ -914,16 +937,17 @@ function metro(compact=false,items=lakeItems){
 function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false,items=lakeItems){
   if(!wl)return;
   const lv=wl.y;
-  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,details:W.details,Buf:W.Buf};
+  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,compact,details:W.details,Buf:W.Buf};
   lakePromenade(site,lv);
   lakeRecreation({...site,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
+  lakeCircuit({...site,canopyLamps,sign,rng,lin,put,at,walls},wl,lv);
   if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});
   // a low stone edge all round the water, with a rail on the promenade side
   const E=wl.o;
+  lakeLip(site,E,lv);
   for(let i=0;i<E.length;i++){
     const a=E[i],b=E[(i+1)%E.length];
     if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)continue;
-    beam('plain',V(a[0],lv+.12,a[1]),V(b[0],lv+.12,b[1]),.7,.7,'#a79f8c');
     if(a[0]>536&&a[1]>700&&a[1]<790)promenadeRail({...site,lin,roads:W.roads},a,b,lv,E);
   }
 }
@@ -962,6 +986,11 @@ function streets(compact=false){
   if(W.D.fireStation)stationVerge(verges);
   if(W.D.fireStation&&RD[648]?.p[0]?.join()==='-495.9,849.8')fuyiIsland({...verges,walls});
   if(W.D.hujing)lakeviewVerge(verges);
+  if(W.D.cqu)
+  // Loose covers over the drains at the verge kerbs of 三街 and 五街. Stops
+  // 09004800121705021612182049B and 09004800121705021616127749B.
+  for(const [road,name] of [[695,'三街'],[696,'五街']])
+    gutterSlabs({roads:RD,at:W.at,roadY:W.roadY,ground,buf,lin,compact},{road,name,inset:11.5,out:1.8});
   if(xueyuanSite(RD[192])){
     const corner={ground,buf,lin,box,walls,mats,cv,tx,rng,sign,at:W.at};
     xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);
@@ -981,12 +1010,26 @@ function streets(compact=false){
       const [x,z,u,v]=W.at(q,d);
       slab('iron',x-v*t,z+u*t,u,v,.88,.88,y+.012,UV,[.93,.93,.91]);
     }
+    // Both mouths of every C区 street have two or three covers in pale rings,
+    // for example 09004800121705021615097049B.
+    if(W.D.cqu&&/^福华.+街$/.test(q.n))for(const [X,o] of [[420.8,.3],[428.2,-.5],[593.4,.55],[596.6,-.35],[600,-1]]){
+      const [x,z,u,v]=W.at(q,Math.abs(X-q.p[0][0])),b=x-v*o,c=z+u*o;
+      slab('iron',b,c,u,v,.78,.78,y+.012,UV,[.8,.8,.8]);
+      coverCollar({ground,buf,lin},b,c,y+.013,.39);
+    }
     const bend=!!W.D.cuiyiEast&&eastRows(q);
     if(bend)for(const [d,o] of [[536.2,1.16],[543.38,1.92],
       // Three utility covers between the yellow table and gate islands.
       [661.1,-1.29],[659.94,-2.88],[660.96,-3.29]]){
       const [x,z,u,v]=W.at(q,d);
       slab('laneIron',x+v*o,z-u*o,u,v,.88,.88,y+.012,UV,[.92,.92,.9]);
+    }
+    const school=q.i===192&&schoolVerge(RD);
+    if(school)for(const [x,z] of schoolCovers)slab('iron',x,z,0,1,.78,.78,y+.014,UV,[.8,.8,.8]);
+    const front=q.i===4&&W.D.academy&&W.D.equ&&collegeJunction(RD);
+    if(front)for(let i=0;i<frontCovers.length;i+=2){
+      const x=frontCovers[i],z=frontCovers[i+1];
+      slab('iron',x,z,0,1,.78,.78,(z<84.1||z>94.1?.157:y)+.014,UV,[.8,.8,.8]);
     }
     for(let d=12+r()*25;d<q.len-8;d+=30+r()*40){
       // The circular cover in the 绿怡南路 photograph is just east of the triangles.
@@ -1000,8 +1043,11 @@ function streets(compact=false){
       // The paired covers beside the zebra are placed by collegeCorner.
       if(q.i===4&&Math.abs(d-collegeStripe)<2&&collegeJunction(RD))continue;
       if(fork&&d>80&&d<100)continue;
+      if(school&&d<680||front&&onFront(a[0]))continue;
       if(bend&&(d>525&&d<550||d>655&&d<670))continue;
-      slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
+      const X=a[0]-a[3]*o,Z=a[1]+a[2]*o;
+      slab('iron',X,Z,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
+      if(W.D.cqu&&X>392&&X<625&&Z>-470&&Z<325)coverCollar({ground,buf,lin},X,Z,y+.013,.39);
     }
     // cracks, sealed repairs, tar patches and oil spots
     for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){
@@ -1078,13 +1124,22 @@ function streets(compact=false){
       // The shop has its own four bins. Leave the tiled approach open.
       if(q.i===4&&W.D.funingMart&&funingPave(x,z))continue;
       if(q.i===4&&W.D.equ&&southRow(RD)&&shadeApron(x,z))continue;
-      if(q.i===4&&W.D.academy&&dormFront(RD)&&dormApron(x,z))continue;
+      if(q.i===4&&W.D.academy&&dormFront(RD)&&(dormApron(x,z)||onFront(x)))continue;
       // Keep the reversing space behind the western row clear of generated bins.
       // The through walk and its bench are behind the diagonal bays.
       if(W.D.avenuePalms&&q.i===7&&x< -156&&z>=-517&&z< -278.2)continue;
       if(W.D.avenueApproach&&q.i===17&&x< -126&&z>=149&&z<=837)continue;
       if(W.D.avenueApproach&&q.i===18&&x< -157&&Math.abs(z-707.707)<.1)continue;
+      // 福华路 has hooded bins at its corners and no benches: fuhua-edge.js.
+      if(W.D.cqu&&(q.i===230&&z<-235||q.i===698&&x<627))continue;
+      // No bin stands by the villa kerb in any circle of 2017. The ones on
+      // the school side were placed one by one.
+      if(q.i===192&&schoolVerge(RD)&&z> -576&&z<84)continue;
       if(q.i===192&&schoolVerge(RD)&&(schoolParking(x,z)||x<234&&z> -130&&z< -126))continue;
+      // Nor along 环湖北路, which has its own blue bins.
+      if(q.lakeDrive&&z>333&&z<531.5&&x>243&&x<575)continue;
+      // None of the street views of 鸿福路 shows these bins or benches.
+      if((q.i===11||q.i===267||q.i===568||q.i===569)&&x<430)continue;
       if(bench){for(const v of[-.17,-.02,.13]){const p=L(0,v);box('plain',p[0],g+.42,p[1],1.6,.045,.125,'#8d6a45',ry)}for(const h of[.62,.78]){const p=L(0,-.27);box('plain',p[0],g+h,p[1],1.6,.11,.035,'#8d6a45',ry,-.15)}for(const u of[-.62,.62]){const p=L(u,-.02),b=L(u,-.25);box('metal',p[0],g,p[1],.06,.42,.42,'#2b3033',ry);box('metal',b[0],g+.4,b[1],.05,.5,.05,'#2b3033',ry,-.15)}walls.push([...L(-.8,.2),...L(.8,.2)])}
       else{[['#2f6e9e',-.27],['#3f4346',.27]].forEach(([c,u])=>{const p=L(u,0);box('metal',p[0],g+.12,p[1],.46,.78,.4,c,ry);box('metal',p[0],g+.9,p[1],.5,.06,.44,'#25292b',ry);const f=L(u,.205);box('metal',f[0],g+.7,f[1],.3,.1,.02,'#0c0e0f',ry)});for(const u of[-.5,.5]){const p=L(u,0);box('metal',p[0],g,p[1],.05,1.1,.05,'#6f7679',ry)}walls.push([...L(-.5,.2),...L(.5,.2)])}}}}
 export function makeDquDoors(homes,segments=walls){
@@ -1202,7 +1257,7 @@ export function compactLandmarks(scene,entryFor){
     if(lower){
       makeLowerCourt(campus,lower);
       lakeItems.push(...makeRearWalk(campus,lower));
-      makeKindergarten(campus);
+      lakeItems.push(...makeKindergarten(campus));
     }
     academyEntrance(campus,schoolGatehouses);
     schoolGarden(campus);

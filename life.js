@@ -25,6 +25,7 @@ import {fulinWalk} from './fulin-walk.js';
 import {kerbShift,gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
 import {insideWalk,insidePoint} from './tianhu-footway.js';
 import {movingRange} from './instance-view.js';
+import {passageLayer} from './school-layers.js';
 import {lakeFootway} from './lake-footways.js';
 import {estateWalkers} from './estate-life.js';
 import {whereIs} from './living-places.js';
@@ -41,7 +42,7 @@ import {rng} from './world.js';
 import {zebraLimit,pedestrianCrossings} from './pedestrian-crossings.js';
 import {inJunction} from './fuhua-junction.js';
 import {atRefuge,fuhuaWalk} from './fuhua-walk.js';
-import {activities,actFrame,gaitOf,regard,wardrobe} from './folk-acts.js';
+import {activities,actFrame,gaitOf,manner,regard,shuffle,wardrobe} from './folk-acts.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
 import {scooterWheels} from './scooter-wheels.js';
@@ -242,9 +243,12 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
       // Keep both stationary neighbours clear of the zebra landing.
-      // Their centres straddle d by 42 cm and other walkers sidestep
+      // Their centres straddle d by 52 cm and other walkers sidestep
       // within 70 cm. A pair here can pin the final step indefinitely.
       if(o.chat&&sites.get(road)?.some(mark=>Math.abs(mark-d)<1.5))continue;
+      // One conversation to a spot, or two pairs stand inside one another.
+      if(o.chat&&all.some(u=>u.chat&&u.i!==o.i&&u.i!==o.i+1&&u.r===road&&Math.abs(u.d-d)<4))continue;
+      if(o.chat&&road.i===230&&d<756)continue;
       if(!o.rider&&(!onFuyiArm(road.i,d,o.side)||!onFireWalk(road.i,d)))continue;
       if(!o.rider&&(road.i===12||road.i===13)&&!onShanLoop(road.i,d,o.side))continue;
       if(!o.rider&&outerRoad(road.i)&&!onOuterWalk(road.i,d,o.side))continue;
@@ -282,7 +286,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       let L=o.s<.8&&A[2].length?A[2]:A[o.w];
       if(o.rider)L=ride[o.w].length?ride[o.w]:L;
       // An invented resident keeps the figure of their card.
-      const own=o.path?.person&&folk.who.find(w=>w.name===modelOf(o.path.person));
+      const own=o.path?.person?folk.who.find(w=>w.name===modelOf(o.path.person)):o.path?.cast&&folk.who.find(w=>w.id===o.path.cast);
       recast(o,own||L[(L.k=(L.k||0)+1)%L.length]);
     }
     for(const k of kinds)k.m.visible=false;
@@ -293,12 +297,13 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     const l=folk.level(w,d2,touch),n=l.m.count;
     if(n>=l.iF.count)return false;
     l.m.instanceMatrix.array.set(matrix,16*n);
-    const wear=o.wear?.who===w?o.wear:wardrobe(o,w),[g,t,b]=l.extra,f=o.frame;
-    const gaze=o.rider?0:regard(o,dx,dz,time.value,o.chat);
+    const wear=o.wear?.who===w?o.wear:wardrobe(o,w),[g,t,b,m]=l.extra,f=o.frame,how=manner(o,w,time.value);
+    const gaze=o.rider?0:regard(o,dx,dz,time.value,o.chat)+how[4];
     l.iF.setXYZW(n,f[0],f[1],f[2],o.rider?0:lead+gaze);
     g.setXYZW(n,wear.seed,o.voice,o.rider?0:o.tilt,wear.tone);
     t.setXYZW(n,wear.top[0],wear.top[1],wear.top[2],wear.top[3]);
     b.setXYZW(n,wear.low[0],wear.low[1],wear.low[2],wear.low[3]);
+    m.setXYZW(n,how[0],how[1],how[2],how[3]);
     l.m.count=n+1;
     if(o.prop==='dog')folk.props.lead(matrix,o.gone||0,o.stepping?1:0);
     else if(o.prop&&d2<2500)folk.props.add(o.prop,w.f,matrix,f,wear.carry);
@@ -309,10 +314,12 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // Detail follows the lens, which can be metres from the player.
   const eye=(a,b,x,z)=>camera?distanceSq(a-camera.position.x,b-camera.position.z)+(camera.position.y-p0.y-1.5)**2:distanceSq(a-x,b-z);
   function drawPerson(o,cnt,size,x,z,d2){
+      // Behind the closed walls of the lower classroom only the lesson shows.
+      if(notice.shut&&o.path?.area!=='lesson')return false;
       const K=kinds[o.w],c=cnt[o.w]++;
       if(folk){
         const f=o.frame=actFrame(o,o.who,time.value,o.am,sky);
-        p0.y-=f[3]*size-(activities[o.act]?.sit&&o.seat!=null?o.seat-.47:0);
+        p0.y-=f[3]*size-(activities[o.act]?.sit&&o.path?.seat?o.path.seat-.47*size:0);
         return drawFolk(o,o.who,mx.compose(p0,q0,s0.setScalar(size)).elements,eye(p0.x,p0.z,x,z),o.look||0,x-p0.x,z-p0.z);
       }
       K.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(o.s)).elements,16*c);
@@ -373,6 +380,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     const path=o.path;
     if(path.person)return !path.away;
     if(path.place)return !!plan&&path.rank<plan.places[path.place];
+    if(path.area==='lesson')return !plan?.live||Math.max(plan.places.school,plan.places.study)>.1;
     const wet=water>.5&&(path.dry||path.deck||path.area==='track');
     if(wet)return false;
     if(plan?.live){
@@ -395,7 +403,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       for(const o of candidates)if(nearby(o.path,x,z)){show=true;break}
     }
     for(const k of kinds)k.m.visible=show&&!folk;
-    if(folk){for(const l of folk.levels()){l.m.visible=show;l.m.count=0}folk.props.begin(show)}
+    if(folk){for(const l of folk.levels()){l.m.visible=show;l.m.count=0;l.m.layers.enable(passageLayer)}folk.props.begin(show)}
     for(const mesh of fleet)mesh.visible=!!on;
     boxes.draw(0);
     if(!on){
@@ -508,6 +516,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(id===688&&o.d>303||id===230&&o.d<83)o.side=1;
         if(sharedRows[id])o.side=sharedRows[id].side;
         if(id===619)o.side=1;
+        if(id===620&&o.d>240)o.side=-1;
         if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
         if(id===645||id===646||id===455||id===474||id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
         // The eastern walk of 332 ends where the opposing carriageway
@@ -575,7 +584,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(footway?.along){X+=a[2]*footway.along;Z+=a[3]*footway.along}
-      if(footway&&!lane&&(o.r.i===12||o.r.i===13||footway.kerb||outerRoad(o.r.i)||o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
+      if(footway&&!lane&&(o.r.i===12||o.r.i===13||footway.kerb||outerRoad(o.r.i)||o.r.i===620||o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
         const along=kerbShift(o.r,o.d,o.side*footway.offset);
         X+=a[2]*along;Z+=a[3]*along;
       }
@@ -588,7 +597,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         // Turn a pair slightly across the pavement so they face one
         // another without lining up exactly along the rider’s sightline.
         const v=o.i%7?1:-1,offset=inner?.025:footway?footway.turn:o.wall?0:.16;
-        const dx=tx*.42-tz*offset,dz=tz*.42+tx*offset;
+        const dx=tx*.52-tz*offset,dz=tz*.52+tx*offset;
         // On an unfitted pavement, test both feet of the conversation
         // together. Move the midpoint only on arrival, keeping the pair
         // aligned and leaving at least 60 cm to the traffic edge.
@@ -602,7 +611,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           }
         }
         X+=v*dx;Z+=v*dz;
-        o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);
+        o.h=Math.atan2(tx*.52-tz*offset,tz*.52+tx*offset)+(v>0?PI:0);
       }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link||!o.rider&&(!!fittedLanes[o.r.i]||o.r.i===12||o.r.i===13||o.r.i===474));
       if(terminal&&!o.rider&&!o.cross){
         const shift=stationWalk(o.r.i,X,Z);
@@ -695,23 +704,25 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const path=o.path;
       o.visible=false;
       // Reject distant circuits before sampling turns or ground height.
-      // Nobody opens an umbrella at the reception desks.
-      o.roof=path.area==='reception';
+      // Nobody opens an umbrella at the reception desks or in class.
+      const lesson=path.area==='lesson';
+      o.roof=lesson||path.area==='reception';
       if(!shown(o,night,water)||!nearby(path,x,z)){
         o.side=0;
         continue;
       }
       // The detailed figures have a routine of their own and keep their place.
       const danced=!!folk&&!!path.square;
-      o.act=danced?'dance':path.sway?'taichi':null;
+      o.act=danced?'dance':path.sway?'taichi':path.act??null;
       if(danced){o.x=path.x;o.z=path.z;o.h=0}
       else if(path.speed)positionOnPath(path,time.value,o);
       else{
-        o.x=path.x;o.z=path.z;o.h=path.h;
+        o.x=path.x;o.z=path.z;
+        o.h=folk&&!o.chat&&!o.act&&!path.sway?shuffle(o,o.who,path.h,time.value):path.h;
         o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):path.sway?.9+.5*Math.sin(time.value*.9):.15;
       }
       const d2=distanceSq(x-o.x,z-o.z);
-      if(d2>range*range||on&&!path.speed&&d2<.48**2){
+      if(d2>(lesson?900:range*range)||on&&!path.speed&&d2<.48**2){
         o.side=0;
         continue;
       }
@@ -747,12 +758,12 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       q0.setFromAxisAngle(UP,o.h+(o.rider?0:o.look||0)*.25);
       const travel=time.value*path.speed;
       o.ph=travel/o.s*4.6+o.i;
-      o.am=path.speed&&!danced?1:0;
-      if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31;
+      o.am=path.speed&&!danced?1:o.turning?.5:0;
+      if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31+(o.shuffles??0);
       o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z,d2);
     }
     // neighbours at their gates; they stay where they are, and fewer are out at night
-    if(on&&folk)for(let j=0;j<gs.length;j++){
+    if(on&&folk&&!notice.shut)for(let j=0;j<gs.length;j++){
       const g=gs[j],d2=distanceSq(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
       if(d2<.6**2||(plan?.live?(g[4]*.618034)%1>.12+.88*plan.places.stroll:(n<30&&!touch||touch&&n<20)&&e%3))continue;
       const L=folk.adults,w=L[(g[4]*7+(g[4]>>3))%L.length];

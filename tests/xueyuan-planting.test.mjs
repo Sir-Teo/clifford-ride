@@ -20,7 +20,7 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
     cv:(w,h)=>{sheets.push([w,h]);return [{},g]},tx:e=>e,
     box:noop,beam:noop,ball:noop,cyl:noop,put:noop,at:noop,fence:noop,sign:noop,
     V:(...v)=>new Vector3(...v),solid:noop,
-    buf:(m,x,z)=>batches[m==='vergeSprays'&&x>253?(z< -290?'gate5':'island'):m]??=new W.Buf()};
+    buf:(m,x,z)=>batches[m==='vergeSprays'&&(x>256||x>253&&z< -184)?(z< -298?'gate5':z< -184?'piers':z< -172||z> -135?'royal':'island'):m]??=new W.Buf()};
   academyEntrance(site,schoolGatehouses);
   collegeGates(site);academyFront(site);collegeVerges(site);cuihuGates(site);
   const b=batches.vergeSprays;
@@ -41,7 +41,8 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   const stretches=new Set();
   for(let i=0;i<b.nv;i++){
     const x=b.P[3*i],y=b.P[3*i+1],z=b.P[3*i+2],h=y-W.ground(x,z);
-    assert.ok(x>230&&x<252&&z> -579&&z<358&&h>-.1&&h<2.6);
+    const creeper=x<232.2&&z>-404&&z<-396; // over the eaves of booth 28
+    assert.ok(x>(creeper?227:230)&&x<(z>=-175&&z<=-134?255.2:z>-185&&z<-178?256:252)&&z> -579&&z<358&&h>-.1&&h<(creeper?3.5:2.6),[x,z,h].join());
     stretches.add(z< -400?'north':x>244&&z>=-175&&z<=-134?'school':z>300?'south':'other');
     // The gate walk is 3.48 m across. Allow another 20 cm free on each side.
     if(x>244&&z>=-175&&z<=-134)assert.ok(Math.abs(z-walkAxis(x))>1.94);
@@ -64,6 +65,14 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   }
   assert.equal(banks.size,2);
   assert.ok(palm.U.subarray(0,palm.nv*2).every(v=>v>=0&&v<=1));
+  // One royal palm beside each drive, clear of the loop road.
+  const tall=batches.royal,stems=new Set();
+  for(let i=0;i<tall.nv;i++){
+    const [x,,z]=tall.P.subarray(3*i,3*i+3);
+    assert.ok(x>266&&x<276&&Math.min(Math.abs(z+179),Math.abs(z+126.5))<4);
+    stems.add(z< -150);
+  }
+  assert.equal(stems.size,2);
   const avenue=batches.gate5;
   assert.ok(avenue.ni>0&&avenue.ni/3<1800);
   const sides=new Set();
