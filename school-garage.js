@@ -1,6 +1,9 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
+import {schoolEastHedge} from './school-east-hedge.js';
+import {schoolEastFront} from './school-east-front.js';
+import {eastLaneLift,eastPlantBlocked} from './school-east-plan.js';
 import {northWall} from './school-north-bend.js';
 import {dividerLaneX} from './school-divider.js';
 import {approachLaneX} from './school-approach.js';
@@ -24,7 +27,7 @@ export function fieldApproachY(x,z,g){
 export const garageOpenings=[[-541,-529],[-442,-420]];
 const bays=[[-580,-541,6],[-529,-442,13],[-420,-404,2]];
 export const blocksSchoolGarage=({x,z,k})=>k<3&&(
-  schoolEntryPlant(x,z)||
+  schoolEntryPlant(x,z)||eastPlantBlocked({x,z,k})||
   x>=250.9&&x<=356.2&&z>=-580.5&&z<=-403.5||
   x>=245.8&&x<=251&&garageOpenings.some(([a,b])=>z>=a-.5&&z<=b+.5));
 
@@ -43,7 +46,7 @@ function rampY(ground,deck,x,z){
 }
 
 export function schoolGarageLift(x,z,ground){
-  if(x>396)return schoolEntryLift(x,z);
+  if(x>396)return schoolEntryLift(x,z)||eastLaneLift(x,z);
   if(x<rampStart||x>rampStart+columnsAcross*cell||z< -541||z> -420)return 0;
   for(const [a,b] of garageOpenings){
     if(z<a+.1||z>b-.1)continue;
@@ -165,6 +168,8 @@ export function schoolGarage(env){
   schoolHongfu(env,deck);
   schoolRails(env);
   laneSigns(env);
+  schoolEastFront(env,deck);
+  if(env.ground(405,-400)<env.ground(398,-388)-1)schoolEastHedge(env);
   const z0=(north+south)/2;
   boothPrint(env,centre,z0,north,soffitLevel(ground));
   exitRailSigns(env);

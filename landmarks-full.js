@@ -260,7 +260,7 @@ function cliffordSchool(site,sports){
   // gate and railings are shared with compact in dorm-gate.js.
   if(academy){
     // Return behind the court gatehouse. The ironwork between the two returns is in courtEdge.
-    fence([[398.08,-563.5],[398.5,-400],[398.5,-388],[405,-388]],2.2);
+    fence([[398.5,-404.5],[398.5,-388]],2.2);
     // academy-back.js carries the railings on from here to the mart.
     fence([[405,-325.6],[398.5,-325.6],[398.5,-291.6],[400.94,-290]],2.2);
   }else fence([[398.08,-563.5],[398.5,-400],[398.5,70],[252,70]],2.2);
@@ -268,7 +268,7 @@ function cliffordSchool(site,sports){
     const block=i=>tops.find(t=>t.academy===i);
     makeAcademyHall(site);
     makeInternationalWing(site,block(5774));
-    makeTeachingWing(site,block(5775));
+    makeTeachingWing({...site,fits:W.fits},block(5775));
     upperCourt(site,block(5776));
     makeLowerCourt(site,block(767));
     lakeItems.push(...makeRearWalk(site,block(767)));
@@ -601,7 +601,7 @@ export function makeLandmarks(scene){
     }
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
-  M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night,items:lakeItems});
+  M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night,items:lakeItems,canopyLamps});
   schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();
   // Shared builders also run independently in compact mode. Collect their
   // instances here before publishing the full build's list.
