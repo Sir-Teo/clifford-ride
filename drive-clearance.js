@@ -39,6 +39,11 @@ export function driveClearance(walls,things){
         const d=parkedGapSq(item,dx,dz);
         if(d<rr)return false;
         min=Math.min(min,d);
+      }else if(item.trunk){
+        // The figs and the banyan carry their own radius.
+        const d=Math.hypot(dx,dz)-item.trunk;
+        if(d<r)return false;
+        min=Math.min(min,d*d);
       }else if(item.k===3)lamps=Math.min(lamps,dx*dx+dz*dz);
       else trunks=Math.min(trunks,dx*dx+dz*dz);
     }

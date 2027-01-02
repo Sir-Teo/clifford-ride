@@ -7,7 +7,7 @@ import {cornerLine} from './school-corner.js';
 import {streetEdge,streetHedge,ironFence} from './street-edge.js';
 import {clippedHedge} from './street-hedge.js';
 import {paint,strip,arrow} from './street-marks.js';
-import {denseTree,limb} from './street-planting.js';
+import {denseTree} from './street-planting.js';
 import {slab} from './hongfu-plan.js';
 
 const up=[0,1,0],flag=[.64,.78,.96],clip=[.5,.66,.3],steel=[.42,.42,.39],black='#24272a',pi=Math.PI;
@@ -119,30 +119,15 @@ function fittings(env){
 
 function trees(){
   const items=[],green=[.5,.64,.38];
-  // The banyan fills the north half of its bed. Smaller street trees stand
-  // in the square bed and the clipped hedge.
-  items.push(...denseTree(248.3,-572.3,2.05,[.46,.6,.34],{crown:1,azimuth:.8,n:7,spread:4.6}));
+  // The banyan in the mosaic bed comes from street-rows.js. Smaller street
+  // trees stand in the square bed and the clipped hedge.
   items.push({k:0,x:251.6,z:-581,s:1.3,crown:1,c:[.56,.72,.38],azimuth:2.2});
   items.push(...denseTree(260.9,-578.6,.7,[.62,.78,.4],{azimuth:1.4,n:3}));
   items.push({k:0,x:255.2,z:-553.5,s:.8,crown:0,c:green,azimuth:2});
   return items;
 }
 
-// The trunk is a bundle of fused hanging roots about two metres across.
-function banyan(env,x,z){
-  const y=env.ground(x,z)+.45;
-  env.cyl('plain',x,y,z,.62,4.4,'#57422f',9,.42);
-  for(let i=0;i<15;i++){
-    const a=i*2.4,r=i<8?.62:.95,w=i<8?.27:.15+.05*(i%3),tint=[[.3,.2,.13],[.38,.27,.18],[.22,.15,.1]][i%3];
-    const p=(k,b,h)=>[x+r*k*Math.cos(a+b),y+h,z+r*1.4*k*Math.sin(a+b)];
-    // Each root swells at the foot, twists in and ends within the crown.
-    const q=p(.78,.45*(i%2?1:-1),1.7+.3*(i%3)),o=p(.62,.3,3.9+.4*(i%4));
-    limb(env,p(1,0,-.1),q,w*1.15,w*.8,tint);limb(env,q,o,w*.8,w*.6,tint);limb(env,o,p(1.5,.5,6.3+.3*(i%3)),w*.6,.05,tint);
-  }
-  env.solid(x,z,2,2.9);
-}
-
 export function hongfuCorner(env){
-  paving(env);marks(env);fittings(env);banyan(env,248.3,-572.3);
+  paving(env);marks(env);fittings(env);
   return trees();
 }

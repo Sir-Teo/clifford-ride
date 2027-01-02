@@ -548,6 +548,7 @@ import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
 import {gardenMini} from './garden-mini.js';
 import {growStreetCrowns} from './street-canopy.js';
+import {plantRows,banyanRoots} from './street-rows.js';
 import {spatialHash,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
@@ -1305,6 +1306,7 @@ if(mall&&D.waterClub)walkItems.push(...clubBridgeWalk(compactSite(S)));
 if(mall)walkItems.push(...westArcade(compactSite(S),mall.top));
 if(mall)readerCourt(compactSite(S));
 freezeStatic();
+if(W.roads.some(r=>r.n==='学院路'))banyanRoots(W);
 performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
 if(mall){openWonderCourt(W.walls);openWest(W.walls)}
@@ -1908,6 +1910,7 @@ if(D.avenueApproach)items.push(avenueMoped());
 performance.mark('I-stand');
 vergeItems(items,W.roads);
 laneItems(items,W.roads);
+plantRows(items,W.roads);
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
 D.items=[];
@@ -1968,7 +1971,11 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
     col.setRGB(1.48,.98,.89);
   col.toArray(o.c,i*3);
   if(k===4&&t.deckY==null)indexCar(thingH,t);
-  else if(k!==2&&t.deckY==null)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
+  else if(k!==2&&t.deckY==null){
+    // A great trunk is wider than the usual post, trunk less .19 m.
+    const e=1.5+(t.trunk??0);
+    thingH.put(t.x-e,t.z-e,t.x+e,t.z+e,t);
+  }}));
 performance.mark('L-items');const TM=treeModels(compact),layers=[];fuhua?.palms(TM.palm,TM.shrub);performance.mark('L-trees');
 // turf and fallen leaves in 4 m cells round the rider, made once and kept
 const LM=litterModels(),GN=compact?1600:touch?5000:16000,LN=compact?900:touch?3000:14000,GR=compact?10:touch?15:25,turf=new T.InstancedMesh(LM.grass,LM.gm,GN),litter=new T.InstancedMesh(LM.leaf,LM.lm,LN),gCells=new Map();for(const[m,n]of[[turf,GN],[litter,LN]]){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.receiveShadow=true;m.matrixAutoUpdate=false;m.count=0;S.add(m)}
@@ -2038,7 +2045,7 @@ const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i
 // each neighbourhood was planted with one kind of tree, with a few strangers
 const canopyTiles=[];
 {const mixT=(t,i)=>{if((t.crown??t.kind)!==undefined)return t.crown??t.kind;const h=Math.abs(Math.sin(Math.floor(t.x/130+t.z*.0011)*12.9898+Math.floor(t.z/170)*78.233)*43758.5453)%1,s=Math.abs(Math.sin(i*91.7+3)*9973)%1,g=s<.13?(s*77)%1:h;return g<.5?0:g<.8?1:g<.86?2:3};
- split(by[0],mixT,4).forEach((o,k)=>{
+ split(by[0],mixT,6).forEach((o,k)=>{
    if(!o.n)return;
    const main=k?TM.more[k-1]:TM.tree;
    const groups=TM.twins[k]?split(o,companionTree,2):[o];
@@ -2497,7 +2504,7 @@ const driving=driver({access,apronSurface:(x,z)=>D.dquCourts&&tianhuBayLift(x,z)
     // A palm crown is above the chase camera. Only low branches
     // need the extra clearance on either side of the initial view.
     for(const item of thingH.get(x,z,emptyContacts))
-      if((branches?item.k===0:item.k<2)&&(item.x-x)**2+(item.z-z)**2<(branches?1.44:.81))return true;
+      if((branches?item.k===0:item.k<2)&&(item.x-x)**2+(item.z-z)**2<((branches?1.2:.9)+(item.trunk??0))**2)return true;
     return false;
   },model:playerModel,nearRoad,
   clearFoot:(x,z,r,i)=>i==null?clearFoot(x,z,r):!busBlocked(x,z,r)&&clearance.clear(x,z,r,i),
@@ -2536,7 +2543,7 @@ function clearFoot(x,z,r){
     const dx=x-item.x,dz=z-item.z;
     if(item.k===4){
       if(parkedContact(item,dx,dz,r))return false;
-    }else if(dx*dx+dz*dz<(r+(item.k===3?.106:.19))**2)return false;
+    }else if(dx*dx+dz*dz<(r+(item.trunk??(item.k===3?.106:.19)))**2)return false;
   }
   return true;
 }
@@ -2597,7 +2604,7 @@ function slide(x,z){
         else{x+=b*s;z+=b*c}
       }
     }else{
-      const min=p.k===3?.4:.5;
+      const min=p.trunk?p.trunk+.3:p.k===3?.4:.5;
       if(dx*dx+dz*dz>=min*min)continue;
       const r=Math.hypot(dx,dz);
       if(r>0){x+=dx*(min/r-1);z+=dz*(min/r-1)}

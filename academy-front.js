@@ -287,3 +287,14 @@ export function academyFront(W){
   schoolScooterBays(W);
   return cars;
 }
+
+// Planted beds between the bays, as [from, to] along the road.
+export const schoolBeds=()=>courts.flatMap(({lo,hi,pairs})=>{
+  let prev=lo;
+  return [...pairs,[hi+bedWidth]].flatMap(([z,,,,,gap=0])=>{
+    const bed=[prev,z-bedWidth];
+    prev=z+bedWidth+gap;
+    return bed[1]-bed[0]>1?[bed]:[];
+  });
+});
+export const besideBays=z=>courts.some(({lo,hi})=>z>lo&&z<hi);
