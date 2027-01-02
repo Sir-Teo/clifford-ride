@@ -50,7 +50,7 @@ export function drinkingStation(W,x,y,z,yaw){
 // The grey, black and white cubist wall of the art room. This is a new
 // composition in the same broken planes and not a copy of the painted wall.
 export function artMural(W,x,y,z,w,h,yaw){
-  const k=W.compact?.5:1;
+  const k=W.compact?.5:.75;
   W.art('mural',768*k,512*k,g=>{
     g.scale(k,k);
     const tone=i=>['#17191b','#2c2f32','#4a4e51','#6c7073','#8f9394','#b6b9b8','#dad9d4'][i%7];
