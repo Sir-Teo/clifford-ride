@@ -1,21 +1,32 @@
-Eight of the adults in this folder were assembled from MakeHuman material
-that its makers released under CC0 1.0 Universal (public domain dedication).
+The twenty people in this folder were built from MakeHuman material that its
+makers released under CC0 1.0 Universal (public domain dedication).
 https://creativecommons.org/publicdomain/zero/1.0/
 
-Body, shapes, skins, eyes, brows, lashes and the system clothes, hair and
-shoes: MakeHuman team, "explicitly released as CC0 in september 2020".
+Body, shapes, skins, eyes, brows, lashes and the system shoes: MakeHuman team,
+"explicitly released as CC0 in september 2020".
 https://github.com/makehumancommunity/mpfb2
 https://static.makehumancommunity.org/assets/assetpacks.html
 
-Community clothes, hair, shoes and glasses, each marked CC0 in its own file:
-  MRT (toigo): harem pants, wool pants, cloth shoes, ballet flats,
-    fisherman sweater, curled under bob
-  Namuhekam: male polo shirt
-  spamrakuen: glasses 02 and 04, glasses frames 01
+Community shoes and glasses, each marked CC0 in its own file:
+  MRT (toigo): cloth shoes, ballet flats
+  spamrakuen: glasses 01 and 02
 
-Changes: invented faces and builds, recoloured and re-lit pictures with the
-maker's emblem painted out, a shared 22-joint skeleton, new levels of detail.
-Nobody here is a portrait of a real person.
+Changes: invented faces and builds, recoloured and re-lit skins, a shared
+22-joint skeleton, new levels of detail. Clothes, hair, slippers and hats were
+made for this project with tools/folk. Nobody here is a portrait of a real
+person.
 
-The two pupils, five further adults and the recorded motion come from
-Microsoft Rocketbox (MIT). See ../ROCKETBOX-LICENSE.txt.
+Movement
+--------
+Most of the recorded movement and the beagle come from Microsoft Rocketbox
+(MIT). See ../ROCKETBOX-LICENSE.txt.
+
+Six clips come from the 100STYLE dataset by Ian Mason, Sebastian Starke and
+Taku Komura (2022), https://doi.org/10.5281/zenodo.8127870, licensed under
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Old_FW, Heavyset_FW, HandsInPockets_FW, HandsInPockets_ID,
+  ArmsBehindBack_FW, ArmsBehindBack_ID
+Changes: one cycle or twelve seconds cut from each, carried over to another
+skeleton, resampled, the old and heavy walks blended with a plain one.
+Described in "Real-Time Style Modelling of Human Locomotion via Feature-Wise
+Transformations and Local Motion Phases", the same authors, 2022.

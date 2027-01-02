@@ -25,35 +25,37 @@ function posed(w,a,i,row,out){
   return out;
 }
 
-test('fifteen figures load with two levels, and the large pictures wait',()=>{
-  assert.equal(folk.who.length,15);
-  assert.equal(scene.children.length,30);
+test('twenty figures load with two levels, and the large pictures wait',()=>{
+  assert.equal(folk.who.length,20);
+  assert.equal(scene.children.length,40);
   assert.ok(!asked.some(p=>/_near|folk\/(?!folk)\w+\.bin/.test(p)));
   for(const w of folk.who){
-    for(const end of ['.bin',...(w.dye||w.pupil?['_near.webp','_near_n.jpg','.webp','_n.jpg']:[])])
+    for(const end of ['.bin','_near.webp','_near_n.jpg','.webp','_n.jpg'])
       assert.ok(existsSync(new URL('../models/folk/'+w.id+end,import.meta.url)),w.id+end);
     const [mid,far]=w.lod.map(l=>l.m.geometry.index.count/3);
     assert.ok(mid<5200&&far<1500,w.id+' '+mid+' '+far);
     assert.ok(Object.keys(w.lod[0].m.geometry.attributes).length+4<=16,'vertex attributes');
   }
-  // The mix leans to older residents and both pupils are plainly dressed.
+  // The mix leans to older residents and the pupils are plainly dressed.
   assert.ok(folk.who.filter(w=>w.age>60).length>=4);
-  assert.equal(folk.who.filter(w=>w.pupil).length,2);
+  assert.equal(folk.who.filter(w=>w.pupil).length,3);
 });
 
 test('the figure on foot shares its pictures with the same figure in the crowd',async()=>{
-  const w=folk.who.find(w=>w.id==='male_adult_09');
-  assert.equal(w.lod[0].m.material.map.source,await loadPicture('./models/male_adult_09.webp'));
+  const w=folk.who.find(w=>w.id==='dad');
+  assert.equal(w.lod[0].m.material.map.source,await loadPicture('./models/folk/dad.webp'));
 });
 
 test('a lost picture costs one person, a lost group keeps the plain crowd',async()=>{
-  const one=await crowd({missing:/granny_yun_n|young_jun\.webp/});one.restore();
-  assert.equal(one.folk.who.length,13);
-  assert.equal(one.scene.children.length,26);
   // Shared pictures are kept. Let go of them, or none would be missing.
-  for(const w of folk.who)for(const end of ['.webp','_n.jpg'])for(let i=0;i<4;i++)dropPicture('./models/'+w.id+end);
+  const forget=()=>{for(const w of folk.who)for(const end of ['.webp','_n.jpg'])for(let i=0;i<4;i++)dropPicture('./models/folk/'+w.id+end);};
+  forget();
+  const one=await crowd({missing:/granny_n|teen\.webp/});one.restore();
+  assert.equal(one.folk.who.length,18);
+  assert.equal(one.scene.children.length,36);
+  forget();
   const empty=new T.Scene();
-  await assert.rejects(crowd({missing:/female|granny|auntie|lan/,scene:empty}));
+  await assert.rejects(crowd({missing:/folk\/(teashop|jogger|teacher|mum|dance|auntie|granny|nainai|cleaner)/,scene:empty}));
   assert.equal(empty.children.length,0);
 });
 
@@ -68,7 +70,7 @@ test('the closest level arrives on demand, and only three are held',async()=>{
     assert.equal(near.folk.level(w,100),w.lod[0]);
     assert.equal(near.folk.level(w,900),w.lod[1]);
     const {count}=w.near.m.geometry.index;
-    assert.ok(count/3>6000&&count/3<12500,w.id+' '+count/3);
+    assert.ok(count/3>6000&&count/3<15000,w.id+' '+count/3);
   }
   near.restore();
   assert.equal(near.folk.who.filter(w=>w.near).length,3);
@@ -82,19 +84,21 @@ test('every activity has its clips in both builds and takes up no more rows than
   }
 });
 
-test('planted shoes travel with the ground in all four walks and the clips stay above it',()=>{
+test('planted shoes travel with the ground in every walk and the clips stay above it',()=>{
   const p=[0,0,0],q=[0,0,0];
   let worst=0,far=0,sunk=0;
   for(const w of folk.who)for(const l of w.lod){
     const {attributes:a,index}=l.m.geometry,shoe=[...new Set(index.array)].filter(i=>a.position.getY(i)<.05);
-    for(const name of ['walk','stroll','slow','brisk']){
+    for(const name of Object.keys(w.gaits)){
       const g=gaitOf(w,name),[start,n]=w.clips[name];
       let slip=0;
       for(let f=0;f<n;f++){
         // The sole of the lower shoe, all of it within 12 mm of the ground.
         const all=shoe.map(i=>{posed(w,a,i,start+f,p);posed(w,a,i,start+f+1,q);return [a.sj.array[4*i]<18,(p[1]+q[1])/2,p[2]-q[2],p[1]]});
-        const lows=[true,false].map(s=>Math.min(...all.filter(v=>v[0]===s).map(v=>v[1]))),side=lows[0]<lows[1];
-        const on=all.filter(v=>v[0]===side&&v[1]<Math.min(...lows)+.012),low=Math.min(...all.map(v=>v[3]));
+        const lows=[true,false].map(s=>Math.min(...all.filter(v=>v[0]===s).map(v=>v[1]))),go=k=>{const q=all.filter(v=>v[0]===k&&v[1]<lows[k?0:1]+.012);return q.reduce((t,v)=>t+v[2],0)/q.length};
+        // Feet that hardly leave the ground: the one going back carries the weight.
+        const side=name==='old'?go(true)>go(false):lows[0]<lows[1];
+        const on=all.filter(v=>v[0]===side&&v[1]<lows[side?0:1]+.012),low=Math.min(...all.map(v=>v[3]));
         const travel=on.reduce((t,v)=>t+v[2],0)/on.length;
         slip+=Math.abs(travel*1000-(g.distance[f+1]-g.distance[f]));
         sunk=Math.max(sunk,Math.abs(low*1000-g.height[f]));
@@ -104,7 +108,9 @@ test('planted shoes travel with the ground in all four walks and the clips stay 
     }
   }
   console.log('Worst slip, share of the stride',worst.toFixed(3),'beyond 18 m',far.toFixed(3),'worst sole error (mm)',sunk.toFixed(1));
-  assert.ok(worst<.18&&far<.3);
+  // The shuffle of the very old has a stride so short that a centimetre of
+  // the distant, simplified shoe counts for much.
+  assert.ok(worst<.06&&far<.4);
   assert.ok(sunk<32);
 });
 
@@ -123,7 +129,7 @@ test('riders keep their hands on the grips, each in a row of their own',()=>{
     }
     for(const s of [0,1])assert.ok(sum[s].divideScalar(n[s]).distanceTo(new T.Vector3(s?-.274:.274,1.094,.226))<.004,w.id);
   }
-  assert.equal(rows.size,9);
+  assert.equal(rows.size,13);
 });
 
 test('the dog and the carried things stay small, and load on first use',()=>{

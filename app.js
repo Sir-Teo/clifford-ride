@@ -463,7 +463,6 @@ import {mapFootprints} from './ride-charts.js';
 import {directions} from './school-directions.js';
 import {createWalker} from './foot-avatar.js';
 import {boarding} from './boarding.js';
-import {peopleSource} from './model-pack.js';
 import {followCamera} from './third-person.js';
 import {mover,push,met,land as touchdown,bodyTop,clears} from './foot-move.js';
 import {controls} from './controls.js';
@@ -2416,16 +2415,19 @@ function ensureSchool(){
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
-const readPeople=peopleSource(compact);
-const tailor=who=>({mesh,mat})=>art.figure({material:mat,geometry:mesh},
-  ()=>{const p=who().root.position;return Math.hypot(cam.position.x-p.x,cam.position.z-p.z)-.5});
+const tailor=who=>({mesh,mat})=>{
+  // Hair and lashes soften at their edges where the canvas has samples for it.
+  mat.alphaToCoverage=!!graphics.samples;
+  return art.figure({material:mat,geometry:mesh},
+    ()=>{const p=who().root.position;return Math.hypot(cam.position.x-p.x,cam.position.z-p.z)-.5});
+};
 // Paving and lawns can lie at another angle than the survey below them.
 const footing={ground:surf};
-const avatar=createWalker(footing,()=>readyToDress,readPeople,tailor(()=>avatar));
+const avatar=createWalker(footing,()=>readyToDress,compact,tailor(()=>avatar));
 S.add(avatar.root);
 // The driver who hands over a car in traffic. Compact shows the plain figure.
 function neighbour(id){
-  const w=createWalker(footing,()=>readyToDress&&!compact,readPeople,tailor(()=>w),id,false);
+  const w=createWalker(footing,()=>readyToDress&&!compact,compact,tailor(()=>w),id,false);
   w.root.traverse(o=>{for(const n of [teachingLayer,secondaryLayer,recreationLayer,passageLayer,southLayer])o.layers.enable(n)});
   S.add(w.root);return w;
 }

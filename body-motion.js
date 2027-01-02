@@ -2,7 +2,7 @@
 // and getting into cars. Walking and standing start from the packed motion
 // clips. Everything else is worked out from the speed and the ground.
 // Axes: +x the person's left, +y up, +z ahead. Metres of the bind mesh.
-import {walkProfile,walkFrame} from './walk.js';
+import {walkFrame} from './walk.js';
 
 export const boneCount=22;
 // Biped hangs the collar bones on the neck and the thighs on the waist.
@@ -670,8 +670,7 @@ export function bodyMotion(J,style={}){
     }
   }
 
-  function load({pose:source,walk,idle:rest,seconds,step:length}){
-    const profile=walkProfile(length,walk[1]);
+  function load({pose:source,walk,idle:rest,seconds,gait:profile}){
     if(!profile)throw Error('Unknown walking cycle');
     const w=readClip(source,walk[0],walk[1],J),i=readClip(source,rest[0],rest[1],J);
     let mean=0;

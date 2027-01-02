@@ -1,6 +1,6 @@
-import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import sys;sys.path.insert(0,os.environ['FOLK_WORK']+'/tool')
 from fk import *
-import json,gzip
+import json,gzip,style
 from scipy.signal import savgol_filter
 OLD,H=old();ROW=7.5 # rows a second in the sampled clips
 def nrm(v):return v/np.linalg.norm(v,axis=-1,keepdims=True)
@@ -128,6 +128,7 @@ def build(x):
         s.hold(b,p+'walkdog',R=(-.2,.95,.26),follow=.3)
         s.hold(b,p+'walkumbrella',R=(-.17,1.17,.27));s.arms(b,'bag',p+'walkbag',sway=.55,still=True);s.hold(b,p+'walkpram',L=(.17,1.0,.36),R=(-.17,1.0,.36),tl=-1.2,tr=1.2,follow=.25)
     s.arms('walk','phone','walktext',head=.7,sway=.04,still=True);s.arms('walk','call','walkcall',sides='R',sway=.05,still=True)
+    for n,q,sec in(('old','Old_FW',None),('heavy','Heavyset_FW',None),('pockets','HandsInPockets_FW',None),('behind','ArmsBehindBack_FW',None),('pocketstand','HandsInPockets_ID',12),('behindstand','ArmsBehindBack_ID',12)):style.add(s,slerpM,n,q,sec,{'old':'slow','heavy':'walk'}.get(n))
     D=np.concatenate(s.D);r=np.concatenate(s.R);M,P=fk(D,r,s.J);return s,D,r,M,P
 def gait(s,M,name,names):
     # travel of the planted shoe for every step of the cycle, and the height of its sole
@@ -139,7 +140,7 @@ def gait(s,M,name,names):
     for f in range(n):
         best=None
         for sel in(L,~L):
-            y=X[f,sel,1]+X[f+1,sel,1];q=y<=y.min()+.012;dz=-(X[f+1,sel,2]-X[f,sel,2])[q].mean();c=(y.min(),dz);best=c if best is None or c<best else best
+            y=X[f,sel,1]+X[f+1,sel,1];q=y<=y.min()+.012;dz=-(X[f+1,sel,2]-X[f,sel,2])[q].mean();c=(-dz if name=='old' else y.min(),dz);best=c if best is None or c<best else best
         tr.append(best[1]);hh.append(X[f,:,1].min())
     return dict(travel=[int(round(v*1000)) for v in tr],height=[int(round(v*1000)) for v in hh],step=round(sum(tr),3))
 if __name__=='__main__':
@@ -149,7 +150,7 @@ if __name__=='__main__':
         for f in range(1,len(q)):
             flip=(q[f]*q[f-1]).sum(-1)<0;q[f][flip]*=-1
         A=np.concatenate([np.round(r*16384),np.round(q.reshape(len(q),-1)*32767)],1).astype(np.int16)
-        g={n:gait(s,M,n,'Male_Adult_01' if x=='m' else 'Female_Adult_02') for n in('walk','stroll','slow','brisk')}
+        g={n:gait(s,M,n,'Male_Adult_01' if x=='m' else 'Female_Adult_02') for n in('walk','stroll','slow','brisk','old','heavy','pockets','behind')}
         head['sets'][x]={'rows':len(A),'clips':s.clips,'joints':np.round(s.J,5).tolist(),'gaits':g};blob.append(A)
         print(x,len(A),{k:v for k,v in s.clips.items()},'\n',{k:v['step'] for k,v in g.items()},g['walk']);np.savez(f'{ROOT}/motion_{x}.npz',D=D,r=r,M=M,P=P,clips=np.array(s.clips,dtype=object))
     import pickle;pickle.dump((head,blob),open(ROOT+'/motion.pkl','wb'))

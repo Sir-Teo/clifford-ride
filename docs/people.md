@@ -1,10 +1,45 @@
-# People you can play
+# People
 
-There are [thirteen residents](../residents.js) to choose from. They are invented. Each has a nickname or a job, such as 保安阿叔 or 奶茶店员, and a line about their day. None is based on a real person. Keep it that way when adding more. The child walks, runs and jumps but does not drive.
+Everybody in the game is invented. Ages, builds, faces and clothes are choices made for the game, and none is the likeness of a real person. Keep it that way when adding more.
 
-Bodies, clothes and the walking and standing clips come from Microsoft Rocketbox under the [MIT licence](../models/ROCKETBOX-LICENSE.txt), which allows reuse and changes as long as the notice stays with the files. The courier's amber shirt and the retiree's grey hair are tints in the shader. A figure loads when chosen, and the last one is freed. In the compact release that is one file of about 100 kB and its two pictures.
+## Who there is
 
-[The body](../body-motion.js) blends the walk and standing clips with a run, jump and landing worked out from speed. Each planted shoe is held in place on the ground while the hips pass over it. The joints were measured from the clips. The running style, the lean and the way each resident carries themselves are our own.
+There are twenty figures: eight men and nine women aged 20 to 80, and three pupils. All of them walk the pavements in full quality. [Thirteen](../residents.js) can also be played. Each of those has a nickname or a job, such as 保安阿叔 or 奶茶店员, and a line about their day. The child walks, runs and jumps but does not drive.
+
+Clothes are what people wear on an ordinary warm day in the estate: polo shirts, 短袖衬衫, T-shirts, jeans, slacks, trainers, cloth shoes and a pair of slippers. A guard, a courier and a cleaner wear work clothes without any company's name. The pupils wear a plain white and navy tracksuit or polo shirt without a badge. The colours are assumed, as the school's published pictures were not copied.
+
+## How they are made
+
+[tools/folk](../tools/folk) holds the scripts. `cast.py` lists the people in words and numbers. `hero.py` builds one:
+
+1. A MakeHuman body is shaped by age, build and a face typical of southern China, slightly uneven from left to right, and fitted to a shared 22-joint skeleton.
+2. Each garment is cut around that body and dropped on it as cloth in Blender, standing as people stand. The folds are kept and carried back to the skeleton. Collars, hems, buttons, pockets and slipper bands are pieces of their own, with thickness.
+3. Hair is laid in several hundred narrow locks along the head, over a darker scalp that fades at the hairline. Grey hairs are mixed in by age.
+4. Skin gets a beard shadow, redder ears and nose, moles and age spots. Fabric gets its weave, melange, stripes or print. Shade between body and cloth is baked by rays.
+
+Weaves and prints are computed. No scanned fabric and no photograph of a person is used beyond MakeHuman's own skins. The [credits](../models/folk/MAKEHUMAN-LICENSE.txt) name every source.
+
+| Level | Shown | Triangles | Loaded |
+|---|---|---|---|
+| near | the player, and others closer than 6 m | NEAR | when somebody is within 10 m, three figures at most |
+| middle | 6 to 18 m | MID | after the first picture |
+| far | beyond | FAR | with the middle level |
+
+Compact quality keeps the plain passers-by. The player has the near mesh there too, with the smaller pictures, for about 200 kB.
+
+The small pictures in the resident cards are renders of these same figures.
+
+## How they move
+
+One picture of bone matrices serves the whole crowd. Most clips were recorded for Microsoft Rocketbox ([MIT](../models/ROCKETBOX-LICENSE.txt)): walks, standing, talking, listening and telephoning. Six come from the [100STYLE dataset](https://doi.org/10.5281/zenodo.8127870) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)): the walk of somebody old and of somebody heavy, and walking and waiting with hands in pockets or behind the back. Walking with a bag, trolley, umbrella, telephone, pushchair or dog combines recorded legs with arms placed for the object. 太极 and 广场舞 are written by hand from the general look of both and follow no particular teacher or group.
+
+[What people do](../folk-acts.js) is one word per person, such as `umbrella` or `dance`. Without one they follow habits. They turn in place with small steps, shift their weight, look where they are about to go and swing one arm more than the other. Who walks with hands behind the back, in pockets or slowly depends on age, sex and build. Only dancers move in time together.
+
+These shares are assumptions: three quarters open an umbrella in rain, 15 % of women do in strong sun, three in ten carry shopping in the morning, just under half of those over 48 use a trolley for it, two in five men over 44 walk with hands behind the back, and one person in twenty-five walks a dog.
+
+Each walk has a step table measured from that figure's own shoes, so a planted sole stays put. `node --test tests/folk.test.mjs` prints the remaining slip.
+
+[The player's body](../body-motion.js) blends the walking and standing clips with a run, jump and landing worked out from speed. Each planted shoe is held in place on the ground while the hips pass over it. The running style, the lean and the way each resident carries themselves are our own. A figure loads when chosen, and the last one is freed. Nobody is drawn until their files are there. If they never arrive, [a plain figure](../foot-figure.js) steps in.
 
 [Getting in and out](../boarding.js) takes 0.9 seconds at most. F skips it and reduced motion turns it off. The car models have no doors, so the front door is [cut from the body](../car-door.js) when it opens. A dark cabin and two seats show behind it. The seams were read off side views of the eight models. The few cars with their own model have no cut, and the person fades in through the side. The driver behind the glass is drawn in the window shader and adds no draw calls.
 
@@ -12,29 +47,10 @@ Whoever was driving a car in traffic gets out on the other side, looks back and 
 
 [Passers-by](../passer-by.js) look round at a runner or a slow car. If they are in the way they take a step to the side, never off a crossing or into a wall.
 
-## The crowd
+## What was observed
 
-The people on the pavements are [fifteen other figures](../folk.js). They are invented too.
+Only the street count was. 139 public panoramas of the estate (2019 to 2022, daytime, dry) showed about four people and 0.03 umbrellas per person. The ages in the crowd lean older than the registered 14 % over 60, because older residents are out more by day. That lean is assumed.
 
-* Eight adults aged 24 to 74 were assembled from MakeHuman's CC0 bodies, skins, hair and clothes, with faces shaped for southern China. The [credits](../models/folk/MAKEHUMAN-LICENSE.txt) name the makers. Ages, builds, statures and clothes are assumptions.
-* Five adults, two pupils and the beagle are Rocketbox models. The pupils wear a plain white and navy tracksuit without a badge. The colours are assumed, as the school's published pictures were not copied.
+## Building them again
 
-All figures stand on one of two shared 22-joint skeletons. One picture of bone matrices serves everybody. It holds 42 recorded or composed clips for each build: four walks, standing, talking, listening, telephoning, sitting and more. Walking with a bag, umbrella, telephone, pushchair or dog combines recorded legs with arms placed for the object. 太极 and 广场舞 are written by hand from the general look of both and follow no particular teacher or group.
-
-| Level | Shown | Triangles | Loaded |
-|---|---|---|---|
-| near | closer than 6 m | 6,700 to 11,600 | when somebody is within 10 m, three figures at most |
-| middle | 6 to 18 m | 3,000 to 4,900 | after the first picture |
-| far | beyond | 800 to 1,200 | with the middle level |
-
-The near level adds large pictures, pores, a cloth weave and light across the strands of hair. At every level skin scatters a little light, eyes are wet and move, lids blink and a talking mouth opens. Each walk has a step table measured from that figure's own shoes, so a planted sole stays put. `node --test tests/folk.test.mjs` prints the remaining slip.
-
-[What people do](../folk-acts.js) is one word per person, such as `umbrella` or `dance`. Without one they follow habits. Three quarters open an umbrella in rain and 15 % of women in strong sun. Three in ten carry shopping in the morning and one in twenty-five walks a dog. These shares are assumptions.
-
-Compact quality keeps the plain figures. A browser without `DecompressionStream` does too.
-
-[tools/folk](../tools/folk) holds the scripts that built the files. They expect the Rocketbox and MakeHuman downloads in the folder named by `FOLK_WORK` (`src/rb`, `src/mh_mpfb2`, `mhcc0`, `mhx`, and the older pack in `oldpack`). Run `clips1`, `mesh_rb`, `mhbuild`, `motion`, `motion_out` and `folk` with Blender's Python module, then `lod.mjs`, `gait.mjs` and `lod.mjs` again.
-
-Of these numbers only the street count was observed. 139 public panoramas of the estate (2019 to 2022, daytime, dry) showed about four people and 0.03 umbrellas per person. The ages in the crowd lean older than the registered 14 % over 60, because older residents are out more by day. That lean is assumed.
-
-At six of nine fixed cameras the frame has fewer triangles than with the crowd before. The other three gained less than 1 %. Draw calls went up by 3 to 10 in frames of 530 to 830.
+Put the downloads in the folder named by `FOLK_WORK` (`src/rb`, `src/mh_mpfb2`, `src/100style`, `mhcc0`, `mhx`, and the older people pack from the repository's history in `oldpack`). With Blender's Python module run `clips1`, `motion` and `motion_out`, then `hero` and `out2` for each person. Then run `lod.mjs`, `gait.mjs`, `lod.mjs` again and `steps.mjs`. One person takes three to six minutes.

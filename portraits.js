@@ -1,15 +1,15 @@
-// Cut-paper busts for the resident cards, drawn from a few words about the
-// person. They stand in for a photograph and never depict anyone real.
-// A resident may carry `portrait` (an image URL) to use instead.
-// Hair and clothes follow the figure each resident is played with.
+// The resident cards. `portrait` is a small picture of the very figure a
+// resident is played with. Until it arrives, or if it never does, a cut-paper
+// bust drawn from a few words stands in. Nobody here is a real person.
+import {loadImage} from './loading.js';
 const looks={
-  student:{hair:'curly',top:'#b3262b',trim:'#8e1c21',strap:true},mum:{hair:'tail',top:'#c3c9c0',trim:'#a9c6e6'},
-  kid:{hair:'short',top:'#1f5fb8',trim:'#174a91',mark:'#7fd6e8'},teacher:{hair:'bob',top:'#e0a3a0',trim:'#c9dcf0'},
-  guard:{hair:'short',top:'#8fb0d2',trim:'#c4d8ea'},courier:{hair:'short',top:'#d9822f',trim:'#a85c1b'},
-  jogger:{hair:'tail',top:'#9aa0a3',trim:'#7d8386'},dance:{hair:'bob',top:'#7f2f9c',trim:'#672480'},
-  teashop:{hair:'fringe',top:'#2b2f31',trim:'#4fae6a'},dad:{hair:'short',top:'#cfc9c0',trim:'#6d6258'},
-  shop:{hair:'thin',top:'#35322e',trim:'#4d4841'},office:{hair:'short',top:'#eef1f4',trim:'#cfd8e0'},
-  retiree:{hair:'grey',top:'#b3a083',trim:'#8d7b61'}
+  student:{hair:'short',top:'#e9e7df',trim:'#d5d2c8',strap:true},mum:{hair:'bob',top:'#e4e2dc',trim:'#33445c'},
+  kid:{hair:'fringe',top:'#e8e9e6',trim:'#2f4f86'},teacher:{hair:'bob',top:'#e8e2d6',trim:'#d2cab9'},
+  guard:{hair:'short',top:'#8fb0cf',trim:'#c7d3de'},courier:{hair:'short',top:'#c8661c',trim:'#3a3d42'},
+  jogger:{hair:'tail',top:'#3d8c89',trim:'#2d6c6a'},dance:{hair:'bob',top:'#8c3b4c',trim:'#6d2c3a'},
+  teashop:{hair:'tail',top:'#d9b9a6',trim:'#c4a28e'},dad:{hair:'short',top:'#3f5f7a',trim:'#2c445a'},
+  shop:{hair:'thin',top:'#8d8a7d',trim:'#77746a'},office:{hair:'short',top:'#c9d8e6',trim:'#eef3f7'},
+  retiree:{hair:'grey',top:'#cfc8b2',trim:'#8b9a92'}
 };
 const spare=[{hair:'short',top:'#2e6d8c',trim:'#dfeef2'},{hair:'tail',top:'#8c3f52',trim:'#ffe6d8'},
   {hair:'short',top:'#56683a',trim:'#f0ecd0'},{hair:'bob',top:'#c77a5a',trim:'#fff1dc'}];
@@ -47,8 +47,9 @@ export function residentCards(host,people,{lang,chosen,choose}){
     const b=document.createElement('button');
     b.type='button';b.className='qfCard';b.dataset.id=r.id;b.setAttribute('role','radio');
     const face=document.createElement('span');face.className='qfFace';
-    if(r.portrait){const i=new Image();i.src=r.portrait;i.alt='';face.append(i)}
-    else face.innerHTML=portrait(r);
+    face.innerHTML=portrait(r);
+    // The rendered head of their own figure takes the drawing's place.
+    if(r.portrait&&typeof Image!=='undefined')loadImage(r.portrait).then(i=>{i.alt='';face.replaceChildren(i)},()=>{});
     b.append(face,document.createElement('b'),document.createElement('small'));
     b.onclick=()=>set(r.id,true);
     host.append(b);return b;

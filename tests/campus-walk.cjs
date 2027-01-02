@@ -20,7 +20,7 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
     if(process.env.PACKED_MODELS){
       p.on('request',r=>{
         const file=new URL(r.url()).pathname.split('/').pop();
-        if(/^(cars|scooter|walker|people-base|people-extra|people-index|folk)\.(bin|json)$/.test(file))models.push(file);
+        if(/^(cars|scooter|folk|steps)\.(bin|json)$/.test(file))models.push(file);
       });
       p.on('console',m=>{
         if(/Using the built-in (cars|scooters|walker)|Using the plain figures|Using six avatars|Skipping avatar/.test(m.text()))errors.push(m.text());
@@ -95,7 +95,7 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
         throw Error('Model loading failed '+JSON.stringify({models,errors,failed:failed.slice(0,5)}),{cause});
       });
       assert.deepEqual(models.sort(),full?
-        ['cars.bin','folk.bin','people-base.bin','scooter.bin']:['cars.bin','walker.bin']);
+        ['cars.bin','folk.bin','scooter.bin','steps.bin']:['cars.bin','steps.bin']);
     }
     await snap('lawn');
     await p.keyboard.down('w');

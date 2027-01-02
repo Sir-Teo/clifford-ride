@@ -3,17 +3,23 @@ import {readFileSync} from 'node:fs';
 import * as T from '../lib/three.module.min.js';
 import {bodyMotion,builds,boneCount} from '../body-motion.js';
 import {residents} from '../residents.js';
-const read=f=>readFileSync(new URL('../models/'+f,import.meta.url));
-export const pack=JSON.parse(read('people-index.json'));
-const parts=['people-base.bin','people-extra.bin'].map(read);
-export function clips(name){
-  const w=pack.who.find(p=>p.name===name),b=parts[w.part];
-  const raw=new Uint16Array(b.buffer.slice(b.byteOffset+w.anim[0],b.byteOffset+w.anim[0]+w.anim[1]*2));
-  return {pose:Float32Array.from(raw,T.DataUtils.fromHalfFloat),walk:pack.clips.walk,idle:pack.clips.idle,seconds:pack.dur.idle,step:w.step};
+import {unrollMotion} from '../folk.js';
+import {profile} from '../walk.js';
+import {gunzipSync} from 'node:zlib';
+const bytes=new Uint8Array(gunzipSync(readFileSync(new URL('../models/folk/steps.bin',import.meta.url)))),view=new DataView(bytes.buffer,bytes.byteOffset),size=view.getUint32(0,true);
+export const pack=JSON.parse(new TextDecoder().decode(bytes.subarray(8,8+size)));
+const rows=await unrollMotion(bytes,8+size,pack);
+// The clips of one build, the way foot-avatar.js hands them over.
+export function clips(build,name){
+  const {walk,idle}=pack.sets.m.clips,wide=boneCount*12,k=build==='child'?.79:1,f=build==='woman'?1:0;
+  const pose=new Float32Array((idle[0]+idle[1]+1)*wide);
+  for(let i=0;i<pose.length/wide;i++)for(let j=0;j<wide;j++)pose[i*wide+j]=T.DataUtils.fromHalfFloat(rows.data[(i*2+f)*wide+j])*(j%4===3?k:1);
+  const {travel,height}=(name?pack.who[name]:pack.sets[f?'f':'m'].gaits).walk;
+  return {pose,walk,idle,seconds:idle[2],gait:profile(travel.map(v=>v*k),height.map(v=>v*k))};
 }
 export function rig(id='student'){
   const who=residents.find(r=>r.id===id),J=builds[who.build],body=bodyMotion(J,who.style);
-  body.load(clips(who.model));
+  body.load(clips(who.build,who.model));
   const s={body,who,J,x:0,z:0,yaw:0,pose:body.pose,scale:who.scale};
   // Advance one frame walking along the current heading.
   s.go=(dt,speed,motion=null,more={})=>{
