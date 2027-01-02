@@ -87,7 +87,7 @@ import {kangyiLoggias} from './kangyi-loggias.js';
 import {kangyiParapet} from './kangyi-parapet.js';
 import {kangyiVerge} from './kangyi-verge.js';
 import {castIron,streetConcrete} from './garden-corner.js';
-import {pierBed} from './lake-pier.js';
+import {beachBed,pierBed} from './lake-pier.js';
 import {shoreCourtGrade} from './lake-court-plan.js';
 import {lakeReflection} from './lake-reflection.js';
 import {eastWorksModel,worksGround} from './east-works.js';
@@ -453,6 +453,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   mergeGrade(D,terr,box);
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
+  beachBed(D,terr,box);
   warehouseGrade(D,terr,box);
   D.shoreCourt=shoreCourtGrade(D,terr,box);
   terr.qingyi=qingyiGrade(grid,D);

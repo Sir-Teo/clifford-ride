@@ -4,7 +4,7 @@ The [beach tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imag
 
 [Guangzhou Daily](https://huacheng.gz-cmc.com/pages/2022/01/10/218139d174f84cc5b2d6809d9202fabb.html) describes dense island woods and egret habitat. [Historic property information](https://m.focus.cn/xtopic/TURBd09EVXlOakl4) describes an artificial beach at the lake. The aerial shows no clear row of sunshades, so only two muted canvas parasols from the earlier reconstruction remain. The dark strand is interpreted as damp sand and scattered stones. Six sides for the small shelter, timber columns, low stone plinths, roof heights, tile finishes and small warm pendant lights are estimates. These details do not establish public access.
 
-The island keeps the existing water cutout and terrain mesh. Both profiles share the same roof geometry, foliage clearances and evening cycle. Run `node --test tests/lake-island.test.mjs tests/lake-recreation.test.mjs` to check the fit of both roofs, the clearance above the slope and the sand surface.
+The island keeps the existing water cutout. The beach itself is graded almost level, as described in [the lake circuit notes](lake-circuit.md#island-beach). Both profiles share the same roof geometry, foliage clearances and evening cycle. Run `node --test tests/lake-island.test.mjs tests/lake-recreation.test.mjs` to check the fit of both roofs, the clearance above the slope and the sand surface.
 
 ## Looking across the water
 
