@@ -72,8 +72,9 @@ vec3 nightView(vec3 r,vec3 n){
   return c+vec3(.030,.028,.025)*(.5+graze)*(1.-.5*smoothstep(-.3,.5,m.y));
 }`;
 // cloth: the painted map is a drawn curtain, lit from the room side.
-function patch(m,u,{map=false,cloth=false,lit=false,haze=0}={}){
-  const kind=(map?'map':'plain')+(cloth?'cloth':'')+(lit?'lit':'')+haze;
+// water: a painted pool, which keeps most of its blue at dusk.
+function patch(m,u,{map=false,cloth=false,lit=false,water=false,haze=0}={}){
+  const kind=(map?'map':'plain')+(cloth?'cloth':'')+(lit?'lit':'')+(water?'water':'')+haze;
   m.customProgramCacheKey=()=>'school-outlook-'+kind;
   m.onBeforeCompile=s=>{
     Object.assign(s.uniforms,u);
@@ -91,7 +92,7 @@ function patch(m,u,{map=false,cloth=false,lit=false,haze=0}={}){
         #include <color_fragment>
         {vec3 n=normalize(paneN),r=-normalize(paneEye);if(dot(r,n)>0.)n=-n;
         vec3 c=paneHour.y>.5?${night}:${day};
-        if(paneHour.x>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.08-.03,.62*paneHour.x)*mix(vec3(1.),duskTint(r)*1.18,paneHour.x);
+        if(paneHour.x>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11)))*1.08-.03,${water?.12:.62}*paneHour.x)*mix(vec3(1.),${water?'mix(vec3(.72,.66,.72),duskTint(r)*1.18,.35)':'duskTint(r)*1.18'},paneHour.x);
         diffuseColor.rgb=c*(paneHour.y>.5?1.:paneWet);}`);
   };
 }
@@ -109,7 +110,7 @@ export function outlook(){
       return mark(new MeshBasicMaterial({vertexColors:true}),{haze});
     },
     // Keep a painted view by day and replace it after dark.
-    adopt(m,name){mark(m,{map:true,cloth:name==='cloth'||!!m.userData.cloth,lit:name==='sash',
+    adopt(m,name){mark(m,{map:true,cloth:name==='cloth'||!!m.userData.cloth,lit:name==='sash',water:!!m.userData.water,
       haze:name==='milkGlass'||name==='frost'?.5:0})},
     setLamps(list){
       // Long rows keep every nth fitting, so the spread stays even.

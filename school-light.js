@@ -336,8 +336,7 @@ export function roomLighting(){
     for(const m of panes){
       // Drawn curtains catch the room light. Bare glass shows the sky.
       if(time===2)m.userData.cloth?m.color.setRGB(.43,.415,.385):m.color.setRGB(.026,.05,.1);
-      // A painted pool keeps its blue under the evening light.
-      else if(time===1)m.userData.water?m.color.setRGB(1,.8,.69):m.color.setRGB(1,.68,.41);
+      else if(time===1)m.color.setRGB(1,.68,.41);
       else m.color.setRGB(1,1,1);
       m.color.multiplyScalar(wet);
     }
