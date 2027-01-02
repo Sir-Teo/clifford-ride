@@ -81,13 +81,13 @@ export function gateIsland(W){
   solid(242.1,-510,3.2,6.6);
   // Low planting round the small evergreen at the north tip.
   clippedHedge(W,()=>241.9,-523.1,-520.9,2.3,.5,[.34,.47,.16],.2);
-  // White plate-reading cameras on grey posts, aimed at the two lanes.
+  // Grey plate-reading cameras over a cabinet on each post, aimed at the two lanes.
   for(const [x,z,turn] of [[236.35,-512.95,.25],[244.5,-514,-.3],[236.35,-520.1,Math.PI-.25]]){
     const y=ground(x,z)+.28;
-    cyl('metal',x,y,z,.05,1.05,'#a9aeae',8);
-    box('metal',x,y+1.03,z,.16,.05,.16,'#8f9595');
-    box('white',x,y+1.09,z+.05,.17,.17,.6,'#ecebe4',turn);
-    box('metal',x,y+1.26,z+.05,.2,.02,.66,'#d3d4ce',turn);
+    cyl('metal',x,y,z,.055,1.95,'#85888a',8);
+    box('metal',x,y+.85,z,.34,.56,.22,'#8d908d',turn);
+    box('metal',x,y+1.72,z+.08,.2,.2,.56,'#bdbab0',turn);
+    box('metal',x,y+1.92,z+.08,.24,.02,.64,'#a9a79e',turn);
     solid(x,z,.14,.14);
   }
   // Beside the west column: a banded post and a cast block, then the
