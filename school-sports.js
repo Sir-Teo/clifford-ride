@@ -30,9 +30,9 @@ export function schoolSportsPlan(data){
     goals.push({x:305.5,z:-491.5+side*52.5,dx:0,dz:side,half:3.66,h:2.44,d:2.18,r:.058});
     for(const z of [-520,-463])goals.push({x:305.5+side*32,z,dx:side,dz:0,half:2.4,h:2,d:1.56,r:.045});
     // East masts sit in the planting strip, clear of the jump runways.
-    const stations=side<0?[-566.5,-510.5,-455.5]:[-560,-499,-420];
-    // The northern one stands inside the rounded corner of the deck.
-    for(const z of stations)masts.push([side>0?357.25:z===-566.5?259.2:253.1,z,-side]);
+    const stations=side<0?[-567.6,-510.5,-455.5]:[-560,-499,-420];
+    // The northern one stands inside the rounded corner, still on the line of the film view #schoolfield.
+    for(const z of stations)masts.push([side>0?357.25:z===-567.6?259.6:253.1,z,-side]);
   }
   return {old,courts,goals,masts,eastLights,terraces,jumps,serviceBlocks,backstops,westBanks};
 }

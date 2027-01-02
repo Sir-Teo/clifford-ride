@@ -38,13 +38,13 @@ test('paired uprights meet the handrail and each stepped pier meets the next bay
   northBend({beam(){},cyl(){},lin:c=>c,buf:()=>({quad:(...p)=>bars.push(p)}),
     box(m,x,y,z,w,h,d){if(z===-579.48)boxes.push({x,y,w,h,d})}},0);
   const piers=boxes.filter(b=>b.h===.514),sills=boxes.filter(b=>b.h===.178);
-  assert.equal(piers.length,28);
-  assert.equal(sills.length,13);
+  assert.equal(piers.length,24);
+  assert.equal(sills.length,11);
   for(const x of [northWall.left,northWall.right])
     assert.ok(piers.some(p=>Math.abs(p.x-x)<p.w/2&&p.d/2>.12));
   for(const b of [...sills,...boxes.filter(b=>b.h===.046)])
     for(const end of [-1,1])assert.ok(piers.some(p=>Math.abs(b.x+end*b.w/2-p.x)<p.w/2));
-  assert.equal(bars.length,14*5*2*2);
+  assert.equal(bars.length,12*5*2*2);
   for(let j=0;j<bars.length;j+=2){
     const [a,b,c]=bars[j],[d,e]=bars[j+1];
     assert.ok(a[0]<b[0]&&d[2]<e[2]&&Math.abs((a[0]+b[0])/2-d[0])<1e-6);
