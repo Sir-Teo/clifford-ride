@@ -282,7 +282,7 @@ export function cquCorners(W){
       }
     }
     // Service cable stapled along each free gable, slack between fixings.
-    for(const s of row)for(const d of [-1,1])if(d<0?s.first:s.last){
+    if(!W.compact)for(const s of row)for(const d of [-1,1])if(d<0?s.first:s.last){
       const B=W.buf('plain',s.x,s.z),black=W.lin('#2b2b2a'),h=s.base+(s.pitched?3.7:4.75);
       for(let k=0;k<5;k++){
         const p=(t,y)=>{const [x,z]=cquPoint(s,d*(s.width/2+.035),.3+10.9*t/5);return [x,h+y-.05*(t%2)-.1*Math.sin(t*2+s.index),z]};

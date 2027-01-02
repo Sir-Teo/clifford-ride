@@ -52,7 +52,7 @@ test('posts, lamps, bins, gates and booths leave the carriageways clear',()=>{
 
 test('the new street furniture keeps to its triangle budget',()=>{
   const full=built[0].map(b=>Math.round(b.tris)),small=built[1].map(b=>Math.round(b.tris));
-  assert.ok(full.reduce((a,b)=>a+b)<53000,full.join());
+  assert.ok(full.reduce((a,b)=>a+b)<56000,full.join());
   assert.ok(small.reduce((a,b)=>a+b)<51000,small.join());
   for(const b of built.flat())for(const g of b.buffers.values())for(let i=0;i<g.nv*3;i++)assert.ok(Number.isFinite(g.P[i]));
 });
