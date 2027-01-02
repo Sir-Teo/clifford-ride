@@ -118,7 +118,7 @@ function boards(site){
   // Red direction board to the lakeside shops, among the planting.
   {
     const x=545.2,z=869.7,y=ground(x,z);
-    for(const s of [-1,1])box('metal',x+s*.47,y-.1,z,.05,2.35,.05,'#231f22');
+    for(const s of [-1,1])box('metal',x+s*.47,y-.45,z,.05,2.7,.05,'#231f22');
     for(const h of [.93,2.2])box('metal',x,y+h,z,.98,.05,.05,'#231f22');
     box('metal',x,y+.98,z,.9,1.22,.03,'#b51f2e');
     for(const s of [-1,1])sign('',x,y+1.59,z+s*.018,s<0?Math.PI:0,.86,1.2,{draw:shops,pixelsPerMetre:px,glow:.25,day:.02});
