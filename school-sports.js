@@ -1165,7 +1165,7 @@ const drainCovers=`
       float hole=clamp(.5-slot/e,0.,1.)*min(1.,.05/px);
       float mesh=.35+.65*step(.5,fract(u*62.))*resolved(.016,px);
       c*=1.+.22*(1.-smoothstep(.0,.014,slot))*(1.-hole);
-      c=mix(c,vec3(.018,.019,.02)*(1.+1.6*mesh*step(.3,cellHash(vec2(id,floor(f*5.))))),.94*hole);
+      c=mix(c,vec3(.009,.0095,.01)*(1.+1.6*mesh*step(.3,cellHash(vec2(id,floor(f*5.))))),.985*hole);
       c*=1.-.72*paintLine((.5-abs(f-.5))*.86,.006,w.y);
     }
     float seam=max(paintLine(u-.64,.008,w.x),paintLine(u-1.2,.008,w.x));

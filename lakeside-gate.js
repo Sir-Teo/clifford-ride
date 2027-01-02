@@ -9,7 +9,7 @@ export function porcelain(rng,bond,even=false){
   // The landmark boxes map one repeat to 3 metres on each face.
   const size=384,w=bond?32:12,h=bond?12:12,r=rng(bond?406:604);
   const pixels=new Uint8Array(size*size);
-  const shades=Array.from({length:size*size/(w*h)},()=>even?.93+.06*r():.73+.25*r());
+  const shades=Array.from({length:size*size/(w*h)},()=>even?.9+.06*r():.73+.25*r());
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const row=Math.floor(y/h),u=(x+(bond&&row%2?w/2:0))%size;
     const grout=y%h===0||u%w===0,fade=shades[row*size/w+Math.floor(u/w)];
