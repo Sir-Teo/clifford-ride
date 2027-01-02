@@ -65,7 +65,9 @@ test('rail pots have their own bearings, greenery and stems within the parked ca
     }})
   },fitCqu(cquSites,ground));
   const hanging=pots.filter(t=>t.azimuth!==undefined);
-  assert.equal(pots.length-hanging.length,1464);
+  const jars=pots.filter(t=>t.azimuth===undefined&&cquSites.some(s=>Math.abs(Math.abs(t.x-s.x)-1.28)<.001&&Math.abs(t.z-s.z-12.5*s.side)<1));
+  assert.ok(jars.length>300&&jars.length<600,jars.length+' jars');
+  assert.equal(pots.length-hanging.length-jars.length,1464);
   assert.ok(hanging.length>400&&hanging.every(t=>Number.isFinite(t.azimuth)&&t.c.every(Number.isFinite)));
   assert.equal(sprays,hanging.length*4);
 });

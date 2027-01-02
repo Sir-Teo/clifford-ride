@@ -95,6 +95,11 @@ test('planted beds and pots clear the central passage and facade',()=>{
     const site=sites.find(t=>Math.abs(x-t.x)<=t.width/2+.001&&Math.abs(z-t.z-12.5*t.side)<1);
     assert.ok(site&&!W.inside(site.p,x,z));
     const u=x-site.x,v=site.side*(z-site.z-u*site.slope);
+    // Jars stand on the gate piers, above head height. Beds stay clear.
+    if(Math.abs(Math.abs(u)-1.28)<.001){
+      assert.ok(s<.35&&y>site.base+1.3&&Math.abs(v-cquGate(site).v+.12)<.3);
+      continue;
+    }
     assert.ok(v<=12.8&&v-.85*s>11.78&&Math.abs(u)-s>1.56);
   }
 });
