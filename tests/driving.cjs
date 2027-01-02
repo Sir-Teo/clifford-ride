@@ -102,12 +102,12 @@ const out=process.env.SHOTS;
     assert.match(visit,/105/);
     assert.equal(await p.isVisible('#bDrive'),false);
     await snap('room105');
-    await p.evaluate(()=>{
+    await p.evaluate(([x,z])=>{
       walkRoute(290.45,-329.26);walkRoute(304.5,-329.26);
       walkRoute(304.5,-307.75);walkRoute(258.125,-307.75);walkRoute(258.125,-303.23);
       walkRoute(247.1,-303.23);walkRoute(247.1,-298.8);
-      walkRoute(239.8,-298.8);
-    });
+      walkRoute(239.8,-298.8);walkRoute(239.8,z);walkRoute(x,z);
+    },[foot.x,foot.z]);
     assert.equal(await p.evaluate(()=>ride.R===estate),true);
     assert.equal(await p.locator('#bDrive').textContent(),'Get in');
     await p.click('#bDrive');

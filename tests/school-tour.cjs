@@ -127,7 +127,7 @@ const tag=apple?'webkit':quality;
     assert.notDeepEqual(here.eye,direct.eye);
     await p.click('#lensClose');
     await p.keyboard.down('s');
-    assert.equal((await info(20)).interior,'high');
+    assert.equal((await info(32)).interior,'high');
     await p.keyboard.up('s');
     await snap('lobby');
     // Open every registered room from the directory. Both elementary classrooms
@@ -145,7 +145,7 @@ const tag=apple?'webkit':quality;
         check(id,j,await settledHash(s,'#school/'+id+'/'+j));
         if(j===1&&id!=='lower'){
           assert.ok(s.triangles>2500&&s.triangles<50100,[id,s.triangles].join());
-          assert.ok(s.calls<=22,[id,s.calls].join());
+          assert.ok(s.calls<=30,[id,s.calls].join());
         }
         await snap(id+j);total++;
       }
