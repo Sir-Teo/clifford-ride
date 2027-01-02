@@ -103,7 +103,7 @@ void live(inout vec3 p,inout vec3 n){
     p=e+vec3(q.x,q.y*c-q.z*s,q.z*c+q.y*s);
   }else if(iG.y>.01&&z==0){
     float t=folkTime*(1.+iG.x*.2)+iG.x*50.;
-    p+=fx.xyz*.00025*iG.y*max(0.,.42+.5*sin(t*9.1)*sin(t*3.7+1.)+.25*sin(t*14.3));
+    p+=fx.xyz*.00025*iG.y*max(0.,.16+.34*sin(t*9.1)*sin(t*3.7+1.)+.14*sin(t*14.3));
   }
 }
 void glance(inout vec3 p,inout vec3 n){
