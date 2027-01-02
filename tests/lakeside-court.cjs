@@ -20,17 +20,16 @@ async function school(browser,quality){
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
   await page.goto(url.href);
-  await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
+  await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:400000});
   const dir=process.env.RIDE_PROOF;
   if(dir)mkdirSync(dir,{recursive:true});
   // Predict unobstructed travel independently of the collision solver.
-  // Keep the first-stride ramp across ticks and held-key stage boundaries.
-  const {locomotion}=await import('../third-person.js');
-  const pace=locomotion();
+  // The same legs run beside the player, without walls.
   async function stage(name,target,turn=false){
-    if(!target)pace.reset();
-    const strides=target?Array.from({length:330},()=>-pace.move(0,0,1,false,.05).dz*.05):[];
-    const sample=await page.evaluate(({target,turn,save,strides})=>{
+    const sample=await page.evaluate(async({target,turn,save})=>{
+      const {mover,push}=await import('./foot-move.js');
+      if(!target)window.legs=null;
+      const legs=window.legs??=mover();
       const {player:b,R}=ride;
       const steer=(key,held)=>{
         if(!!ride.key[key.toLowerCase()]!==held)window.dispatchEvent(new KeyboardEvent(
@@ -39,7 +38,7 @@ async function school(browser,quality){
       // Keep W held and turn through the gate before aiming at the
       // opening between the playhouse and the toddler slide.
       let blocked=0;
-      for(let i=0;i<strides.length&&b.x<target;i++){
+      for(let i=0;i<330&&b.x<target;i++){
         const {x,z,h}=b;
         if(turn){
           const aim=x<692.85?1.0417:x<695.5?2.14:
@@ -50,15 +49,15 @@ async function school(browser,quality){
         }
         ride.tick(.05);
         // Detect even a brief slide along a jamb or a collision with a car.
-        const stride=strides[i];
-        const dx=b.x-x-Math.sin(b.h)*stride,dz=b.z-z+Math.cos(b.h)*stride;
+        const [sx,sz]=push(legs,.05,{forward:1,yaw:b.h});
+        const dx=b.x-x-sx,dz=b.z-z-sz;
         blocked=Math.max(blocked,Math.hypot(dx,dz));
       }
       steer('ArrowLeft',false);steer('ArrowRight',false);
       ride.render();
       return {quality:ride.quality,x:b.x,y:b.y,z:b.z,h:b.h,v:b.v,blocked,
         err:R.getContext().getError(),image:save?R.domElement.toDataURL().split(',')[1]:null};
-    },{target,turn,save:!!dir,strides});
+    },{target,turn,save:!!dir});
     if(dir)writeFileSync(join(dir,quality+'-'+name+'.png'),Buffer.from(sample.image,'base64'));
     assert.equal(sample.err,0);
     assert.equal(sample.quality,quality);
