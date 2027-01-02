@@ -2,6 +2,7 @@
 // grazing angles. Store the local tree tops above the waterline in a
 // two-metre grid. Detached pools and ponds keep the original material.
 import {sailMasts} from './lake-lighting.js';
+import {shoreSpan,shoreTexture,shoreReach} from './lake-shore.js';
 import {DataTexture,RedFormat,LinearFilter,LinearMipmapLinearFilter,Vector3,Vector4} from './lib/three.module.min.js';
 
 const left=184,north=352,step=2,size=256;
@@ -44,7 +45,35 @@ export function reflectionBlocks(tops,level){
   });
 }
 
-export function lakeReflection(source,items,ground,level,tops=[],night=[]){
+// Looking down from the bank, the olive water clears over brown silt and a
+// scatter of stones, bent by the same ripples. Red earth shows at the edge in
+// the December 2020 pictures; the bed itself is inferred.
+const shallows=`
+  #include <map_fragment>
+  {
+    float shoal=texture2D(lakeShore,(lakePoint-shoreBox.xy)/shoreBox.zw).r*${(shoreReach+1).toFixed(1)}-1.;
+    vec2 swell=vec2(0.);
+    #ifdef USE_NORMALMAP
+      swell=texture2D(normalMap,vNormalMapUv*3.7).xy-.5+.6*(texture2D(normalMap,vNormalMapUv.yx*9.1).xy-.5);
+    #endif
+    float patchy=sin(lakePoint.x*.83+2.*sin(lakePoint.y*.47))*sin(lakePoint.y*.71+1.3);
+    shoal+=.45*patchy;
+    float clear=exp(-.46*max(shoal,0.));
+    vec2 q=lakePoint*2.6+swell*1.1,cell=floor(q),f=fract(q)-.5;
+    float id=fract(sin(dot(cell,vec2(12.99,78.23)))*43758.5),far=max(fwidth(lakePoint.x),fwidth(lakePoint.y));
+    vec2 off=vec2(fract(id*7.3),fract(id*13.7))*.5-.25;
+    float size=.1+.24*fract(id*29.),stone=(1.-smoothstep(size*.75,size,length(f-off)))*step(.45,id)*(1.-smoothstep(.06,.3,far));
+    vec3 silt=mix(vec3(.235,.128,.058),vec3(.12,.108,.043),smoothstep(0.,2.4,shoal));
+    silt*=.86+.5*swell.x+.16*patchy;
+    silt=mix(silt,mix(vec3(.085,.078,.06),vec3(.24,.205,.15),fract(id*3.1)),.75*stone);
+    diffuseColor.rgb=mix(diffuseColor.rgb,silt,.9*clear);
+    // A thin lap of light water creeps along the edge.
+    float lap=smoothstep(.16,.0,abs(shoal-.28-.5*swell.y-.25*patchy))*(1.-smoothstep(.05,.3,far));
+    diffuseColor.rgb+=vec3(.085,.08,.062)*lap;
+  }
+`;
+
+export function lakeReflection(source,items,ground,level,tops=[],night=[],lake0){
   const lake=source.clone();
   // Photo 1 has a soft olive bed and bright reflections of the grey sky
   // between the tower stacks. Keep the same animated map as the pools.
@@ -56,13 +85,18 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
   lake.emissive.set(0xffce99);
   lake.emissiveIntensity=0;
   night.push([lake,1]);
-  let heights;
+  let heights,banks;
   const blocks=reflectionBlocks(tops,level);
   // Use a fixed shader variant, including for maps without the towers.
   while(blocks.length<14)blocks.push(new Vector4(0,0,0,-1));
-  lake.addEventListener('dispose',()=>heights?.dispose());
+  lake.addEventListener('dispose',()=>{heights?.dispose();banks?.dispose()});
   lake.onBeforeCompile=s=>{
     heights??=canopy(items,ground,level);
+    if(lake0){
+      banks??=shoreTexture(lake0);
+      s.uniforms.lakeShore={value:banks};
+      s.uniforms.shoreBox={value:new Vector4(shoreSpan.left,shoreSpan.north,shoreSpan.width,shoreSpan.height)};
+    }
     s.uniforms.lakeSails={value:sailMasts.map(([x,z,h])=>new Vector3(x,z,h))};
     s.uniforms.lakeBlocks={value:blocks.slice(0,14)};
     s.uniforms.lakeCanopy={value:heights};
@@ -75,8 +109,10 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
       '#include <opaque_fragment>\ngl_FragColor.a=-1.-.2*lakeBend;');
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance=vec3(0.);');
+    if(lake0)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',shallows);
     s.fragmentShader=`
       varying vec2 lakePoint;
+      ${lake0?'uniform sampler2D lakeShore;uniform vec4 shoreBox;':''}
       float lakeBend=0.;
       uniform sampler2D lakeCanopy;
       uniform vec4 lakeBlocks[14];

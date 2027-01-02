@@ -10,6 +10,7 @@ import {approachHeight,approachPlants,approachPaving,paveApproach} from './lake-
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {westLights} from './lake-lighting.js';
 import {sailApproach,sailFloor,clearSailWalk} from './lake-sails.js';
+import {clearCircuit} from './lake-circuit-plan.js';
 import {seg,spatialHash} from './navigation.js';
 import {clearLakePaths} from './lake-path-trees.js';
 import {shoreShrubs} from './lake-shrubs.js';
@@ -227,6 +228,7 @@ export function lakePlants(items,ground,level,bounds,roads,lake){
   if(roads)galleryVerge(items);
   if(roads)clearLakePaths(items,roads,ground);
   westBayVerge(items,roads);
+  clearCircuit(items);
   for(const t of items)if(t.k<3&&t.y==null&&t.x>250&&t.x<310&&t.z>701&&t.z<800){
     const [a,b]=bounds.get(Math.floor(t.z));
     if(t.x>a&&t.x<b)t.y=bankFloor(t.x,t.z,ground,level)-.085;
