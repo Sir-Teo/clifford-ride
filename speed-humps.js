@@ -237,7 +237,7 @@ export function speedHumps(roads,roadH,crossings){
     const main=strips.find(s=>s.r===school&&s.d===d);
     if(!main)continue;
     const point=(u,v)=>[X+u*tx-(v+offset)*tz,Z+u*tz+(v+offset)*tx],[x,z]=point(0,0);
-    strips.push({x,z,tx,tz,half:.95,count:2,point,r:school,d,offset,slab:true,table:true,centred:main.centred});
+    strips.push({x,z,tx,tz,half:.95,count:main.centred?2:4,point,r:school,d,offset,slab:true,table:true,centred:main.centred});
   }
   if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));

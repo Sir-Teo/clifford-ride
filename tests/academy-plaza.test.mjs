@@ -468,7 +468,7 @@ test('the plaza loop and four spokes meet the drive at one shared walking node',
   const drive=W.roads[409],loop=W.roads[408],west=W.roads[584];
   assert.deepEqual(drive.p[4],west.p[1]);
   assert.equal(drive.L.length,drive.p.length);
-  assert.ok(Math.abs(drive.len-113.34)<.02);
+  assert.ok(Math.abs(drive.len-110.525)<.02);
   for(const r of [drive,west]){
     for(let j=1;j<r.p.length;j++){
       const [x,z]=r.p[j-1],[u,v]=r.p[j];

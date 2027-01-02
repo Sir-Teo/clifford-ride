@@ -6,8 +6,8 @@ export const southRoad=r=>r?.i===4&&r.n==='绿怡南路'&&r.w===10&&r.s&&
 export const collegeRoad=r=>r?.i===192&&r.n==='学院路'&&r.w===11&&r.s&&
   r.p[5]?.join()==='238.9,89.1'&&r.p[6]?.join()==='238.8,134';
 export const schoolStreet=r=>collegeRoad(r)&&!r.one&&
-  r.p[0]?.join()==='240.4,-590.3'&&r.p[3]?.join()==='239.5,-180.4'&&
-  r.p[4]?.join()==='239.4,-128.1'&&r.p.at(-1)?.join()==='238.3,369.9';
+  r.p[0]?.join()==='240.4,-590.3'&&r.p[3]?.join()==='239.5,-175.3'&&
+  r.p[4]?.join()==='239.4,-130.7'&&r.p.at(-1)?.join()==='238.3,369.9';
 
 export const collegeJunction=roads=>southRoad(roads[4])&&collegeRoad(roads[192])&&
   roads[635]?.p[0].join()==='222.8,89.1';
@@ -38,14 +38,14 @@ export function collegeApron(x,z){
 
 // Dropped parking shoulders in front of the playing fields. The two
 // driveway openings and the western footway stay at their existing grade.
-export const schoolVerge=roads=>gardenGates(roads)&&roads[409]?.p[0]?.join()==='239.4,-128.1'&&
-  roads[409].p.at(-1).join()==='239.5,-180.4'&&roads[635].p[8]?.join()==='226.79,-124.7'&&
+export const schoolVerge=roads=>gardenGates(roads)&&roads[409]?.p[0]?.join()==='239.4,-130.7'&&
+  roads[409].p.at(-1).join()==='239.5,-175.3'&&roads[635].p[8]?.join()==='226.79,-124.7'&&
   [629,637,639,638,641,640,643,642].every((i,j)=>roads[i]?.p?.some(p=>p.join()===roads[635].p[9-j]?.join()));
 export const schoolParking=(x,z)=>x>=244.58&&x<=253.25&&(
-  z>=-393&&z<=-325||z>=-295.4&&z<=-197||z>=-113.6&&z<=56);
+  z>=-393&&z<=-325||z>=-295.4&&z<=-183.04||z>=-113.6&&z<=56);
 
 // Beside the main gate the slabs run on to the kerb of the planted beds.
-export const slabRuns=[[-197,-184.6],[-176,-133]];
+export const slabRuns=[[-171.2,-135]];
 export const schoolSlab=(x,z)=>x>=244.58&&x<246.64&&slabRuns.some(([a,b])=>z>=a&&z<b);
 
 // South dormitory gate. Retain the footway clear of the angled stalls.

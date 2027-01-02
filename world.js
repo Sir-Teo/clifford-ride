@@ -462,6 +462,9 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   terr.qingyi=qingyiGrade(grid,D);
   terr.porches=porchGrid(grid,D);
   terr.sixth=sixthGrade(grid,D);
+  // Cut the bus yard of Upper Elementary into the bank above 学院路.
+  if(D.academy?.west&&terr.step===12&&box[0]===-2350&&box[2]===-1900)
+    terr.coach=coachGrade(grid);
   if(D.shan){
     starLanding(terr,box);
     terr.star=starGrade(grid);
@@ -501,6 +504,8 @@ export const IM={};
 import {tileUV,splitWide} from './pack-geometry.js';
 import {measureArt} from './art-density.js';
 import {loadImage} from './loading.js';
+import {coachGrade} from './school-yard-plan.js';
+import {gateLoop} from './academy-entrance-plan.js';
 // The scans in real-surfaces.js replace these. Their copies then only serve
 // the grit in the road wear and can stay small.
 export async function loadTextures(small,compact=false,scans=false) {
@@ -1011,10 +1016,10 @@ let GM,GW,GH;function grassMask(c,x){GW=c.width>>1;GH=c.height>>1;GM=new Uint8Ar
 export const grassy=(x,z)=>{const i=(x-box[0])/(box[1]-box[0])*GW|0,j=(z-box[2])/(box[3]-box[2])*GH|0;return i>=0&&j>=0&&i<GW&&j<GH&&GM[j*GW+i]===1};
 // The DEM stops up to one grid interval short of the east and south
 // boundaries. Continue the last samples to the same limits used by ground().
-export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi,porches,sixth,fanBank},bounds){
+export function terrainGeometry({nx:cols,nz:rows,step,H,edge,garden,breeze,campus,forecourt,bend,star,eighth,ninth,third,qingyi,porches,sixth,fanBank,coach},bounds){
   const w=bounds[1]-bounds[0],h=bounds[3]-bounds[2];
   const nx=cols+Number((cols-1)*step<w),nz=rows+Number((rows-1)*step<h);
-  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,...(porches??[]),sixth,fanBank,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
+  const n=edge?.rows.length??0,patches=[star,eighth,ninth,third,...(star?.climb??[]),star?.parking,qingyi,...(porches??[]),sixth,fanBank,coach,bend&&bendMesh(bend,grid,bounds,nx),forecourt,campus,breeze,garden].filter(Boolean);
   let first=nx*nz+2*n,extra=(nx-1)*(nz-1)*6+12*n;
   const vertices=first+Number(!!(n||patches.length))+patches.reduce((sum,g)=>sum+g.vertices,0);
   const count=extra+patches.reduce((sum,g)=>sum+g.indices,0);
@@ -1120,6 +1125,8 @@ export function prepRoads(overlay=junctions){
     const raw=pts(i===580&&east?fittedEast:i===576&&D.cuiyiEast?path576(line):
       (i===586||i===587||i===588||i===589||i===590||i===591||i===592||i===594)&&D.luyiNine?nineLine(i,line,east):
       (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):i===593?tenthLine(line,east):line);
+    // 学院路 meets both mouths of the drop-off loop where the gates stand.
+    if(i===192&&D.academy&&raw[3]?.join()==='239.5,-180.4'){raw[3]=gateLoop.at(-1).slice();raw[4]=gateLoop[0].slice()}
     if(i===78&&D.eastArm)raw.splice(1,0,...sixthBends.map(p=>p.slice()));
     if(i===12&&D.shan)raw.splice(1,raw.length-1,...fifthLine.map(p=>p.slice()));
     // The fence between 十三街 and 学院路 is continuous. End the

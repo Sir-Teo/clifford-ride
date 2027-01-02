@@ -12,7 +12,7 @@ import {mapEye} from '../explore-photos.js';
 
 test('each film view has a fixed eye and a nearby walking start',()=>{
   const shots=[
-    ['#flag2018',243.05,-154.07,'portico'],
+    ['#flag2018',246.246,-152.867,'portico'],
     ['#plaza2018',302.85,-158.5,'gable'],
     ['#roof2018',300.7,-168.66,'pool'],
     ['#palms2018',314,-160,'twinpalms'],

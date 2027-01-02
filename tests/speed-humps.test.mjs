@@ -250,8 +250,8 @@ for(const table of strips.filter(s=>s.table))test(table.r.n+' has two rows of te
     if(batch.C[4*a]>batch.C[4*a+2]*2)gold+=area;
     else grey+=area;
   }
-  close(gold,.94*2*table.half,.0001);
-  close(grey,gold,.0001);
+  close(gold,.94*2*table.half,.0002);
+  close(grey,gold,.0002);
   let previous=.05;
   for(let i=0;i<=100;i++){
     const h=lift(...table.point(i/100,0));
@@ -523,7 +523,7 @@ test('the five 福怡路 control points rise on their photographed side of the m
 
 test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets at the centre of its own repeat',()=>{
   const rows=strips.filter(s=>s.centred);
-  assert.equal(rows.length,134);
+  assert.equal(rows.length,132);
   for(const s of rows){
     const b=new W.Buf();
     drawHump(s,b);

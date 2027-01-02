@@ -1,13 +1,20 @@
 // Main Clifford School entrance on 学院路. Cameras and placement notes
 // in docs/academy-entrance.md. Local x looks into the school, +z is south.
+import {Vector3} from './lib/three.module.min.js';
 import {at as roadAt,roadCell} from './road-surface.js';
-import {walkAxis,gateLanding,piers} from './academy-entrance-plan.js';
-import {schoolBorder,schoolPalms,topiary} from './xueyuan-planting.js';
+import {walkAxis,gateLanding,piers as columns,gate,beds as plan,drivePier} from './academy-entrance-plan.js';
+import {schoolBorder,schoolPalms,noseBed,topiary} from './xueyuan-planting.js';
 import {driveGates} from './academy-drive-gates.js';
 
-const x=251.5,z=gateLanding.z,white='#f0efea',edge='#cccac3',trim='#e6e3d9',dark='#343435';
+// The gate is drawn around this centre and then set down by `placed`.
+const x=0,z=0,piers=columns.map(u=>u/gate.k),white='#f0efea',edge='#cccac3',trim='#e6e3d9',dark='#343435';
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
 const both=[-1,1];
+// Lane centres at the gate piers, north and south.
+const roadZ={'-1':-175.6,1:-130.84};
+// End blocks beyond `end`, half the width of the open triangle, and the
+// foot and drop of the sloping beam.
+const end=15,out=.42,open=7.95,bend=13.44,drop=4.2;
 
 // Original book and ribbon drawing. The film resolves the blue loops,
 // fanned leaves and scalloped rim, but not the small print on the ribbon.
@@ -50,14 +57,26 @@ function roundel(g,w,h){
 function lettering(text){
   return (g,w,h)=>{
     g.clearRect(0,0,w,h);
-    g.font='500 100px "Times New Roman","Songti SC",serif';
+    g.font='600 100px "Times New Roman","Songti SC",serif';
     g.textBaseline='alphabetic';
     const m=g.measureText(text),top=m.actualBoundingBoxAscent||77,bottom=m.actualBoundingBoxDescent||3;
     g.translate(w/2,h/2);g.scale(w*.957/(m.width||830),h*.79/(top+bottom));
-    for(const [d,c] of [[4,'#453d385e'],[1.7,'#756d66'],[0,'#151925']]){
+    for(const [d,c] of [[1.3,'#4b4848'],[0,'#1b1d26']]){
       g.fillStyle=c;g.fillText(text,d,(top-bottom)/2+d);
     }
   };
+}
+
+// Scale the drawing to the width measured in the circles.
+function placed(W){
+  const {x:X,z:Z,k}=gate,b=W.ground(X,Z);
+  const px=u=>X+u*k,py=y=>b+(y-b)*k,pz=v=>Z+v*k,P=([u,y,v])=>[px(u),py(y),pz(v)];
+  return {...W,ground:(u,v)=>b+(W.ground(px(u),pz(v))-b)/k,
+    box:(m,u,y,v,w,h,d,...r)=>W.box(m,px(u),py(y),pz(v),w*k,h*k,d*k,...r),
+    cyl:(m,u,y,v,r,h,c,n,t)=>W.cyl(m,px(u),py(y),pz(v),r*k,h*k,c,n,...t==null?[]:[t*k]),
+    solid:(u,v,w,d)=>W.solid(px(u),pz(v),w*k,d*k),
+    sign:(t,u,y,v,a,w,h,o)=>W.sign(t,px(u),py(y),pz(v),a,w*k,h*k,o),
+    buf:(m,u,v)=>{const B=W.buf(m,px(u),pz(v));return {quad:(a,b,c,d,...r)=>B.quad(P(a),P(b),P(c),P(d),...r)}}};
 }
 
 function portico({box,cyl,solid,ground,sign,buf,lin}){
@@ -65,23 +84,12 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
   // Pairs of round columns at the two returns and on each side of the
   // pedestrian entrance. Keep their capitals on a common horizontal line.
   for(const dir of both)for(const u of piers)for(const d of [-1.13,1.13]){
-    const X=x+d,Z=z+dir*u,Y=ground(X,Z);
+    // The end blocks stand a little forward of the rest of the front.
+    const X=x+d-(d<0&&u>end?out:0),Z=z+dir*u,Y=ground(X,Z);
     // Slender round shafts and a plain square head beneath the name.
-    // Only the groups under the projecting ends have deep plinths.
-    if(u<16){
-      cyl('white',X,Y-.086,Z,.232,h+4.398-Y,white,12);
-      box('white',X,h+4.296,Z,.508,.173,.497,trim);
-      solid(X,Z,.464,.464);
-      continue;
-    }
-    box('white',X,Y-.18,Z,.737,.73,.737,trim);
-    box('plain',X,Y-.096,Z,.754,.247,.754,'#b3ab9c');
-    box('white',X,Y+.55,Z,.812,.124,.812,edge);
-    cyl('white',X,Y+.674,Z,.306,h+3.624-Y,white,12);
-    cyl('white',X,Y+.672,Z,.364,.116,trim,12,.317);
-    cyl('white',X,h+4.18,Z,.316,.122,trim,12,.376);
-    box('white',X,h+4.286,Z,.794,.181,.794,trim);
-    solid(X,Z,.816,.816);
+    cyl('white',X,Y-.086,Z,.232,h+4.398-Y,white,12);
+    box('white',X,h+4.296,Z,.508,.173,.497,trim);
+    solid(X,Z,.464,.464);
   }
   for(const [w,H,y,d,c] of [[3.3,.63,4.46,39.1,edge],[3.89,.186,5.08,40.66,white],
     [3.38,1.142,5.261,39.6,white],[3.671,.16,5.305,40.06,trim]])
@@ -92,7 +100,7 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
     box('white',x+s*1.132,h+4.291,z,.49,.182,38.92,'#e0ded9');
     for(const u of piers){
       box('white',x,h+4.339,z+s*u,2.136,.123,.136,trim);
-      for(const t of both)box('white',x+1.299*t,h+4.287,z+s*u,.713,.79,u<16?.489:.653,white);
+      for(const t of both)box('white',x+1.299*t-(t<0&&u>end?out:0),h+4.287,z+s*u,.713,.79,.489,white);
     }
   }
   const wall=buf('white',x,z),side=lin(white);
@@ -108,7 +116,7 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
   const ridge=(dir,w,H,a,c)=>{
     // At 00:01.83 and 00:02.33 a second fine shadow follows both slopes
     // halfway up the white face. Estimate a narrow reveal below the lip.
-    const p=(u,s,t)=>[x+s*w/2,h+11.442+a-4.368*u+t*H/2,z+dir*u*16.21];
+    const p=(u,s,t)=>[x+s*w/2,h+11.442+a-drop*u+t*H/2,z+dir*u*bend];
     const col=lin(c),cap=a>.5;
     for(const s of both){
       const l=s===dir?1:0,r=1-l;
@@ -139,69 +147,72 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
     }
   };
   for(const dir of both){
-    box('white',x,h+6.36,z+dir*15.24,3.23,1.01,9.12,trim);
-    box('white',x,h+7.34,z+dir*18.15,3.58,.217,3.964,edge);
-    box('white',x,h+7.544,z+dir*18.34,3.966,.194,4.446,white);
+    box('white',x,h+6.36,z+dir*(19.8+open)/2,3.23,1.18,19.8-open,trim);
+    box('white',x,h+7.508,z+dir*(20.13+bend)/2,3.58,.217,20.13-bend,edge);
+    box('white',x,h+7.712,z+dir*(20.5+bend)/2,3.966,.194,20.5-bend,white);
     // Open triangle above the names, with three projecting courses.
     ridge(dir,3.21,.79,0,white);
     ridge(dir,3.59,.19,.49,edge);
     ridge(dir,3.94,.19,.68,white);
     // The white cheeks reach the soffit of the sloping beam. A fitted
     // wedge closes the former daylight seam over both projecting ends.
-    const point=(u,d,high)=>[x+d,h+(high?11.15-4.368*u/16.21:6.35),z+dir*u];
-    for(const s of both)wall.quad(point(10.69,s*1.604,0),point(16.13,s*1.604,0),
-      point(16.13,s*1.604,1),point(10.69,s*1.604,1),[s,0,0],uv,side);
-    wall.quad(point(10.69,-1.604,0),point(10.69,1.604,0),point(10.69,1.604,1),
-      point(10.69,-1.604,1),[0,0,-dir],uv,lin(trim));
+    const point=(u,d,high)=>[x+d,h+(high?11.15-drop*u/bend:6.35),z+dir*u];
+    for(const s of both)wall.quad(point(open,s*1.604,0),point(16.13,s*1.604,0),
+      point(16.13,s*1.604,1),point(open,s*1.604,1),[s,0,0],uv,side);
+    wall.quad(point(open,-1.604,0),point(open,1.604,0),point(open,1.604,1),
+      point(open,-1.604,1),[0,0,-dir],uv,lin(trim));
     // Corner returns, two dark openings and a short row of downlights
     // on the outer edge of the fascia in the closer May 2017 views.
-    box('white',x,h+5.255,z+dir*18.141,3.71,.756,3.963,white);
-    box('white',x,h+5.05,z+dir*18.141,4.058,.19,4.396,trim);
-    for(const u of [16.27,19.8]){
+    box('white',x-out/2,h+5.255,z+dir*17.56,3.71+out,.756,5.12,white);
+    box('white',x-out/2,h+5.05,z+dir*17.56,4.058+out,.19,5.56,trim);
+    box('white',x-1.53,h+4.46,z+dir*17.38,out+.3,.63,4.5,edge);
+    for(const u of [14.6,19.8]){
       box('metal',x-1.669,h+6.88,z+dir*u,.138,.156,.18,'#736f68');
       box('metal',x-1.748,h+6.897,z+dir*u,.097,.137,.153,'#26282a');
     }
     for(const u of (dir<0?[0,...piers]:piers)){
-      const X=x-(u<16?1.811:1.874),Z=z+dir*u;
-      lamp(X,Z,u<16?5.08:5.05);
+      const X=x-(u<end?1.811:1.874+out),Z=z+dir*u;
+      lamp(X,Z,u<end?5.08:5.05);
     }
     const yaw=dir*Math.PI/2,X=x+dir*1.778;
-    const opts=t=>({draw:lettering(t),glow:.29,pixelsPerMetre:94});
-    box('white',x+dir*1.71,h+5.47,z,.085,1.118,22.47,white);
-    for(const [text,k,w,H] of [['祈福英语实验学校',1,9.64,1.093],['CLIFFORD SCHOOL',-1,9.68,1.087]])
-      sign(text,X,h+6.026,z+k*dir*6.05,yaw,w,H,opts(text));
-    sign('',X,h+6.356,z,yaw,2.015,2.015,{draw:roundel,pixelsPerMetre:97,glow:.19});
+    const opts=t=>({draw:lettering(t),glow:.05,pixelsPerMetre:94});
+    box('white',x+dir*1.71,h+5.47,z,.085,1.118,16.9,white);
+    for(const [text,k,w,H] of [['祈福英语实验学校',1,6.8,1.02],['CLIFFORD SCHOOL',-1,6.9,.9]])
+      sign(text,X,h+6.0,z+k*dir*4.66,yaw,w,H,opts(text));
+    sign('',X,h+6.28,z,yaw,1.75,1.75,{draw:roundel,pixelsPerMetre:97,glow:.19});
   }
 }
 
-function lodge({box,ground,solid,cyl},X,Z,width,depth){
-  const y=ground(X,Z);
-  box('white',X,y-.488,Z,width,1.444,depth,trim);
-  box('plain',X,y-.313,Z,width+.026,.529,depth+.023,'#ada99f');
-  box('glass',X,y+.95,Z,width-.081,1.428,depth-.08,[.66,.83,.91]);
-  box('metal',X,y+.971,Z,width+.05,.063,depth+.04,'#637171');
-  box('metal',X,y+1.98,Z,width+.036,.054,depth+.033,'#627674');
-  box('metal',X,y+2.306,Z,width+.056,.053,depth+.049,'#4d5a59');
-  box('white',X,y+.854,Z,width+.184,.142,depth+.214,white);
-  box('white',X,y+2.351,Z,width,.9,depth,white);
-  box('white',X,y+3.231,Z,width+1.37,.228,depth+1.41,trim);
-  box('white',X,y+3.445,Z,width+1.62,.157,depth+1.62,white);
-  box('metal',X,y+3.414,Z,width+1.427,.034,depth+1.453,'#867e70');
-  for(const dir of both){
-    for(let i=-2;i<=2;i++){
-      box('metal',X+dir*(width/2-.011),y+.99,Z+i*.91,.069,1.37,.049,'#657072');
-      box('metal',X+i*.8,y+.99,Z+dir*(depth/2-.013),.049,1.37,.069,'#657072');
-    }
-    cyl('white',X-width/2-.098,y-.38,Z+dir*(depth/2-.228),.22,3.63,white,10);
-    box('white',X+width/2-.204,y-.203,Z+dir*(depth/2-.114),.43,3.44,.33,white);
-    // The inner reveals of the ribbon windows are visible from both
-    // ends of the drive. Keep the small projecting sills on the booth.
-    for(const s of both){
-      box('metal',X+s*(width/2-.27),y+1.014,Z+dir*depth/2,.054,1.313,.057,'#5e6b6a');
-      box('metal',X+dir*width/2,y+1.014,Z+s*(depth/2-.29),.057,1.313,.059,'#5e6b6a');
-    }
+// Gatehouse with paired columns towards the street and the drive, a tall
+// window to the street and a door to the drive.
+function lodge({box,ground,solid,cyl,beam},X,Z,width,depth){
+  const y=ground(X,Z),dir=Z<gate.z?1:-1,w=width/2,d=depth/2;
+  box('white',X,y-.5,Z,width-.5,3.96,depth-.5,white);
+  box('plain',X,y-.5,Z,width-.06,.64,depth-.06,'#c2bcb0');
+  for(const [u,v] of [[-w,-d],[-w,-d+.78],[-w,d-.78],[-w,d],[w-.78,dir*d],[w,dir*d],[w,-dir*d]])
+    cyl('white',X+u-.22*Math.sign(u),y+.1,Z+v-.22*Math.sign(v)*(Math.abs(v)===d),.22,3.32,white,10);
+  box('white',X,y+3.38,Z,width,.52,depth,trim);
+  box('white',X,y+3.9,Z,width+.5,.1,depth+.5,edge);
+  box('white',X,y+4,Z,width+.9,.24,depth+.9,white);
+  box('white',X,y+4.24,Z,width+.5,.3,depth+.5,trim);
+  // Window to the street and a second one to the yard.
+  for(const s of both){
+    const u=X+s*(w-.24);
+    box('glass',u,y+1.05,Z,.06,1.72,1.5,[.55,.66,.7]);
+    box('white',u,y+.93,Z,.2,.11,1.72,trim);
+    for(const v of [-.75,0,.75])box('metal',u,y+1.05,Z+v,.09,1.72,.05,'#5d6a6a');
+    for(const h of [1.05,2.2,2.72])box('metal',u,y+h,Z,.09,.05,1.5,'#5d6a6a');
   }
-  solid(X,Z,width+.32,depth);
+  const v=Z+dir*(d-.24);
+  box('glass',X-.35,y+.14,v,1.02,2.52,.06,[.4,.47,.5]);
+  for(const u of [-.86,-.35,.16])box('metal',X+u,y+.14,v,.05,2.52,.09,'#eef0ec');
+  for(const h of [2.05,2.62])box('metal',X-.35,y+h,v,1.06,.05,.09,'#eef0ec');
+  if(dir<0){
+    // Thin dark awning on two stays over the south door.
+    box('metal',X-.1,y+2.82,Z+dir*(d+.5),2.5,.05,1.2,'#59635f');
+    for(const u of [-1.1,.9])beam('metal',new Vector3(X+u,y+3.55,Z+dir*d),new Vector3(X+u,y+2.86,Z+dir*(d+1)),.03,.03,'#59635f');
+  }
+  solid(X,Z,width,depth);
 }
 
 // Keep the leaves retracted beside both driveways. The middle opening
@@ -212,7 +223,7 @@ function ironwork({ground,box,solid,buf,lin}){
   // simple open book, built into the same metal batch as the pickets.
   const face=x-1.13,plate=buf('metal',face,z);
   const colors=['#7b776a','#e6e5d5','#fcf9ec','#39606d','#759e93'].map(c=>lin(c));
-  function oval(Z){
+  function oval(face,Z){
     const Y=ground(face,Z)+1.21;
     for(const s of both){
       const p=(u,v,d)=>[face+s*d,Y+v,Z-s*u];
@@ -240,9 +251,9 @@ function ironwork({ground,box,solid,buf,lin}){
       plate.quad(p(s,-.32,-.29),p(s,-.32,.29),p(s,.32,.29),p(s,.32,-.29),n,uv,iron);
     }
   }
-  function rail(X,a,b,paired){
+  function rail(X,a,b,paired,plain){
     const n=Math.ceil((b-a)/.241),g=ground(X,(a+b)/2);
-    const fixed=X===face;
+    const fixed=!plain;
     for(let j=0;j<=n;j++){
       const end=j===0||j===n;
       // The paired frames supply their own uprights at the centre joint.
@@ -260,41 +271,34 @@ function ironwork({ground,box,solid,buf,lin}){
       const w=(b-a)/n,Y=g+1.847;
       for(let j=1;j<n;j+=2){
         const Z=a+(j+.5)*w;
-        cross((s,t,u)=>[face+.019*s,Y+.111*t,Z+u*w*.5],false);
+        cross((s,t,u)=>[X+.019*s,Y+.111*t,Z+u*w*.5],false);
       }
     }
     solid(X,(a+b)/2,.08,b-a);
   }
   for(const dir of both){
-    const span=(X,a,b,paired)=>rail(X,Math.min(z+dir*a,z+dir*b),Math.max(z+dir*a,z+dir*b),paired);
+    const span=(X,a,b,...kind)=>rail(X,Math.min(z+dir*a,z+dir*b),Math.max(z+dir*a,z+dir*b),...kind);
     // Each fixed panel seats between round columns on a low masonry sill.
     // The two wider bays are each split into two frames in the front photo.
     for(let i=0;i<piers.length-1;i++){
-      const a=piers[i]+.2,b=piers[i+1]-.2,d=b-a;
-      const Z=z+dir*(a+b)/2,Y=ground(face,Z);
-      span(face,a,b,i<2);
-      box('white',face,Y-.085,Z,.265,.409,d,trim);
-      box('plain',face,Y+.318,Z,.311,.049,d,'#b4aa99');
-      box('white',face,Y+.367,Z,.286,.046,d,white);
+      if(i===3)continue;
+      const a=piers[i]+.2,b=piers[i+1]-.2,d=b-a,X=i<3?face:face-out;
+      const Z=z+dir*(a+b)/2,Y=ground(X,Z);
+      span(X,a,b,i<2);
+      box('white',X,Y-.085,Z,.265,.409,d,trim);
+      box('plain',X,Y+.318,Z,.311,.049,d,'#b4aa99');
+      box('white',X,Y+.367,Z,.286,.046,d,white);
       if(i<2){
-        for(const k of both)box('metal',face,Y+.39,Z+k*.052,.089,1.62,.053,dark);
-        for(const k of both)oval(Z+k*d*.25);
-      }
+        for(const k of both)box('metal',X,Y+.39,Z+k*.052,.089,1.62,.053,dark);
+        for(const k of both)oval(X,Z+k*d*.25);
+      }else if(d>1.5)oval(X,Z);
     }
-    // At the end the grille returns to the square pier at the driveway.
-    const ret=z+dir*18.73;
-    for(const h of [.14,.535,1.69,1.94])
-      box('metal',x-.57,ground(x,ret)+h,ret,1.16,.069,.066,dark);
-    for(let i=0;i<5;i++){
-      const X=x-.817+.202*i;
-      box('metal',X,ground(x,ret)+.088,ret,.04,1.924,.04,dark);
-    }
-    solid(x-.57,ret,1.14,.08);
-    span(x,18.73,19.89);
+    // A plain length of fence closes the gap to the pier of the drive.
+    span(face-out,piers.at(-1)+.2,(-gate.z+roadZ[dir]-drivePier.side*dir)*dir/gate.k-.2,false,true);
 
     // Fold both leaves into the court. Their top rails rise from the
     // hinge to the meeting stile above the sloping tiled landing.
-    const hinge=z+dir*3.71,A=gateLanding.x,B=gateLanding.end;
+    const hinge=z+dir*3.71,[A,B]=[257.42,gateLanding.end].map(v=>(v-gate.x)/gate.k);
     const y=ground(A,hinge)+.122,rise=ground(B,hinge)+.122-y,L=B-A;
     for(let j=0;j<=16;j++){
       const t=j/16,w=j%8?.034:.069;
@@ -312,33 +316,24 @@ function ironwork({ground,box,solid,buf,lin}){
       box('metal',A,y+h-.052,hinge,.068,.184,.074,dark);
     }
     solid((A+B)/2,hinge,L+.072,.082);
-    const Z=z+dir*20.12,Y=ground(x,Z);
-    box('white',x,Y-.288,Z,.6,2.646,.587,white);
-    box('white',x,Y+2.35,Z,.75,.134,.764,edge);
-    solid(x,Z,.619,.59);
   }
 }
 
 function beds(W){
-  const {ground,box,solid,cyl}=W;
+  const {ground,solid,cyl}=W;
   for(const dir of both){
-    // Clipped green and burgundy rows, low enough to see between the crowns.
-    if(!schoolBorder(W,z,dir))for(let i=0;i<12;i++){
-      const Z=z+dir*(3.08+i*1.425),X=247.85+.38*Math.max(0,i-10);
-      box('hedge',X,ground(X,Z)-.088,Z,.886,.946,1.448,'#8fa340');
-      box('hedge',X+.855,ground(X+.855,Z)-.12,Z,.947,1.267,1.46,'#7e3740');
-    }
-    solid(248.28,z+dir*10.97,1.855,17.24);
-    for(const [d,X,potted] of [[3.067,249.76,true],[14.35,249.39,false]]){
-      const Z=z+dir*d,Y=ground(X,Z);
+    schoolBorder(W,gate.z,dir);
+    const at=u=>gate.z+dir*u,{ball,pot}=plan[dir];
+    for(const [d,X,potted] of [[pot,254.1,true],[ball,252.6,false]]){
+      const Z=at(d),Y=ground(X,Z);
       if(potted){
         cyl('plain',X,Y-.042,Z,.398,.155,'#644632',12);
         cyl('plain',X,Y+.111,Z,.398,.472,'#9e603d',12,.504);
         cyl('plain',X,Y+.534,Z,.544,.092,'#b97752',12);
         cyl('plain',X,Y+.621,Z,.493,.013,'#503e2b',12);
       }
-      cyl('plain',X,Y-.085,Z,.116,1.387,'#584c38',8);
-      topiary(W,X,Y+1.583,Z,potted?.917:.827,potted);
+      cyl('plain',X,Y-.085,Z,.116,potted?1.387:.7,'#584c38',8);
+      topiary(W,X,Y+(potted?1.583:1.05),Z,.9,potted);
       solid(X,Z,potted?1:.37,potted?1:.37);
     }
   }
@@ -347,7 +342,7 @@ function beds(W){
 // Small number marker and bin beside the northern gate. On the other
 // arm, move the striped cones to the margins of the marked box.
 function furniture({ground,box,cyl,solid,sign,buf,lin},booths){
-  const X=249.6,Z=booths.north+2.38,Y=ground(X,Z);
+  const X=249.3,Z=-179.9,Y=ground(X,Z);
   cyl('metal',X,Y-.19,Z,.031,1.67,'#82908e',7);
   box('metal',X,Y+1.058,Z,.071,.449,.786,'#aec1bd');
   sign('2号门',X-.039,Y+1.292,Z,-Math.PI/2,.734,.404,{bg:'#17615d',fg:'#ecefe9',gateNotice:true,glow:.07,fill:.62});
@@ -355,9 +350,9 @@ function furniture({ground,box,cyl,solid,sign,buf,lin},booths){
   box('plain',X-.653,Y-.06,Z-.65,.532,.884,.503,'#383e42');
   box('plain',X-.653,Y+.821,Z-.65,.613,.084,.557,'#242d31');
   solid(X-.653,Z-.65,.55,.53);
-  const B=buf('kerb',246,-129),red=lin('#a23432'),silver=lin('#e2ddcb'),rubber=lin('#212528');
+  const B=buf('kerb',252,-131),red=lin('#a23432'),silver=lin('#e2ddcb'),rubber=lin('#212528');
   for(const dir of both){
-    const X=246.62,Z=-128.68+dir*3.138,Y=ground(X,Z);
+    const X=252.6,Z=roadZ[1]+dir*3.15,Y=ground(X,Z);
     box('plain',X,Y-.026,Z,.35,.115,.35,'#25282a');
     solid(X,Z,.336,.336);
     for(let j=0;j<8;j++){
@@ -378,12 +373,14 @@ function pavement(W){
   const {buf,lin,ground,compact=false}=W;
   // Pick up the courtyard's warm border and the cooler pavement colour
   // at the public end. Close the exposed sides of the path through the lawn.
-  const paving=buf('pave',x,z),grey=lin('#c7d1df'),sand=lin('#e4e6df'),rim=lin('#baa482');
+  const {x,z}=gate,paving=buf('pave',x,z),grey=lin('#c7d1df'),sand=lin('#e4e6df'),rim=lin('#baa482');
   const grass=buf('westPaver',x,z),moss=lin('#99986d'),wear=lin('#b2a48c');
   const courses=[-1.74,-1.625,-1.417,-.945,-.472,0,.472,.945,1.417,1.625,1.74];
-  for(let i=0;i<16;i++){
-    const a=246.8+i*.46,b=a+.46;
-    const outer=i<8;
+  // Break the strips where the grade changes at x 254.
+  const first=14,stops=[[246.8,254,11],[254,gateLanding.x,3],[gateLanding.x,gateLanding.end,8]]
+    .flatMap(([a,b,n])=>Array.from({length:n},(_,i)=>a+(b-a)*i/n)).concat(gateLanding.end);
+  for(let i=0;i<stops.length-1;i++){
+    const a=stops[i],b=stops[i+1],outer=i<first;
     const P=(x,d,h=.122)=>{
       const v=outer?walkAxis(x)+d:z+gateLanding.half*d/1.74;
       return [x,ground(x,v)+h,v];
@@ -392,7 +389,7 @@ function pavement(W){
       const d=courses[j],D=courses[j+1];
       // Worn open pavers between the street and the light tiles at the
       // threshold. Preserve both heights at the join on the sloping walk.
-      const C=outer?(j<3||j>6?moss:wear):j===0||j===9||i===8?rim:j===1||j===8?sand:grey;
+      const C=outer?(j<3||j>6?moss:wear):j===0||j===9||i===first?rim:j===1||j===8?sand:grey;
       const c=C.map(t=>t*(.926+.042*Math.cos(18.7*j+7*i)));
       const k=outer?1.45:.54;
       (outer?grass:paving).quad(P(a,d),P(b,d),P(b,D),P(a,D),up,
@@ -400,7 +397,7 @@ function pavement(W){
     }
     for(const dir of both){
       const d=dir*1.74;
-      if(i===8){
+      if(i===first){
         const point=h=>[a,ground(a,walkAxis(a)+d)+h,walkAxis(a)+d];
         paving.quad(point(-.037),point(.122),P(a,d),P(a,d,-.037),[-1,0,0],uv,rim);
       }
@@ -411,9 +408,9 @@ function pavement(W){
   // road 409, between the gate track and the main road.
   const r=W.roads[409];
   boxGrid(9,2.2,'#dab35c');
-  boxGrid(r.len-9.62,2.14,'#cda963');
+  boxGrid(r.len-9,2.14,'#cda963');
   function boxGrid(midpoint,radius,tint){
-    const paint=buf('kerb',247,-129),yellow=lin(tint);
+    const paint=buf('kerb',248,-131),yellow=lin(tint);
     const P=(d,v)=>{
       const mid=Math.floor(d/3)*3+1.5;
       const at=(u,v)=>{
@@ -445,12 +442,14 @@ function pavement(W){
 
 export function academyEntrance(W,booths){
   if(!W.D?.academy||W.roads[409]?.w!==5.5)return;
-  portico(W);
+  const drawn=placed(W);
+  portico(drawn);
   for(const Z of [booths.north,booths.south])lodge(W,booths.x,Z,booths.width,booths.depth);
-  ironwork(W);
+  ironwork(drawn);
   driveGates(W);
   beds(W);
   schoolPalms(W);
+  noseBed(W);
   furniture(W,booths);
   pavement(W);
 }

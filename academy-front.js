@@ -30,11 +30,11 @@ const courts=[
     [-338.2,1,'silver',1,'champagne'],[-332,2,'pearl',1,'silver']]},
   // The three pairs north of −265 and the colours follow the circles at
   // z −291, −274, −252 and −215.
-  {lo:-295.4,hi:-197,pairs:[
+  {lo:-295.4,hi:-183.04,rail:-184.25,pairs:[
     [-287.6,1,'ink',0],[-278.2,1,'ink',0],[-269.2,1,'bronze',4,'champagne'],
     [-260.1,-1,'silver',1,'silver'],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'pearl',0],
     [-230.1,1,'pearl',4,'silver'],[-219.5,0,null,-1,'ink'],[-210.3,1,'ink',-2,'ruby'],
-    [-201.5,3,'pearl',1,'pearl']]},
+    [-198.5,3,'pearl',1,'pearl'],[-185.9,3,'bronze',1,'silver']]},
   {lo:-113.6,hi:-50,pairs:[
     [-108.9,1,'ink',1,'ink'],
     [-102.1,0,null,-2,'ash'],[-93.2,0,null,1,'ink'],[-84.1,1,'silver',-1,'ink'],
@@ -140,7 +140,7 @@ export function schoolPlant(t){
   return false;
 }
 
-function court(W,{lo,hi,pairs,gate},cars){
+function court(W,{lo,hi,pairs,gate,rail},cars){
   const {ground,buf,lin,fence,solid}=W;
   const recreation=lo===-393;
   const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#bfd1df');
@@ -154,7 +154,7 @@ function court(W,{lo,hi,pairs,gate},cars){
     const uv=[[x,z],[x,Z],[X,Z],[X,z]].map(([a,b])=>[a*scale,b*scale]);
     B.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,uv,c);
   }
-  if(hi===-197)westRail(W,lo,hi);
+  if(rail)westRail(W,lo,rail);
   else if(recreation){
     schoolRail(W,lo,hi,true);
     // The low hedge is visible above the bonnets and stops at the gap.
@@ -166,7 +166,7 @@ function court(W,{lo,hi,pairs,gate},cars){
     }
   }else{
     // The pergola closes the run between these two rows of bays.
-    fence(lo===-113.6?[[253.25,hi],[253.25,lo],[250.5,lo]]:[[250.5,hi],[253.25,hi],[253.25,-36.9]]);
+    fence(lo===-113.6?[[253.25,hi],[253.25,lo]]:[[250.5,hi],[253.25,hi],[253.25,-36.9]]);
     // Separately clipped boxes stand against the bars, a good step apart,
     // over one low hedge along the back of the bays. Seen at every stop
     // from z −106 to 35. The spacing is typical, not counted.
@@ -213,7 +213,7 @@ function court(W,{lo,hi,pairs,gate},cars){
       if(recreation)pave(P,251.64,253.25,v,V,grey,.41);
       else pave(buf('hedge',252,lo),251.64,253.25,v,V,earth,.8);
     }
-    if(last===hi)break;
+    if(z>hi)break;
     for(let j=0;j<4;j++)for(let k=0;k<4;k++){
       const x=246.575+j*1.26625,v=end+k*1.43+(k>=2?gap:0);
       pave(G,x,x+1.26625,v,v+1.43,stone,1.38);

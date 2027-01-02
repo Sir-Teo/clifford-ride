@@ -28,7 +28,7 @@ test('both rows of triangles straddle the crossing without rubber ridges or cent
   const tables=strips.filter(t=>t.r===r&&!t.slab&&t.d>310&&t.d<650);
   assert.deepEqual(tables.map(t=>t.d),[433.5,481.5]);
   for(const t of tables){
-    assert.ok(t.table&&t.centred);
+    assert.ok(t.table&&!t.centred&&t.count===20);
     for(const v of [-3,-1,1,3]){
       assert.ok(lift(...t.point(0,v))>.049);
       for(const k of [-1,1])assert.equal(lift(...t.point(k*1.01,v)),0);
@@ -45,7 +45,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     solid:(...p)=>walls.push(p),fence:p=>rails.push(p),buf:()=>other,at:(...a)=>a,
     put:(m,g,p)=>{if(p[0]===229.45&&Math.abs(p[2]+128.4)<.7)frame.push([g,p])},sign:(...p)=>labels.push(p)});
   // Both runs stop at the pergola, whose own fence steps back round it.
-  assert.deepEqual(rails.map(p=>p.map(q=>q[0])),[[253.25,253.25,250.5],[250.5,253.25,253.25]]);
+  assert.deepEqual(rails.map(p=>p.map(q=>q[0])),[[253.25,253.25],[250.5,253.25,253.25]]);
   assert.deepEqual([rails[0][0],rails[1][2]],[pergolaFence[0],pergolaFence.at(-1)]);
   assert.ok(walls.some(([x,z,w,d])=>x===229.45&&z===-128.4&&d>1.3));
   const header=frame.find(([,p])=>p[2]===-128.4);
@@ -57,7 +57,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     assert.ok(Math.abs(y+radius-header[1][1])<1e-8);
     assert.ok(Math.abs(Math.abs(z+128.4)-header[0].parameters.height/2)<1e-8);
   }
-  for(const [mid,len] of [[-359,68],[-231,68],[-280.2,30.4]])assert.ok(walls.some(([x,z,w,d])=>x===253.25&&Math.abs(z-mid)<1e-6&&Math.abs(d-len)<1e-6));
+  for(const [mid,len] of [[-359,68],[-224.625,80.75],[-280.2,30.4]])assert.ok(walls.some(([x,z,w,d])=>x===253.25&&Math.abs(z-mid)<1e-6&&Math.abs(d-len)<1e-6));
   assert.equal(labels.length,5);
   for(const [x,z,w,d] of walls){
     assert.ok(W.inside(estate,x,z)&&Math.min(...estate.map((a,i)=>seg(x,z,a,estate[(i+1)%estate.length])[0]))>365);
@@ -65,7 +65,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     else assert.ok(x+w/2<232.5||x-w/2>246.55);
   }
   const kept=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!schoolPlant(t));
-  assert.equal(cars.length,53);
+  assert.equal(cars.length,55);
   for(const t of cars){
     assert.ok(schoolParking(t.x,t.z)&&cut(245.2,t.z,r)&&cut(233.93,t.z,r));
     assert.ok(cars.every(q=>q===t||Math.abs(q.z-t.z)>2.85));

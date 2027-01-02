@@ -4,13 +4,14 @@ import {SphereGeometry,CylinderGeometry} from './lib/three.module.min.js';
 import {speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
 import {looseStrip,tones} from './loose-planting.js';
-import {edges,centre,west,westTrees,clumps,lowBeds,lamps,gateMouth} from './xueyuan-edges.js';
+import {edges,centre,west,westTrees,clumps,lowBeds,lamps,gateMouth,wireGaps} from './xueyuan-edges.js';
 import {matureTrees} from './garage-front.js';
 
 const match=c=>Object.assign(c,{matched:true});
-const leaf=[.5,.6,.13],bush=match([1.3,.96,.24]),lime=match([1.15,.86,.22]),tall=match([1.5,1.12,.3]),up=[0,1,0];
+// The body of a bush is the dark inside. Lit leaves stand off it.
+const leaf=[.26,.35,.09],bush=match([.34,.42,.11]),lime=match([.42,.5,.12]),tall=match([.36,.43,.12]),up=[0,1,0];
 // The bed in front is a brighter yellow green than the bushes.
-const bed=[.86,.9,.13],sunny=[.78,.76,.14],shady=[.58,.6,.1],leafage=[.74,.72,.12];
+const bed=[.5,.66,.14],sunny=[.62,.7,.17],shady=[.4,.5,.12],leafage=[.5,.57,.14];
 const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n)};
 
 function kerb(W){
@@ -33,11 +34,10 @@ function kerb(W){
   }
 }
 
-// A separate bush: a loose dome on a slightly drawn-in foot, flattened by the shears
-// where it meets the wire.
+// A separate bush: narrow at the foot, widest near the top and cut level.
 function roundBush({buf,ground,compact},axis,a,b,width,height,colour){
   const m=(a+b)/2,x=axis(m),B=buf('hedge',x,m),y=ground(x,m),n=compact?6:8,l=(b-a)/2+.06,w=width/2+.06;
-  const rows=compact?[[.02,.76],[.5,1],[.96,.6]]:[[.02,.76],[.34,1],[.68,1],[.9,.8],[1,.34]];
+  const rows=compact?[[.02,.3],[.5,.9],[.95,.8]]:[[.02,.28],[.3,.66],[.62,.98],[.9,.9],[1,.5]];
   const p=(k,i)=>{
     const t=(i%n+.5)*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t),q=(c**4+s**4)**-.25,j=i%n;
     const r=rows[k][1]*q*(1+.11*Math.sin(m*7.3+j*2.1+k*1.7));
@@ -51,6 +51,16 @@ function roundBush({buf,ground,compact},axis,a,b,width,height,colour){
   }
   const top=rows.length-1,c=[x,y+height*1.02,m];
   for(let i=0;i<n;i+=2)B.quad(p(top,i+2),p(top,i+1),p(top,i),c,[0,1,0],[[1,0],[.5,.5],[0,0],[.5,1]],colour);
+}
+
+// Concrete through the two gaps, from the kerb to the lane.
+function steps(W){
+  const {ground,buf,lin}=W;
+  for(const [a,b] of wireGaps){
+    const B=buf('lane',230,a),c=lin('#bdb8ab'),p=(o,z)=>[centre(z)-o,ground(centre(z)-o,z)+.11-.09*(o-7.7)/2.5,z];
+    for(const [o,O] of [[7.7,8.95],[8.95,10.2]])
+      B.quad(p(O,a),p(O,b),p(o,b),p(o,a),up,[[O,a],[O,b],[o,b],[o,a]].map(q=>q.map(v=>v*.3)),c);
+  }
 }
 
 function planting(W){
@@ -67,9 +77,9 @@ function planting(W){
     const clipped=b-a>4.2;
     (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);
     // Overlapping layers that rise and dip, so no straight dark band shows.
-    const rows=clipped&&h>1.9?[[0,.32],[.17,.32],[.34,.32],[.52,.32],[.72,.34]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.08,.5],[.5,.48]];
+    const rows=clipped&&h>1.9?[[0,.32],[.17,.32],[.34,.32],[.52,.32],[.72,.34]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.14,.4],[.38,.4],[.64,.42]];
     for(const [i,[y,t]] of (W.compact?rows.slice(-1):rows).entries())
-      looseStrip(W,wavy(o-w*.34,H*y,clipped?.05*h:.05,i*2.3)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
+      looseStrip(W,wavy(o-w*(clipped||y>.3?.34:.16),H*y,clipped?.05*h:.05,i*2.3)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
   }
 }
 
@@ -87,13 +97,13 @@ function wire(W){
       beam('metal',V(x,y+1.53,z),V(X,Y+1.53+sag,Z),.014,.014,post);
     }
   };
-  run(-516.4,-461.8);run(-459.5,-405.2);run(-387.2,-129.2);run(-127.6,69.5);
+  run(-516.4,-461.8);run(-459.5,-405.2);run(-387.2,wireGaps[0][0]);run(wireGaps[0][1],wireGaps[1][0]);run(wireGaps[1][1],69.5);
 }
 
 function barrier(W){
   // One long body for bushes and wire. The low bed can be stepped on.
   const run=(a,b)=>chunk(a,b,24,(z,Z)=>{const m=(z+Z)/2;W.solid(centre(m)-9.35,m,1.35,Z-z)});
-  run(-563,-534.4);run(-518,-508.9);run(-504.2,-404.6);run(-388.8,-129.2);run(-127.6,69.5);
+  run(-563,-534.4);run(-518,-508.9);run(-504.2,-404.6);run(-388.8,wireGaps[0][0]);run(wireGaps[0][1],wireGaps[1][0]);run(wireGaps[1][1],69.5);
 }
 
 // Poles and plates that stand in the bed, [z, metres west of the centre].
@@ -191,9 +201,10 @@ function fittings(W){
     solid(x,z,.14,1.2);
   }
   // White pipe frame from the kerb back to the wire, 2.05 m high, by the
-  // zebra of Gate 5. Its place is the crossing of two sight lines.
+  // zebra of Gate 5. People step through beside it, over a concrete slab
+  // behind the kerb.
   {
-    const z=-302.6,[x,y]=pole(z,8.4,2.05,white,.055),X=x-2.1;
+    const z=-301.3,[x,y]=pole(z,8.4,2.05,white,.055),X=x-2.1;
     beam('metal',V(x,y+2.03,z),V(X,y+2.03,z),.1,.1,white);cyl('metal',X,ground(X,z)-.1,z,.05,2.13,'#c9cbc6',7);
   }
   // A small green plate on a leaning stick, a figure above two fine lines.
@@ -210,7 +221,7 @@ function fittings(W){
 
 export function westVerge(W){
   if(!edges(W.roads))return;
-  kerb(W);planting(W);wire(W);barrier(W);fittings(W);
+  kerb(W);steps(W);planting(W);wire(W);barrier(W);fittings(W);
 }
 
 // Put the surveyed trees and cars where the pictures show them. Trees are

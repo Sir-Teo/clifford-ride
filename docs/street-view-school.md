@@ -43,6 +43,19 @@ the repository. Stop IDs below leave out the leading `09004800`.
   (`…931077029B`). A raised walk had covered it.
 - **Lane signs.** One plate stands on each side of a street mouth, about 4.5 m from its middle. South of
   五街 they had been drawn twice.
+- **Bus yard.** The ground behind the bars lies at the level where the circles show wheels and chassis, 1.0
+  to 1.6 m above the road (`…930398889B`, `…930432379B`, `…930487139B`). The yard is now flat at
+  31.2 m and the walk by the classrooms stays at 33.2 m. Two ramps and a stair join them (`school-yard-plan.js`).
+  The stair, the ramps and the low wall under the walk are inferred.
+- **Main gate.** Three circles put the centre of the portico at x 258.4, z −153.2 and its width at
+  36.3 m. It had been drawn 40.7 m wide and 7 m nearer the street. The lodges, both drive gates, the
+  planted beds and the loop road follow the same sight lines (`academy-entrance-plan.js`).
+- **Beds at the gate.** Two beds with a clipped edge, purple cushions, round balls and an agave stand
+  between the street and the fence. A closed hedge turns round the great fig at the north drive, with
+  red and dark leaves inside. Five cars stand north of it, up to the hedge.
+- **Chain on the axis.** Posts and cones carry a red and white chain from −243 to −134.
+- **Kerb bushes.** Columns 1 to 2.5 m wide with narrow feet and level tops, dark olive with pale
+  shoots, and a gap of wire between most of them. In front, one loose bed of broad glossy leaves.
 - **Camera masts at −273 and 8.** 3.7 m tall, with two cameras between bent cable pipes and a wide
   cabinet at the back (`…930398889B`, `…931242369B`).
 - **Pergola.** Three stops fix its round posts at x 254 to 262, z −49 to −38.
@@ -60,6 +73,12 @@ the repository. Stop IDs below leave out the leading `09004800`.
 
 ## Kept different on purpose
 
+- The leaves of both drive gates are closed in 2017. They stand open here so that the loop can be driven.
+  The chain also leaves both drive mouths and the zebra open.
+- The young palms by the gate follow the film of 2018 and the press photograph of 2026. In May 2017 tall
+  ones, 12 to 19 m, stood in the same places.
+- The red congratulation banner of May 2017 was up for an occasion and is left out.
+
 - The visitor board and the cones at the north gate stand 4 m east and 6 m north of their real place. There
   they would block the path of the bus.
 - The school garage, the guard hut and the folding gate of Gate 5, and the notices by the main gate
@@ -68,13 +87,6 @@ the repository. Stop IDs below leave out the leading `09004800`.
 
 ## Still open
 
-- **The main gate stands too near.** Measured from `…930535759B`, `…930566149B` and `…931005239B`,
-  the portico and the fence are at x 256 to 258. The game has them at 250.4 to 251.5. Their size
-  agrees. Moving them affects the lodges, the drive gates and the forecourt.
-- **The bus yard stands too high.** From `…930398889B` and `…930432379B` the buses and motorbikes
-  behind the bars stand 1.0 to 1.6 m above the road. The game has the yard at 3.2 m, level with the
-  classrooms, behind an [inferred retaining wall](bus-yard-surface.md). Lowering it means cutting
-  the terrain and adding steps or ramps to the classrooms.
 - **The slip lane at the north end**, from −545 to −536.5, with its banyan in a white tiled
   planter. The garage mouth there is 7 to 11 m too near. Both join the corner of 鸿福路.
 - Crowns and species of the street trees, and the facades behind them.

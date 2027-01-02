@@ -7,32 +7,29 @@ import {academyWest} from '../academy-west.js';
 import {upperWestY,lowerWestY} from '../academy-site.js';
 import {busContact} from '../school-buses.js';
 import {yardShade} from '../school-bus-shade.js';
+import {yardBox,classWalkY,steps} from '../school-yard-plan.js';
 import * as W from '../world.js';
 
 W.setData(data);
 W.prepRoads();
 
-test('the short turquoise canopy rests on the slope, clear of tree trunks and the yard',()=>{
+test('the short turquoise canopy stands on the paved strip, clear of the lanes',()=>{
   const parts=[],hits=[];
-  yardShade({ground:W.ground,box:(m,x,y,z,w,h,d)=>parts.push({x,y,z,w,h,d}),solid:(...p)=>hits.push(p)});
+  yardShade({ground:W.ground,box:(m,x,y,z,w,h,d)=>parts.push({x,y,z,w,h,d}),solid:(...p)=>hits.push(p)},upperWestY);
   assert.ok(parts.length*12<=150);
   const posts=parts.filter(p=>p.h>2),roof=parts.find(p=>p.w>2&&p.d>4);
-  assert.ok(roof&&roof.x>254&&roof.x<255&&roof.z>-253&&roof.z<-251);
+  assert.ok(roof&&roof.x>254.5&&roof.x<256&&roof.z>-253&&roof.z<-251);
   assert.equal(posts.length,4);
   assert.deepEqual(hits,posts.map(p=>[p.x,p.z,p.w,p.d]));
   for(const {x,y,z,w,h,d} of parts){
-    assert.ok(x-w/2>252&&x+w/2<256.1);
-    for(const [X,Z,k] of W.D.items)if(k===0)
-      assert.ok(Math.abs(x-X/10)>w/2+1.5||Math.abs(z-Z/10)>d/2+1.5);
-    for(const u of [x-w/2,x+w/2])for(const v of [z-d/2,z+d/2]){
-      if(h>2)assert.ok(y<W.ground(u,v)&&Math.abs(roof.y-(y+h))<.1);
-      else assert.ok(y-W.ground(u,v)>2.35);
-    }
+    assert.ok(x-w/2>yardBox.x&&x+w/2<257.5);
+    if(h>2)assert.ok(y<upperWestY&&Math.abs(roof.y-(y+h))<.1);
+    else assert.ok(y-upperWestY>2.1);
   }
 });
 
-for(const compact of [true,false])test('bus pavement, paint and west retaining edge, compact='+compact,()=>{
-  const paint=[],wall=[];
+for(const compact of [true,false])test('bus pavement, paint and retaining wall, compact='+compact,()=>{
+  const paint=[],wall=[],strip=[];
   let yard;
   academyWest({...W,tops,compact,box(){},solid(){},cyl(){},speck(){},
     patch(x,z,X,Z,res,draw,yo,rough,grass,level){
@@ -53,8 +50,9 @@ for(const compact of [true,false])test('bus pavement, paint and west retaining e
       return {geometry,material};
     },
     buf:m=>({quad(a,b,c,d,n){
+      if(m==='pave'&&n[1]===1&&a[0]===yardBox.x)strip.push([a,b,c,d]);
       if(m!=='plain')return;
-      if(n[0]===-1&&a[0]>257.4&&a[0]<257.5&&a[2]<-201)wall.push([a,b,c,d]);
+      if(n[0]===-1&&a[0]===272.5)wall.push([a,b,c,d]);
       if(n[1]===1&&a[1]>upperWestY&&a[1]<upperWestY+.02&&a[2]>-286&&a[2]<-202&&a[0]<272.5)
         paint.push([a,b,c,d]);
     }})});
@@ -68,7 +66,12 @@ for(const compact of [true,false])test('bus pavement, paint and west retaining e
     area+=((p.getZ(b)-p.getZ(a))*(p.getX(c)-p.getX(a))-(p.getX(b)-p.getX(a))*(p.getZ(c)-p.getZ(a)))/2;
   }
   assert.equal(area,15*84);
-  assert.equal(wall.length,16);
+  // The wall rises two metres to the walk and opens for each flight.
+  assert.equal(wall.length,3);
+  for(const [a,b,c] of wall)assert.ok(a[1]<upperWestY&&c[1]>classWalkY-.2&&b[2]>a[2]);
+  for(const z of steps.at)assert.ok(wall.every(([a,b])=>b[2]<=z-steps.half||a[2]>=z+steps.half));
+  // Pavement closes the strip between the lanes and the school fence.
+  assert.ok(Math.abs(strip.reduce((s,[a,b,c])=>s+(b[2]-a[2])*(c[0]-b[0]),0)-(257.5-yardBox.x)*84)<1e-6);
   assert.equal(paint.filter(([a,b])=>b[2]-a[2]>80).length,3);
   const rungs=paint.filter(([a,,c])=>a[0]<259&&c[0]-a[0]>1);
   assert.ok(rungs.length>=10&&rungs.every(([a,,c])=>c[0]<260&&a[2]>-285&&c[2]<-267));

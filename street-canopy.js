@@ -23,7 +23,12 @@ const mature=t=>!measured(t)||squeezed(t);
 // far outside the kerb the row still counts. The spreading figs of 学院路
 // carry their own crown, 4, or 5 for the two great ones.
 const figs={radius:6.6,high:12.3,reach:6.5,model:10.9,wide:9};
+// Beside the bus yard they are younger: read at stops …432379B and …487139B,
+// heads five to seven metres across and eight high, with the school above.
+const yard=t=>t.z>-300&&t.z<-187;
 const rows=[
+  {of:(t,n)=>n==='学院路'&&yard(t)&&t.crown===4,...figs,radius:3.5,high:8.5},
+  {of:(t,n)=>n==='学院路'&&yard(t)&&t.x>244,crown:1,radius:2.9,high:8.1,sink:.3,wide:14},
   {of:(t,n)=>t.crown===5&&n==='学院路',...figs,radius:9.6,high:13},
   {of:(t,n)=>n==='学院路'&&t.x>244&&(t.crown===4||t.x<247.7&&t.s>1.05),crown:4,...figs},
   {of:(t,n)=>n==='学院路'&&t.x>244,crown:1,radius:3.9,high:9.8,sink:.4,wide:14},

@@ -22,9 +22,9 @@ export function campusLenses(ground){
   for(let i=0;i<=bays;i++)add(walkX,firstBay+i*pitch+.145,lampY);
   for(const z of linkLights)add(linkX,z,ground(linkX,z)+linkLift(z)+2.86);
   for(const z of [-25.83,-22.29,-18.75])add(362.45,z,36.95);
-  const gate=ground(251.5,-154.45)+.39;
+  const gate=ground(258.4,-153.2)+.39;
   for(const sign of [-1,1])for(const d of [3.4,10,16.92]){
-    add(249.91,-154.45+sign*d,gate+5,.62);
+    add(257,-153.2+sign*d*.893,gate+4.5,.62);
   }
   for(const [z,offsets] of [[-132.36,[1.7,5.12]],[-174.15,[-1.7,-6.6,-11.5]]]){
     for(const d of offsets)add(307.65,z+d,ground(307.65,z)+4.09);

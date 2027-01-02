@@ -1,6 +1,6 @@
 # Clifford School’s entrance on 学院路
 
-[Look across the road](../index.html#survey/235/-154.5/90/8/83/2.45) at the white entrance to 祈福英语实验学校, then [enter the south arm](../index.html#survey/242/-129/88/-14/59/2.37) of the 113 m drop-off loop. Both ends of road 409 meet 学院路. The drive passes the [two school wings](academy-west.md) and the [walk to Administration](academy-plaza.md).
+[Look across the road](../index.html#survey/235/-154.5/90/8/83/2.45) at the white entrance to 祈福英语实验学校, then [enter the south arm](../index.html#survey/242/-129/88/-14/59/2.37) of the 110.5 m drop-off loop. Both ends of road 409 meet 学院路. The drive passes the [two school wings](academy-west.md) and the [walk to Administration](academy-plaza.md).
 
 ## What the street views establish
 
@@ -10,7 +10,7 @@ The following Baidu panoramas are dated 3 May 2017.
 - At the [north entrance](https://map.baidu.com/@12616785.85,2611551.27,19z#panoid=09004800011705030930535759B&panotype=street&heading=96&pitch=-4&l=19&tn=B_NORMAL_MAP), a pale booth and [small green marker](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030930535759B&from=PC) stand beside the iron gate. The numeral 2 is visible. The game’s short label 2号门 is an interpretation of the smaller characters.
 - The [south entrance](https://map.baidu.com/@12616788.19,2611495.92,19z#panoid=09004800011705030931033079B&panotype=street&heading=91&pitch=-8&l=19&tn=B_NORMAL_MAP) shows a second booth, a [yellow box](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030931033079B&from=PC) and [striped cones](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030931033079B&from=PC) across the entrance.
 
-The [model](../academy-entrance.js) keeps the gates open and cones at the margins for riding. Both gatehouses retain their previous estimated footprints. The portico’s dimensions, lettering sizes, reverse face, blue and gold monogram and hinge details are approximations. The temporary congratulatory banner in the 2017 photographs is omitted. Compact and full graphics use the same supports, entrances and yellow hatching.
+The [model](../academy-entrance.js) keeps the gates open and cones at the margins for riding. The portico, both gatehouses and the drive gates stand where [three circles](street-view-school.md#what-was-seen) place them, 7 m behind the earlier estimate. The depth of the portico, lettering sizes, reverse face, blue and gold monogram and hinge details are approximations. The temporary congratulatory banner in the 2017 photographs is omitted. Compact and full graphics use the same supports, entrances and yellow hatching.
 
 ## From the gate to the lawn
 
@@ -32,12 +32,12 @@ The [closer photograph of gate 2](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4
 
 ## The slope through the entrance
 
-Neither the photos nor the overhead view supplies a measured elevation profile. The earlier [学院路 correction](../xueyuan-south.js) followed the street and left a rise of over three metres in one 12 m grid cell just inside the school. The [revised profile](../academy-drive-grade.js) distributes the rise across the forecourt between x 242 and 278 m and lowers two points under the outer bends by 36 cm. The largest cut is 1.27 m and the largest fill is 0.66 m in the model. These are changes to estimated terrain, with no claim that the real site underwent earthworks.
+Neither the photos nor the overhead view supplies a measured elevation profile. The earlier [学院路 correction](../xueyuan-south.js) followed the street and left a rise of over three metres in one 12 m grid cell just inside the school. The [revised profile](../academy-drive-grade.js) distributes the rise across the forecourt between x 242 and 278 m and lowers two points under the outer bends by 55 and 45 cm. The circles show the foot of the gate about half a metre above the road. These are changes to estimated terrain, with no claim that the real site underwent earthworks.
 
 | Measured in the game | Earlier | Revised |
 | --- | ---: | ---: |
-| Maximum two-metre longitudinal grade on the loop | 28.32% | 12.76% |
-| Maximum crossfall across the 5.5 m lane | 14.62% | 7.90% |
+| Maximum two-metre longitudinal grade on the loop | 28.32% | 13.3% |
+| Maximum crossfall across the 5.5 m lane | 14.62% | 10.4% |
 | Maximum crossfall on the adjoining section of 学院路 | 2.41% | 3.88% |
 
 The [grade and gate tests](../tests/academy-entrance.test.mjs) sample the centreline, two riding lines and both edges at ten-centimetre intervals. They check all 17 changed vertices and their adjoining grid cells against the outer 祈福新邨 polygon. The main road centreline, both classroom foundations and path 584 retain their previous elevations. The courtyard paint also follows the road outline to keep paving from covering the bends.

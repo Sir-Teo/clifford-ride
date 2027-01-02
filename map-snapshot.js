@@ -4,17 +4,19 @@ import {qingyiGrade} from './qingyi-grade.js';
 import {thirdGrade} from './shan-third-plan.js';
 import {ninthGrade} from './shan-ninth-grade.js';
 import {eighthGrade} from './shan-eighth-plan.js';
+import {coachGrade} from './school-yard-plan.js';
 import {starGrade} from './shan-star-plan.js';
 import {horizonGrade} from './horizon-grade.js';
 import {pts,setSurface,grid as height} from './road-surface.js';
 
 export function restoreMap({D,roads,walks=[],footprints,layout,terrain,box,cause}){
-  const {h,grades,bend,star,eighth,ninth,third,qingyi,porches,sixth,...grid}=terrain;
+  const {h,grades,bend,star,eighth,ninth,third,qingyi,porches,sixth,coach,...grid}=terrain;
   grid.H=Float32Array.from(h,v=>v/20);
   for(let i=0;i<grades.length;i+=2)grid.H[grades[i]]=grades[i+1];
   setSurface(grid,box,cause,roads[713]?.p);
   if(qingyi)grid.qingyi=qingyiGrade(height);
   if(porches)grid.porches=porchGrid(height);
+  if(coach)grid.coach=coachGrade(height);
   if(sixth)grid.sixth=sixthGrade(height);
   if(eighth)grid.eighth=eighthGrade(height);
   if(third)grid.third=thirdGrade(height);

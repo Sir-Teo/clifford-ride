@@ -1,9 +1,11 @@
-import {entryPalms} from './academy-entrance-plan.js';
+import {entryPalms,royalPalms,beds} from './academy-entrance-plan.js';
 // 学院路. See docs/xueyuan-road.md for the photographs and the limits
 // of the planting fit. One atlas for the whole avenue, no moving sprites.
 import {FrontSide} from './lib/three.module.min.js';
 import {flagBeds,mast} from './academy-forecourt.js';
 import {clippedHedge} from './street-hedge.js';
+import {travellersPalm} from './street-planting.js';
+import {looseStrip} from './loose-planting.js';
 
 const tau=2*Math.PI,green=[.204,.388,.089],dark=[.123,.236,.069];
 const up=[0,1,0];
@@ -160,7 +162,7 @@ export function crown(W,x,a,b,h,w,c){
   }
 }
 
-export function vergeFan(W,x,z,bank=false){
+export function vergeFan(W,x,z,bank=false,wide=1){
   if(!atlas(W))return;
   const y=W.ground(x,z),B=W.buf('vergeSprays',x,z);
   const stem=bank?1.5+.19*Math.cos(z*2.536):1.21;
@@ -169,7 +171,7 @@ export function vergeFan(W,x,z,bank=false){
   // Show both sides when seen from the side of the gateway.
   for(let i=0;i<14;i++){
     const t=i*2.4+(bank?z:0),c=Math.cos(t),s=Math.sin(t);
-    const r=(bank?1.28:.92)+.14*Math.cos(11*t);
+    const r=((bank?1.28:.92)+.14*Math.cos(11*t))*wide;
     const rise=bank?.69+.63*Math.sin(i*.39):.54+.41*Math.sin(i*.39);
     const p=(d,u,v)=>[x+c*d-s*u,y+stem+v,z+s*d+c*u];
     const A=bank?[.072+.037*rise,.179+.107*c*c,.052]:[.092+.058*Math.abs(s),.247+.095*c*c,.049];
@@ -187,54 +189,149 @@ export function vergeFan(W,x,z,bank=false){
   }
 }
 
+// A low kerb with a clipped hedge behind it, along a line of [x,z] points
+// round the middle c of a bed.
+function hedgeRing(W,line,c,seed){
+  const stone=W.buf('lane',249,line[0][1]),leaf=W.buf('hedge',249,line[0][1]);
+  const tone=[.67,.68,.606],lime=[.4,.55,.14];
+  const edges=line.slice(1).map((p,i)=>inward(line[i],p,c));
+  // One normal per corner, so the hedge bends without facets.
+  const corner=line.map((p,i)=>{
+    const a=edges[Math.max(0,i-1)],b=edges[Math.min(edges.length-1,i)],u=a[0]+b[0],v=a[1]+b[1],L=Math.hypot(u,v);
+    return [u/L,v/L];
+  });
+  const rows=[0,.14,.3,1,1.15].map(d=>line.map(([x,z],i)=>[x+corner[i][0]*d,z+corner[i][1]*d]));
+  const p=(k,i,h)=>[rows[k][i][0],W.ground(...rows[k][i])+h,rows[k][i][1]];
+  // Beds are drawn from either end, so wind the faces to look outwards.
+  const [[x0,z0],[x1,z1]]=line,turn=(x1-x0)*edges[0][1]-(z1-z0)*edges[0][0]>0;
+  let run=0;
+  for(let i=0;i<edges.length;i++){
+    const u=run,v=run+=edges[i][2];
+    const side=(B,k,K,h,H,a,f,g)=>{
+      const q=[[k,i,h],[k,i+1,h],[K,i+1,H],[K,i,H]];
+      const m=Math.sqrt(1-a*a);
+      for(const [o,t] of [[0,1],[2,3]]){
+        const ids=o?[0,2,3]:[0,1,2];
+        if(turn)ids.reverse();
+        B.tri(...ids.map(j=>{
+          const [r,e,y]=q[j],n=corner[e],s=f[j];
+          return B.v(...p(r,e,y),-n[0]*m*g,a,-n[1]*m*g,e===i?u:v,y+rows[r][e][0]%1*.1,...(B===leaf?lime:tone).map(c=>c*s));
+        }));
+      }
+    };
+    side(stone,0,0,-.1,.17,0,[.6,.6,1,1],1);
+    side(stone,0,1,.17,.17,1,[1,1,1,1],1);
+    side(leaf,1,1,.1,.66,.3,[.42,.42,.9,.9],1);
+    side(leaf,1,2,.66,.8,.8,[.9,.9,1.12,1.12],1);
+    side(leaf,2,3,.8,.78,1,[1.12,1.12,1.06,1.06],1);
+    side(leaf,3,4,.78,.45,.75,[1,1,.65,.65],-1);
+  }
+  looseStrip(W,pathLine(rows[2],(x,v)=>W.ground(x,v)+.6),run,[-.5,0],{h:.24,w:.3,tone:[.44,.6,.15],seed});
+}
+
 export function schoolBorder(W,z,dir){
-  if(!atlas(W))return false;
-  const a=z+dir*2.36,b=z+dir*19.46;
-  const lo=Math.min(a,b),hi=Math.max(a,b);
-  for(const [x,h,w,c] of [[247.89,.733,.819,[.389,.543,.076]],[248.739,.996,.899,[.206,.046,.053]]]){
-    // The yellow-green front runs across the whole bed. Behind it
-    // separate red cushions leave a gap around each palm stem.
-    const ends=[2.36,8.43,12.46,17.89,19.46].map(v=>z+dir*v).sort((a,b)=>a-b);
-    const rows=x<248?[[lo,hi]]:ends.slice(1).map((v,i)=>
-      [ends[i]+(i===0?0:.23),v-(v===hi?0:.23)]);
-    for(const [a,b] of rows){
-      crown(W,x,a,b,h,w,c);
-      for(const side of [-1,1])vergeSprays(W,x,a+.32,b-.32,w,h,side,c);
-    }
-    for(const side of [-1,1]){
-      const end=side<0?lo:hi;
-      const at=(u,d,h)=>[x+u*w,W.ground(x+u*w,end-side*d)+h,end-side*d];
-      const B=W.buf('vergeSprays',x,end);
-      B.quad(at(-.51,.08,.17),at(.51,.08,.17),at(.48,-.07,h-.05),at(-.5,-.07,h-.05),
-        [0,.4,side*.916],cells[0],c,undefined,[.32,.37,.85,.95]);
-      B.quad(at(-.49,-.057,h-.21),at(.49,-.057,h-.21),at(.49,.65,h+.14),at(-.49,.65,h+.16),
-        [0,.873,side*.488],cells[1],c);
-    }
+  const leafy=atlas(W),{outline}=beds,plan=beds[dir],at=u=>z+dir*u,line=outline.slice(0,-1);
+  // The hedge follows the street and turns in at both ends. Cushions,
+  // palms and balls stand behind.
+  hedgeRing(W,line.map(([x,u])=>[x,at(u)]),[252.6,at(10.5)],5310+dir);
+  // Behind the front the red cushions leave a gap around each palm.
+  for(const [a,b] of plan.clumps){
+    const lo=Math.min(at(a),at(b)),hi=Math.max(at(a),at(b)),c=[.206,.046,.053];
+    if(leafy){
+      crown(W,252.1,lo,hi,.9,1.5,c);
+      for(const side of [-1,1])vergeSprays(W,252.1,lo+.25,hi-.25,1.5,.9,side,c);
+    }else W.box('hedge',252.1,W.ground(252.1,(lo+hi)/2)-.1,(lo+hi)/2,1.5,.9,hi-lo,'#6d343c');
   }
-  edging(W,247.399,lo,hi,-1,.31);
-  // The generic pavement stops a little short of the planting on this
-  // section. Set the gravel strip just below its 26 cm outer shoulder.
-  const edge=W.buf('lane',247,lo);
-  for(let a=lo;a<hi;a+=.91){
-    const b=Math.min(hi,a+.91);
-    const p=(x,v)=>[x,W.ground(x,v)+.235,v];
-    edge.quad(p(246.91,a),p(246.91,b),p(247.47,b),p(247.47,a),
-      up,[[0,a],[0,b],[.56,b],[.56,a]],[.67,.68,.606],undefined,[1,1,.51,.51]);
+  // Keep walkers out of the planting, in slices along the front.
+  for(let u=3.2;u<18.6;u+=2.2){
+    const m=Math.min(u+1.1,18.1),x=edgeX(line,m);
+    W.solid((x+253.6)/2+.2,at(m),253.2-x,2.2);
   }
-  for(const v of [lo,hi]){
-    const p=(x,y)=>[x,W.ground(x,v)+y,v];
-    edge.quad(p(246.91,-.01),p(247.47,-.01),p(247.47,.235),p(246.91,.235),
-      [0,0,v===lo?-1:1],[[0,0],[.56,0],[.56,.235],[0,.235]],[.36,.369,.346]);
+  if(leafy){
+    for(const d of plan.palms)vergeFan(W,253,at(d),false,1.45);
+    for(const [x,d,h,n,c] of [[251.2,plan.agave,1.1,9,[.3,.45,.13]],[252.4,plan.red,1.5,8,[.42,.06,.09]]])spikes(W,x,at(d),h,n,c);
   }
-  for(const d of [8.43,12.46,17.89])vergeFan(W,249.012,z+dir*d);
   return true;
 }
 
-// In the school's film the inner grass island has two sets of tall
-// palms, framing the footpath. Use the same frond artwork as the small
-// palms outside. Vary the rise, reach and droop of the different tiers.
+// Where the bays end at the north drive, a hedge turns round the last great
+// fig. Dark and red leaves fill the middle. Stop …535759B.
+export const noseLine=[[246.75,-183],[246.75,-181.7],[247.15,-180.6],[248.2,-179.7],[250.2,-179.1],[253.1,-178.85]];
+export function noseBed(W){
+  const {ground,buf,lin}=W,p=([x,z],h=.143)=>[x,ground(x,z)+h,z],slab=lin('#d6cfc4'),soil=lin('#4d4733');
+  const fan=(B,o,line,h,c)=>{
+    for(let i=1;i<line.length;i++)B.tri(...[o,line[i-1],line[i]].map(q=>B.v(...p(q,h),0,1,0,q[0]*.175,q[1]*.175,...c)));
+  };
+  const B=buf('lane',248,-181);
+  // Anticlockwise from above: paving outside the curve, soil inside it.
+  fan(B,[244.58,-178.25],[...noseLine.slice(1),[255.9,-178.85],[255.9,-178.25]].reverse(),.143,slab);
+  fan(B,[244.58,-178.25],[[246.75,-181.7],[246.75,-183.04],[244.58,-183.04]],.143,slab);
+  fan(buf('hedge',250,-181),[255.9,-184.4],[...noseLine,[255.9,-178.85]],.2,soil);
+  hedgeRing(W,noseLine,[251.5,-182],5307);
+  for(const [x,a,b,w,t] of [[250.4,-182.9,-180.3,1,[.42,.1,.11]],[252.1,-182.9,-180.1,1.1,[.3,.36,.08]],[253.9,-183.6,-179.9,1.2,[.13,.24,.06]]])
+    looseStrip(W,d=>[x,ground(x,a+d)+.1,a+d],b-a,[-1,0],{h:.75,w,tone:t,both:true,seed:Math.round(x*10)});
+  W.solid(250.9,-182.1,6.5,2.4);W.solid(251.9,-180.1,5.2,1.7);
+}
+
+// Smooth grey stem, a green shaft and long drooping fronds.
+export function royalPalm(W,x,z,H){
+  const y=W.ground(x,z),L=2.9,n=W.compact?13:17,foot=H-1.3;
+  W.cyl('plain',x,y-.1,z,.27,foot+.1,'#8d8a80',W.compact?7:10,.17);
+  W.cyl('plain',x,y+foot,z,.17,1.35,'#6f8a45',7,.09);
+  W.solid(x,z,.5,.5);
+  if(!atlas(W))return W.ball('hedge',x,y+H,z,2,[.2,.34,.12]);
+  const B=W.buf('vergeSprays',x,z);
+  for(let i=0;i<n;i++){
+    const a=i*2.4+z,c=Math.cos(a),s=Math.sin(a),f=i/n,l=L*(.8+.2*Math.sin(i*5)),rise=-1.9+3.4*f,bend=.55;
+    const q=(t,d)=>{
+      const w=d*(.1+.42*Math.sin(Math.PI*Math.min(1,t*.96)));
+      return [x+c*l*t*(1-.25*f)-s*w,y+H+t*rise+4*bend*t*(1-t)-Math.abs(d)*.18*t,z+s*l*t*(1-.25*f)+c*w];
+    };
+    const col=[.11+.07*f,.22+.12*f,.06],k=W.compact?3:4;
+    for(let j=0;j<k;j++){
+      const t=j/k,T=(j+1)/k,v=.005+t*.484,V=.005+T*.484;
+      for(const m of [-1,1])B.quad(q(t,-m),q(t,m),q(T,m),q(T,-m),[c*.3*m,m*.95,s*.3*m],
+        [[.005,v],[.495,v],[.495,V],[.005,V]],col,undefined,[.6+.3*t,.6+.3*t,.9,.9]);
+    }
+  }
+}
+// Unit normal of an edge towards the middle of the bed, and its length.
+function inward([x,u],[X,U],[a,b]){
+  const L=Math.hypot(X-x,U-u),n=[(U-u)/L,(x-X)/L],s=n[0]*(a-(x+X)/2)+n[1]*(b-(u+U)/2)<0?-1:1;
+  return [n[0]*s,n[1]*s,L];
+}
+// Street side of the outline at a distance from the centre.
+function edgeX(line,u){
+  for(let i=1;i<line.length;i++){
+    const [x,a]=line[i-1],[X,b]=line[i];
+    if(u<=a&&u>=b)return x+(X-x)*(a-u)/(a-b);
+  }
+  return 251;
+}
+const pathLine=(p,h)=>{
+  const L=[0];
+  for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
+  return t=>{
+    let i=1;while(i<p.length-1&&L[i]<t)i++;
+    const f=(t-L[i-1])/(L[i]-L[i-1]),x=p[i-1][0]+(p[i][0]-p[i-1][0])*f,z=p[i-1][1]+(p[i][1]-p[i-1][1])*f;
+    return [x,h(x,z),z];
+  };
+};
+// A tuft of long pointed leaves, the agave and the red ti plants.
+function spikes(W,x,z,h,n,c){
+  const B=W.buf('hedge',x,z),y=W.ground(x,z);
+  for(let i=0;i<n;i++){
+    const a=i*2.4,s=Math.sin(a),k=Math.cos(a),r=.25+.5*(i%3)/2*h,H=h*(1-.18*(i%3));
+    const p=(t,w)=>[x+k*r*t-s*w,y+H*t*(1.25-.25*t),z+s*r*t+k*w];
+    B.quad(p(0,-.05),p(0,.05),p(.6,.09),p(.6,-.09),[k*.5,.8,s*.5],[[0,0],[.1,0],[.1,.6],[0,.6]],c,undefined,[.5,.5,1,1]);
+    B.quad(p(.6,-.09),p(.6,.09),p(1,.005),p(1,-.005),[k*.5,.8,s*.5],[[0,.6],[.1,.6],[.1,1],[0,1]],c);
+  }
+}
 export function schoolPalms(W){
   const leafy=atlas(W);
+  for(const [x,z,h] of royalPalms)royalPalm(W,x,z,h);
+  const [x,z]=royalPalms[1];
+  travellersPalm(W,x-1.6,z+1.9,5.2,1.1);
   for(const [x,z,h] of entryPalms){
     const y=W.ground(x,z)+.083;
     W.solid(x,z,.54,.54);
@@ -293,7 +390,7 @@ export function schoolPalms(W){
     crown(W,mast.x+1.25,z-.46,z+.46,.465,.585,[.225,.348,.075]);
   // Low, clipped foliage is set inside the painted ellipse on the
   // entrance drive. Leave a clear strip on both sides of the path.
-  for(const [a,b] of [[-165.01,-156.38],[-150.46,-144.9]]){
+  for(const [a,b] of [[-165.01,-156.38],[-150,-144.9]]){
     W.solid(266.93,(a+b)/2,.9,b-a);
     if(leafy){
       crown(W,266.93,a,b,.785,.963,[.113,.262,.056]);

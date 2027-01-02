@@ -42,6 +42,7 @@ export function ground(x,z){
   let y=grid(x,z);
   // Combined extent of the local corrections in patched() below.
   if(x> -1330&&x< -70&&z> -568&&z<596)y=patched(x,z,y);
+  if(terr.coach&&x>254&&x<278&&z>-304&&z<-172)y+=terr.coach.offset(x,z);
   if(climb&&x>=394&&x<585&&z>=605&&z<826)y=climb(x,z,y,terr.fanBank);
   const row=bands[band(x)];
   return row?raised(row,x,z,y):y;

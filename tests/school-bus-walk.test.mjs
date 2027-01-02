@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {busWalk,busWalkY} from '../school-bus-walk.js';
+import {busWalk} from '../school-bus-walk.js';
+import {busWalkY,steps,classWalkY} from '../school-yard-plan.js';
 import {academyLift,academyBlocked,upperWestY} from '../academy-site.js';
 import {gateWalkLift} from '../school-apron.js';
 import {gatePlant} from '../college-gates.js';
@@ -23,7 +24,7 @@ busWalk({ground,lin:W.lin,solid,box(m,x,y,z,w,h,d){
   if(x>272.5&&m==='plain')rims.push([x,y,z,w,h,d]);
 },buf:m=>({quad(a,b,c,d,n,uv,col,seed,shade){
   if(m==='pave')paving.push([a,b,c,d]);
-  if(m==='plain'&&a[0]>272.5)beds.push({a,b,c,d,n,shade});
+  if(m==='plain'&&shade&&a[0]>272.5)beds.push({a,b,c,d,n,shade});
 }})},upperWestY,solid);
 
 // Find the north edge of the road from the survey polyline, including
@@ -63,7 +64,7 @@ test('Gate 5 apron, classroom walk and both ends of the level yard have continuo
     const end=kerb(x)+.15;
     for(let z=start-.2;z<end;z+=.05){
       assert.ok(Math.abs(floor(x,z+.05)-floor(x,z))<.018,[x,z]);
-      if(z>=-286&&z<=-202)assert.ok(Math.abs(floor(x,z)-upperWestY)<1e-6);
+      if(z>=-286&&z<=-202)assert.ok(Math.abs(floor(x,z)-(x===265?upperWestY:classWalkY))<1e-6);
     }
   }
   for(const quad of paving)for(const [x,y,z] of quad)
@@ -88,7 +89,12 @@ test('the two through lanes and cross paths clear the caps, planted beds and tra
     const end=kerb(x);
     for(let z=-306.45;z<end;z+=.1)clear(x,z);
   }
-  for(let z=-264;z<=-204;z+=10)for(let x=270;x<276.7;x+=.1)clear(x,z);
+  // Step down between the beds and out into the yard, one riser at a time.
+  for(const z of steps.at)for(let x=270;x<276.7;x+=.05){
+    clear(x,z);
+    assert.ok(Math.abs(floor(x+.05,z)-floor(x,z))<.045,[x,z]);
+  }
+  for(let z=-264;z<=-204;z+=10)for(let x=273.2;x<276.7;x+=.1)clear(x,z);
 });
 
 test('the tiled planter bases meet the slope beyond the south end of the yard',()=>{

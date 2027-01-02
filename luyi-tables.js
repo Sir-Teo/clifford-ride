@@ -131,8 +131,8 @@ export function luyiTables(roads,crossings){
       }))continue;
       const point=(u,v)=>[x+tx*u-tz*v,z+tz*u+tx*v];
       const band=!!modules||width===5.5&&id!==85&&id!==253&&id!==630||id===6&&d===184.5;
-      out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band,
-        count:band?(modules??(id===6?36:22)):(id===48&&z<0||id===457)?11:id===5?12:Math.round(half*3.36)});
+      out.push({x,z,tx,tz,d,r,half,point,table:!band,diagonal:band,centred:!band&&!(id===192&&(d===433.5||d===481.5)),
+        count:id===192&&(d===433.5||d===481.5)?20:band?(modules??(id===6?36:22)):(id===48&&z<0||id===457)?11:id===5?12:Math.round(half*3.36)});
     }
   }
   return out;

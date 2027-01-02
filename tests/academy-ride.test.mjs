@@ -24,7 +24,7 @@ test('the short ride bends from 学院路 into the northern entrance and follows
   assert.equal(trip.turns.length,1);
   assert.ok(Math.abs(trip.turns[0].change+Math.PI/2)<.03);
   assert.deepEqual(trip.segments.map(s=>s.r.i),[192,192,409,409,409,409,409,409]);
-  assert.ok(Math.abs(trip.length-270)<.1);
+  assert.ok(Math.abs(trip.length-272.96)<.1);
   assert.ok(trip.length/academySpeed>130);
   for(const {a,b,r,d,dir,from,to} of trip.segments){
     assert.deepEqual(W.at(r,d).slice(0,2),a);

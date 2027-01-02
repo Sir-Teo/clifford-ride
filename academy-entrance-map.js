@@ -1,5 +1,5 @@
 // Gate 1 and the Administration forecourt. See docs/forecourt-film.md.
-import {fieldWalk,walkAxis,noticeBed,gateLanding,schoolGatehouses,piers,mast,entryPalms,X,Z,galleryPair,tileEdge} from './academy-entrance-plan.js';
+import {beds,gate,drivePier,fieldWalk,walkAxis,noticeBed,gateLanding,schoolGatehouses,piers,mast,entryPalms,X,Z,galleryPair,tileEdge} from './academy-entrance-plan.js';
 
 let stone,turf,columns,rings,tiles,palms,galleries,posts;
 function prepare(){
@@ -18,15 +18,16 @@ function prepare(){
   stone.lineTo(246.8,walkAxis(246.8)+1.74);stone.closePath();
   for(const side of [-1,1]){
     const at=u=>g.z+side*u;
-    turf.rect(247.48,at(2.36),1.71,side*17.1);
-    columns.rect(250.23,Math.min(at(4.08),at(18.73)),.28,14.65);
-    columns.rect(g.x,at(3.71),g.end-g.x,.14);
-    for(const u of piers)for(const v of [-1.13,1.13])
-      columns.rect(251.5+v-.3,at(u)-.3,.6,.6);
+    beds.outline.forEach(([x,u],i)=>i?turf.lineTo(x,at(u)):turf.moveTo(x,at(u)));turf.closePath();
+    columns.rect(257.27,Math.min(at(3.65),at(17.35)),.25,13.7);
+    columns.rect(g.x,at(3.3),g.end-g.x,.14);
+    for(const u of piers)for(const v of [-1,1])
+      columns.rect(gate.x+v-.27,at(u)-.27,.54,.54);
+    for(const u of [18.95,25.8])columns.rect(drivePier.x-.2,at(u)-.2,.4,.4);
   }
   // Both walks reach the north arm of the drive beside the bus yard.
-  stone.rect(263,-202,4,21);
-  stone.rect(274,-306.45,2.6,133.45);
+  stone.rect(263,-202,4,24);
+  stone.rect(274,-306.45,2.6,134);
   stone.rect(272.5,-286,4.63,84);
   stone.rect(280.65,-179.45,54,54);
   stone.rect(277.65,Z-4,64,8);
@@ -54,11 +55,11 @@ export function drawEntrance(g,s){
   if(s<1.5)return;
   // Fan the blue and cream cases out from the pole beside the zebra.
   if(s>=4){
-    const z=noticeBed.z;
+    const {x,z}=noticeBed;
     g.lineWidth=.38;
-    g.strokeStyle='#3685ad';g.beginPath();g.moveTo(247.4,z-1.5);g.lineTo(247.9,z-.17);g.stroke();
-    g.strokeStyle='#fff7de';g.beginPath();g.moveTo(247.4,z+1.5);g.lineTo(247.9,z+.17);g.stroke();
-    g.fillStyle='#445657';g.fillRect(247.34,z-.2,.4,.4);
+    g.strokeStyle='#3685ad';g.beginPath();g.moveTo(x-.76,z-1.5);g.lineTo(x-.26,z-.17);g.stroke();
+    g.strokeStyle='#fff7de';g.beginPath();g.moveTo(x-.76,z+1.5);g.lineTo(x-.26,z+.17);g.stroke();
+    g.fillStyle='#445657';g.fillRect(x-.82,z-.2,.4,.4);
   }
   if(!tiles){
     galleries=new Path2D();posts=new Path2D();

@@ -116,9 +116,12 @@ test('the rows beside the school close over and the skirts hang low',()=>{
   const make=(ts,road)=>{const o=rowOf(ts);growStreetCrowns(o,()=>[road],()=>[]);return o.m};
   const rowOf=ts=>{const m=new Float32Array(ts.length*16),c=new Float32Array(ts.length*3).fill(1);
     ts.forEach((t,i)=>{m[i*16]=m[i*16+10]=t.s;m[i*16+5]=t.s;m[i*16+15]=1});return {a:ts,m,c}};
-  const figs=make([{x:248,z:-250,s:.9,crown:4},{x:248,z:-240,s:1.1,crown:4}],row('学院路',248,-8.5,11));
+  const figs=make([{x:248,z:-90,s:.9,crown:4},{x:248,z:-80,s:1.1,crown:4}],row('学院路',248,-8.5,11));
   assert.ok((figs[10]+figs[26])*6.5>11.5,'neighbours ten metres apart meet');
   assert.ok(figs[5]*10.9>11.3&&figs[5]*10.9<13.3);
+  // The bus yard shows over and between its younger trees.
+  const yard=make([{x:248,z:-250,s:.9,crown:4},{x:254,z:-245,s:1,crown:1}],row('学院路',248,-8.5,11));
+  assert.ok(yard[10]*6.5<4&&yard[5]*10.9<9.5&&yard[21]*8.4<9);
   const west=make([{x:231,z:-250,s:1,azimuth:1},{x:231,z:-245,s:.7,growth:1.2}],row('学院路',231,9,11));
   for(const i of [0,1]){
     assert.ok(west[16*i+10]*3.9>3.9&&west[16*i+5]*8.4>10.2);

@@ -3,6 +3,9 @@ import {turnLift} from '../hongfu-corner-plan.js';
 import {hongfuClear} from '../hongfu-street.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {westCut,onSlab,centre,lowBeds,westTrees,wireGaps} from '../xueyuan-edges.js';
+import {westVerge} from '../xueyuan-verge.js';
+import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import {roadIndex,blocksTravelLane,spatialHash} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
@@ -104,9 +107,38 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
         const X=x-tz*side*h,Z=z+tx*side*h;
         assert(!blocked(X,Z));
         // The corner of 鸿福路 has its own paved island with no generic kerb.
-        if(cut(X,Z,r,.35))assert.ok(r.i===192&&d===10.5&&turnLift(X,Z)>.2);
+        // 学院路 has a slab with its own kerb line on the villa side.
+        if(cut(X,Z,r,.35))assert.ok(r.i===192&&(d===10.5?turnLift(X,Z)>.2:westCut(X,Z)&&onSlab(X,Z)));
         assert(nearRoad(X,Z,q=>q.c<=8).e>.35);
       }
     }
+  }
+});
+
+test('the two zebras on 学院路 lead through the open bed and wire to the lane behind',()=>{
+  const solids=[],quads=[],noop=()=>{};
+  westVerge({...W,compact:true,mats:{},tx:null,V:(...p)=>new Vector3(...p),at:noop,cyl:noop,box:noop,beam:noop,sign:noop,ball:noop,put:noop,
+    solid:(x,z,w,d)=>solids.push([x,z,w,d]),buf:m=>({nv:0,P:[],quad:(...q)=>quads.push([m,q])})});
+  const road=W.roads[192],bodies=solids.filter(([x])=>x<234);
+  assert.ok(bodies.length>6);
+  const clear=(x,z,r=.34)=>{
+    for(const [u,v,w,d] of bodies)
+      assert.ok(Math.hypot(Math.max(0,Math.abs(u-x)-w/2),Math.max(0,Math.abs(v-z)-d/2))>r,[x,z,u,v]);
+  };
+  for(const [i,d] of [291.5,468.5].entries()){
+    const [a,b]=wireGaps[i],z=(a+b)/2,[,Z]=W.at(road,d);
+    assert.ok(Math.abs(Z-z)<7.5,'the gap is a few steps from the zebra');
+    // Across the stripes, along the kerb strip and out through the gap.
+    for(let x=centre(Z)+5;x>centre(Z)-7.4;x-=.1)clear(x,Z);
+    for(let v=Math.min(z,Z);v<=Math.max(z,Z);v+=.1){
+      const x=centre(v)-7.2;
+      assert.ok(onSlab(x,v));clear(x,v);
+    }
+    for(let o=7.2;o<11.5;o+=.1)clear(centre(z)-o,z);
+    assert.ok(lowBeds.every(([p,q])=>z<p-.3||z>q+.3));
+    assert.ok(westTrees.every(t=>Math.abs(t-z)>.6));
+    // Pavement under every step between the kerb and the lane.
+    for(let o=7.8;o<10.1;o+=.1)assert.ok(quads.some(([m,[p,,q]])=>m==='lane'&&p[2]===a&&q[2]===b&&
+      centre(z)-o>p[0]-.1&&centre(z)-o<q[0]+.1));
   }
 });

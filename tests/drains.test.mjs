@@ -71,13 +71,13 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     if(d>210&&side===-1)east.push(d);
   });
   assert.deepEqual(east,[214.5]);
-  // Two east inlets would now open into the recreation wing parking
-  // strip. Retain both opposite inlets and the next intact kerbs.
+  // Inlets would now open into the parking strips on the east side and
+  // the planted bed that closes the west kerb. One intact kerb remains.
   const recreation=[[],[]];
   W.streetDrains(W.roads[192],shut,(_,point,d,side)=>{
     if(d>=175&&d<=293)recreation[side<0?0:1].push(d);
   });
-  assert.deepEqual(recreation,[[175.5,292.5],[175.5,214.5,253.5,292.5]]);
+  assert.deepEqual(recreation,[[292.5],[]]);
   // The south apron of 湖景一街 replaces four stretches of kerb.
   // Keep both neighbours and every drain on the opposite side.
   const shore=[[],[]];
@@ -93,7 +93,8 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   // The new continuous parking surfaces on 祈福大道 replace 18 kerb inlets.
   // Four more inlets coincided with the coach and food street merges.
   // The widened approach and the turning lane at 学院路 take another four.
-  assert.equal(count,1967);
+  // The beds of 学院路 and its bus yard take ten more.
+  assert.equal(count,1957);
   assert.equal(triangles,2*count);
   assert.equal(streets.size,119);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));

@@ -127,9 +127,9 @@ test('the restored rows clear garage mouths, crossings, tables and traffic in bo
   }
 });
 
-test('the four pavement lamps stand inside planted islands',()=>{
+test('the five pavement lamps stand inside planted islands',()=>{
   const lamps=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>t.k===3&&schoolPlant(t)===false&&t.x===246.87);
-  assert.deepEqual(lamps.map(t=>t.z).sort((a,b)=>a-b),[-382.2,-254.2,-62.2,1.7]);
+  assert.deepEqual(lamps.map(t=>t.z).sort((a,b)=>a-b),[-382.2,-254.2,-190.2,-62.2,1.7]);
 });
 
 test('the service block beside 25 fits the gap east of the villas and behind the palms',()=>{
