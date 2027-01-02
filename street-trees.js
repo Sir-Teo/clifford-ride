@@ -35,7 +35,7 @@ export function streetTree(seed,kind,rng){
   const between=(a,b,t,twist,radius,y)=>a.clone().lerp(b,t).add(polar(twist,radius,y));
   const bearing=r()*tau,lean=bearing+2.53,root=V(0,-.14,0);
   // The two forms of a kind divide at clearly different heights.
-  const split=(upright?1.72:1.9)+r()*.39+(seed%2?-.09:.62);
+  const split=(upright?2.05:1.9)+r()*.39+(seed%2?-.09:.55);
   const chest=polar(lean,(bloom?.1:.15)+r()*.11,split*scale);
   const trunk=[root,polar(lean+.6,.03,.24),polar(lean-(bloom?.52:1.3),bloom?.082:.15,split*scale*.51),chest];
   const girth=(bloom?.224:upright?.125:.137)*(.94+r()*.15)*scale;
@@ -269,7 +269,7 @@ export function streetBark(tree,close,compact=false){
         uv.push(j/n,phase+arc/(level<2?1.66:1.13));
         const basal=level===0?Math.max(0,1-p.y/.8):0;
         const shade=(1+.092*lobe)*(level>2?.81:level&&!i?.75:1);
-        colors.push((.51-.28*basal)*shade,(.517-.236*basal)*shade,(.52-.277*basal)*shade);
+        colors.push((.5-.27*basal)*shade,(.462-.21*basal)*shade,(.418-.22*basal)*shade);
       }
       if(i>0)for(let j=0;j<n;j++){
         const a=prev+j,b=taper?base:base+j;

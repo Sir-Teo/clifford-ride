@@ -211,8 +211,8 @@ function barkMaterial(){
       varying float vStem;`).replace('#include <color_fragment>',`#include <color_fragment>
       float patchy=texture2D(map,vMapUv*.21+.37,1.5).g;
       float lichen=smoothstep(.2,.34,patchy)*smoothstep(.5,1.5,vStem)*(1.-smoothstep(3.,6.,vStem));
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.32,.25),.5*lichen);
-      diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.47,.34),.75*(1.-smoothstep(.1,.7+patchy*2.,vStem)));`);
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.21,.2,.16),.42*lichen);
+      diffuseColor.rgb*=.8*mix(vec3(1.),vec3(.42,.47,.34),.75*(1.-smoothstep(.1,.7+patchy*2.,vStem)));`);
   };
   material.customProgramCacheKey=()=>'bark-phase';
   material.name='bark';
@@ -366,7 +366,7 @@ export function treeModels(compact=false){
     more:[kind(B,leafB,5,1.4,5,1.3,1.2,1.9),kind(O,bloom,6,1.3,7,1.35,.9,2.08),
       kind(TI,fine,3,1.05,9,.8,.18,1.75),
       // The fig row, and the two great figs with more and finer sprays.
-      kind(F,leaf,5,2,3,1.9,1.3,2.9),kind(F,leaf,compact?5:9,compact?1.9:1.45,3,1.5,1.1,2.9)],
+      kind(F,leaf,6,1.8,3,1.55,1.05,2.9),kind(F,leaf,compact?6:9,compact?1.8:1.45,3,1.5,1.1,2.9)],
     tree:{...kind(A,leaf,5,1.5,1,1.5,1.05,2.05),low:[low[0]]},
     fan:{matches:horizonPalm,hi:horizon(true),mid:horizon(false)},
     palm:{hi:[[ptrunk(14),pb],[palm(17,8),frond]],mid:[[ptrunk(5),pb],[palm(11,3),frond]],low:[low[4]]},
