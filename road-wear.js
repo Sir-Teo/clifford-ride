@@ -26,8 +26,8 @@ export function streetFinish(r){
 // These are linear multipliers after conversion. Compensate for the
 // warm tint of the source photos particularly on the little footways.
 export const streetTints={
-  express:'#dce7f3',avenue:'#e5eef9',concrete:'#c0c9d0',service:'#c7ccd2',
-  school:'#aab1b8',fuyi:'#9b9da2',corner:'#d9d6d0',
+  express:'#e6e2dd',avenue:'#ece7e1',concrete:'#cbc3ba',service:'#cec7bf',
+  school:'#b6aea6',fuyi:'#a39c96',corner:'#d9d6d0',
   cycle:'#a6b9c4',foot:'#b4cddd',path:'#b0c0cc',steps:'#aec6da',track:'#b6b5a6'
 };
 

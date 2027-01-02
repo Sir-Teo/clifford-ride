@@ -79,7 +79,7 @@ test('the Twelve hydrant recess and bins leave the western footway open',()=>{
   const [north,south,tap,...bins]=west;
   assert(north[1]+north[3]/2<tap[1]-.55);
   assert(south[1]-south[3]/2>tap[1]+.55);
-  assert.equal(meshes.hedge.ni/3,176);
+  assert.equal(meshes.hedge.ni/3,266);
   const trees=hujingTrees().filter(t=>t.x>109&&t.k===0&&t.z>480&&t.z<510);
   assert.equal(trees.length,2);
   const {nearRoad}=roadIndex([W.roads[622]]);

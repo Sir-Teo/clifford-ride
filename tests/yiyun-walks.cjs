@@ -40,7 +40,7 @@ async function check(page,quality){
           if(i>250)throw Error('Blocked at '+[b.x,b.z]);
           const u=b.x,v=b.z,y=b.y;
           b.h=Math.atan2(x-b.x,b.z-z);
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           dist+=Math.hypot(u-b.x,v-b.z);
           step=Math.max(step,Math.abs(b.y-y));
           drift=Math.max(drift,Math.abs((x-X)*(b.z-Z)-(z-Z)*(b.x-X))/L);

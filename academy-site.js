@@ -1,3 +1,4 @@
+import {hall as blue} from './school-blue-plan.js';
 import {theatreEdge} from './academy-back-plan.js';
 import {northGalleryLift} from './field-gallery-north.js';
 import {middleGalleryLift} from './field-gallery-middle.js';
@@ -5,6 +6,7 @@ import {southGalleryLift} from './field-gallery-south.js';
 import {westYards} from './academy-west-plan.js';
 import {rampLevel,gateWalkLift} from './school-apron.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
+import {barYardLift,yard} from './school-bar-yard.js';
 // Clifford School, east of 学院路. Distances in game metres. The source
 // rings stay in the survey and are also used in the comparison viewer.
 import {galleryLift} from './academy-gallery.js';
@@ -36,9 +38,11 @@ const lower=[
   [294.8,-86.8],[279.4,-86.8],[279.8,-16.4],[314.3,-16.6],[314.3,-23.2],
   // The third well opens into a ground-floor passage to the south.
   // Leave the full passage clear in the walk mesh. Its upper two
-  // storeys bridge the gap in school-rear-walk.js.
-  [327.6,-23.2],[327.6,-16.6],[360.5,-16.8],[360.5,-32],
-  [343,-32],[343,-55],[364.4,-55],[364.4,-8.8],[393.6,-9],
+  // storeys bridge the gap in school-rear-walk.js. The well includes the
+  // open galleries of the blue court, drawn in school-blue-court.js.
+  [327.6,-23.2],[327.6,-16.6],[360.5,-16.8],[360.5,blue.south],
+  [blue.west,blue.south],[blue.west,blue.north],[blue.east,blue.north],
+  [blue.east,blue.south],[364.4,blue.south],[364.4,-8.8],[393.6,-9],
   [393.5,-26.4],[386.1,-26.3],[385.9,-79],[338,-78.7],[337.7,-125.5]
 ];
 const dm=p=>p.flat().map(q=>Math.round(q*10));
@@ -108,8 +112,8 @@ export function academyWall(id,a,b){
     case 767:return Math.max(z,Z)<-124||
       Math.min(x,X)>385&&Math.max(z,Z)<=-9||
       Math.min(x,X)>=337.7&&Math.max(x,X)<=386&&Math.min(z,Z)>=-125.5&&Math.max(z,Z)<=-78.7||
-      Math.min(x,X)>=343&&Math.max(x,X)<=364.4&&
-      Math.min(z,Z)>=-55||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
+      Math.min(x,X)>=blue.west&&Math.max(x,X)<=blue.east&&
+      Math.min(z,Z)>=blue.north||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
       Math.max(z,Z)<-70&&Math.min(z,Z)>-96;
     default:return false;
   }
@@ -147,7 +151,7 @@ export function academyBlocked({x,z,k},west){
   // The field turn, the parking strip beside it and the last turn
   // behind Administration are all paved past the straight runs above.
   if(x>=334.5&&x<=355.5&&z>=-394.45&&z<=-390.15)return true;
-  if(x>=354.5&&x<=394.2&&z>=-398.3&&z<=-388)return true;
+  if(x>=354.5&&x<=yard.r+2&&z>=-406&&z<=-378)return true;
   if(x>=337.7&&x<=343.4&&z>=-128.8&&z<=-125.3)return true;
   if(x>=331&&x<=338.5&&z>=-326&&z<=-289.5)return true;
   if(west&&x>=255.4&&x<280&&z>=-120.5&&z<=-48.7)return true;
@@ -170,6 +174,8 @@ export function westWalkLift(x,z,g){
 export const fieldPathLift=(x,z)=>
   z<=-398.5&&(x>=271&&x<fieldGate.l&&z>=fieldGate.z||x>fieldGate.r&&x<=398&&z>=(x>355.8?-405:fieldGate.z))?.045:0;
 export function academyLift(x,z,g,base,poolWingBase,west){
+  const bars=barYardLift(x,z,g);
+  if(bars!=null)return bars;
   if(x>=251.5&&x<=265&&z>=-396&&z<=-351.5){
     const ramp=rampLevel(x,z,g,base);
     if(ramp!=null)return ramp-g(x,z);
@@ -180,7 +186,7 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   }
   if(x>=281&&x<=338.5&&z>=-327&&z<=-309)return .045;
   if(z>=fieldGate.z&&z<=-388&&x>=fieldGate.l&&x<=fieldGate.r)return fieldApproachY(x,z,g)-g(x,z);
-  if(z>=-398&&z<=-388&&x>fieldGate.r&&x<=394)return .085;
+  if(z>=-398&&z<=-388&&x>fieldGate.r&&x<=yard.l)return .085;
   const walk=gateWalkLift(x,z);
   if(walk!=null)return walk;
   if(z>=-309&&z<=-284&&Math.abs(x-306.75)<=approachWidth(z))return .045;
@@ -212,6 +218,8 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
   // The plaza tiles continue under Administration all the way to the stair.
   if(x>=334.65&&x<342&&Math.abs(z+153.28)<=7.9)return .116;
+  // Paved strip along the front of Lower Elementary.
+  if(x>=281.65&&x<=326.35&&z>=-128.45&&z< -125&&(x<299.65||x>315.65))return .116;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
     if(v>=8){

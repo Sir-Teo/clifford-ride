@@ -13,7 +13,7 @@ for(const compact of [true,false])test('Easel ledges, drawing table cable and si
   try{
     room=makeSchoolRoom(makeArt,compact);
     const meshes=room.scene.children.filter(m=>m.isMesh);
-    assert.equal(meshes.length,8);
+    assert.equal(meshes.length,9);
     // Includes the switches, sockets and other small wall fittings.
     assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<31600);
     // The dark fold sits just proud of the slanted sheet. Both ledges

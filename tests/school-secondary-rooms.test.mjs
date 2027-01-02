@@ -8,7 +8,7 @@ import {makeSecondary,secondaryViews,secondaryExit,readingBoard} from '../school
 for(const compact of [true,false]){
   for(const [build,views,turn,door,batches,tris] of [
     [makeSecondary,secondaryViews,secondaryExit,1.51,12,29000],
-    [makeLab,labViews,labExit,3.46,7,15350]
+    [makeLab,labViews,labExit,3.46,7,18000] // Five bench taps are the last 2,500 or so.
   ])test(build.name+' has a clear door and return aisles, compact='+compact,()=>{
     const old=globalThis.document,grad={addColorStop(){}};
     const g=new Proxy({createLinearGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})});

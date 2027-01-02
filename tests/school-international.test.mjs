@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Scene,PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {internationalWalk} from '../school-international.js';
 import {campusStart} from '../campus-guide.js';
-import {floors,showcaseStops,frontX,frontZ,depth,doorZ,lessons,upperLessons,steps,studioDoors,internationalDoorWall} from '../international-plan.js';
+import {floors,showcaseStops,facilityStops,frontX,frontZ,depth,doorZ,lessons,upperLessons,steps,studioDoors,internationalDoorWall} from '../international-plan.js';
 import {entranceX,entranceZ,toCampus} from '../international-axis.js';
 import {doorFor,doorstep} from '../school-entries.js';
 
@@ -56,7 +56,8 @@ for(const compact of [true,false])test('International classrooms share one conti
     wing.update(entranceX,entranceZ+47,0,0);
     assert.deepEqual(scene.children.map(g=>g.name),['International · 国际楼']);
     wing.update(304.5,-323.5,0,0);
-    assert.equal(scene.children.length,8);
+    // Hall, lobby, atrium, 2F, four classrooms and the office beside 106.
+    assert.equal(scene.children.length,9);
     const [hall,...initial]=scene.children;
     const second=scene.getObjectByName('Gallery · 2F');
     const lobby=scene.getObjectByName('International lobby · 国际楼大堂');
@@ -140,7 +141,7 @@ for(const compact of [true,false])test('International classrooms share one conti
     }
     const lower=entranceX+steps.begin-1,upper=entranceX+steps.end+1;
     wing.update(lower,hallZ,0,0);
-    assert.equal(scene.children.length,11);
+    assert.equal(scene.children.length,12);
     // Bound the fully streamed footprint too. No second-floor meshes
     // participate in the estate visibility layer on outdoor passes.
     const upstairs=scene.children.filter(g=>g.position.y>feet+.1);
@@ -213,7 +214,7 @@ test('Open Day bookmarks cover the fifteen programme rooms in order',()=>{
   assert.equal(campusStart('#showcase/unknown'),undefined);
 });
 
-for(const compact of [true,false])test('all four flights, classroom aisles and return in '+(compact?'compact':'full'),()=>{
+for(const compact of [true,false])test('all five flights, classroom aisles and return in '+(compact?'compact':'full'),()=>{
   const prev=globalThis.document,gradient={addColorStop(){}};
   const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
     {get:(o,k)=>o[k]??(()=>{})});
@@ -269,6 +270,14 @@ for(const compact of [true,false])test('all four flights, classroom aisles and r
         move(door+(room.depth??depth)-doorZ-.8,s.z);
         move(door,s.z);move(door,hallZ);
       }
+      for(const s of facilityStops.filter(s=>s.storey===i)){
+        const room=wing.lessonAt(s.x,i),door=along(room.z);
+        move(door,hallZ);move(door,s.z);move(s.x,s.z);
+        assert.ok(wing.inside(s.x,s.z));
+        const active=scene.children.find(g=>g.name.startsWith(room.en));
+        assert.ok(active.visible&&Math.abs(active.position.y-body.y)<.01,s.id);
+        move(door,s.z);move(door,hallZ);
+      }
       assert.equal(wing.pass(entranceX,entranceZ,null,body.y),i===0);
       for(const child of scene.children)if(/^\d/.test(child.name))
         assert.ok(Math.abs(child.position.y-body.y)<=steps.rise+.01,'release distant floors');
@@ -278,7 +287,7 @@ for(const compact of [true,false])test('all four flights, classroom aisles and r
     move(a,hallZ);
     for(let i=floors.length-2;i>=0;i--){
       move(b,hallZ);
-      for(const d of floors[i])assert.ok(scene.children.some(g=>g.name.startsWith(d.no+' ')),
+      for(const d of floors[i].filter(d=>d.id!=='guidance'))assert.ok(scene.children.some(g=>g.name.startsWith(d.facility?d.en:d.no+' ')),
         'rebuild before descending to '+d.no);
       move(b,railZ);move(a,railZ);move(a,hallZ);
       assert.equal(wing.storey(body),i);

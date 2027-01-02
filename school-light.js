@@ -186,6 +186,15 @@ float tooth(vec3 p){
   q+=dot(q,q.yzx+19.19);
   return fract((q.x+q.y)*q.z)-.5;
 }
+#ifdef ROOM_FINE
+// Smooth noise through the corners of a cell, for plaster and slow wear.
+float cloud(vec3 p){
+  vec3 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+  vec2 e=vec2(.5,1.5);
+  return mix(mix(mix(tooth(i+e.xxx),tooth(i+e.yxx),f.x),mix(tooth(i+e.xyx),tooth(i+e.yyx),f.x),f.y),
+    mix(mix(tooth(i+e.xxy),tooth(i+e.yxy),f.x),mix(tooth(i+e.xyy),tooth(i+e.yyy),f.x),f.y),f.z);
+}
+#endif
 float transom(vec3 p,vec3 r){
   float direction=dot(r,windowN);
   if(direction<.07)return 0.;
@@ -207,7 +216,7 @@ vec3 bounceLight(vec3 base){
   vec4 broad=texture(roomVolume,p+d*2.33);
   // A ceiling is its own overhang. Leave only the shade of what touches it.
   float overhead=smoothstep(-.5,-.9,n.y)*smoothstep(.5,.72,p.y);
-  float ao=max(.275,1.06-1.19*local.r*(1.-.6*overhead)-1.035*broad.g*(1.-.8*overhead));
+  float ao=max(.2,1.07-1.3*local.r*(1.-.5*overhead)-1.24*broad.g*(1.-.66*overhead));
   float scale=length(fwidth(schoolP));
   float coarse=tooth(schoolP*90.)*(1.-smoothstep(.006,.022,scale));
   float fine=tooth(schoolP*324.)*(1.-smoothstep(.001,.006,scale));
@@ -215,7 +224,18 @@ vec3 bounceLight(vec3 base){
   // stay on, and after dark they alone shape the room.
   float wash=min(broad.a,texture(roomWash,p+d*2.33).r);
   float lit=broad.a-wash*(1.-roomWindow);
-  vec3 light=mix(shadeTone,vec3(1.485,1.428,1.372),lit);
+  vec3 light=mix(shadeTone,vec3(1.30,1.255,1.205),lit);
+#ifdef ROOM_LIGHT
+  // Daylight enters at one side and weakens across the room. The ceiling
+  // has only what the floor sends back, most of it close to the glass.
+  float day=.3+.7*roomWindow;
+  if(dot(windowN,windowN)>.5){
+    float reach=exp(-max(0.,dot(windowCentre-schoolP,windowN))/3.9);
+    light*=mix(1.,.66+.62*reach,day);
+  }
+  float above=lampRig.x<0.?1.:lampRig.x+lampRig.y*max(0.,ceil((schoolP.y-lampRig.x)/lampRig.y))-schoolP.y;
+  light*=1.-day*(.17*overhead+.13*(1.-abs(n.y))*(1.-smoothstep(-.1,.95,above)));
+#endif
   light+=skyTone*wash*(1.-roomWindow)*.34;
   if(lampTone.r>0.){
     float level=lampRig.x+lampRig.y*max(0.,ceil((schoolP.y-lampRig.x)/lampRig.y));
@@ -227,6 +247,22 @@ vec3 bounceLight(vec3 base){
     light+=lampTone*pool*(.64+.36*n.y)*(1.-.5*overhead);
   }
   light*=1.+coarse*.067+fine*.094;
+#ifdef ROOM_FINE
+  // Rolled paint has a low relief that catches light from above. It is
+  // drawn within about three metres and only on matt, unprinted surfaces.
+  light*=1.+.045*cloud(schoolP*2.1)+.025*cloud(schoolP*6.7);
+#ifdef USE_MAP
+  // Cork granules, and the softer tooth of paper and card.
+  float warm=(base.r-base.b)/max(.02,base.r);
+  float cork=smoothstep(.5,.66,warm)*(1.-smoothstep(.84,.95,warm))*step(polish,.01)*(1.-smoothstep(.0018,.006,scale));
+  light*=1.+cork*(.5*cloud(schoolP*210.)+.26*cloud(schoolP*95.));
+#endif
+  float near=(1.-smoothstep(.0022,.0065,scale))*step(polish,.2)*step(.01,polish)*(1.-.6*abs(n.y));
+  if(near>0.){
+    vec3 lean=vec3(.4,.8,.45);lean-=n*dot(lean,n);
+    light*=1.+near*.11*(cloud(schoolP*128.)-cloud(schoolP*128.+lean*.55));
+  }
+#endif
   float direct=local.b*(.26+.74*max(0.,dot(n,roomSun)));
   light+=sunTone*direct;
   // The floor and the lacquer on horizontal furniture catch a soft
@@ -235,16 +271,40 @@ vec3 bounceLight(vec3 base){
   if(n.y>.86&&polish>0.){
     vec3 r=reflect(-eye,n);
     float grazing=square(1.-abs(dot(eye,n)));
-    shine=polish*transom(schoolP,r)*(.31+grazing);
+    shine=polish*transom(schoolP,r)*(.38+1.5*grazing);
     // A lamp high over a court spreads into a faint, soft patch.
     float high=max(0.,lampRig.x-schoolP.y);
-    lamps=polish*smoothstep(.3-.02*min(high,12.),.86+.03*min(high,12.),fitting(schoolP,r))*(.1+grazing)/(1.+.016*high*high);
+    lamps=polish*smoothstep(.3-.02*min(high,12.),.86+.03*min(high,12.),fitting(schoolP,r))*(.13+1.9*grazing)/(1.+.016*high*high);
+#ifdef ROOM_FINE
+    // Feet dull the finish in broad, uneven patches.
+    float wear=.86+.5*cloud(schoolP*1.3)+.22*cloud(schoolP*5.1);
+    shine*=wear;lamps*=wear;
+#endif
   }
 #ifdef PHONG
   // Steel and brass mirror the nearest tubes from any side.
   else if(polish>0.){
     vec3 r=reflect(-eye,n);
     if(r.y>.02)lamps=smoothstep(.26,.8,fitting(schoolP,r))*.42;
+  }
+#endif
+  // Moulded plastic, gloss paint and lacquer are the strong colours among
+  // the plain fittings. They catch a broad highlight from the window and
+  // mirror the bright side of the room at a glancing angle.
+  vec3 sheen=vec3(0.);
+#ifdef ROOM_LIGHT
+  if(polish>.01&&polish<.2){
+    float top=max(base.r,max(base.g,base.b)),grey=min(base.r,min(base.g,base.b));
+    float satin=max(smoothstep(.34,.66,(top-grey)/max(.01,top)),1.-smoothstep(.02,.07,top));
+    if(satin>0.){
+      vec3 r=reflect(-eye,n);
+      float facing=1.-abs(dot(eye,n)),fresnel=.035+.5*facing*facing*facing*facing;
+      float lobe=pow(max(0.,dot(r,roomSun)),14.);
+      sheen=satin*(skyTone*(.16*lobe*(.3+.7*roomWindow)+fresnel*transom(schoolP,r))+light*fresnel*.3);
+#ifdef ROOM_FINE
+      sheen*=1.+.3*cloud(schoolP*240.)*(1.-smoothstep(.0015,.005,scale));
+#endif
+    }
   }
 #endif
   // A thin catchlight on exposed casework edges. Keep it under a pixel
@@ -256,7 +316,8 @@ vec3 bounceLight(vec3 base){
     rim=(1.-smoothstep(0.,.81,min(edge.x,edge.y)))*max(n.y*.7+.3,0.);
     rim*=smoothstep(.0007,.0016,min(stepUV.x,stepUV.y))*(1.-smoothstep(.08,.31,max(stepUV.x,stepUV.y)));
   }
-  vec3 shade=base*light+skyTone*shine+vec3(1.02,.99,.93)*lamps+rim*vec3(.157,.164,.189);
+  // A polished floor gives up part of its own colour to the reflection.
+  vec3 shade=base*light*(1.-.45*min(1.,shine+lamps))+sheen+skyTone*shine+vec3(1.02,.99,.93)*lamps+rim*vec3(.157,.164,.189);
 #ifdef ROOM_LIGHT
   // Light bounced from the floor and ceiling, and a slight turn between
   // neighbouring walls. Nothing outside the room can change its level.
@@ -293,9 +354,9 @@ export function roomLighting(){
   const tones={
     sunTone:[[1.1,.923,.7],[1.12,.66,.34],[.03,.045,.07]],
     skyTone:[[.84,.938,1.08],[.92,.62,.4],[.02,.032,.055]],
-    shadeTone:[[.69,.732,.816],[.66,.675,.735],[.55,.56,.6]],
+    shadeTone:[[.55,.585,.655],[.55,.56,.61],[.5,.51,.55]],
     lampTone:[[0,0,0],[.42,.39,.34],[1.12,1.04,.9]],
-    roomLevel:[[.89,.875,.84],[.96,.855,.74],[1.08,1.035,.96]]
+    roomLevel:[[.685,.672,.645],[.76,.685,.6],[.9,.865,.805]]
   };
   let sunlit=false;
   const sky={roomWindow:{value:1}};
@@ -372,7 +433,7 @@ export function roomLighting(){
       const finish=m===mats.plain ? .16 : m===mats.metal ? .23 :
         polished.some(k=>mats[k]===m) ? .42 : 0;
       const roofed=!sunlit;
-      m.customProgramCacheKey=()=>roofed?'room-volume':'yard-volume';
+      m.customProgramCacheKey=()=>(roofed?'room-volume':'yard-volume')+(compact?'':'-fine');
       m.onBeforeCompile=s=>{
         Object.assign(s.uniforms,sky);
         s.uniforms.roomWash={value:day};s.uniforms.lampRig={value:rig};
@@ -387,9 +448,10 @@ export function roomLighting(){
         s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+varying+light)
           .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=bounceLight(diffuseColor.rgb);')
           .replace('#include <opaque_fragment>',`
-            float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z)),knee=.35,span=.52;
+            float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z)),knee=.42,span=.5;
             if(peak>knee)outgoingLight*=(knee+span*(1.-exp(-(peak-knee)/span)))/peak;
             #include <opaque_fragment>`);
+        if(!compact)s.fragmentShader='#define ROOM_FINE\n'+s.fragmentShader;
         if(roofed)sealed(s);
       };
     }

@@ -7,11 +7,14 @@ import {schoolDeckHeight} from './school-garage.js';
 import {groundFinish} from './school-ground.js';
 import {creeper} from './academy-lawn.js';
 import {vergeSprays,clippedGlobe} from './xueyuan-planting.js';
+import {porcelain} from './lakeside-gate.js';
 import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
+import {courtGames} from './school-front-fittings.js';
 import {skippingStation,shadeStation} from './school-skipping.js';
 import {sportsPanels,westField,shadeWestField,standBins} from './school-sports-panels.js';
 import {sportsLayout,paintedCourt,sideline,laneWidth} from './school-sports-layout.js';
+import {courtTop} from './school-bar-yard.js';
 import {northBend,returnWalks} from './school-north-bend.js';
 
 const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
@@ -274,6 +277,28 @@ export function pitch(g,w,d){
   shadeWestField(g);
 }
 
+// The south courts in the school's 2023 Terry Fox pictures. Paint has
+// lifted in ragged, pale islands, thickest in the keys and along the
+// lines, and feet have polished wide, lighter paths. Positions invented.
+const wornPaint=`
+      {
+        vec2 g=playPoint;
+        float px=max(spread.x,spread.y);
+        float busy=soft(g*.19+3.)*.6+soft(g*.53)*.4;
+        vec2 bend=g+.35*vec2(soft(g*1.9)-.5,soft(g*1.9+8.)-.5);
+        float skin=soft(bend*vec2(1.3,2.1))*.46+soft(bend*4.7)*.3+soft(g*13.)*.16+soft(g*41.)*.08;
+        float edge=.705-.085*smoothstep(.42,.72,busy),soften=.006+.25*px;
+        float bare=smoothstep(edge-soften,edge+soften,skin);
+        float rimmed=smoothstep(edge-.022-soften,edge-.012,skin)-bare;
+        // A green undercoat holds on inside the islands, so the concrete
+        // shows through in places only.
+        vec3 under=mix(vec3(.35,.38,.32),diffuseColor.rgb*1.35+.06,.35+.5*soft(g*2.7+5.))*(.84+.32*soft(g*31.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.62,.55*clamp(rimmed,0.,1.));
+        diffuseColor.rgb=mix(diffuseColor.rgb,under,.8*bare);
+        float path=smoothstep(.45,.8,soft(g*.33+21.)*.7+soft(g*1.1)*.3);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.2+.014,.55*path);
+      }
+`;
 // A 75 mm stripe is only 0.3 texels wide on a compact court. Keep the
 // colours in the small image, resolve the paint from the actual bounds.
 // Only the court under this fragment needs a distance calculation.
@@ -355,12 +380,15 @@ export function courtPaint(surface,courts){
         }
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.866,.825,.705),ink);
       }
+      ${courts[0].east?'':wornPaint}
     `);
   };
   m.customProgramCacheKey=()=>key+'-court-lines-'+(courts[0].east?'east':'south');
 }
 
-function materials({mats,night,cv,tx}){
+function materials({mats,night,cv,tx,rng}){
+  // Hongfu and the lakeside school each give schoolTile their own pitch.
+  if(rng)mats.standTile??=porcelain(rng,false,true);
   if(mats.schoolCord)return;
   const [c,g]=cv(128,128);
   g.fillStyle='black';g.fillRect(0,0,128,128);g.fillStyle='white';
@@ -637,11 +665,32 @@ function approachLight({ground,box,cyl,beam,walls}){
 
 // The school sports day film shows a thin rail above a solid white wall.
 // Hang a pair of folded faces from each pole, visible from 学院路 as well.
-function standRail({box,buf,lin},y,{start,end}){
+function standRail({box,buf,lin,mats},y,{start,end}){
   const x=253.61,z=(start+end)/2,d=end-start,n=Math.round(d/1.9);
-  box('plain',x,y-.04,z,.22,3.05,d,'#eceae1');
-  box('white',x,y+3.01,z,.265,.074,d,white);
-  box('metal',x,y+3.36,z,.052,.052,d,white);
+  box('plain',x-.01,y-.04,z,.2,3.05,d,'#eceae1');
+  mosaic({buf,lin,mats},'#f0eee8',[x+.11,y+.02,end],[x+.11,y+.02,start],[x+.11,y+3.01,start],[x+.11,y+3.01,end]);
+  box('white',x,y+3.01,z,.265,.03,d,white);
+  // A round handrail in front of three flat rails, on upright angles
+  // which also carry the spiral of wire.
+  box('metal',x+.05,y+3.23,z,.052,.052,d,white);
+  for(const h of [3.15,3.36,3.52])box('metal',x-.03,y+h,z,.02,.045,d,'#e3e3dd');
+  const posts=Math.round(d/2.6);
+  for(let i=0;i<=posts;i++){
+    const Z=start+.05+(d-.1)*i/posts;
+    box('metal',x-.045,y+3.03,Z,.045,1.1,.045,'#c9cbc6');
+    if(i<posts)for(const u of [1.24,1.36])box('metal',x+.05,y+3.03,Z+u,.022,.21,.022,white);
+  }
+  if(mats.gardenCoil){
+    // One sleeve of the alpha strip shared with the garden walls.
+    const r=.235,h=y+3.86,C=buf('gardenCoil',x,z),n=10;
+    for(let j=0;j<n;j++){
+      const p=(a,Z)=>[x-.045+r*Math.cos(a),h+r*Math.sin(a),Z],a=j*2*PI/n,b=a+2*PI/n,t=d*4.6;
+      C.quad(p(a,start),p(a,end),p(b,end),p(b,start),[Math.cos((a+b)/2),Math.sin((a+b)/2),0],
+        [[0,j/n],[t,j/n],[t,(j+1)/n],[0,(j+1)/n]],[.82,.83,.82]);
+    }
+    box('metal',x-.045,h+r-.012,z,.006,.006,d,'#8b8f90');
+    box('metal',x-.045,h-r+.006,z,.006,.006,d,'#8b8f90');
+  }
   // Read south to north at 07:12 in the sports-day pan. The out-of-
   // focus pennants and colours on the other side are approximations.
   const palette=['#e55250','#58a9c4','#97c766','#f0867f','#e8c852','#d35a86'];
@@ -664,11 +713,15 @@ function standRail({box,buf,lin},y,{start,end}){
   }
 }
 
-function standFace({buf,lin},m,colour,a,b,c,d,shade){
+// Small square white mosaic, about 47 mm with its joint, as on the stand
+// in the school's January 2022 photographs.
+const mosaic=(env,colour,a,b,c,d,shade)=>
+  standFace(env,env.mats.standTile?'standTile':'plain',colour,a,b,c,d,shade,1.5);
+function standFace({buf,lin},m,colour,a,b,c,d,shade,span=3){
   const p=new Vector3(...a),u=new Vector3(...b).sub(p),v=new Vector3(...d).sub(p);
   const n=u.cross(v).normalize().toArray();
   // Keep the tile pitch constant even on the tapering end wall.
-  const uv=[a,b,c,d].map(([x,y,z])=>[(n[0]&&!n[1]?z:x)/3,(n[1]?z:y)/3]);
+  const uv=[a,b,c,d].map(([x,y,z])=>[(n[0]&&!n[1]?z:x)/span,(n[1]?z:y)/span]);
   buf(m,a[0],a[2]).quad(a,b,c,d,n,uv,lin(colour),undefined,shade);
 }
 
@@ -678,28 +731,49 @@ function standBooth(env,y,{x,w,booth:z,side:s}){
   const face=x+w/2,end=z-s*2.25;
   const east=(X,Z,v,d,h,c,shade)=>standFace(env,'white',c,[X,y+v,Z+d/2],[X,y+v,Z-d/2],
     [X,y+v+h,Z-d/2],[X,y+v+h,Z+d/2],shade);
-  box('plain',x,y-.05,z,w,3.29,4.5,'#efede3');
-  box('plain',x,y-.043,z,w+.048,.24,4.542,'#aca99d');
-  box('plain',x,y+3.07,z,w+.034,.17,4.54,'#cbc7ba');
-  box('white',x,y+3.24,z,w+.42,.17,4.86,white);
-  box('plain',x,y+3.41,z,w+.14,.08,4.62,'#b4b2a6');
-  box('white',x,y+3.49,z,w+.25,.108,4.71,white);
+  box('plain',x,y-.05,z,w-.05,3.29,4.45,'#e4e2d9');
+  const X=w/2,Z=2.25,skin='#f2f0ea';
+  for(const [u,v,U,V] of [[X,Z,X,-Z],[-X,-Z,-X,Z],[X,-Z,-X,-Z],[-X,Z,X,Z]])
+    mosaic(env,skin,[x+u,y-.05,z+v],[x+U,y-.05,z+V],[x+U,y+3.25,z+V],[x+u,y+3.25,z+v]);
+  // Deep lower fascia with a thinner lip running out past it.
+  box('white',x,y+3.24,z,w+.35,.25,4.79,white);
+  box('white',x,y+3.49,z,w+.56,.108,4.98,white);
+  box('plain',x,y+3.598,z,w+.3,.02,4.7,'#a5a49b');
+  // Earthing wire on stub posts around the roof.
+  for(const u of [-1,1]){
+    box('metal',x+u*2.05,y+3.73,z,.01,.01,4.76,'#8c8e8b');
+    box('metal',x,y+3.73,z+u*2.38,4.1,.01,.01,'#8c8e8b');
+    for(const v of [-1,0,1]){
+      box('metal',x+u*2.05,y+3.598,z+v*2.38,.014,v?.42:.14,.014,'#8c8e8b');
+    }
+  }
+  // Roof drain on the outer end: down through the fascia, then an
+  // elbow back into the tiles.
+  {
+    const e=z+s*2.25,o=s*.2,pipe='#e9e5da';
+    env.cyl('white',x+.72,y+2.9,e+o,.043,.36,pipe,10);
+    env.cyl('white',x+.72,y+2.885,e+o,.054,.07,pipe,10);
+    env.beam('white',new Vector3(x+.72,y+2.91,e+o),new Vector3(x+.72,y+2.76,e-s*.02),.082,.082,pipe);
+    box('metal',x+.72,y+2.71,e+s*.004,.12,.12,.012,'#55595a');
+    box('white',x+.95,y+1.36,e+s*.012,.09,.13,.024,'#e6e3da');
+  }
   for(const t of [-1,1]){
-    const Z=z+t*1.026;
-    box('metal',face,y+1.354,Z,.059,1.466,1.18,'#879296');
+    const Z=z+t*1.026,sill=1.62,high=1.24,tall=.97;
+    // Black two-leaf sliding window flush with the tiles, its foot just
+    // above eye level in the 2022 photographs.
+    box('metal',face,y+sill,Z,.05,high,1.18,'#1d2224');
     // BV1CJ41127ms 03:26.62–03:26.81. Both north panes lighten
     // towards the sill, particularly the one nearest the opening.
-    const light=s<0?(t>0?.96:.56):.24;
-    east(face+.034,Z,1.399,1.094,.977,'#69777b',[light,.78*light,.11,.16]);
-    east(face+.034,Z,2.376,1.094,.4,'#303c44');
+    const light=s<0?(t>0?.96:.56):.34;
+    east(face+.027,Z,sill+.045,1.094,.66*tall,'#69777b',[light,.78*light,.2,.26]);
+    east(face+.027,Z,sill+.045+.66*tall,1.094,high-.09-.66*tall,'#303c44');
     // Lighter strip inside the south booth in the 03:24.44 pan.
     if(s===1&&t===-1){
-      const p=(u,v)=>[face+.044,y+v,Z+u];
-      standFace(env,'plain','#8c9999',p(-.22,1.401),p(-.533,1.401),p(-.533,2.765),p(-.334,2.765));
+      const p=(u,v)=>[face+.032,y+v,Z+u];
+      standFace(env,'plain','#8c9999',p(-.22,sill+.05),p(-.533,sill+.05),p(-.533,sill+1.16),p(-.334,sill+1.16));
     }
-    east(face+.051,Z,2.355,1.106,.042,'#768287');
-    east(face+.055,Z,1.385,.036,1.407,'#788288');
-    box('white',face,y+1.296,Z,.21,.066,1.265,white);
+    east(face+.037,Z,sill+.03,.055,high-.06,'#15191a');
+    east(face+.037,Z-.02,sill+.045,.008,high-.09,'#6d777b');
   }
   box('metal',x-.93,y+.017,end,.985,2.469,.093,'#8e9798');
   box('metal',x-1.24,y+1.056,end-.1*s,.14,.036,.086,steel);
@@ -740,11 +814,11 @@ function standStairs(env,y,z,wall=0){
     const x=stairFront-j*rowDepth/2,h=y+rowBase+(j+1)*rowRise/2;
     const back=x-(j===2*tiers-1?rowDepth:rowDepth/2);
     const a=[x,h,z-1],b=[x,h,z+1],l=j?h-rowRise/2:y-.05;
-    standFace(env,'plain','#c8c6bf',[x,l,z-1],a,b,[x,l,z+1]);
-    standFace(env,'plain','#e4e2db',a,[back,h,z-1],[back,h,z+1],b);
+    standFace(env,'white','#9d988e',[x,l,z-1],a,b,[x,l,z+1]);
+    standFace(env,'white','#b0aba1',a,[back,h,z-1],[back,h,z+1],b);
     if(j%2===0){
-      if(!j||wall!==-1)standFace(env,'plain','#c8c6bf',[x,l,z-1],[back,l,z-1],[back,h,z-1],a);
-      if(!j||wall!==1)standFace(env,'plain','#c8c6bf',[back,l,z+1],[x,l,z+1],b,[back,h,z+1]);
+      if(!j||wall!==-1)standFace(env,'white','#9d988e',[x,l,z-1],[back,l,z-1],[back,h,z-1],a);
+      if(!j||wall!==1)standFace(env,'white','#9d988e',[back,l,z+1],[x,l,z+1],b,[back,h,z+1]);
     }
     standFace(env,'metal','#999b96',[x-.033,h+.004,z-1],[x-.069,h+.004,z-1],
       [x-.069,h+.004,z+1],[x-.033,h+.004,z+1]);
@@ -755,7 +829,7 @@ function standEnd(env,y,z){
   const x=253.72,X=257.225,top=y+3.01,h=y+1.16;
   const edge=Z=>[[x,y-.05,Z],[X,y-.05,Z],[X,h,Z],[x,top,Z]];
   const front=edge(z),back=edge(z-.2);
-  standFace(env,'plain','#eeece3',...front);
+  mosaic(env,'#f0eee8',...front);
   standFace(env,'plain','#eeece3',back[1],back[0],back[3],back[2]);
   standFace(env,'plain','#eeece3',back[1],back[2],front[2],front[1]);
   const a=[x,top,z-.1],b=[X,h,z-.1];
@@ -773,10 +847,10 @@ function seating(env,y,a,b){
     const x=lip-i*rowDepth,X=x-rowDepth,h=y+rowBase+(i+1)*rowRise;
     const low=i?h-rowRise:y-.05;
     const strip=(m,c,l,r,H,n=a,s=b)=>standFace(env,m,c,[r,H,n],[l,H,n],[l,H,s],[r,H,s]);
-    const face=(l,r,c)=>standFace(env,'plain',c,[x,l,a],[x,r,a],[x,r,b],[x,l,b]);
-    face(low,h-.045,i%2?'#bebfbd':'#c2c5c5');
-    face(h-.045,h,'#e1e2df');
-    strip('plain',i%2?'#dad9d4':'#d2d2cf',X,x,h);
+    const face=(l,r,c)=>standFace(env,'white',c,[x,l,a],[x,r,a],[x,r,b],[x,l,b]);
+    face(low,h-.045,i%2?'#98938a':'#9d988e');
+    face(h-.045,h,'#b3aea4');
+    strip('white',i%2?'#aca79d':'#a5a096',X,x,h);
     strip('metal','#b3b2aa',x-.086,x-.062,h+.004);
     strip('metal','#aaaead',X,X+.036,h+.004);
     for(let z=a+3.8;z<b-.12;z+=3.8)
@@ -801,7 +875,7 @@ function westStand(env,y){
   // Seat both lips on the recessed core. The ends butt directly
   // against each booth's matching roof course, so omit the end caps.
   box('plain',255.25,y+3.31,z,4.09,.18,8.88,'#b4b2a6');
-  for(const [h,H,X,d] of [[3.24,3.41,257.435,8.64],[3.49,3.598,257.35,8.79]]){
+  for(const [h,H,X,d] of [[3.24,3.49,257.4,8.71],[3.49,3.598,257.505,8.52]]){
     const lip=(x,l,u,v)=>standFace(env,'white',white,[x,y+l,z-d/2],[u,y+v,z-d/2],
       [u,y+v,z+d/2],[x,y+l,z+d/2]);
     lip(h<3.31?257.213:257.295,h,X,h);
@@ -1065,6 +1139,62 @@ function eastDeck(env,y){
   }
 }
 
+// Between lane eight and the lowest seat: a worn white kerb, a strip of
+// concrete dusted red by the track and heavy drain covers, each cast
+// with a row of rounded slots. School photographs, January 2022.
+export const standApron={l:257.24,r:259,n:-549,s:-433};
+const drainCovers=`
+  {
+    vec2 g=groundPoint,w=fwidth(g);
+    float px=max(w.x,w.y),u=${standApron.r.toFixed(2)}-g.x;
+    float drift=soft(g*.9)*.5+soft(g*3.1+4.)*.3+soft(g*11.)*.2;
+    vec3 c=vec3(.40,.375,.335)*(.72+.5*drift);
+    c*=1.+.3*(cellHash(floor(g*170.))-.5)*resolved(.006,px)+.16*(soft(g*47.)-.5)*resolved(.021,px);
+    // Rubber dust fades away from the track.
+    c=mix(c,vec3(.33,.16,.125),.5*smoothstep(.72,.12,u)*smoothstep(.2,.75,soft(g*6.)*.5+drift*.6));
+    // Dark tide line at the foot of the steps.
+    c*=1.-.3*smoothstep(1.3,1.76,u)*smoothstep(.35,.7,soft(g*vec2(4.,1.3)));
+    float v=g.y/.86+.07*cellHash(vec2(floor(g.x*.1),3.)),id=floor(v),f=fract(v);
+    float cover=step(.64,u)*step(u,1.2);
+    if(cover>0.){
+      c=vec3(.43,.415,.385)*(.8+.3*cellHash(vec2(id,7.))+.3*(drift-.5));
+      c*=1.+.34*(cellHash(floor(g*190.))-.5)*resolved(.0053,px);
+      vec2 p=vec2(u-.92,(fract(f*5.)-.5)*.172);
+      float slot=length(vec2(max(abs(p.x)-.165,0.),p.y))-.026;
+      float e=max(px,.002);
+      // A lit far lip and the grating far down in the dark.
+      float hole=clamp(.5-slot/e,0.,1.)*min(1.,.05/px);
+      float mesh=.35+.65*step(.5,fract(u*62.))*resolved(.016,px);
+      c*=1.+.22*(1.-smoothstep(.0,.014,slot))*(1.-hole);
+      c=mix(c,vec3(.009,.0095,.01)*(1.+1.6*mesh*step(.3,cellHash(vec2(id,floor(f*5.))))),.985*hole);
+      c*=1.-.72*paintLine((.5-abs(f-.5))*.86,.006,w.y);
+    }
+    float seam=max(paintLine(u-.64,.008,w.x),paintLine(u-1.2,.008,w.x));
+    c*=1.-.7*seam;
+    float crack=(soft(vec2(g.y*.8,2.))-.5)*.5+(soft(vec2(g.y*9.,6.))-.5)*.05;
+    c*=1.-.4*paintLine(u-.4-crack,.004,w.x)*step(.55,soft(vec2(g.y*.27,11.)))*step(u,.62);
+    // Kerb paint, rubbed through to the cement and smeared with red.
+    float paint=clamp((.145-u)/w.x+.5,0.,1.);
+    float bare=smoothstep(.56,.74,soft(g*vec2(21.,6.))*.6+soft(g*3.3)*.45);
+    vec3 k=mix(vec3(.74,.72,.68),vec3(.43,.38,.33),bare);
+    k=mix(k,vec3(.55,.24,.19),.55*smoothstep(.62,.85,soft(g*vec2(9.,1.7)+30.)));
+    c=mix(c,k*(1.-.45*paintLine(u-.145,.008,w.x)),paint);
+    c*=1.-.4*paintLine(fract(g.y/1.02)*1.02-.5,.004,w.y)*paint;
+    diffuseColor.rgb=c;
+    groundSheen=.05*drift;
+  }
+`;
+function apron(env,y){
+  const {l,r,n,s}=standApron;
+  const mesh=env.patch(l,n,r,s,1,(g,w,d)=>{g.fillStyle='#a9a398';g.fillRect(0,0,w+1,d+1)},
+    .085,.94,false);
+  const p=mesh.geometry?.attributes.position;
+  for(let i=0;i<p?.count;i++)p.setY(i,y-.022);
+  if(p)p.needsUpdate=true;
+  mesh.geometry?.computeBoundingSphere();
+  return groundFinish(mesh,'covers',{extra:drainCovers,name:'-stand'});
+}
+
 export function makeSchoolSports(env,data){
   const p=schoolSportsPlan(data);
   if(!p)return new Set();
@@ -1092,17 +1222,18 @@ export function makeSchoolSports(env,data){
   northBend(env,y);
   sportsPanels(env,y);
   skippingStation(env,y);
+  courtGames(env);
   approachLight(env);
   for(const frame of p.goals)goal(env,y,frame);
   for(const [x,z,face] of p.masts)flood(env,x,y,z,face);
   trackPaint(field,env);
   lightCourt(field,env.night,p.masts,24.5,.64);
   eastDeck(env,y);
-  for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,sideline,false]]){
+  for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,courtTop,392,sideline,false]]){
     const courts=p.courts.filter(q=>q.east===east).map(paintedCourt);
     const floor=surface(x,z,X,Z,east,(g,w,d)=>{
       // Past the last metre, or a part texel lets the soil through.
-      g.fillStyle=east?'#587664':'#a15e52';g.fillRect(0,0,w+1,d+1);
+      g.fillStyle=east?'#587664':'#b27366';g.fillRect(0,0,w+1,d+1);
       g.save();g.translate(-x,-z);
       if(east){
         g.fillStyle='#c9bdab';
@@ -1111,7 +1242,7 @@ export function makeSchoolSports(env,data){
         shadeShelters(g);
       }
       for(const {x,z,w,d,kind} of courts){
-        g.fillStyle=kind==='volleyball'?'#52655d':east?'#547967':'#528f69';
+        g.fillStyle=kind==='volleyball'?'#52655d':east?'#547967':'#4b876a';
         g.fillRect(x-w/2,z-d/2,w,d);
       }
       if(!east){
@@ -1139,6 +1270,6 @@ export function makeSchoolSports(env,data){
     }
     for(const q of courts)courtKit(env,q,east?y:env.ground(q.x,q.z)+.085);
   }
-  lightCourt(jumpPits(env,y,surface),env.night,p.masts,24.5,.64);
+  for(const s of [jumpPits(env,y,surface),apron(env,y)])lightCourt(s,env.night,p.masts,24.5,.64);
   return new Set(p.old);
 }

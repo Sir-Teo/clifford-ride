@@ -266,7 +266,8 @@ test('the trees beside the hall stand inside the hedges and clear the track',()=
   f.env.rng=W.rng;
   makeAcademyHall(f.env);
   geometryChecks(f);
-  const trees=f.cylinders.filter(([,,,z])=>z>-404&&z<-398);
+  // The rail posts of the exercise yard start further east, at x 358.
+  const trees=f.cylinders.filter(([,x,,z])=>x<355&&z>-404&&z<-398);
   const palms=trees.filter(([,,,,r])=>r===.121);
   const collars=trees.filter(([,,,,r])=>r===.107);
   assert.equal(trees.length-palms.length-collars.length,9);

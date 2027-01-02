@@ -14,7 +14,28 @@ export const passageRooms=[
 export const passageWidth={library:.88,music:.83,clinic:.85,garden:.88};
 export const sill=2.656,fairZ=-110.26;
 
-const cream='#f0ebde',tile='#96c6bd',bronze='#a46a41',sea='#22736e',ivory='#fffdf3';
+// The green board of story cubes and writing sheets in the corridor
+// photograph. Its border of pupils' portraits is replaced with plain squares.
+function storyCubes(rect,label){
+  rect(0,0,512,384,'#a9adad');rect(8,8,496,368,'#f0b83c');
+  for(let i=0;i<88;i++){
+    const across=i<52,x=across?12+i%26*19:i%2?12:484,y=across?(i<26?10:358):30+((i-52)>>1)*18;
+    rect(x,y,16,16,['#f7d9a0','#8fb4c9','#f2efe2','#c98a62','#7fa58a'][i*3%5]);rect(x+5,y+4,6,8,'#5a4a40');
+  }
+  rect(30,28,452,328,'#b5e3bd');
+  for(let j=0;j<3;j++)for(let i=0;i<9;i++){
+    const x=38+i*26,y=112+j*78;
+    rect(x,y,23,62,'#fdfdf8');rect(x,y,23,5,['#e28a8a','#8aa9dd','#e7c05e','#8fc79a'][(i+j)%4]);
+    for(let k=0;k<9;k++)rect(x+3,y+10+k*5.4,12+(k*5+i)%6,1.3,'#8b9096');
+  }
+  for(let i=0;i<46;i++){
+    const high=i<14,x=high?40+i*53%220:284+i*47%186,y=high?38+i*29%52:226+i*31%112;
+    rect(x,y,13,13,['#f7f4e8','#dfe9f6','#f6dfe4','#e5f2df'][i%4]);rect(x+13,y+3,4,11,'#9fb3a6');
+    rect(x+3,y+4,7,5,['#d76a6a','#5c87c4','#e2aa3c'][i%3]);
+  }
+  ['STORY','CUBE','TALES'].forEach((s,i)=>label(s,384,84+i*50,46,'#d8444e'));
+}
+const cream='#f0ebde',tile='#c49b6e',grout='#93704c',bronze='#a46a41',sea='#22736e',ivory='#fffdf3';
 export function makePassage({box,panel,plane,art,compact,mats}){
   mats.hallPanes=mats.glow.clone();
   // Obscured glass: after dark it glows with the library and music room.
@@ -33,6 +54,7 @@ export function makePassage({box,panel,plane,art,compact,mats}){
       ['结伴阅读','Reading Buddies'],['校园书展','Book Fair'],['故事角色装扮','Character Day'],['阅读挑战','Reading Challenge']];
     for(const [i,[zh,en]] of events.entries()){
       g.save();g.translate(i%3*512,Math.floor(i/3)*384);
+      if(i===4){storyCubes(rect,label);g.restore();continue}
       const main=palette[i];
       rect(0,0,512,384,main);rect(10,10,492,364,'#fff5db');
       label(zh,256,66,39,main);label(en,256,110,28,'#263951');
@@ -103,8 +125,13 @@ export function makePassage({box,panel,plane,art,compact,mats}){
     function wall(end){
       const half=(end+start)*.5,L=end-start;
       b(x+.078*s,0,half,.156,3.25,L,cream);
+      // Two courses of broad buff tiles in a running bond under a cream cap.
       b(x,0,half,.064,1.01,L,tile);
-      b(x,.91,half,.095,.1,L,sea);
+      for(let c=0;c<2;c++){
+        b(x-s*.0325,.15+c*.385,half,.002,.006,L,grout);
+        for(let v=start+.55+c*.55;v<end-.05;v+=1.1)b(x-s*.0325,.15+c*.385,v,.002,.385,.006,grout);
+      }
+      b(x,.91,half,.095,.1,L,'#f4efe2');
       b(x,.002,half,.097,.148,L,'#557878');
     }
     for(const d of passageRooms){
@@ -135,8 +162,16 @@ export function makePassage({box,panel,plane,art,compact,mats}){
       panel('reading',x-s*.118,1.16,z,1.93,1.38,angle,ivory,uv(i));
       for(const f of [-1,1])b(x-s*.046,0,z+1.09*f,.165,3.24,.12,cream);
       // Recessed clerestory with narrow steel mullions.
-      box('hallPanes',x-s*.009,2.73,z,.045,.39,2.78,'#d4eeed');
-      for(let j=-3;j<=3;j++)b(x-s*.038,2.72,z+j*.46,.045,.41,.038,'#829992');
+      // Top-hung sashes in aluminium frames, some left tilted into the hall.
+      for(let j=0;j<4;j++){
+        const v=z+(j-1.5)*.695,open=(j*3+i)%4===1?0:.17+.06*((j+i)%3),c=Math.cos(open),n=Math.sin(open);
+        const lean=s*open,mid=x-s*(.03+.195*n);
+        box('hallPanes',mid,2.925-.195*c,v,.012,.36,.63,'#d4eeed',0,0,-lean);
+        box('metal',x-s*(.03+.385*n),3.105-.385*c-.015,v,.03,.03,.68,'#b9bfc0',0,0,-lean);
+        for(const k of [-1,1])box('metal',mid,2.91-.195*c,v+k*.326,.03,.39,.03,'#b9bfc0',0,0,-lean);
+        b(x-s*.02,2.7,v-.3475,.05,.44,.03,'#a9b1b0');
+      }
+      b(x-s*.025,3.1,z,.06,.03,2.8,'#a9b1b0');b(x-s*.03,2.69,z,.07,.028,2.8,'#a9b1b0');
     }
     for(const [z,span] of [[.085,.65],[L-.16,.75]]){
       b((side+span+.044)*s/2,0,z,side-span-.044,3.23,.17,cream);
@@ -151,6 +186,19 @@ export function makePassage({box,panel,plane,art,compact,mats}){
     panel('reading',s*2.213,1.16,z,1.933,1.38,-s*Math.PI/2,ivory,uv(i));
   }
   bookFair(box,panel,plane,uv,side,fairZ-passageZ);
+  // The red first-aid sign from the 2026 corridor photograph stands beside
+  // the clinic door. Two bins wait against the opposite wall.
+  const clinic=passageRooms.find(d=>d.id==='clinic'),face=Math.sign(clinic.x-passageX);
+  {
+    const z=clinic.z-passageZ+passageWidth.clinic+.3,x=face*(side-.012),q=x-face*.017;
+    b(x,1.52,z,.03,.3,.27,'#c8252b');
+    b(q,1.63,z,.004,.14,.044,ivory);b(q,1.678,z,.004,.044,.14,ivory);b(q,1.55,z,.004,.025,.2,ivory);
+  }
+  for(const [k,c] of ['#747b7e','#2b68a8'].entries()){
+    const z=15.4+k*.5,x=-side+.27;
+    b(x,.01,z,.36,.62,.4,c);b(x,.63,z,.38,.05,.42,k?'#215285':'#5b6265');b(x+.185,.5,z,.006,.09,.22,'#1c2226');
+    b(x+.184,.2,z,.004,.16,.16,ivory);b(-side+.045,1.2,z,.012,.2,.28,c);b(-side+.053,1.25,z,.004,.1,.18,ivory);
+  }
   // Two shallow treads down to the play yard.
   for(let i=0;i<2;i++){
     b(0,-.32,L+.14+i*.28,1.74,.32-i*.137,.28,'#cdc5b3');

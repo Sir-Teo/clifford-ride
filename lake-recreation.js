@@ -10,6 +10,7 @@ import {lakeForecourt} from './lake-forecourt.js';
 import {lakeAccess} from './lake-access.js';
 import {southShore} from './lake-south.js';
 import {northShore,lakeDirections} from './lake-north.js';
+import {bollardRun} from './lake-fittings.js';
 import {beach} from './lake-island.js';
 export {beachWidth} from './lake-island.js';
 import {lakePlaza} from './lake-plaza.js';
@@ -252,7 +253,8 @@ export function lakeRecreation(site,level){
 // projects into the water below the two banks before the bend at z=729
 // and again at z=747. Pass just outside those ridges, then rejoin the
 // traced edge. The wall ends before the doorway of the red shelter.
-export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level,shore){
+export function promenadeRail(site,a,b,level,shore){
+  const {ground,beam,V,box,buf,lin,roads}=site;
   const [x,z]=a,dx=b[0]-x,dz=b[1]-z,L=Math.hypot(dx,dz),nx=dz/L,nz=-dx/L;
   const n=Math.ceil(L/2.1),bank=buf('hedge',x,z),y=level+.61;
   function point(t){
@@ -296,7 +298,7 @@ export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level,shore)
   for(let i=0;i<n;i++){
     const A=point(i/n),B=point((i+1)/n);
     if(Math.hypot(A.x-562,A.z-795)<6.54)break;
-    box('white',A.x,y-.065,A.z,.14,1.005,.14,ivory);
+    const foot=at(A,.07);
     if(Math.hypot(B.x-562,B.z-795)<6.54)break;
     // A square footing closes the wedge between two straight courses.
     const prev=i&&point((i-1)/n);
@@ -307,7 +309,8 @@ export function promenadeRail({ground,beam,V,box,buf,lin,roads},a,b,level,shore)
     }
     beam('plain',at(A,-.46),at(B,-.46),.73,.95,stone);
     beam('plain',at(A,.031),at(B,.031),.79,.082,'#d4c9ad');
-    for(const h of [.43,.88])beam('white',at(A,h),at(B,h),.083,.082,ivory);
+    // Two bays to a course, or one where the landing cuts the last course off.
+    bollardRun(site,[foot,at(B,.07)],{pitch:1.1,last:i===n-1});
     const right=row(B,i+1);
     for(let j=0;j<3;j++){
       const q=[right[j],right[j+1],left[j+1],left[j]];

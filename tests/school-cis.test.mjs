@@ -9,8 +9,8 @@ import {steps} from '../international-plan.js';
 const label=id=>names(id).slice(0,2).join(' · ');
 const X=304.5,aisle=-329.25,rail=-327.98,link=291.28;
 const caps={
-  lobby:[5,4000],well:[11,24000],passage:[3,550],shelves:[9,37000],
-  drama:[13,14000],art:[8,34000],maker:[8,25000]
+  lobby:[6,4000],well:[11,24000],passage:[3,550],shelves:[9,37000],
+  drama:[13,14000],art:[9,34000],maker:[8,25000]
 };
 const extra={lobby:'International lobby · 国际楼大堂',passage:'Library passage · 图书馆走廊'};
 for(const compact of [true,false])test('CIS south doors to the garden, both lift landings and west studios, compact='+compact,t=>{

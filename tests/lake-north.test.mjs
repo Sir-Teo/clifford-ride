@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Vector3} from '../lib/three.module.min.js';
+import {MeshStandardMaterial,Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {rideStart} from '../ride-starts.js';
 import {northShore,northFloor,northPaving,shadeRadius,shades} from '../lake-north.js';
+import {canopies,eaveHeight} from '../lake-canopies.js';
+import {directoryAt,picketRuns} from '../lake-directory.js';
 import {tileShade} from '../lake-north-trail.js';
 import map from '../data/map.json' with {type:'json'};
 import {seg} from '../navigation.js';
@@ -57,56 +59,34 @@ test('both modes retain the same graded deck, columns, shades and edges above th
     }
   }
 });
-test('the three independent silver roofs survive distance trimming with clear pads below',()=>{
+test('three separate glass roofs keep their steel rims at a distance, over clear pads',()=>{
   class DistantMetal extends W.Buf{
     quad(...args){if(!trimPanel(...args))super.quad(...args)}
   }
   const {batches,pillars}=render(false,DistantMetal);
   const {P,nv}=batches.metal;
-  assert.equal(nv,3*(48*4+32*3));
-  assert.equal(batches.metal.ni/3,3*(48*2+32*2+30));
   for(const [u,v] of pillars){
-    const y=floor(u,v)+2.93,inside=new Set(),outside=new Set();
+    const y=floor(u,v)+eaveHeight,rim=new Set();
     for(let i=0;i<nv*3;i+=3){
       const x=P[i]-u,z=P[i+2]-v,r=Math.hypot(x,z),h=P[i+1]-y;
-      const sector=Math.round(Math.atan2(z,x)*16/Math.PI);
-      if(r<.38&&h>.6)inside.add(sector);
-      if(Math.abs(r-shadeRadius)<.001&&Math.abs(h-.021)<.001)outside.add(sector);
+      if(Math.abs(r-shadeRadius)<.001&&Math.abs(h-.085)<.001)rim.add(Math.round(Math.atan2(z,x)*100));
     }
-    assert.ok(inside.size>=32&&outside.size>=32);
+    assert.ok(rim.size>=12,rim.size+' rim corners');
     for(const [a,b] of pillars)if(a!==u)assert.ok(Math.hypot(a-u,b-v)>6.02);
     for(let i=0;i<32;i++)assert.ok(northPaving(u+2.87*Math.cos(i*Math.PI/16),v+2.87*Math.sin(i*Math.PI/16)));
   }
 });
 
-test('each silver rim closes against the roof and the underside faces down',()=>{
-  const {batches:{metal:B}}=render(false);
-  for(const [j,[x,z]] of shades.entries()){
-    const base=j*(48*4+32*3),start=j*(48*2+32*2+30)*3;
-    const y=floor(x,z)+2.93;
-    let underside=0;
-    for(let i=start;i<start+94*3;i+=3){
-      const [a,b,c]=B.I.subarray(i,i+3);
-      assert.ok([a,b,c].every(k=>k>=base&&k<base+96));
-      if(B.N[a*4+1]!==-127)continue;
-      for(const k of [a,b,c])assert.ok(Math.abs(B.P[3*k+1]-y+.13)<.001);
-      const dx=k=>B.P[k*3]-B.P[a*3],dz=k=>B.P[k*3+2]-B.P[a*3+2];
-      assert.ok(dx(b)*dz(c)-dz(b)*dx(c)>0);
-      underside++;
-    }
-    assert.equal(underside,30);
-    for(let i=0;i<32;i++){
-      const top=base+3*i+1,k=3*top;
-      // The narrow rim should catch sky light at the top and turn down
-      // before the flat underside, without adding a second rim strip.
-      assert.ok(B.N[(top-1)*4+1]<0&&B.N[top*4+1]>0);
-      assert.ok(Math.abs(Math.hypot(B.P[k]-x,B.P[k+2]-z)-shadeRadius)<.001);
-      assert.ok(Math.abs(B.P[k+1]-y-.021)<.001);
-      // A raised rib follows every even panel.
-      const skin=3*(base+96+4*(i+Math.ceil(i/2))+3);
-      assert.deepEqual(B.P.subarray(k,k+3),B.P.subarray(skin,skin+3));
-    }
-  }
+test('glass covers the whole roof between the head of the column and the rim',()=>{
+  const glass=[],mats={white:new MeshStandardMaterial()};
+  canopies({mats,lin:W.lin,V:(...a)=>new Vector3(...a),solid(){},beam(){},
+    buf:m=>m==='lakeGlass'?{quad:(a,b,c,d)=>glass.push([a,b,c,d])}:new W.Buf()},()=>0);
+  assert.equal(glass.length,3*24);
+  assert.ok(mats.lakeGlass.transparent&&!mats.lakeGlass.depthWrite);
+  let area=0;
+  for(const q of glass)area+=Math.abs(q.reduce((n,[x,,z],i)=>{const [X,,Z]=q[(i+1)%4];return n+x*Z-X*z},0))/2;
+  const disc=3*(shadeRadius**2-.5**2);
+  assert.ok(Math.abs(area/3-disc)<.02*disc+.3);
 });
 
 test('the street map follows the three canopy rims and both pitches of the red shelter',()=>{
@@ -126,27 +106,18 @@ test('the street map follows the three canopy rims and both pitches of the red s
   }
 });
 
-test('the park plan faces the road and keeps off the walk',()=>{
-  const {batches,walls}=render(true);
-  const {P,nv}=batches.white;
-  assert.ok(nv>0&&nv<128);
-  for(let i=0;i<3*nv;i+=3){
-    assert.ok(P[i]>409.88&&P[i]<411.1&&P[i+2]<380.12);
-    assert.ok(!northPaving(P[i],P[i+2],.56));
+test('the directory and its fence face the road and stay off the walk',()=>{
+  const {walls}=render(true),[x,z]=directoryAt;
+  assert.ok(walls.some(([a,b,c,d])=>b===z&&d===z&&a<x-.8&&c>x+.8));
+  for(const [a,b] of picketRuns)for(let i=0;i<=40;i++){
+    const u=a[0]+(b[0]-a[0])*i/40,v=a[1]+(b[1]-a[1])*i/40;
+    assert.ok(!northPaving(u,v,.3),[u,v].join());
   }
-  assert.ok(walls.some(([x,z,X,Z])=>z===380.18&&Z===z&&x<410&&X>411));
+  for(let i=-10;i<=10;i++)assert.ok(!northPaving(x+i*.105,z,.28));
 });
 
-test('each flared collar has a seam per tile and the circular paving has no collapsed faces',()=>{
-  const {pillars,batches:{plain,pave}}=render(false);
-  for(const [x,z] of pillars){
-    let fan=0;
-    for(let i=0;i<plain.nv;i++){
-      const j=i*3,r=Math.hypot(plain.P[j]-x,plain.P[j+2]-z);
-      if(Math.abs(r-.798)<.001&&Math.abs(plain.P[j+1]-floor(x,z)-2.806)<.001)fan++;
-    }
-    assert.equal(fan,2*16);
-  }
+test('the circular paving has no collapsed faces',()=>{
+  const {batches:{pave}}=render(false);
   for(let i=0;i<pave.ni;i+=3){
     const a=pave.I[i]*3,b=pave.I[i+1]*3,c=pave.I[i+2]*3,p=pave.P;
     const area=(p[b]-p[a])*(p[c+2]-p[a+2])-(p[c]-p[a])*(p[b+2]-p[a+2]);
@@ -188,23 +159,16 @@ test('the 92 slim rail inserts meet the straight beams above the sloping terrace
   }
 });
 
-test('each tiled drum seats on a closed ledge and meets the shade collar without internal caps',()=>{
+test('each tiled column widens towards the ground and stands inside its solid',()=>{
   const {batches:{plain:B}}=render(true);
-  const profile=[[.63,-.09],[.63,.13],[.565,.13],[.565,2.46],[.84,2.89]];
   for(const [x,z] of shades){
-    const y=floor(x,z);
-    const match=(i,[r,h])=>Math.abs(Math.hypot(B.P[3*i]-x,B.P[3*i+2]-z)-r)<.0001&&
-      Math.abs(B.P[3*i+1]-y-h)<.0001;
-    const start=Array.from({length:B.nv},(_,i)=>i).find(i=>match(i,profile[0]));
-    assert.notEqual(start,undefined);
-    for(let k=0;k<4;k++)for(let i=0;i<16;i++){
-      const j=start+32*k+2*i;
-      assert.ok(match(j,profile[k])&&match(j+1,profile[k+1]));
-      if(k<3)assert.deepEqual(B.P.subarray(3*(j+1),3*(j+2)),B.P.subarray(3*(j+32),3*(j+33)));
-      if(k===3)assert.ok(B.C[4*j]>B.C[4*j+4]&&B.N[4*j+1]<0);
+    const y=floor(x,z),radius=[];
+    for(let i=0;i<B.nv*3;i+=3){
+      const r=Math.hypot(B.P[i]-x,B.P[i+2]-z);
+      if(r<1)radius.push([B.P[i+1]-y,r]);
     }
-    let count=0;
-    for(let i=0;i<B.ni;i++)if(B.I[i]>=start&&B.I[i]<start+128)count++;
-    assert.equal(count/3,128);
+    const at=(l,h)=>Math.max(...radius.filter(([k])=>k>=l&&k<h).map(q=>q[1]));
+    assert.ok(at(0,.4)>at(.8,1.2)&&at(.8,1.2)>at(2.6,2.9));
+    assert.ok(Math.min(...radius.map(q=>q[0]))<0&&Math.max(...radius.map(q=>q[0]))>eaveHeight);
   }
 });

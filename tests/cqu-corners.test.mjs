@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Matrix4,Vector3} from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {cquCorners,streets,west,east} from '../cqu-corners.js';
+import {fuhuaCourtGates} from '../fuhua-25.js';
+import {cquLawn} from '../cqu-lawn.js';
+
+W.setData(data);W.prepRoads();
+const ring=W.pts(W.D.estate[0]);
+function build(fn,compact){
+  const walls=[],solids=[],boxes=[],lamps=[];let tris=0;
+  const buffers=new Map(),seen=[];
+  const buf=(m,x,z)=>{
+    if(!buffers.has(m))buffers.set(m,new W.Buf());
+    seen.push([m,x,z]);return buffers.get(m);
+  };
+  const env={...W,walls,night:[],canopyLamps:lamps,compact,tops:[],fits:compact?undefined:[],
+    cv:()=>[{},new Proxy({},{get:()=>()=>{},set:()=>true})],tx:()=>null,mats:{cquBoards:{},cquPlate:{},cquIron:{},shadeMirror:{},foyer:{}},
+    V:(x,y,z)=>new Vector3(x,y,z),buf,at:()=>new Matrix4(),
+    box(m,x,y,z,w,h,d){boxes.push([m,x,y,z,w,h,d]);tris+=12},cyl(m,x,y,z,r,h,c,n=14){tris+=4*n},
+    beam(){tris+=12},pyr(){tris+=6},put(m,g){tris+=(g.index?.count??g.attributes.position.count)/3},
+    solid(x,z,w,d){solids.push([x,z,w,d])}};
+  const items=fn(env);
+  for(const b of buffers.values())tris+=b.ni/3;
+
+  return {walls,solids,boxes,lamps,tris,items,buffers};
+}
+const built=[false,true].map(c=>[cquCorners,fuhuaCourtGates,cquLawn].map(f=>build(f,c)));
+
+test('one way streets alternate and each has an entrance at one end',()=>{
+  assert.equal(streets.length,22);
+  for(const n of streets){
+    const a=west[n]??'',b=east[n]??'';
+    if(a&&b)assert.ok(a.includes('no')!==b.includes('no'),'street '+n);
+  }
+});
+
+test('posts, lamps, bins, gates and booths leave the carriageways clear',()=>{
+  for(const b of built[0]){
+    for(const [x,z,X,Z] of b.walls){
+      assert.ok([x,z,X,Z].every(Number.isFinite));
+      for(const t of [0,.5,1]){
+        const p=[x+(X-x)*t,z+(Z-z)*t];
+        assert.ok(W.inside(ring,...p),p+' outside');
+        assert.ok(W.roadGap(...p)>.12,p+' on the road '+W.roadGap(...p));
+      }
+    }
+    for(const [x,z,w,d] of b.solids)if(x>410)assert.ok(W.roadGap(x,z)>Math.min(w,d)/2-.06,[x,z]+' solid '+W.roadGap(x,z));
+  }
+});
+
+test('the new street furniture keeps to its triangle budget',()=>{
+  const full=built[0].map(b=>Math.round(b.tris)),small=built[1].map(b=>Math.round(b.tris));
+  assert.ok(full.reduce((a,b)=>a+b)<116000,full.join());
+  assert.ok(small.reduce((a,b)=>a+b)<64000,small.join());
+  for(const b of built.flat())for(const g of b.buffers.values())for(let i=0;i<g.nv*3;i++)assert.ok(Number.isFinite(g.P[i]));
+});

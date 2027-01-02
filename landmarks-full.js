@@ -260,7 +260,8 @@ function cliffordSchool(site,sports){
   // gate and railings are shared with compact in dorm-gate.js.
   if(academy){
     // Return behind the court gatehouse. The ironwork between the two returns is in courtEdge.
-    fence([[398.5,-404.5],[398.5,-388]],2.2);
+    // Between them the exercise yard has its own wall and handrail.
+    fence([[398.5,-404.5],[398.5,-399.9]],2.2);
     // academy-back.js carries the railings on from here to the mart.
     fence([[405,-325.6],[398.5,-325.6],[398.5,-291.6],[400.94,-290]],2.2);
   }else fence([[398.08,-563.5],[398.5,-400],[398.5,70],[252,70]],2.2);
@@ -272,7 +273,7 @@ function cliffordSchool(site,sports){
     upperCourt(site,block(5776));
     makeLowerCourt(site,block(767));
     lakeItems.push(...makeRearWalk(site,block(767)));
-    makeKindergarten(site);
+    lakeItems.push(...makeKindergarten(site));
     schoolGarden(site);
     fieldGallery(site);
     lakeItems.push(...makeAcademyPlaza(site),...rearLawn(site),...makeSchoolPool(site),...makeDormCourt(site));

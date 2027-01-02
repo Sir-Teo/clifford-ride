@@ -18,7 +18,8 @@ for(const compact of [false,true])test('east court gate, two-sided lookout and w
       assert.ok(q.flat(2).every(a=>a===undefined||Number.isFinite(a)));
       quads.push({m,points:q.slice(0,4),n:q[4],shade:q[8]});
     }})});
-  assert.ok(boxes.length*12+quads.length*2<=(compact?838:826));
+  // The flowered band between the top rails takes ten triangles a square.
+  assert.ok(boxes.length*12+quads.length*2<2750);
   const hut=quads.filter(q=>q.points[0][0]<404);
   // Both sides render, but reversed faces invert the reflected light.
   for(const {points:[a,b,,d],n} of hut){

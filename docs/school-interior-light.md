@@ -4,6 +4,8 @@ Rooms have their own camera exposure, lower than the grounds at night. It settle
 
 A roofed room ignores the estate's sun, sky and street lamps. They used to pass through the walls, which turned one wall orange at sunset and left the theatre and dormitory nearly black at night. Each room now has one level for day, sunset and night, and neighbouring rooms match through an open door. The atrium and the courtyard garden are open to the sky and keep the estate light.
 
+By day, light is strongest beside the windows and weakens across the room. Ceilings have only what the floor sends back, and the top of a wall is a little darker than its middle. Corners, table undersides and the floor beneath furniture are shaded from the room's own light volume. Floors give back a blurred image of the windows and lamps, stronger at a low angle and uneven where the finish is worn. Strong plain colours, such as chair shells and painted doors, have a satin sheen. Cork has a fine grain. All of it is calculated in the material, so there are no new lights, draws or reflections to render.
+
 There are no point lights indoors. Ten used to follow the walker at night. Each change in their number made the browser recompile every material in view at a doorway. The levels are chosen by eye. No source shows these rooms after dark.
 
 The [window view](../school-outlook.js) has three states:

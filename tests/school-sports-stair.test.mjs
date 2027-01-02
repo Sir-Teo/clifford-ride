@@ -179,7 +179,8 @@ for(const compact of [true,false])test('fourth floor clears the timber gym, fits
   const lining=first([gym.root],[273,p.y+1.33,axis+1.5],[1,0,0]);
   assert.ok(plaster.x+.02<lining.x,'no coincident wall surfaces on the landing');
   // One extra batch each for panes that follow the hour, apart from the lamps.
-  assert.ok(stair.count+passage.count<6000&&stair.draw+passage.draw<=10);
+      // Four drinking fountains, one on each landing, add about 1,100 triangles.
+      assert.ok(stair.count+passage.count<7200&&stair.draw+passage.draw<=10,[stair.count+passage.count,stair.draw+passage.draw].join(' '));
   assert.ok(gym.count<39000&&gym.draw===9);
   assert.ok(stair.pixels+passage.pixels<=327680);
   mount(233,-311,y);

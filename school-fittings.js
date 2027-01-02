@@ -4,12 +4,12 @@ export const ink='#353c45',trim='#dedbd2',pearl='#f6f4ee',steel='#a2a6a5',wood='
 export const paint=['#ae4051','#e2a543','#1b817f','#5377a8','#8c9b57','#754160','#ca6d46','#78adce'];
 export const pi=Math.PI;
 
-export function roomShell(W,width,depth,height,{planks=false,shades=false,doorway,through=false}={}){
+export function roomShell(W,width,depth,height,{planks=false,shades=false,doorway,through=false,walls={},ceiling='pendant',blinds=0}={}){
   const {box,art,plane,panel,compact}=W;
   const h=width/2;
   const block=(...p)=>box('plain',...p);
-  block(0,0,-.08,width,height,.16,pearl);
-  block(0,0,depth+.08,width,height,.16,pearl);
+  block(0,0,-.08,width,height,.16,walls.front||pearl);
+  block(0,0,depth+.08,width,height,.16,walls.back||pearl);
   // A connected room needs the wall and skirting cut through, including
   // the surfaces used by the walk mask. The tour keeps its closed door.
   const sideWall=(x,y,w,tall,col)=>{
@@ -21,6 +21,8 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     if(y+tall>head)block(x,head,z,w,y+tall-head,span,col);
   };
   sideWall(-h-.08,0,.16,height,pearl);
+  // Coloured paint stays on the room side. The gallery keeps its own wall.
+  if(walls.door)sideWall(-h+.005,0,.01,height,walls.door);
   sideWall(h+.08,0,.16,height,pearl);
   block(0,height,depth/2,width,.12,depth,'#edece3');
   for(const s of [-1,1]){
@@ -39,15 +41,22 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     for(let j=0;j<depth/step;j++){
       for(let i=-1;i<=width/length;i++){
         const x=i*length-h+(planks?j%3*.51:0),z=j*step;
-        const tone=Math.round(6*Math.sin(i*27+j*85));
+        // Tiles from several boxes: each has its own depth and warmth.
+        const tone=Math.round(6*Math.sin(i*27+j*85)+(planks?0:5*Math.sin(i*61.7+j*37.3))),warm=planks?0:Math.round(3*Math.sin(i*13.1-j*29.9));
         g.fillStyle=planks?'rgb('+(219+tone)+' '+(184+tone)+' '+(155+tone)+')':
-          'rgb('+(226+tone)+' '+(225+tone)+' '+(220+tone)+')';
+          'rgb('+(224+tone+warm)+' '+(222+tone)+' '+(216+tone-warm)+')';
         g.fillRect(x+.002,z+.002,length-.004,step-.004);
         if(planks){
           g.fillStyle='#8d5d3812';
           for(let k=0;k<5;k++)g.fillRect(x+length*(k%2)*.29,z+step*(k+.37)/6,length*.67,.003);
         }
       }
+    }
+    // Joints darken where people walk and keep their colour by the walls.
+    if(!planks)for(let j=0;j<depth/step;j++)for(let i=-1;i<=width/length;i++){
+      const x=i*length-h,z=j*step,walked=Math.max(0,1-Math.abs(x)/(h*.8))*(.55+.45*Math.sin(i*7.3+j*4.1));
+      g.fillStyle='rgba(74,66,56,'+(.1+.3*Math.max(0,walked)).toFixed(3)+')';
+      g.fillRect(x-.0035,z,.007,length);g.fillRect(x,z-.0035,length,.007);
     }
     // Fine scuffs on the sealed finish, with faded patches along the grain.
     for(let i=0;i<3700;i++){
@@ -56,7 +65,7 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
       g.fillRect(x,z,planks?.04+i%7*.026:.01+i%5*.007,.006+i%3*.002);
     }
     const grad=g.createLinearGradient(-h,0,h,0);
-    for(const [t,c] of [[0,'#625a56aa'],[.07,'#61564826'],[.56,'#ffffff04'],[.92,'#fffde398'],[1,'#594b424c']])
+    for(const [t,c] of [[0,'#625a56aa'],[.07,'#61564826'],[.56,'#ffffff04'],[.92,'#fffde34a'],[1,'#594b424c']])
       grad.addColorStop(t,c);
     g.fillStyle=grad;g.fillRect(-h,0,width,depth);
     const ends=g.createLinearGradient(0,0,0,depth);
@@ -64,7 +73,7 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     g.fillStyle=ends;g.fillRect(-h,0,width,depth);
     for(let j=0;j<4;j++){
       const z=depth*(j+.13)/4;
-      g.fillStyle='#fffce14c';
+      g.fillStyle='#fffce130';
       g.beginPath();g.moveTo(h,z);g.lineTo(h-3,z+.85);g.lineTo(h-3,z+depth*.16+.85);g.lineTo(h,z+depth*.16);g.fill();
     }
   });
@@ -144,12 +153,20 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
         box('metal',h-.201,1.026,u+s*.048,.018,.026,.132,trim);
       }
     }
+    // A roller blind hangs inside the sill, with its chain beside it.
+    if(blinds){
+      const drop=win*(blinds+.1*Math.sin(j*2.3));
+      block(h-.21,.95+win-drop,z,.012,drop,bay-.17,'#e4e5e1');
+      box('metal',h-.215,.94+win-drop,z,.022,.03,bay-.16,trim);
+      box('metal',h-.21,1.2,z+bay/2-.11,.006,win-.3,.006,steel);
+    }
     block(h-.14,.86,z,.31,.085,bay,trim);
     block(h-.14,.95+win,z,.27,.11,bay,trim);
   }
   // Suspended twin tubes in individual troughs and exposed tie rods.
   // The end plates hide the open ends of each trough and tube.
-  for(const x of [-width*.284,0,width*.284]){
+  if(ceiling==='grid')tiledCeiling(W,width,depth,height);
+  else if(ceiling==='pendant')for(const x of [-width*.284,0,width*.284]){
     for(let j=0;j<count;j++){
       const z=(j+.5)*depth/count;
       for(const s of [-1,1]){
@@ -172,6 +189,23 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
   block(-h+.145,1.22,z,.013,.831,.58,'#b4c6c3');
   box('metal',-h+.17,.98,z-.308,.088,.049,.189,steel);
   return {shadow,block};
+}
+
+// Mineral tiles on a 60 cm metal grid with louvred fittings let into it.
+function tiledCeiling({box},width,depth,height){
+  const t=.6,nx=Math.ceil(width/t/2),nz=Math.ceil(depth/t/2),mid=depth/2;
+  for(let i=-nx;i<=nx;i++)if(Math.abs(i*t)<width/2)box('plain',i*t,height-.008,mid,.022,.012,depth,'#c9cbc8',0,0,0,true);
+  for(let i=-nz;i<=nz;i++)if(Math.abs(i*t)<mid)box('plain',0,height-.007,mid+i*t,width,.011,.022,'#c9cbc8');
+  for(let i=-nx;i<nx;i++)for(let j=-nz;j<nz;j++){
+    const x=(i+.5)*t,z=mid+(j+.5)*t;
+    if((i+nx)%4!==1||(j+nz)%4>1||(j+nz)%4<0||Math.abs(x)>width/2-.5||Math.abs(z-mid)>mid-.6)continue;
+    box('metal',x,height-.02,z,.576,.014,.576,'#d5d8d6');
+    for(const u of [-.18,0,.18]){
+      box('glow',x+u,height-.036,z,.085,.022,.57,'#fffdf4');
+      box('metal',x+u+.09,height-.044,z,.012,.03,.57,'#e3e6e4');
+    }
+    for(const k of [-.19,0,.19])box('metal',x,height-.046,z+k,.57,.012,.008,'#cfd3d2');
+  }
 }
 
 // Recessed spines share one small texture. The backs and bottoms are

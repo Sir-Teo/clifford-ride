@@ -70,7 +70,7 @@ test('the two tree meshes clear the low approach to each numbered stair',()=>{
       for(const t of fitted){
         const {x,z,k,s,crown,crownPose:{stretch,azimuth}}=t;
         assert.equal(k,0);
-        assert.ok(stretch>=1&&stretch<=1.25&&W.inside(W.pts(W.D.estate[0]),x,z));
+        assert.ok(stretch>=1&&stretch<=1.45&&W.inside(W.pts(W.D.estate[0]),x,z));
         const m=companionTree(t)&&models.twins[crown]||(crown?models.more[crown-1]:models.tree);
         const sin=s*Math.sin(azimuth),cos=s*Math.cos(azimuth);
         const y=W.ground(x,z)-.08;

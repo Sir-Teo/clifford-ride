@@ -16,7 +16,7 @@ require('./drive-fixture.cjs')('bike/-107.7/-338.4/1.5707963267948966',[async(p,
         const d=Math.hypot(x-b.x,z-b.z);
         if(d<.02)break;
         b.h=Math.atan2(x-b.x,b.z-z);
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
       }
       key.w=key.shift=0;
       if(Math.hypot(x-b.x,z-b.z)>.02)throw Error('Blocked at '+[x,z]);

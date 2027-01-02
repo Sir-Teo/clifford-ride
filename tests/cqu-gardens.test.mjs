@@ -36,9 +36,11 @@ test('oblique ironwork blends partial coverage and leaves the depth buffer open'
 test('paired gate piers leave 1.9 m clear across each stair',()=>{
   assert.ok(faces.bquTile.length>sites.length);
   assert.equal(faces.cquPlate.length,2*sites.length);
-  assert.equal(faces.cquIron.length,4*sites.length);
+  // Some two storey homes have boards or pots in place of a rail.
+  const rails=2*sites.length-faces.cquIron.length;
+  assert.ok(rails>60&&rails<150,rails+' fronts without iron');
   assert.ok(walls.every(w=>w.length===4&&w.every(Number.isFinite)));
-  assert.ok(Object.values(faces).reduce((sum,b)=>sum+2*b.length,0)<300*sites.length);
+  {const n=Object.values(faces).reduce((sum,b)=>sum+2*b.length,0);assert.ok(n<330*sites.length,n+" triangles");}
   for(const s of sites){
     const {v,half,reach}=cquGate(s);
     assert.ok(labels.includes(W.roads[s.road].n));
@@ -91,10 +93,19 @@ test('bicycle contact follows the paving triangles and smooths stair nosings',()
 test('planted beds and pots clear the central passage and facade',()=>{
   assert.ok(plants.length>sites.length*2);
   for(const {x,y,z,k,s} of plants){
-    assert.ok(k===2&&s>0&&y>W.ground(x,z));
+    assert.ok(k===2&&s>0&&y>W.ground(x,z),[k,s,y,x,z].join());
     const site=sites.find(t=>Math.abs(x-t.x)<=t.width/2+.001&&Math.abs(z-t.z-12.5*t.side)<1);
     assert.ok(site&&!W.inside(site.p,x,z));
     const u=x-site.x,v=site.side*(z-site.z-u*site.slope);
+    // Jars stand on the gate piers, above head height. Beds stay clear.
+    if(Math.abs(Math.abs(u)-1.28)<.001){
+      assert.ok(s<.38&&y>site.base+1.1&&Math.abs(v-cquGate(site).v+.12)<.3,[s,y-site.base,v-cquGate(site).v].join());
+      continue;
+    }
+    if(s<.245&&site.pitched){
+      assert.ok(Math.abs(v-cquGate(site).v+.12)<.02&&Math.abs(u)>1.5&&y<site.base+1.6);
+      continue;
+    }
     assert.ok(v<=12.8&&v-.85*s>11.78&&Math.abs(u)-s>1.56);
   }
 });

@@ -19,6 +19,19 @@ export function beachWidth(z){
   return [x+(X-x)*(z-a)/(b-a),Math.min(354,352+(z-526)/12)];
 }
 
+// The sand climbs over the first two metres behind the rocks and then lies
+// almost level, as in the January 2022 photograph.
+export function sandHeight(x,z,ground,level){
+  const a=beachWidth(Math.max(526,Math.min(578,z)))[0];
+  return Math.max(ground(x,z)+.085,level+.033+Math.min(.52,(x-a)*.26));
+}
+
+// Share of the sand under moss: patchy, thicker by the trees and to the south.
+export function mossAt(x,z){
+  const [a,b]=beachWidth(Math.max(526,Math.min(578,z))),t=Math.max(0,Math.min(1,(x-a-1.6)/(b-a-1.6)));
+  return Math.max(0,Math.min(1,.5*Math.sin(x*.62+z*.23)+.5*Math.sin(z*.47-x*.34)+.3*Math.sin(x*1.7+z*1.1)+1.1*t+0.02*(z-552)-.2));
+}
+
 export function beach(site,level){
   const {buf,lin,ground,cyl}=site;
   // The coarse terrain alternately rises above and drops below the lake
@@ -52,22 +65,20 @@ export function beach(site,level){
     });
     return q;
   }
-  function height(x,z){
-    const a=beachWidth(Math.max(526,Math.min(578,z)))[0];
-    return Math.max(ground(x,z)+.085,level+.033+Math.min(.48,(x-a)*.104));
-  }
+  const height=(x,z)=>sandHeight(x,z,ground,level);
   const strand=z=>2.83+1.31*Math.cos(.133*(z-532))+.38*Math.sin(.36*z);
-  const colours=['#907450','#bda273','#dac298','#a79168'].map(lin);
+  const colours=['#5f5544','#8c8475','#a3a09a','#67644e'].map(lin),green=lin('#4c4c2c');
   function sand(x,z,d){
     // The dark strand pinches at the west tip, then broadens on the returns.
-    const wet=Math.min(1,d/2.5),width=.54+.37*Math.min(1,Math.abs(z-554)/18);
+    const wet=Math.min(1,d/3.4),width=.54+.37*Math.min(1,Math.abs(z-554)/18);
     const line=Math.max(0,1.1-Math.abs(d-strand(z))/width);
     const shade=Math.min(1,Math.max(0,(x-345)/8))*.86;
     const grain=.057*Math.sin(x*57+Math.cos(73*z))+.052*Math.cos(.89*z+1.6*x)+.061*Math.sin(.57*x+.27*z);
     return colours[0].map((_,k)=>{
       const [damp,dry,pale,edge]=colours.map(c=>c[k]);
-      const base=damp+(dry-damp)*Math.min(1,d)+(pale-dry)*wet;
-      return (base+(edge-base)*shade)*(1+grain-.58*line);
+      const base=damp+(dry-damp)*Math.min(1,d/1.9)**1.6+(pale-dry)*wet;
+      const sanded=(base+(edge-base)*shade)*(1+grain-.58*line);
+      return sanded+(green[k]-sanded)*.9*mossAt(x,z);
     });
   }
   // Adjacent triangles share the grain and slope at each grid point.
@@ -106,7 +117,7 @@ export function beach(site,level){
     const z=531+44*r(),[a,b]=beachWidth(z),x=a+strand(z)+(r()-.5)*.87;
     if(x>b-.55)continue;
     const rad=.067+r()*.147;
-    cyl('white',x,height(x,z)-rad*.83,z,rad,rad*1.26,j%3?'#93836a':'#b3a592',5,rad*.54);
+    cyl('white',x,height(x,z)-rad*1.02,z,rad,rad*1.26,j%3?'#6d665b':'#8d857a',5,rad*.54);
   }
   // Keep some shade from the original scene, in the back half of the
   // clearing. The aerial leaves the entire water edge open.

@@ -47,6 +47,7 @@ import {isOffice,isTerminal,northernSite} from './north-landmarks.js';
 import {laundryFront} from './laundry-view.js';
 import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
 import {yihuCorner,yihuJunction} from './yihu-junction.js';
+import {lakeCircuit,lakeLip} from './lake-circuit.js';
 import {lakeRecreation,promenadeRail} from './lake-recreation.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
 import {vergeSpan} from './lakeview-verge.js';
@@ -93,6 +94,12 @@ import {nineteenthGarden} from './nineteenth-garden.js';
 import {fuhuaPool} from './fuhua-pool.js';
 import {eastPortals} from './east-portals.js';
 import {cquLinks} from './cqu-links.js';
+import {cquCorners} from './cqu-corners.js';
+import {fuhuaCourtGates} from './fuhua-25.js';
+import {cquLawn} from './cqu-lawn.js';
+import {hedgeTops} from './xueyuan-ride.js';
+import {bikeRows,coverCollar,gutterSlabs} from './street-kit.js';
+import {cornerBikes} from './cqu-growth.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
 import {fuhuaFronts} from './fuhua-courts.js';
@@ -808,6 +815,12 @@ function northernApproaches(site,items=lakeItems){
   if(W.D.aqu&&W.D.bqu)items.push(...fuhuaPool({...site,water}));
   if(W.D.aqu&&W.D.bqu)eastPortals(site);
   if(W.D.cqu)items.push(...cquAvenue(site),...cquLinks({...site,put,at,canopyLamps}));
+  if(W.D.cqu){
+    const corner={...site,compact:!!site.compact,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid,lin,rng,walls,fits:W.fits};
+    items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
+    hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
+    bikeRows(corner,cornerBikes);
+  }
   if(W.D.cqu)items.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);
   items.push(...wonderlandLetters({...site,put}));
@@ -914,16 +927,17 @@ function metro(compact=false,items=lakeItems){
 function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false,items=lakeItems){
   if(!wl)return;
   const lv=wl.y;
-  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,details:W.details,Buf:W.Buf};
+  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,compact,details:W.details,Buf:W.Buf};
   lakePromenade(site,lv);
   lakeRecreation({...site,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
+  lakeCircuit({...site,canopyLamps,sign,rng,lin,put,at,walls},wl,lv);
   if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});
   // a low stone edge all round the water, with a rail on the promenade side
   const E=wl.o;
+  lakeLip(site,E,lv);
   for(let i=0;i<E.length;i++){
     const a=E[i],b=E[(i+1)%E.length];
     if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)continue;
-    beam('plain',V(a[0],lv+.12,a[1]),V(b[0],lv+.12,b[1]),.7,.7,'#a79f8c');
     if(a[0]>536&&a[1]>700&&a[1]<790)promenadeRail({...site,lin,roads:W.roads},a,b,lv,E);
   }
 }
@@ -962,6 +976,9 @@ function streets(compact=false){
   if(W.D.fireStation)stationVerge(verges);
   if(W.D.fireStation&&RD[648]?.p[0]?.join()==='-495.9,849.8')fuyiIsland({...verges,walls});
   if(W.D.hujing)lakeviewVerge(verges);
+  if(W.D.cqu)
+  // The only street of the block with an open kerb drain, both sides.
+  gutterSlabs({roads:RD,at:W.at,roadY:W.roadY,ground,buf,lin,compact},{road:696,name:'五街'});
   if(xueyuanSite(RD[192])){
     const corner={ground,buf,lin,box,walls,mats,cv,tx,rng,sign,at:W.at};
     xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);
@@ -1001,7 +1018,9 @@ function streets(compact=false){
       if(q.i===4&&Math.abs(d-collegeStripe)<2&&collegeJunction(RD))continue;
       if(fork&&d>80&&d<100)continue;
       if(bend&&(d>525&&d<550||d>655&&d<670))continue;
-      slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
+      const X=a[0]-a[3]*o,Z=a[1]+a[2]*o;
+      slab('iron',X,Z,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
+      if(W.D.cqu&&X>392&&X<625&&Z>-470&&Z<325)coverCollar({ground,buf,lin},X,Z,y+.013,.39);
     }
     // cracks, sealed repairs, tar patches and oil spots
     for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){
@@ -1202,7 +1221,7 @@ export function compactLandmarks(scene,entryFor){
     if(lower){
       makeLowerCourt(campus,lower);
       lakeItems.push(...makeRearWalk(campus,lower));
-      makeKindergarten(campus);
+      lakeItems.push(...makeKindergarten(campus));
     }
     academyEntrance(campus,schoolGatehouses);
     schoolGarden(campus);

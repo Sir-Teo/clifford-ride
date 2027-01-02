@@ -207,7 +207,7 @@ function tables(W){
 // Original illustrations for the indistinct food posters. One atlas also
 // holds the framed column messages and the unbranded red milk carton.
 function notices({art,box,panel,beam,V,compact}){
-  const captions=['珍惜粮食','文明用餐','节约用水','保持整洁'];
+  const captions=['珍惜粮食','文明用餐','节约用水','拒绝浪费'];
   const replies=['按需取餐','安静有序','点滴珍贵','餐后清理'];
   art('notices',compact?512:768,compact?384:576,(g,w,h)=>{
     g.scale(w/1024,h/768);
@@ -535,7 +535,9 @@ function shell({box,beam,panel,V,buf,lin}){
   // Infer the opening angles and latch shape. The backing panel remains
   // the sole daylight source so an open sash cannot double the lighting.
   for(const [i,z] of bays.entries()){
-    panel('daylight',7.727,.82,z,2.96,2.472,-pi/2);
+    // Seen from inside, the view runs on from one bay to the next.
+    const view=(a,b,c,d)=>[[(i+a)/5,c],[(i+b)/5,c],[(i+b)/5,d],[(i+a)/5,d]];
+    panel('daylight',7.727,.82,z,2.96,2.472,-pi/2,'#ffffff',view(.01,.99,0,1));
     b(7.561,3.259,z,.354,.062,3.014,'#6e777a');
     b(7.627,.76,z,.241,.073,3.052,'#e8ded0');
     for(let j=-2;j<=2;j++)b(7.676,.8,z+j*.74,.09,2.494,.044,frame);
@@ -552,14 +554,17 @@ function shell({box,beam,panel,V,buf,lin}){
       }
       const slope=swing/.755;
       buf('daylight').quad(point(-1,0),point(1,0),point(1,1),point(-1,1),
-        [-Math.sqrt(1-slope*slope),slope,0],uv,lin('#cde2f3'),undefined,[.92,.92,1,1]);
+        [-Math.sqrt(1-slope*slope),slope,0],view((j+1.5)/4,(j+2.5)/4,.36,.65),lin('#dbeaf3'),undefined,[.92,.92,1,1]);
       b(lip,base-.021,u,.055,.045,.701,frame);
       b(lip-.035,base-.015,u,.028,.031,.116,steel);
       b(lip-.055,base-.046,u,.018,.075,.027,dark);
     }
     // High interior windows above the service side.
     // Across the pier at 04:03 the two high lights differ in colour.
-    panel('daylight',-7.724,2.191,z,2.63,.834,pi/2,i%2?'#aac2d2':'#d7cab5');
+    panel('daylight',-7.724,2.191,z,2.63,.834,pi/2,i%2?'#aac2d2':'#d7cab5',view(.1,.9,.86,.98));
+    // Large grey wall tiles below the sill, with a darker joint.
+    for(let j=0;j<5;j++)panel('plain',7.744,.12,z-1.48+j*.74,.732,.632,-pi/2,(i+j)%3?'#c3c7c6':'#cbcecc');
+    panel('plain',7.7455,.12,z,3.7,.636,-pi/2,'#979d9c');
     for(const k of [-1,0,1])b(-7.663,2.16,z+k*1.315,.11,.893,.045,frame);
     for(const y of [2.155,3.015])b(-7.67,y,z,.117,.041,2.682,frame);
     panel('plain',-7.706,2.915,z,2.63,.103,pi/2,'#454848');
@@ -599,16 +604,29 @@ function shell({box,beam,panel,V,buf,lin}){
   }
 }
 
+// A March 2026 school photograph looks from a children's dining room onto the
+// swimming pool. Which dining room is not stated.
+// Pale sky over leaves. The high windows on the service side keep it, and
+// the large ones show it until the picture of the pool arrives.
+function haze(g,w,h){
+  const sky=g.createLinearGradient(0,0,0,h);
+  for(const [t,c] of [[0,'#b5d4e8'],[.45,'#eef4f2'],[.6,'#a9bf95'],[.7,'#dfe3d4'],[1,'#8fcbdc']])sky.addColorStop(t,c);
+  g.fillStyle=sky;g.fillRect(0,0,w,h);
+}
+
 export function makeDining(W){
-  W.art('daylight',288,256,g=>{
-    const a=g.createLinearGradient(0,0,14,256);
-    a.addColorStop(0,'#a1c8e2');a.addColorStop(.57,'#e8f5fc');a.addColorStop(1,'#b8cfdc');
-    g.fillStyle=a;g.fillRect(0,0,288,256);
-  },true);
+  W.art('daylight',64,64,haze,true);
+  // The pool as it stands in this game, seen from its west side.
+  W.vista?.(W.mats.daylight,(W.compact?'compact-':'')+'dining-pool',7.727,1.65,9.25);
   finishes(W);
   shell(W);
   tables(W);
   notices(W);
+  // Tall mottoes along the head wall, as in the March 2026 serving room.
+  for(let i=0;i<4;i++){
+    const x=.85+i*.83,u=(i*3%4)*.1875+.003;
+    W.panel('notices',x,1.36,.006,.66,1.29,0,'#fffdf8',[[u,.006],[u+.181,.006],[u+.181,.494],[u,.494]]);
+  }
   drinkingWater(W);
   service(W);
   sideTable(W);

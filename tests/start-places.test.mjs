@@ -7,7 +7,7 @@ import {districts} from '../ride-starts.js';
 import {campusStops} from '../campus-grounds.js';
 import {streetStops} from '../campus-street.js';
 import {schoolDirectory} from '../school-directory.js';
-import {showcaseStops} from '../international-plan.js';
+import {showcaseStops,facilityStops} from '../international-plan.js';
 import {portrait} from '../portraits.js';
 import {residents} from '../residents.js';
 
@@ -18,7 +18,7 @@ const all=allPlaces(W.roads);
 
 test('every named start, campus stop, room and street is listed once, in both languages, with a position',()=>{
   const hashes=all.flatMap(p=>p.hash||[]),ids=[...districts.flatMap(d=>d[2].map(r=>'#'+r[0])),...campusStops.map(s=>'#campus/'+s.id),
-    ...streetStops.map(s=>'#xueyuan/'+s.id),...schoolDirectory.map(r=>'#school/'+r[0]),...showcaseStops.map(s=>'#showcase/'+s.id)];
+    ...streetStops.map(s=>'#xueyuan/'+s.id),...schoolDirectory.map(r=>'#school/'+r[0]),...[...showcaseStops,...facilityStops].map(s=>'#showcase/'+s.id)];
   assert.equal(new Set(hashes).size,hashes.length);
   assert.deepEqual(hashes.sort(),ids.sort());
   for(const p of all)assert.ok(p.en&&p.zh&&Number.isFinite(p.x)&&Number.isFinite(p.z),p.hash||p.en);

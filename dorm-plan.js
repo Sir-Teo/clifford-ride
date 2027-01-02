@@ -29,5 +29,6 @@ export const playFrame=[
   [(westTower+eastTower)/2,towerZ,4.773,1.74],
   [westTower,towerZ+.755+3.071/2,1.1,3.071],
   [eastTower+.755+2.766/2,towerZ,2.766,1.1],
-  [westTower,towerZ-1.683,1.207,1.85]
+  [westTower,towerZ-1.683,1.207,1.85],
+  [eastTower+.95,towerZ-1.7,2.9,1.95]
 ];

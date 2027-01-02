@@ -1,7 +1,8 @@
+import {hall} from './school-blue-plan.js';
 // The 2021 school sports report shows these toys together below the
 // window that reflects two yellow roofs. See docs/kindergarten.md.
 export function sportsToys(W,lift){
-  const z=-53.23,X=353.45,Y=W.ground(X,z)+lift;
+  const z=hall.north+1.77,X=353.45,Y=W.ground(X,z)+lift;
   const gold='#ffc215',rubber='#272537',pink='#ed438d',green='#95d635';
   const batch=W.buf('plain',X,z),uv=[[0,0],[1,0],[1,1],[0,1]];
   const quad=(a,b,c,d,n,t)=>batch.quad(a,b,c,d,n,uv,W.lin(t));
@@ -115,7 +116,7 @@ export function sportsToys(W,lift){
 // bay between square piers. The 2024 view aligns this bay with the window.
 // The photo does not establish the compass direction.
 export function awardsBay(W,lift){
-  const x=353.7,z=-54.13,y=W.ground(x,z)+lift;
+  const x=353.7,z=hall.north+.87,y=W.ground(x,z)+lift;
   const trim=W.buf('metal',x,z),leaves=W.buf('plain',x,z);
   const uv=[[0,0],[1,0],[1,1],[0,1]],cream=W.lin('#fff4d9');
   for(const [i,height,digit] of [[-1,.245,'abged'],[0,.345,'bc'],[1,.17,'abgcd']]){
@@ -133,7 +134,7 @@ export function awardsBay(W,lift){
   W.solid(x,z,2.736,.734);
   // Broad upright crowns in low red pots at the gallery piers.
   for(const side of [-1,1]){
-    const X=x+side*3.656,z=-53.74;
+    const X=x+side*3.656,z=hall.north+1.26;
     W.cyl('plain',X,y-.011,z,.166,.365,'#b86653',8,.24);
     W.cyl('plain',X,y+.333,z,.252,.058,'#a95749',8);
     W.solid(X,z,.505,.505);

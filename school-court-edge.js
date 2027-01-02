@@ -1,3 +1,4 @@
+import {fenceBand,fenceCoil} from './school-east-hedge.js';
 // At 08:40 in the graduation film the lookout is on the south side of the
 // iron gate. Keep the west door and its sill just off the tiled path.
 function lookout({box,solid,ground,buf,lin}){
@@ -91,6 +92,12 @@ export function courtEdge(W){
     }
     for(const h of gate?[.11,.88,2.1,2.28]:[.47,1.69,2.02])
       bar(a,b,h,h+.063,dark,x-.009);
+    if(!gate){
+      const at=v=>y+slope*(v-a);
+      fenceBand(W,x-.011,a+w/2,b-w/2,at,1.755,2.02,(b-a-w)/.298);
+      fenceCoil(W,x,a,b,v=>at(v)+2.7);
+      if(!pier)box('metal',x,y+2.4,a,.04,.5,.04,'#b9bcb8');
+    }
   }
   solid(x,-356.8,.4,62.79);
 }

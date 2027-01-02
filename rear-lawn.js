@@ -5,6 +5,7 @@ import {rearLawnGallery} from './rear-lawn-gallery.js';
 import {rearLawnTrees} from './academy-lawn-trees.js';
 import {hydrant} from './lakeview-verges.js';
 import {dormStone} from './dorm-walk.js';
+import {wastePoint} from './school-front-fittings.js';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // The two long walls repeat more than fifty banks of windows. Keep the
@@ -38,6 +39,8 @@ function lawnWindows({block,pane},u,pitch,H,j){
   block(u,3*H-.08,.74,pitch,.27,1.63);
   block(u-pitch/2+.084,-.75,.24,.168,3*H+.67,.51);
   for(let f=0;f<3;f++){
+    // The waste sorting board hangs on plain wall in the corner bay.
+    if(!f&&j===9)continue;
     const v=f===2?.35:.125,h=f*H+(f===2?.61:.73),height=f===2?H-1.56:H-1.47;
     pane(u,h,v,w,height);
     // Coloured papers inside individual lights, below the glazing bars.
@@ -92,5 +95,5 @@ export function rearLawn(W){
   paving(W);
   rearLawnGallery(W);
   hydrant(W,344,-111.5,0);
-  return rearLawnTrees(W);
+  return [...rearLawnTrees(W),...wastePoint(W)];
 }
