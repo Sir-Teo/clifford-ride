@@ -39,9 +39,9 @@ export const floors=[ground,upperLessons,[
 export const libraryFloor=4;
 export const lastFloor=floors.length-1;
 export const showcaseStops=floors.flatMap((rooms,i)=>rooms.filter(r=>!r.facility).map(r=>lessonStart(r,i)));
-// Arrive just inside the open door, looking across the room.
+// Arrive inside the open door, looking across the room.
 export const facilityStops=floors.flatMap((rooms,storey)=>rooms.filter(r=>r.facility).map(r=>campusPose({
-  id:typeof r.no==='number'?String(r.no):'reading',en:r.en,zh:r.zh,storey,x:classX+1.05,z:r.z,h:Math.PI/2})));
+  id:typeof r.no==='number'?String(r.no):'reading',en:r.en,zh:r.zh,storey,x:classX+(r.depth?1.05:2),z:r.z,h:Math.PI/2+(r.depth?0:.6)})));
 export const steps={begin:17.4,end:24.6,edge:1.76,rise:3.6,count:22};
 export function stairRise(v){
   return steps.rise*Math.max(0,Math.min(1,(v-steps.begin)/(steps.end-steps.begin)));

@@ -12,6 +12,25 @@ import {width,depth,doorZ} from './international-plan.js';
 const grey='#8f989a',dark='#25282b',leather='#1d1e21',glassZ=5.05;
 const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/512,1-v/512]);
 
+// A fish, a vase of blossom and a lantern, cut as single figures.
+function figure(g,k){
+  const red='#c8242c',gap='#f6efe2';
+  const oval=(c,x,y,a,b,t=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,a,b,t,0,2*pi);g.fill()};
+  const shape=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()};
+  g.fillStyle=gap;g.fillRect(-42,-55,84,110);
+  if(k===0){
+    oval(red,-4,0,29,17,-.3);shape(red,18,-8,38,-30,34,-4,40,14,20,2);oval(gap,-20,2,3,3);shape(red,-8,-14,8,-32,12,-12);
+    for(let j=0;j<3;j++)for(let i=0;i<4;i++){g.strokeStyle=gap;g.lineWidth=1.6;g.beginPath();g.arc(-10+i*8,-9+j*7-i*2,4,-1.2,1.2);g.stroke()}
+    for(let i=0;i<4;i++)oval(red,-27+i*17,34+3*(i%2),8,4);
+  }else if(k===1){
+    shape(red,-12,2,12,2,8,10,20,24,13,44,-13,44,-20,24,-8,10);shape(gap,-9,26,0,16,9,26,0,37);
+    for(let i=0;i<5;i++){const a=-2.6+i*.52,x=28*Math.cos(a),y=-10+32*Math.sin(a);g.strokeStyle=red;g.lineWidth=2;g.beginPath();g.moveTo(0,4);g.lineTo(x,y);g.stroke();for(let j=0;j<5;j++)oval(red,x+5*Math.cos(j*1.26),y+5*Math.sin(j*1.26),4,4);oval(gap,x,y,2,2)}
+  }else{
+    oval(red,0,-6,27,23);for(const x of [-15,-5,5,15])oval(gap,x,-6,1.6,17-Math.abs(x)*.4);
+    shape(red,-12,-34,12,-34,12,-28,-12,-28);shape(red,-12,16,12,16,12,22,-12,22);
+    for(let i=-2;i<3;i++){g.fillStyle=red;g.fillRect(i*5-1,22,2,24-Math.abs(i)*3)}g.fillRect(-1,-48,2,14);
+  }
+}
 function prints(g){
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   const text=(s,x,y,n,c,w,f='sans-serif')=>{g.fillStyle=c;g.font='bold '+n+'px '+f;g.textAlign='center';g.fillText(s,x,y,w)};
@@ -28,7 +47,9 @@ function prints(g){
       g.rotate(pi/n);g.beginPath();g.arc(0,-38,i%2?5:3.6,0,2*pi);g.fill();
       g.beginPath();g.moveTo(-2.4,-28);g.lineTo(2.4,-28);g.lineTo(0,-10);g.fill();g.restore();
     }
-    g.beginPath();g.arc(0,0,4,0,2*pi);g.fill();g.restore();
+    g.beginPath();g.arc(0,0,4,0,2*pi);g.fill();
+    if(i%2)figure(g,i>>1);
+    g.restore();
   }
   // Newspaper pages with columns, a green rules sheet and two scrolls.
   for(let i=0;i<4;i++){
@@ -42,7 +63,10 @@ function prints(g){
   // End labels for the stacks, and the spine labels of thin readers.
   ['15   14','13   12','11   10'].forEach((s,i)=>{rect(i*84,216,82,40,['#e07a2c','#2f6fb3','#76509a'][i]);text(s,i*84+41,244,21,pearl,76)});
   for(let i=0;i<64;i++){rect(i*8,310,7.2,60,paint[(i*5+(i>>3))%8]);rect(i*8+1,350,5,11,'#f6f4ea');rect(i*8+2.6,317+i%4*3,1.8,20,'#ffffffb0')}
-  text('中学图书馆  SECONDARY LIBRARY',256,400,24,'#2f6b57',500);
+  rect(0,374,512,40,'#f4f3ec');text('中学图书馆  SECONDARY LIBRARY',256,400,24,'#2f6b57',500);
+  rect(0,420,108,72,'#d3202a');
+  const star=(x,y,n,t)=>{g.fillStyle='#ffd84a';g.beginPath();for(let i=0;i<10;i++){const a=t+i*pi/5,q=i%2?n*.4:n;g.lineTo(x+q*Math.sin(a),y-q*Math.cos(a))}g.fill()};
+  star(18,438,11,0);for(const [x,y,t] of [[36,427,.4],[43,434,.8],[43,444,0],[36,451,.4]])star(x,y,4,t);
 }
 // Trapezoid top with softly rounded ends, as one closed slab.
 function table(W,x,z,yaw){
@@ -114,8 +138,8 @@ function newspapers(W,b,x,z){
   b(x,1.22,z-.045,.96,.04,.06,dark);
   for(let j=0;j<4;j++){
     const y=.42+j*.235,d=.26-.32*y/1.24;
-    W.box('metal',x,y+.2,z+d+.015,.92,.02,.02,'#a88a55');
-    for(let i=0;i<2;i++){const k=(i+j*2)%4,u=x-.22+i*.44+.02*Math.sin(j*3+i);b(u,y-.1,z+d+.028,.36,.31,.01,'#d9d5c7',0,-.24);W.panel('periodicals',u,y-.095,z+d+.036,.35,.305,0,pearl,uv(k*64,112,63,98))}
+    W.box('metal',x,y+.2,z-d-.015,.92,.02,.02,'#a88a55');
+    for(let i=0;i<2;i++){const k=(i+j*2)%4,u=x-.22+i*.44+.02*Math.sin(j*3+i);b(u,y-.1,z-d-.028,.36,.31,.01,'#d9d5c7',0,.24);W.panel('periodicals',u,y-.095,z-d-.062,.35,.305,pi,pearl,uv(k*64,112,63,98))}
   }
 }
 
@@ -147,11 +171,11 @@ export function makePeriodicals(W){
   lowShelf(W,b,4.16,glassZ,1.04,pi,'#e6e9e6');
   // Reading side, with two joined tables and seats around them.
   for(const [x,z] of [[-2.05,2.98],[2.05,2.98]]){
-    shadow(x,z,1.7,1.3,.45);table(W,x,z-.335,pi);table(W,x,z+.335,0);
+    shadow(x,z,1.5,1.15,.17);table(W,x,z-.335,pi);table(W,x,z+.335,0);
     for(const [u,v,a] of [[-.34,-.88,0],[.34,-.88,0],[-.34,.88,pi],[.34,.88,pi],[-.98,0,pi/2],[.98,0,-pi/2]])stool(W,x+u,z+v,a,['#d8d4c8','#9fb8a6','#d8d4c8'][Math.round(x+u*3+v)&1]);
     b(x-.2,.742,z+.1,.21,.022,.28,paint[2],.3);b(x+.3,.742,z-.2,.2,.016,.27,paint[6],-.5);b(x+.31,.758,z-.19,.19,.014,.26,pearl,-.38);
   }
-  shadow(-4.16,4.72,.9,.5,.5);newspapers(W,b,-4.16,4.78);
+  shadow(-4.16,4.72,.9,.5,.3);newspapers(W,b,-4.16,4.78);
   lowShelf(W,b,-.3,.17,3.4,0,'#e6e9e6');lowShelf(W,b,3.05,.17,2.5,0,'#a9cf9a');
   for(const [x,i] of [[-1.1,2],[.4,7],[2.5,6],[3.6,1]])hang(W,i,x,1.52,.002,x<0?.62:.4,x<0?.46:.4,0,{bar:0});
   // Stacks, quiet sofas and scrolls behind the glass.
@@ -163,9 +187,8 @@ export function makePeriodicals(W){
   for(const [x,i] of [[-3.05,0],[-1.6,1]]){b(x,1.3,depth-.012,.36,1.36,.014,'#8d7a56');W.box('metal',x,1.27,depth-.03,.42,.035,.035,'#5a3b26');W.box('metal',x,2.64,depth-.03,.42,.03,.03,'#5a3b26');W.panel('periodicals',x,1.31,depth-.0205,.35,1.32,pi,pearl,uv(390+i*58,112,52,190))}
   W.panel('periodicals',-width/2+.012,1.3,3.1,.54,.72,pi/2,pearl,uv(260,112,120,160));
   W.panel('periodicals',-width/2+.012,2.25,7.05,1.9,.15,pi/2,'#ffffff',uv(0,376,512,36));
-  // The flag stands in the corner by the window on a turned base.
-  W.cyl('metal',4.25,.05,1.0,.014,1.95,'#c7a556',8);W.cyl('plain',4.25,0,1.0,.15,.05,'#5a3b26',16,.11);
-  for(let i=0;i<4;i++)b(4.2-.024*i,1.05+.03*i,1.0+.018*(i%2?1:-1),.03,.86-.04*i,.05,i%2?'#c61f2b':'#a81822',.3);
+  // A small flag hangs beside the scrolls.
+  W.panel('periodicals',-.35,2.2,depth-.008,.66,.44,pi,pearl,uv(0,420,108,72));
   clock(W,-2.85,2.45,.012,0,.16);switches(W,-width/2+.006,.5,pi/2,3);sockets(W,-4.1,.004,0,2);
   exitSign(W,-width/2+.02,2.55,doorZ,pi/2);
 }

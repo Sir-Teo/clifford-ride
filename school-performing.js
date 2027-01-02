@@ -7,7 +7,7 @@ import {lessonDoor} from './school-lessons.js';
 import {roomShell,paint,pearl,steel,trim,ink,pi} from './school-fittings.js';
 import {width,depth,doorZ} from './international-plan.js';
 
-const turquoise='#1fa58d',cork='#a9764a',black='#1d1f25',chrome='#b4babd',mauve='#8c6f6d';
+const turquoise='#4aa79c',cork='#a9764a',black='#1d1f25',chrome='#b4babd',mauve='#8c6f6d';
 const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);
 
 function sheet(g){
@@ -24,10 +24,10 @@ function sheet(g){
     const x=38+i*68;
     g.save();g.translate(x,88+(i%3-1)*3);g.rotate((i*7%5-2)*.018);
     g.textAlign='center';g.font='900 88px Arial Black,Arial,sans-serif';
-    g.lineJoin='round';g.lineWidth=13;g.strokeStyle='#23252b';g.strokeText(word[i],0,0,62);
+    g.lineJoin='round';g.lineWidth=17;g.strokeStyle='#23252b';g.strokeText(word[i],0,0,62);
     g.lineWidth=6;g.strokeStyle='#fffef8';g.strokeText(word[i],0,0,62);
     g.fillStyle='#fffef8';g.fillText(word[i],0,0,62);
-    g.fillStyle='#23252b';for(let k=-3;k<4;k++)g.fillRect(k*9-2,-34,4,22);
+    g.fillStyle='#23252b';for(let k=-3;k<4;k++)g.fillRect(k*9-2,-30,4,18);for(let k=0;k<5;k++){g.beginPath();g.arc(-20+k*10+(i%2)*4,-54+(k*7+i*5)%12,2.6,0,2*pi);g.fill()}
     g.restore();
   }
   // Cork with pinned sheets. Every poster is an original drawing.
@@ -169,7 +169,10 @@ export function makePerforming(W){
   clock(W,-2.95,2.55,.012,0,.17);
   W.panel('board608',-width/2+.012,1.35,.42,.24,.32,pi/2,pearl,uv(770,596,150,200));
   W.panel('board608',-width/2+.012,1.12,.42,.24,.15,pi/2,pearl,uv(770,804,150,92));
-  switches(W,-width/2+.006,2.95,pi/2,3);
+  switches(W,-width/2+.006,2.55,pi/2,3);
+  // The pale door in a pine frame further along the turquoise wall, 03:20.
+  b(-width/2+.02,0,3.55,.04,2.16,1.06,'#b98a58');b(-width/2+.032,.01,3.55,.04,2.07,.9,'#ede6d3');
+  W.box('metal',-width/2+.07,.98,3.9,.05,.15,.04,steel);
   shadow(.95,.72,1.5,.6,.5);kit(W,.95,.74);
   shadow(2.7,.72,1.4,.5,.4);keyboard(W,2.72,.72,true);
   shadow(3.2,1.55,1.3,.4,.35);keyboard(W,3.25,1.62);

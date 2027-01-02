@@ -109,7 +109,7 @@ export function makeGuidance(W){
   switches(W,left+.006,doorZ-.95,pi/2,2);sockets(W,-1.2,0.004,0,2);
   // Meeting room.
   const tx=2.45,tz=2.2,wood='#3a211a';
-  shadow(tx,tz,3.5,1.35,.6);
+  shadow(tx,tz,3.2,1.1,.22);
   b(tx,.69,tz,3.44,.03,1.24,'#2c1813');W.box('metal',tx,.72,tz,3.5,.035,1.3,wood);
   W.box('metal',tx,.7555,tz,2.3,.004,.1,'#b7bcbd');for(let i=0;i<5;i++){W.box('metal',tx-.9+i*.45,.7575,tz,.2,.004,.07,'#8b9192');b(tx-.9+i*.45,.7605,tz,.03,.003,.03,ink)}
   for(const k of [-1,1]){b(tx+k*1.15,.02,tz,.3,.68,.8,wood);b(tx+k*1.15,0,tz,.42,.05,.94,'#1e110d')}

@@ -243,7 +243,7 @@ vec3 bounceLight(vec3 base){
   float near=(1.-smoothstep(.0022,.0065,scale))*step(polish,.2)*step(.01,polish)*(1.-.6*abs(n.y));
   if(near>0.){
     vec3 lean=vec3(.4,.8,.45);lean-=n*dot(lean,n);
-    light*=1.+near*.2*(cloud(schoolP*128.)-cloud(schoolP*128.+lean*.55));
+    light*=1.+near*.11*(cloud(schoolP*128.)-cloud(schoolP*128.+lean*.55));
   }
 #endif
   float direct=local.b*(.26+.74*max(0.,dot(n,roomSun)));

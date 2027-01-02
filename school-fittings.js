@@ -20,7 +20,9 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     block(x,y,(b+depth)/2,w,tall,depth-b,col);
     if(y+tall>head)block(x,head,z,w,y+tall-head,span,col);
   };
-  sideWall(-h-.08,0,.16,height,walls.door||pearl);
+  sideWall(-h-.08,0,.16,height,pearl);
+  // Coloured paint stays on the room side. The gallery keeps its own wall.
+  if(walls.door)sideWall(-h+.005,0,.01,height,walls.door);
   sideWall(h+.08,0,.16,height,pearl);
   block(0,height,depth/2,width,.12,depth,'#edece3');
   for(const s of [-1,1]){
@@ -191,8 +193,11 @@ function tiledCeiling({box},width,depth,height){
     const x=(i+.5)*t,z=mid+(j+.5)*t;
     if((i+nx)%4!==1||(j+nz)%4>1||(j+nz)%4<0||Math.abs(x)>width/2-.5||Math.abs(z-mid)>mid-.6)continue;
     box('metal',x,height-.02,z,.576,.014,.576,'#d5d8d6');
-    for(const u of [-.18,0,.18])box('glow',x+u,height-.033,z,.05,.016,.57,'#fffdf4');
-    for(let k=-3;k<=3;k++)box('metal',x,height-.041,z+k*.082,.57,.02,.006,'#aeb3b2');
+    for(const u of [-.18,0,.18]){
+      box('glow',x+u,height-.036,z,.085,.022,.57,'#fffdf4');
+      box('metal',x+u+.09,height-.044,z,.012,.03,.57,'#e3e6e4');
+    }
+    for(const k of [-.19,0,.19])box('metal',x,height-.046,z+k,.57,.012,.008,'#cfd3d2');
   }
 }
 
