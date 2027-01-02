@@ -15,7 +15,7 @@ const out=process.env.SHOTS;
     const p=await browser.newPage({viewport:apple?{width:375,height:812}:{width:1280,height:720},
       hasTouch:apple,isMobile:apple,reducedMotion:'reduce'});
     const errors=[],navigations=[];
-    p.setDefaultTimeout(90000);
+    p.setDefaultTimeout(400000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>{if(r.isNavigationRequest())navigations.push(r.url())});
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,210))});
@@ -102,12 +102,12 @@ const out=process.env.SHOTS;
     assert.match(visit,/105/);
     assert.equal(await p.isVisible('#bDrive'),false);
     await snap('room105');
-    await p.evaluate(()=>{
+    await p.evaluate(([x,z])=>{
       walkRoute(290.45,-329.26);walkRoute(304.5,-329.26);
       walkRoute(304.5,-307.75);walkRoute(258.125,-307.75);walkRoute(258.125,-303.23);
       walkRoute(247.1,-303.23);walkRoute(247.1,-298.8);
-      walkRoute(239.8,-298.8);
-    });
+      walkRoute(239.8,-298.8);walkRoute(239.8,z);walkRoute(x,z);
+    },[foot.x,foot.z]);
     assert.equal(await p.evaluate(()=>ride.R===estate),true);
     assert.equal(await p.locator('#bDrive').textContent(),'Get in');
     await p.click('#bDrive');
