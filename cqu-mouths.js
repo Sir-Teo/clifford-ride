@@ -16,21 +16,26 @@ for(const i of cquRoads.keys()){
 const axis=z=>600.7+(z+575.4)*.00395;
 const edge=4.49,radius=1.5,back=6.6,line=5.06;
 // The yard south of the restaurant lies level with the east lane edge.
-const yard=[605.95,623.6,-384.3,-376.6];
-export const yardCut=z=>z>yard[2]&&z<yard[3];
-export const inFuhuaYard=(x,z,pad=0)=>x>yard[0]-pad&&x<yard[1]+pad&&z>yard[2]-pad&&z<yard[3]+pad;
+// A planted strip with lattice boxes divides it from the restaurant terrace.
+// Stop 09004800121705021623462209B.
+const yard=[605.95,626.8,-379.7,-374.7],lip=[605.95,611.4,-384.3,-379.7];
+export const yardBed=[611.4,626.8,-384.1,-379.9];
+const within=(x,z,[a,b,c,d],pad)=>x>a-pad&&x<b+pad&&z>c-pad&&z<d+pad;
+export const yardCut=z=>z>lip[2]&&z<yard[3];
+export const inFuhuaYard=(x,z,pad=0)=>within(x,z,yard,pad)||within(x,z,lip,pad);
+export const atYardBed=(x,z)=>within(x,z,yardBed,.3);
 export function makeYard({ground,box,buf,lin}){
-  const [l,r,a,b]=yard,B=buf('lane',617,-380),c=lin('#b3b7b8'),P=(x,z)=>[x,ground(x,z)+.155,z];
-  for(let i=0;i<9;i++)for(let j=0;j<4;j++){
-    const x=l+(r-l)*i/9,X=l+(r-l)*(i+1)/9,z=a+(b-a)*j/4,Z=a+(b-a)*(j+1)/4,q=[P(x,z),P(x,Z),P(X,Z),P(X,z)];
-    B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.31,z*.31]),c);
+  const B=buf('lane',617,-380),c=lin('#b3b7b8'),P=(x,z)=>[x,ground(x,z)+.155,z];
+  for(const [l,r,a,b] of [yard,lip]){
+    const n=Math.round((r-l)/2),m=Math.round((b-a)/2);
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+      const x=l+(r-l)*i/n,X=l+(r-l)*(i+1)/n,z=a+(b-a)*j/m,Z=a+(b-a)*(j+1)/m,q=[P(x,z),P(x,Z),P(X,Z),P(X,z)];
+      B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.31,z*.31]),c);
+    }
   }
-  // Low edging stones beside the grass, clear of the restaurant steps.
-  for(let i=1;i<9;i++){
-    const x=l+(r-l)*(i+.5)/9;box('kerb',x,ground(x,b)-.1,b,(r-l)/9,.3,.14,'#8d908d');
-  }
-  for(let j=0;j<4;j++){
-    const z=a+(b-a)*(j+.5)/4;box('kerb',r,ground(r,z)-.1,z,.14,.3,(b-a)/4,'#8d908d');
+  // Low edging stones beside the grass.
+  for(let j=0;j<3;j++){
+    const r=yard[1],d=(yard[3]-yard[2])/3,z=yard[2]+d*(j+.5);box('kerb',r,ground(r,z)-.1,z,.14,.3,d,'#8d908d');
   }
 }
 export const mouthCut=z=>mouths.some(([c,n,s])=>z-c>-n&&z-c<s);

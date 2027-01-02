@@ -146,16 +146,20 @@ function annex(env,wall){
     panel(u+step/2,landing+2.68,.3,step-1.05,.62,'#7d2528','plain');
   }
   block(m,34,2.1,L,.11,.07,'#8f8b7c','metal');
-  // Its south wall has not been seen closely. Two louvres are inferred.
-  box('plain',623.5,29.67,hallEnd+.03,21,.92,.1,stone);
-  for(const x of [619,627.5])box('metal',x,31.9,hallEnd+.03,1.5,.9,.09,'#8b8d88');
+  // South side: dark glazing under the returning pent roof. The number of
+  // panes is inferred.
+  const S=buf('plain',623.5,hallEnd),e=hallEnd,dull=lin('#73756f');
+  S.quad([613-2.1,34.08,e+2.1],[634,34.08,e+2.1],[634,34.66,e+.05],[613,34.66,e+.05],[0,.96,.27],[[0,0],[1,0],[1,1],[0,1]],dull);
+  S.quad([634,34.02,e+2.1],[613-2.1,34.02,e+2.1],[613,34.02,e+.05],[634,34.02,e+.05],[0,-1,0],[[0,0],[1,0],[1,1],[0,1]],under);
+  box('plain',623.5,29.67,e+.03,21,1.03,.1,stone);
+  box('cultureBrick',613.4,landing,e+.2,1.05,3.34,.5,'#f7faf7');
+  for(let j=0;j<5;j++){
+    const x=614.1+(j+.5)*3.97;
+    box('foyer',x,landing+.03,e+.05,3.8,2.9,.08,'#5d5650');
+    box('metal',x+1.985,landing,e+.08,.09,3.3,.12,dark);
+  }
+  for(const h of [landing+2.05,landing+2.93])box('metal',624,h,e+.1,19.9,.06,.1,dark);
   for(const s of [[613,-394,613,hallEnd],[613,hallEnd,634,hallEnd],[634,hallEnd,634,-394]])walls.push(s);
-  // Diagonal lattice barrier beside the yard.
-  const y=env.ground(621.5,-381.3);
-  for(const d of [-1.05,1.05])box('plain',621.5+d,y,-381.3,.09,1.15,.09,'#a8674c');
-  for(const h of [.1,1.03])box('plain',621.5,y+h,-381.3,2.1,.07,.05,'#a8674c');
-  for(const t of [-1,1])for(let k=0;k<7;k++)box('plain',620.63+k*.29,y+.1,-381.3+t*.015,.05,1,.02,'#b0705a',0,0,t*.5);
-  solid(621.5,-381.3,2.2,.2);
 }
 
 function northFacade(env,wall){

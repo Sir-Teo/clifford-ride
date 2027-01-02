@@ -24,7 +24,7 @@ const n=clubParking().length,plants=items.slice(0,-n),cars=items.slice(-n);
 test('2017 福华路 hall keeps its lettered blade, lower arcade and palms off the roadway',()=>{
   const blade=signs.find(([name])=>Array.isArray(name)&&name.join('')==='祈福农家菜馆');
   assert.ok(blade&&blade[4]===-Math.PI/2&&blade[6]>5.5&&blade[3]<-468);
-  assert.equal(boxes.filter(([m])=>m==='cultureBrick').length,16);
+  assert.equal(boxes.filter(([m])=>m==='cultureBrick').length,17);
   assert.ok(panels.cultureShop.nv>20&&mats.cultureBrick.map.image.width<=192);
   assert.ok(night.some(([m,k])=>m===mats.cultureShop&&k>0));
   const palms=plan.trees.filter(t=>t.k===1&&t.x<610);

@@ -8,7 +8,7 @@ import {looseStrip,smallTree,climber,tones} from './loose-planting.js';
 import {card} from './cqu-corners.js';
 import {gardenIron} from './cqu-gardens.js';
 import {domedBin} from './cqu-lawn.js';
-import {makeYard} from './cqu-mouths.js';
+import {makeYard,yardBed} from './cqu-mouths.js';
 
 export const footwayAtKerb=run=>run.side<0&&run.n<=5;
 // Distance of the planted line from the road centre.
@@ -227,6 +227,23 @@ function oddments(W,axis){
     for(const h of [.12,1.05,1.85])box('metal',x+.03,y+h,z,.035,.05,1.86,'#191817');
   }
   makeYard(W);
+  // Lattice boxes with a clipped hedge in them stand along the yard, and
+  // ferns and shrubs fill the strip behind, up to the terrace.
+  {
+    const [a,b,c,d]=yardBed,z=d-.25;
+    buf('plain',618,-382).quad([a,ground(a,c)+.1,c],[a,ground(a,d)+.1,d],[b,ground(b,d)+.1,d],[b,ground(b,c)+.1,c],[0,1,0],unit,lin('#5d5040'));
+    for(const x of [612.7,615.3,618.6,621.2,624.6]){
+      const y=ground(x,z)+.12,w=2.15;
+      box('plain',x,y+.1,z,w-.12,.86,.42,'#3d2d22');
+      for(const q of [-1,1])box('plain',x+q*(w/2-.05),y-.1,z,.1,1.2,.52,'#96512f');
+      for(const h of [.06,.95])box('plain',x,y+h,z,w,.1,.52,'#96512f');
+      if(!compact)for(const t of [-1,1])for(let k=0;k<7;k++)box('plain',x-.78+k*.26,y+.15,z+.225+.006*t,.045,.95,.012,'#a75c38',0,0,t*.62);
+      looseStrip(W,t=>[x-w/2+t,ground(x,z)+1.08,z],w,[0,1],{h:.38,w:.42,tone:tones.dark,seed:x|0,both:true});
+      W.solid(x,z,w,.52);
+    }
+    for(const [q,h,tone,seed] of [[c+.6,.7,tones.moss,31],[c+1.9,1,tones.weed,37],[c+2.9,.8,tones.dark,41]])
+      looseStrip(W,t=>[a+.4+t,ground(a+.4+t,q)+.08,q],b-a-.8,[0,1],{h,w:.9,tone,seed,both:true,gaps:.15});
+  }
   // Pale sealed patch in the southbound lane.
   {
     const a=-229.3,b=-226.9,y=(W.roadY?.(5)??.15)+.008,P=(d,z)=>{const x=axis(z)+d;return [x,ground(x,z)+y,z]};
