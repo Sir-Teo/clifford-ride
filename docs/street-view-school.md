@@ -26,12 +26,19 @@ the repository. Stop IDs below leave out the leading `09004800`.
 - **Garages and yards.** Garages with terracotta roofs stand in the side yards north of 八街.
   South of it a rendered ground floor with a coping fills the yard (`villa-garages.js`). The one
   at z 1.5 has a teal canopy, then a low wall with smoked glass up to a white pier.
-- **Signs.** Two boards 学校路段 车辆慢行, at −533 and −318. The second hangs from a green arm. A pipe
+- **Signs.** Two boards 学校路段 车辆慢行, at −533 and −318. The second
+  stands on a green post. A pipe
   frame 2.05 m high stands at the zebra of Gate 5, with a small green plate beside it. The smaller
   text on that plate was not legible and is drawn as lines.
+- **Mouth of 十六街.** Pale concrete runs from the road to booth 28. The long arm lies lowered on two
+  legs and a thick red and white post stands at its end (`…930213189B`).
+- **Villa gate at −426.5.** Brown slats between white piers with flower bowls (`…930117549B`).
+- **North gate.** A blue board on two feet sends cars without a card to the left, with a taped line
+  of cones behind it (`…930003149B`). Grey cameras stand over a cabinet on their posts.
 - **School side.** Cars stand nose in on mossy brick between beds with a light clipped edge. The
   order and colours of the cars follow the circles, one parked day among many. Creepers sit on the
   piers from −295 to −197. An iron gate closes the small entrance at −12.
+  Motorbikes stand in a row behind the fence of the bus yard.
 - **Pergola.** Three stops fix its round posts at x 254 to 262, z −49 to −38.
 - **Bare earth** and one black car under the trees at −397, without a lawn.
 
@@ -42,8 +49,12 @@ the repository. Stop IDs below leave out the leading `09004800`.
 - The roof and the far posts of the pergola, which the trees hide.
 - The last digit of most parked-car positions. They are spaced to fit the bays.
 
+- The wine red filling of every second parking bed. It was seen at −255 and 13.
+
 ## Kept different on purpose
 
+- The visitor board and the cones at the north gate stand up to 4 m east of their real place. There
+  they would block the path of the bus.
 - The school garage, the guard hut and the folding gate of Gate 5, and the notices by the main gate
   are newer than 2017. They follow the [campus films](school-bilibili.md).
 - The scaffold at −453 and −434 was temporary work.
@@ -53,6 +64,10 @@ the repository. Stop IDs below leave out the leading `09004800`.
 - **The main gate stands too near.** Measured from `…930535759B`, `…930566149B` and `…931005239B`,
   the portico and the fence are at x 256 to 258. The game has them at 250.4 to 251.5. Their size
   agrees. Moving them affects the lodges, the drive gates and the forecourt.
+- **The bus yard stands too high.** From `…930398889B` and `…930432379B` the buses and motorbikes
+  behind the bars stand 1.0 to 1.6 m above the road. The game has the yard at 3.2 m, level with the
+  classrooms, behind an [inferred retaining wall](bus-yard-surface.md). Lowering it means cutting
+  the terrain and adding steps or ramps to the classrooms.
 - **The slip lane at the north end**, from −545 to −536.5, with its banyan in a white tiled
   planter. The garage mouth there is 7 to 11 m too near. Both join the corner of 鸿福路.
 - Crowns and species of the street trees, and the facades behind them.
