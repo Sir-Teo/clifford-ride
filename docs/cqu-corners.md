@@ -24,7 +24,7 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 
 | Detail | Basis |
 | --- | --- |
-| Green plate on a bent green post, with the estate mark, C, the number in Chinese and the English ordinal | Certain. Read at both ends of nearly every street. The plate at the western end of 第二, 第九, 第十, 第十五 and 第二十五街 was hidden or different |
+| Green plate on a bent green post, with the estate mark, C, the number in Chinese and the English ordinal | Certain. Read at both ends of nearly every street. The plate at the western end of 第二, 第九, 第十 and 第十五街 was hidden. 第二十五街 has its plate on the north side and a small blue C 25 plate to the south |
 | Blue plate at the eastern end of 十六街 | Certain for 2021. It stays in place of the 2017 green one |
 | Arrow, 20 limit and no entry at each mouth | Certain where a face was seen. The 20 below the arrow at 三街 and 二十一街 is not claimed |
 | Triangle with two children at 十三街 | Certain that it is a yellow warning triangle. The figures are likely |
@@ -32,7 +32,8 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Yellow diagonal bands across each mouth | Certain. Width, height and the exact distance from the corner are fitted |
 | Globe lamps | Certain on six streets. The spacing of about 40 m is regular in the game and uneven in the street |
 | Blue and dark grey bins at the gaps between blocks | Certain on six streets, inferred on the others |
-| Red hydrants | Certain at the seven western mouths used |
+| Red hydrants | Certain at seven western and two eastern mouths |
+| Thin black cable along the blank gables | Certain on the gables filmed. Its height is estimated |
 | Notice board, intercom and paper by the stair door | Certain on six streets, inferred on the others. Which wall they hang on and what the sheets say vary or cannot be read. The sheets carry lines only |
 | Tiled walls from the gate piers to the door | Certain. They replace an open iron leaf that no view shows |
 | Coloured sheets behind rails | Green on 八街, yellow and teal on 十六街 and frosted on 三街 are certain. The homes chosen are illustrative |

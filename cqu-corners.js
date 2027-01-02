@@ -19,7 +19,7 @@ export const west={2:'no',3:'N up',5:'no',7:'no',8:'up 20',9:'N no',10:'up 20',1
   12:'up 20',13:'no',15:'up 20',16:'N no',18:'no',20:'no',21:'up 20',22:'no',23:'up 20',25:'no'};
 export const east={1:'S up',3:'no',9:'up 20',10:'no',11:'up 20',12:'no',13:'up 20',15:'no',
   17:'no',18:'up 20',20:'up 20',21:'no',22:'up 20',23:'no',25:'up 20'};
-const hydrants=[2,5,7,9,11,13,16];
+const hydrants=[2,5,7,9,11,13,16],eastHydrants=[13,18];
 
 // A single sheet, 512 units square. Plates above, discs and boards below.
 const cell={up:[0,352,78,78],20:[78,352,78,78],no:[0,432,78,78],kids:[78,432,78,78],
@@ -243,9 +243,9 @@ export function cquCorners(W){
       const faces=((end<0?west:east)[n]??'').split(' ').filter(Boolean);
       let side=end<0?1:-1;
       if(faces[0]==='N'||faces[0]==='S')side=faces.shift()==='N'?-1:1;
-      // Plates run into the street from the corner. 25th has its own
-      // plates at the western end and the north corner at the eastern.
-      if(!(n===25&&end<0)&&!(n===16&&end>0)){
+      // Plates run into the street from the corner. Those of 25th stand
+      // at its north side, where the C区 houses are.
+      if(!(n===16&&end>0)){
         const q=n===25?-1:1,[x,Z]=at(q,.12);
         gooseneck(W,x,Z,-end,0,plate(n),.07);
       }
@@ -264,7 +264,7 @@ export function cquCorners(W){
         disc(W,x-.045,y+2.02,q,-1,0,.37,'kids',true);
         W.walls.push([x-.045,q,x+.045,q]);
       }
-      if(end<0&&hydrants.includes(n)){const [x,Z]=at(-1,1.5);cuiyiHydrant(W,x,Z-.45)}
+      if((end<0?hydrants:eastHydrants).includes(n)){const [x,Z]=at(-1,1.5);cuiyiHydrant(W,x,Z-.45)}
     }
   }
   const spots=[...cquTrees(),...cquCars()];
@@ -279,6 +279,14 @@ export function cquCorners(W){
         const u=s.width/2-.28,[x,z]=cquPoint(s,u,s.kerb(u)-.17);
         if(x-last<38||!open(x,z,.95))continue;
         lamp(W,x,z,.07);last=x;
+      }
+    }
+    // Service cable stapled along each free gable, slack between fixings.
+    for(const s of row)for(const d of [-1,1])if(d<0?s.first:s.last){
+      const B=W.buf('plain',s.x,s.z),black=W.lin('#2b2b2a'),h=s.base+(s.pitched?3.7:4.75);
+      for(let k=0;k<5;k++){
+        const p=(t,y)=>{const [x,z]=cquPoint(s,d*(s.width/2+.035),.3+10.9*t/5);return [x,h+y-.05*(t%2)-.1*Math.sin(t*2+s.index),z]};
+        B.quad(p(k,0),p(k+1,0),p(k+1,.035),p(k,.035),[d,0,0],[[0,0],[.1,0],[.1,.1],[0,.1]],black);
       }
     }
     // One dark and one blue bin by the gaps between the blocks.
