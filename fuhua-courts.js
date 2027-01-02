@@ -70,7 +70,7 @@ function pavement(W,run){
   // The door of the first gable opens straight on to the footway.
   const spans=n===2&&inside?[[turn?.a??a+.2,-522.85],[-521.55,turn?.b??b-.2]]:side>0&&n===3?[[-285.8,-284.5],[-281.6,b-.2]]:[turn?[turn.a,turn.b]:[a+.2,b-.2]];
   for(const [u,v] of spans){
-    clippedHedge(W,centre,u,v,.7,.684+.033*Math.cos(n*2.43)+(inside?.1:0),W.lin(inside?'#7f9479':'#9db38f'),.12);
+    clippedHedge(W,centre,u,v,.7,.684+.033*Math.cos(n*2.43)+(inside?.1:0),W.lin(inside?'#6a7f64':'#8ba07e'),.12);
     W.walls.push([centre(u),u,centre(v),v]);
   }
   if(inside)drainSlabs(W,run);

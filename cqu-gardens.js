@@ -484,7 +484,7 @@ function pot({s,quad},u,v,y,r,h,c){
 }
 
 // The low homes of 一街 to 六街 keep fronts of their own.
-const lowFront=(s,side)=>s.pitched?s.last&&s.side>0?2:wallSeed(s.seed,113+(side<0?0:1))%7:-1;
+const lowFront=(s,side)=>s.pitched?s.last?2:wallSeed(s.seed,113+(side<0?0:1))%7:-1;
 
 // Coping and top rail of one street front, which step up with the street.
 // Planting leans on this line.
