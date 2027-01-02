@@ -591,7 +591,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         // Turn a pair slightly across the pavement so they face one
         // another without lining up exactly along the rider’s sightline.
         const v=o.i%7?1:-1,offset=inner?.025:footway?footway.turn:o.wall?0:.16;
-        const dx=tx*.42-tz*offset,dz=tz*.42+tx*offset;
+        const dx=tx*.52-tz*offset,dz=tz*.52+tx*offset;
         // On an unfitted pavement, test both feet of the conversation
         // together. Move the midpoint only on arrival, keeping the pair
         // aligned and leaving at least 60 cm to the traffic edge.
@@ -605,7 +605,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           }
         }
         X+=v*dx;Z+=v*dz;
-        o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);
+        o.h=Math.atan2(tx*.52-tz*offset,tz*.52+tx*offset)+(v>0?PI:0);
       }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link||!o.rider&&(!!fittedLanes[o.r.i]||o.r.i===12||o.r.i===13||o.r.i===474));
       if(terminal&&!o.rider&&!o.cross){
         const shift=stationWalk(o.r.i,X,Z);

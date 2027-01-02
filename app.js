@@ -510,6 +510,7 @@ import {rainSound} from './rain-sound.js';
 import {display} from './ride-display.js';
 import {bookmark,currentBookmark} from './bookmark.js';
 import {streetSky} from './street-sky.js';
+import {shopGlow} from './shop-glow.js';
 import {nightSky,duskSky,lampHalos,lowSun} from './street-dusk.js';
 import {atFuyiBed} from './fuyi-median.js';
 import {gateCircle,circlePlants} from './gate-roundabout.js';
@@ -1945,7 +1946,7 @@ if(D.academy){
     fittings.concat(schoolLenses),W.walls));
   eveningCampus=campusEvening(S,W,fittings,wind,calm);
 }
-const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights,canopyLamps,D.academy?by[0].a:null,compact,weather.wet);
+const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights,canopyLamps,D.academy?by[0].a:null,compact,weather.wet,shopGlow(S,W.mats,W.night,ground));
 const halos=lampHalos(S,by[3].a.map(lensPosition),ground);
 const fuhua=mall&&!compact?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
