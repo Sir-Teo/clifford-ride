@@ -1,8 +1,8 @@
 # Surfaces
 
 The roads, footways, lawns, plaster, roofs and camphor trunks use photographed
-materials at their full scanned size. The ride fetches and decodes only the
-parts on screen.
+materials at 4096 pixels a side. The ride fetches and decodes only the parts on
+screen.
 
 ## Sources
 
@@ -13,7 +13,7 @@ surfaces keep their familiar look and scale.
 
 | Surface in the ride | Scan | Size | Scan width |
 | --- | --- | --- | --- |
-| Concrete lanes, 学院路 | [asphalt_04](https://polyhaven.com/a/asphalt_04) | 8K | 4.04 m |
+| Concrete lanes, 学院路 | [asphalt_04](https://polyhaven.com/a/asphalt_04) | 4K | 4.04 m |
 | Asphalt roads | [clean_asphalt](https://polyhaven.com/a/clean_asphalt) | 4K | 2.1 m |
 | Footways | [rectangular_paving](https://polyhaven.com/a/rectangular_paving) | 4K | 2 m |
 | Plaster, kerbs, façade relief | [white_plaster_02](https://polyhaven.com/a/white_plaster_02) | 4K | 1 m |
