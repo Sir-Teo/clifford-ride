@@ -288,6 +288,7 @@ import {planDrive,driveEdge} from './lake-drive-plan.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {paveShanBay} from './shan-pavers.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
+import {bendGrade} from './lake-bend-plan.js';
 import {setbackParking} from './parking-setback.js';
 import {approachGrade} from './approach-grade.js';
 import {innerFuningPlan,innerCut} from './funing-inner-plan.js';
@@ -374,6 +375,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
     D.zhongfu=zhongfuSite(D);
   }
   xueyuanGrade(D,terr,box);
+  bendGrade(terr,box);
   gradedBays=parkingGrade(D,terr,box);
   haiqingGrade(D,terr,box);
   D=setbackParking(D,terr,box,gradedBays);

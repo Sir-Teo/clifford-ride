@@ -266,8 +266,9 @@ function tableFace(batch,a,b,c,colour){
 }
 
 function paintTable({half,count,tx,tz,centred,r},batch,vertex){
-  // On 环湖北路 the yellow is broad at the foot and meets on the crest.
-  const broad=r.i===620;
+  // On 环湖北路 both rows of yellow triangles point the same way along the
+  // road, with the tips of one row between the feet of the next.
+  const shared=r.i===620;
   const ochre=lin(centred?'#e0ab44':'#ebb853'),grey=lin(centred?'#4e4d4d':'#706d6c');
   const width=2*half/count;
   for(const side of [-1,1])for(let i=0;i<count;i++){
@@ -289,7 +290,7 @@ function paintTable({half,count,tx,tz,centred,r},batch,vertex){
         return [p[0],p[1],p[2],tx*slope*m,m,tz*slope*m,u*.8,v*.8];
       });
       if(prior)for(let j=0;j<row.length-1;j++){
-        const colour=(centred||side>0)===(j===1)!==broad?paint:grey;
+        const colour=(centred&&!shared||side>0)===(j===1)?paint:grey;
         const a=side>0?prior:row,b=side>0?row:prior;
         if(a[j][7]!==a[j+1][7])tableFace(batch,a[j],a[j+1],b[j+1],colour);
         if(b[j][7]!==b[j+1][7])tableFace(batch,a[j],b[j+1],b[j],colour);

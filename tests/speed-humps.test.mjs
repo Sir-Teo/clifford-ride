@@ -536,9 +536,10 @@ test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets 
       const dx=b.P[3*i]-s.x,dz=b.P[3*i+2]-s.z,u=dx*s.tx+dz*s.tz;
       if(Math.abs(u)<.939)continue;
       const j=(dz*s.tx-dx*s.tz+s.half)/(2*s.half)*s.count;
-      // The yellow of 环湖北路 is the other way round: full at the foot.
+      // 环湖北路 has every yellow tip towards the east or south.
       if(s.r.i===620){
         assert.ok(Math.abs(2*j-Math.round(2*j))<.01);
+        if(u>0)assert.equal(Math.abs(Math.round(2*j)%2),1);
         ends.add([Math.round(2*j),Math.sign(u)].join());
         continue;
       }
@@ -550,7 +551,7 @@ test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets 
       assert.equal(b.P[3*i+2],Math.fround(z));
       ends.add([Math.floor(j),Math.sign(u)].join());
     }
-    assert.equal(ends.size,s.r.i===620?4*s.count+2:2*s.count);
+    assert.equal(ends.size,s.r.i===620?3*s.count+1:2*s.count);
   }
 });
 

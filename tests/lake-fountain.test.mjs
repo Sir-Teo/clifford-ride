@@ -3,12 +3,14 @@ import test from 'node:test';
 import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {fountainCourt,fountainPaving} from '../lake-fountain.js';
+import {fountainCourt,fountainPaving,shore} from '../lake-fountain.js';
 
 W.setData(data);
 W.prepRoads();
 const level=data.water.find(w=>w[3]==='祈福湖')[0]/100;
 const radius=(x,z)=>Math.hypot(x-268.5,z-398.3);
+// Radius on the circle that the wavy edge is drawn from.
+const even=(x,z)=>radius(x,z)/shore(Math.atan2(z-398.3,x-268.5));
 
 function draw(compact){
   const walls=[],fittings=[],items=[],batches={};
@@ -19,19 +21,19 @@ function draw(compact){
   return {walls,fittings,items,samples,water:points(batches.northPool),paving:points(batches.pave),batches};
 }
 
-test('the north basin stays level above the entire slope, with a small low central fitting',()=>{
+test('the north basin stays level above the entire slope, with a low stepped island',()=>{
   for(const compact of [true,false]){
     const {water,walls,fittings,batches}=draw(compact),h=water[0][1];
     for(const [x,y,z] of water){
       assert.equal(y,h);
-      assert.ok(y>W.ground(x,z)+.03&&radius(x,z)<9.01);
+      assert.ok(y>W.ground(x,z)+.03&&even(x,z)<9.01);
     }
     assert.ok(walls.length>32);
     for(const [i,[x,z,X,Z]] of walls.entries()){
-      assert.ok(Math.abs(radius(x,z)-9.29)<.001);
+      assert.ok(Math.abs(even(x,z)-9.29)<.001);
       assert.deepEqual(walls[(i+1)%walls.length].slice(0,2),[X,Z]);
     }
-    for(const [,x,y,z,r,H] of fittings)assert.ok(radius(x,z)+r<=1&&y+H<h+.32);
+    for(const [,x,y,z,r,H] of fittings)assert.ok(even(x,z)+r<7.5&&y+H<h+.8);
     let vertices=0;
     for(const b of Object.values(batches)){
       vertices+=b.nv;
@@ -44,7 +46,7 @@ test('the north basin stays level above the entire slope, with a small low centr
 
 test('the pool rings close across the last sector and the paving darkens at the wall',()=>{
   for(const compact of [true,false]){
-    const {water,batches:{northPool:b,pave},samples,fittings}=draw(compact);
+    const {water,batches:{northPool:b,pave},samples}=draw(compact);
     assert.ok(samples<1000);
     assert.equal(water.length,480);
     const edges=new Map();
@@ -57,21 +59,20 @@ test('the pool rings close across the last sector and the paving darkens at the 
         edges.set(key,(edges.get(key)||0)+1);
       }
     }
-    const [, ,y,,r,h,,segments,top]=fittings[0];
-    const skirt=(r+(top-r)*(water[0][1]-y)/h)*Math.cos(Math.PI/segments);
     let inner=0,outer=0;
     for(const [key,count] of edges){
       if(count===2)continue;
       assert.equal(count,1);
-      const radii=[Math.floor(key/water.length),key%water.length].map(i=>radius(water[i][0],water[i][2]));
-      if(Math.max(...radii)<skirt)inner++;
+      const radii=[Math.floor(key/water.length),key%water.length].map(i=>even(water[i][0],water[i][2]));
+      // The rings start from a 6 cm circle at the centre.
+      if(Math.max(...radii)<.04)inner++;
       else {assert.ok(Math.min(...radii)>8.96);outer++}
     }
     assert.equal(inner,80);
     assert.equal(outer,80);
     let shaded=0;
     for(let i=0;i<pave.nv;i+=4){
-      const r=radius(pave.P[3*i],pave.P[3*i+2]);
+      const r=even(pave.P[3*i],pave.P[3*i+2]);
       if(Math.abs(r-9.16)>.001)continue;
       assert.ok(pave.C[4*i]<pave.C[4*(i+3)]);
       shaded++;
@@ -142,7 +143,7 @@ test('low stones stay inside the coping and the masonry faces its lighting norma
   for(const compact of [true,false]){
     const {batches:{plain:b},water,fittings}=draw(compact);
     assert.equal(fittings.length,4);
-    assert.equal(b.ni/3,80*13*2+3*19);
+    assert.equal(b.ni/3,80*13*2+10*19);
     const point=i=>new Vector3().fromArray(b.P,3*i);
     for(let i=0;i<b.ni;i+=3){
       const [a,c,d]=b.I.subarray(i,i+3),p=point(a);
@@ -150,12 +151,12 @@ test('low stones stay inside the coping and the masonry faces its lighting norma
       assert.ok(point(c).sub(p).cross(point(d).sub(p)).dot(n)>0,'face at '+p.toArray());
     }
     const level=water[0][1];
-    for(let i=b.nv-42;i<b.nv;i+=2){
+    for(let i=b.nv-140;i<b.nv;i+=2){
       const bottom=point(i),top=point(i+1);
-      assert.ok(bottom.y<level&&top.y>level+.14&&top.y<level+.4);
+      assert.ok(bottom.y<level&&top.y>level+.14&&top.y<level+.65);
       for(const {x,z} of [bottom,top]){
-        assert.ok(x>268.5&&z>398.3&&radius(x,z)>7&&radius(x,z)<8.89);
-        assert.ok(!fountainPaving(x,z,.2));
+        assert.ok(even(x,z)>6&&even(x,z)<9.29);
+        assert.ok(!fountainPaving(x,z));
       }
     }
   }

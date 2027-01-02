@@ -252,7 +252,7 @@ export function draped(env,mat,a,b,tint,f=.21){
 }
 function edges(env){
   const {ground,buf}=env,N=P.mouth,out=(x,z,h)=>[x,ground(x,z)+h,z];
-  const east=[];for(let x=426.8;x<P.reach;x+=8)east.push([x,northKerb(x)]);east.push([P.reach,northKerb(P.reach)]);
+  const east=[];for(let x=426.8;x<P.reach;x+=x<520?8:1.2)east.push([x,northKerb(x)]);east.push([P.reach,northKerb(P.reach)]);
   const south=[];for(let x=279;x<434.9;x+=10)south.push([x,southKerb(x)]);south.push([P.bay[0][0],southKerb(434.9)]);
   const last=[[P.bay[3][0],southKerb(460.4)]];for(let x=466;x<516;x+=10)last.push([x,southKerb(x)]);
   for(let x=516;x<=P.reach;x+=2.5)last.push([x,southKerb(x)]);
@@ -405,7 +405,7 @@ function beds(env,ground){
   for(const [a,b,d,w,h,kind] of P.hedges)open(a,b,(p,q)=>{
     if(kind==='gold'){streetHedge(env,{a:p,b:q,z:k(d),width:w*.8,height:h+.12,bottom:.1,gold:true});
       run(p,q,k(d),top,{h:h*1.05,w:w*.55,tone:[.42,.42,.06],face:-1});return}
-    const face=-1,tone=kind==='pale'?[.21,.28,.1]:kind==='plum'?[.13,.1,.06]:[.06,.13,.035];
+    const face=-1,tone=kind==='pale'?[.25,.35,.115]:kind==='plum'?[.13,.1,.06]:[.06,.13,.035];
     run(p,q,k(d+.12),top-.04,{h,w:w*.55,tone,face});run(p+.3,q,k(d-.1),top-.04,{h:h*.8,w:w*.5,tone:tone.map(v=>v*1.3),seed:(p|0)+9,gaps:.1,face});
     run(p+.2,q,k(d+.25),top-.06,{h:h*.9,w:w*.5,tone,seed:(p|0)+4,gaps:.1});
   });
@@ -571,7 +571,7 @@ function furniture(env){
   {const x=424.6,z=362.3,Y=y(x,z);cyl('plain',x,Y-.2,z,.14,8.2,'#a9a69d',8,.095);solid(x,z,.3,.3);both('blue',x,Y+2.35,z+.17,0,.95,.66);}
   for(const x of [421.9,422.15])box('metal',x,y(422,361)-.2,361,.06,2.5,.06,'#26292a');
   both('blue',422,y(422,361)+2.05,361,0,.36,.26);solid(422,361,.4,.15);
-  for(const [x,z,yaw] of [[438.1,364.9,-half],[396.7,375.1,half],[258.6,381.2,.5]]){
+  for(const [x,z,yaw] of [[438.1,364.9,-half],[395.3,375.1,half],[258.6,381.2,.5]]){
     const Y=post(x,z,2.95,green,.06);both('yield',x,Y+2.68,z,yaw,.68,.6);
   }
   // Park boards.

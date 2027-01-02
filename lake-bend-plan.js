@@ -33,7 +33,7 @@ export const eastLines=[
   [[X(R.stub[0])+R.deep,R.stub[0]],[X(R.stub[0])+.9,R.stub[0]],[X(453)+.1,R.stub[0]+.8],[X(454)+.1,R.stub[1]-.6],[X(R.stub[1])+.8,R.stub[1]],[X(R.stub[1])+R.wide,R.stub[1]+.3],
     [X(R.to)+R.wide-.5,R.to],[X(R.to)+.6,R.to],[X(R.to+.7),R.to+.7],[X(516.1),516.1],[X(end),end]]];
 // Carriageway floor of the two recesses, as quads of [x,z].
-export const bays=[[418,421.5,2.6,5],[421.5,452,R.deep,R.deep],[R.stub[1],R.to,R.wide,R.wide-.5]];
+export const bays=[[418,421.5,2.6,5],[421.5,452,R.deep,R.deep],[452,452.8,.9,.1],[454.6,R.stub[1],.1,.8],[R.stub[1],R.to,R.wide,R.wide-.5]];
 
 const near=(line,x,z)=>{
   let best=[99,0];
@@ -49,8 +49,16 @@ export const westOf=(x,z)=>{const [d,s]=near(west,x,z);return s>0?d:-d};
 export const eastOf=(x,z)=>{let b=near(eastLines[0],x,z);const c=near(eastLines[1],x,z);if(c[0]<b[0])b=c;return b[1]<0?b[0]:-b[0]};
 export const inBay=(x,z)=>bays.some(([a,b,w,v])=>z>a&&z<b&&x>eastX(z)-.3&&x<eastX(z)+Math.min(w,v));
 
+// Ground heights at four points of the 12 m terrain grid: x, z, metres. The
+// circles show level ground behind the bend where the map had a slope.
+const levelled=[[554,368,26.1],[566,368,26],[554,380,25.7],[566,380,25.55]];
+export function bendGrade({nx,nz,step,H},box){
+  if(nx!==392||nz!==314||step!==12||box[0]!==-2350||box[2]!==-1900)return;
+  for(const [x,z,y] of levelled)H[(z-box[2])/step*nx+(x-box[0])/step]=y;
+}
 // The exercise yard, level above the road, with its bank and two stairs.
-export const yard={x0:557,x1:567.2,z0:393.4,z1:416.8};
+// Lily turf covers the bank from z lush; litter lies north of it.
+export const yard={x0:557,x1:567.2,z0:376.5,z1:416.8,lush:393.4};
 export const yardY=ground=>ground(560,405)+.52;
 export const flights=[{z:397.6,w:.65,n:5},{z:410.6,w:1.3,n:6}];
 export const building={x:561.2,z:430.6,w:4.4,d:8.8,h:3.2};
@@ -76,7 +84,7 @@ export function bendLift(ground,x,z){
   const e=eastOf(x,z);
   if(e>=0){
     if(z>yard.z0&&z<yard.z1&&x<yard.x0){
-      const t=e/(yard.x0-eastX(z)),top=yardY(ground)-ground(x,z);
+      const t=e/(e+yard.x0-x),top=yardY(ground)-ground(x,z);
       return .285+(Math.max(.285,top)-.285)*Math.min(1,t);
     }
     if(e<1.2)return .285;
@@ -101,7 +109,7 @@ export const lamps=[[392.1,1],[420.6,1],[452.4,3.2],[482.4,.9],[511.3,.8]];
 export const hedge=[478,end];
 // x, z, heading, colour. Doors clear the traffic lanes.
 export const cars=[[542.6,391.1,-1.05,'#c9c4b6'],[544.9,423.4,1.62,'#1d2748'],[543.9,441.2,1.62,'#e9e9e6'],[543.6,447.6,1.62,'#8c9093'],[543.3,453.6,1.62,'#dcdcd8'],
-  [541.7,487.6,1.62,'#15171b'],[541.2,498.4,1.62,'#ecece8'],[547.4,512.4,-1.54,'#8f1a22'],
+  [541.7,487.6,1.62,'#15171b'],[541.2,498.4,1.62,'#ecece8'],[547.3,517.1,-1.54,'#8f1a22'],
   [557,424.2,0,'#aab0b3'],[556.1,433.6,Math.PI,'#e9e9e4'],[557,437.6,Math.PI,'#c3c5c4'],[557,440.9,Math.PI,'#8f979b'],[557.1,444.3,Math.PI,'#54575a'],[557.1,447.5,Math.PI,'#6a7074'],[557,450.2,0,'#2a2d33']].map(([x,z,s,c])=>[x,z,s,c]);
 export const lids=[[541.9,389.4],[551.2,397.6],[549.6,424.8],[550.2,439.3],[546.2,473],[548.4,473.2],[547,483.6],[546.6,511.9]];
 // Gullies: x, z, turned along the kerb.
@@ -112,7 +120,7 @@ export const posts=[[533.7,379.6],[537.5,383.2],[541,388.4]];
 export function bendClear(t){
   const {x,z,k}=t;
   // Open creeper slope above the exercise yard.
-  if(!t.drive&&k<3&&x>567&&x<592&&z>384&&z<420)return true;
+  if(!t.drive&&k<3&&x>567&&x<592&&z>372&&z<420)return true;
   if(t.drive||k>4||!inBend(x,z)||z>end-1)return false;
   const w=westOf(x,z),e=eastOf(x,z);
   if(k===4)return x<562;
@@ -124,7 +132,7 @@ export function bendClear(t){
   }
   if(w>-14&&w<0&&e<0)return true;
   if(x>yard.x0-1&&x<yard.x1+.8&&z>yard.z0-1&&z<yard.z1+.8)return true;
-  if(Math.abs(x-building.x)<3.3&&Math.abs(z-building.z)<5.8)return true;
+  if(Math.abs(x-building.x)<3.3&&Math.abs(z-building.z)<5.8||Math.abs(x-554.7)<3.4&&Math.abs(z-480.3)<4)return true;
   if(inBay(x,z)||z>418&&z<453&&x<eastX(z)+R.deep+.8)return true;
   return e>=0&&(k?e<6:e<2.6||bankTrees.some(([a,b])=>Math.hypot(a-x,b-z)<2.4));
 }
