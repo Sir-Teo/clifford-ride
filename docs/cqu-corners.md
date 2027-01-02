@@ -35,6 +35,7 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Red hydrants | Certain at seven western and two eastern mouths |
 | Thin black cable along the blank gables | Certain on the gables filmed. Its height is estimated |
 | Notice board, intercom and paper by the stair door | Certain on six streets, inferred on the others. Which wall they hang on and what the sheets say vary or cannot be read. The sheets carry lines only |
+| Black lattice stair doors, bright ones on 十一街 | Certain where filmed. About one door in eleven elsewhere stays bright, which is illustrative |
 | Tiled walls from the gate piers to the door | Certain. They replace an open iron leaf that no view shows |
 | Coloured sheets behind rails | Green on 八街, yellow and teal on 十六街 and frosted on 三街 are certain. The homes chosen are illustrative |
 | Jars on piers and washing under the shelters | Certain as types. Number and place are illustrative |

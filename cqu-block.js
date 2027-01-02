@@ -62,11 +62,15 @@ function entry(k,s,c){
   const {front,face,block,flat,panel,light}=k;
   const e=11.33,top=s.floors*fh,h=s.pitched?top:10.28;
   const y=s.foundation-s.base;
+  // Black lattice doors on nearly every street in May 2017. The bright
+  // leaves were filmed on 十一街 and on some of the two storey homes.
+  const dark=!s.pitched&&s.road!==261&&s.seed%11>0;
+  const sheet=dark?'#17191a':'#abb0ae',rod=dark?'#2e3132':silver,rim=dark?'#383c3d':white;
   front(-shaft,shaft,e,y,0,shadow,'pave');
   front(-shaft,shaft,e,2.44,h,c,k.wall,undefined,undefined,[.69,.71,.95,.94]);
   // The approach paving reaches the door itself.
   flat(-.77,.77,e,10.8,2.44,shadow);
-  front(-.77,.77,10.8,0,2.44,'#abb0ae','metal');
+  front(-.77,.77,10.8,0,2.44,sheet,'metal');
   for(const d of [-1,1]){
     const x=.77*d,X=d*shaft,mid=.383*d;
     front(Math.min(x,X),Math.max(x,X),e,0,2.44,c);
@@ -75,12 +79,12 @@ function entry(k,s,c){
     front(mid-.327,mid+.327,10.817,.16,2.08,'#464847','foyer',one);
     for(let i=-3;i<=3;i++){
       const u=mid+i*.085;
-      front(u-.009,u+.009,10.852,.16,2.08,silver,'metal');
+      front(u-.009,u+.009,10.852,.16,2.08,rod,'metal');
     }
     // Inset grille and paired pull handles on the stainless
     // leaves in the entrance photograph. Keep the centre gap open.
-    for(const u of [mid-.24,mid+.24])front(u-.014,u+.014,10.865,.32,1.87,white,'metal');
-    for(const h of [.32,1.85])front(mid-.253,mid+.253,10.867,h,h+.026,white,'metal');
+    for(const u of [mid-.24,mid+.24])front(u-.014,u+.014,10.865,.32,1.87,rim,'metal');
+    for(const h of [.32,1.85])front(mid-.253,mid+.253,10.867,h,h+.026,rim,'metal');
     block(d*.045,1.125,10.839,.03,.263,.074,'#e0e0db','metal');
     if(s.pitched){
       // The doors along lower 五街 have short paired red papers.
@@ -93,7 +97,7 @@ function entry(k,s,c){
     flat(l,r,e,e+.072,h,stone);
   }
   front(-.71,.71,10.817,2.16,2.39,'#aab5b1','foyer',one);
-  front(-.71,.71,10.873,1.01,1.057,silver,'metal');
+  front(-.71,.71,10.873,1.01,1.057,rod,'metal');
   front(.38,.664,10.85,2.305,2.375,steel,'metal');
   entryHood(s,panel);
   if(s.pitched){
