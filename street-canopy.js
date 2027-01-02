@@ -126,7 +126,8 @@ export function growStreetCrowns({a,m,c},near,houses){
     if(row)t.crown=row.crown??t.crown;
     else if(t.crown===undefined)t.kind=roadKind(t,road);
     // Full-grown leaves are darker than the fresh green of young planting.
-    if(c&&!t.c)for(const [k,v] of [.63,.62,.58].entries())c[3*i+k]*=v;
+    // A row takes one tone, also where a site file gave its trees a pale tint.
+    if(c&&(!t.c||row&&t.c[1]>.85))for(const [k,v] of [.63,.62,.58].entries())c[3*i+k]*=v;
     n++;
   }
   return n;
