@@ -382,21 +382,46 @@ function garden(entry,side,plants){
   const {s,gate,at,tile,post,quad,collision,random}=entry;
   const a=s.width/2,end=side<0?s.first:s.last;
   const u=side*1.56,U=side*a,v=gate-.12;
-  const colour=random()<.48?cream:stained;
+  // The two storey homes of 一街 to 六街 keep low fronts of their own. On
+  // 五街 some have orange boards, some red tile, some only a row of pots.
+  const front=s.pitched?wallSeed(s.seed,113+(side<0?0:1))%7:-1;
+  const tone=random()<.48?cream:stained;
+  const colour=front===1||front===4?'#b47a62':front===3?'#d3bd90':front===6?'#c4b3a6':tone;
+  const skin=front===1||front===4||front===3?'plain':tile;
   const low=Math.min(at(u,v),at(U,v))-.34;
   const drop=s.pitched?.297:0;
   const y=Math.max(s.base+.67,at(u,v)+.89)-drop,Y=Math.max(s.base+.67,at(U,v)+.89)-drop;
   const panel=(m,c,f,l,h,uv)=>quad(m,[[u,y+l,f],[U,Y+l,f],[U,Y+h,f],[u,y+h,f]],c,uv);
-  for(const f of [gate,gate-.24])quad(tile,[[u,low,f],[U,low,f],[U,Y,f],[u,y,f]],
+  for(const f of [gate,gate-.24])quad(skin,[[u,low,f],[U,low,f],[U,Y,f],[u,y,f]],
     colour,undefined,[.46,.53,.91,.96]);
-  quad(tile,[[u,y,gate],[U,Y,gate],[U,Y,gate-.24],[u,y,gate-.24]],cream);
+  quad(skin,[[u,y,gate],[U,Y,gate],[U,Y,gate-.24],[u,y,gate-.24]],front===4?'#4a4b4b':front===1?'#9c6550':cream);
   const rail=s.pitched?.546:1.06;
-  panel('cquIron',iron,v,0,rail,strip(Math.round(Math.abs(U-u)/.32)));
-  panel('metal','#423a31',v+.016,rail-.12,rail-.085);
+  if(front===0||front===5){
+    // Close boards on two rails, each cut a little differently.
+    const n=Math.round(Math.abs(U-u)/.155),w=.136/Math.abs(U-u)/2;
+    for(let i=0;i<n;i++){
+      const k=wallSeed(s.seed,i),t=(i+.5)/n,l=t-w,r=t+w,c=['#a9602c','#96511f','#b56d37','#8a4a22'][k%4];
+      const top=.62+.018*((k>>3)%4),p=(q,h,f)=>[mix(u,U,q),mix(y,Y,q)+h,f];
+      for(const f of [v+.05,v+.022])quad('plain',[p(l,-.42,f),p(r,-.42,f),p(r,top,f),p(l,top,f)],c);
+    }
+    for(const h of [.02,.43])panel('plain','#7b431f',v+.01,h,h+.07);
+  }else if(front===3||front===4){
+    // Nothing on the coping but pots.
+    for(let i=0;i<5;i++){
+      const k=wallSeed(s.seed,i+31*(side+2)),q=mix(u,U,(i+.6+.3*(k%3-1))/5.4),h=mix(y,Y,(q-u)/(U-u)),r=.085+.012*(k%3);
+      if(k%6===0)continue;
+      post(q,v-.005,2*r,2*r,h,h+.17+.02*(k%4),glazes[(k>>4)%6],'plain');
+      const [x,z]=cquPoint(s,q,v-.005);
+      plants.push({x,z,k:2,s:.17+.02*((k>>6)%4),y:h+.16,c:k%9===1?[2.5,.7,.6]:[.95,1.25,.7]});
+    }
+  }else{
+    panel('cquIron',iron,v,0,rail,strip(Math.round(Math.abs(U-u)/.32)));
+    panel('metal','#423a31',v+.016,rail-.12,rail-.085);
+  }
   // Coloured sheets behind the bars. Green on 八街, yellow and teal on
   // 十六街, frosted on 三街, cream and grey elsewhere.
   const pick=wallSeed(s.seed,91+side),near=s.road===251?0:s.road===699?1+pick%2:s.road===695?3:pick%6;
-  if((random()<.21&&random()>=0)||pick%100<15)
+  if(((random()<.21&&random()>=0)||pick%100<15)&&front<0)
     panel('plain',['#1f7a55','#cdb45a','#2f7f83','#a9b7b4','#cfc8b2','#7f8785'][near],v-.027,.13,rail-.15);
   collision(side*.96,v,U,v);
 

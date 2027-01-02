@@ -67,7 +67,10 @@ test('rail pots have their own bearings, greenery and stems within the parked ca
   const hanging=pots.filter(t=>t.azimuth!==undefined);
   const jars=pots.filter(t=>t.azimuth===undefined&&cquSites.some(s=>Math.abs(Math.abs(t.x-s.x)-1.28)<.001&&Math.abs(t.z-s.z-12.5*s.side)<1));
   assert.ok(jars.length>300&&jars.length<600,jars.length+' jars');
-  assert.equal(pots.length-hanging.length-jars.length,1464);
+  // Small pots stand on the copings of the two storey homes.
+  const coping=pots.filter(t=>t.azimuth===undefined&&t.s<.245);
+  assert.ok(coping.length>120&&coping.length<320,coping.length+' coping pots');
+  assert.equal(pots.length-hanging.length-jars.length-coping.length,1464);
   assert.ok(hanging.length>400&&hanging.every(t=>Number.isFinite(t.azimuth)&&t.c.every(Number.isFinite)));
   assert.equal(sprays,hanging.length*4);
 });
