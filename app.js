@@ -1699,7 +1699,7 @@ for(let i=0;i<D.items.length;i++){
   if(k===4&&D.tianhuPark)Object.assign(t,D.tianhuPark.paint.get(row));
   if(k===4&&D.yiyunCourt)Object.assign(t,D.yiyunCourt.paint.get(row));
   if(k===4&&D.xiaofengCourt)Object.assign(t,D.xiaofengCourt.paint.get(row));
-  if(k===4&&D.dquCourts?.covered?.has(row))t.parkModel=2;
+  if(k===4&&D.dquCourts?.covered?.has(row))Object.assign(t,{parkModel:2,silverCover:'plain'});
   if(k===4&&D.palmWalk)Object.assign(t,D.palmWalk.paint.get(row));
   if(k===4&&D.bridgeWalk)Object.assign(t,D.bridgeWalk.paint.get(row));
   if(k===4&&D.wavePaint)Object.assign(t,D.wavePaint.get(row));

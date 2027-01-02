@@ -40,6 +40,8 @@ The close body has about 11,000 triangles with seats, dashboard, steering wheel,
 
 The car bands follow the camera every 3 m. Other layers still wait for 14 m. Moving cars switch from the close to the middle body 26 m from the camera, or 14 m on a phone. Their nose dips under braking and the body leans out of a bend, while the wheels stay on the road. Moving cars, the player's car and cars left behind share one draw of the soft contact shade that parked cars have.
 
+Silver covers and windscreen sheets are fitted to the body beneath by [shan-sunshade.js](../shan-sunshade.js), so they follow any change to it.
+
 ## Driving one
 
 The player's car uses the same close body. The driver appears when the seat is taken. A door opens along its shut line with the door card attached. Measured seams for the eight bodies are in [car-door.js](../car-door.js) and must follow `tools/cars/bodies.py`.

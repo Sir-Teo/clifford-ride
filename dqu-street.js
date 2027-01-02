@@ -5,7 +5,7 @@ import {dquBuilding} from './dqu-elevation.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {apartmentGlass} from './kangyi-walk.js';
-import {bicycle,carCover} from './cuiyi-south-details.js';
+import {bicycle} from './cuiyi-south-details.js';
 import {funingWalls} from './dqu-funing.js';
 import {threeStoreyD,courtLine,eastLine} from './dqu-courts.js';
 
@@ -152,8 +152,6 @@ export function dquStreet(W){
 // a short return wall behind the end house, and plain wheeled bins.
 function parkFurniture(W){
   const {box,cyl,walls,ground,D}=W;
-  for(const [X,Z,,a] of D.dquCourts.covered)
-    carCover(W,{x:X/10,z:Z/10,s:a/100});
   for(const [x,a,b] of [[1070.99,13.8,18.1],[1133.49,13.6,18],[1133.89,54.4,58.8]]){
     const z=(a+b)*.5,h=ground(x,z)+2.24,base=Math.min(ground(x,a),ground(x,b))-.18;
     box('plain',x,base,z,.176,h-base,b-a+.03,'#e7e6de');

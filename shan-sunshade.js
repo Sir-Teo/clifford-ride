@@ -40,6 +40,8 @@ export function sunshade(){
 
 // Reuse the measured hatchback sections in the vehicle frame. The
 // car's own matrix supplies the parking slope and suspension height.
+// Two tapes of six by five panels.
+const tapeRows=2*6*5*4;
 export function silverCover({Buf,mats},trim){
   const tape=trim==='lime'?[.491,.938,.046]:[.918,.19,.048];
   const b=new Buf();
@@ -47,7 +49,7 @@ export function silverCover({Buf,mats},trim){
   // The canvas gathers around each mirror. Two short reflective tapes
   // help the ends stand out under the tree canopy.
   const uv=[[0,0],[1,0],[1,1],[0,1]];
-  for(const side of [-1,1]){
+  if(trim!=='plain')for(const side of [-1,1]){
     const at=(u,t)=>[side*(.938+.177*Math.sin(Math.PI*u)+.026*Math.cos(t*Math.PI/2)),
       .994+.128*t,.49+.335*u];
     for(let j=0;j<6;j++){
@@ -111,68 +113,97 @@ export function saloonSheet(){
   return new Mesh(geo,new MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.23}));
 }
 
-// Lay a cloth over the body it was sewn for. The cloth keeps its own
-// folds and only rises where the car would show through.
-export function drape(cover,body,slack=.014){
-  const p=body.attributes.position,index=body.index.array,cell=.03,X=44,Z=90;
-  const top=new Float32Array((2*X+1)*(2*Z+1)).fill(-1),row=2*X+1;
-  const at=(x,z)=>x+X+row*(z+Z);
-  for(let i=0;i<index.length;i+=3){
-    const [a,b,c]=[index[i],index[i+1],index[i+2]];
-    const ax=p.getX(a)/cell,az=p.getZ(a)/cell,bx=p.getX(b)/cell,bz=p.getZ(b)/cell,cx=p.getX(c)/cell,cz=p.getZ(c)/cell;
-    const y=Math.max(p.getY(a),p.getY(b),p.getY(c));
-    if(y<.6)continue;
-    // Each small face marks the cells under it and one more all round.
-    const x0=Math.max(-X,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(X,Math.ceil(Math.max(ax,bx,cx)));
-    const z0=Math.max(-Z,Math.floor(Math.min(az,bz,cz))),z1=Math.min(Z,Math.ceil(Math.max(az,bz,cz)));
-    const det=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);
-    for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
-      let h=y;
-      if(Math.abs(det)>.5){
-        const u=((x-ax)*(cz-az)-(z-az)*(cx-ax))/det,v=((bx-ax)*(z-az)-(bz-az)*(x-ax))/det;
-        if(u<-.5||v<-.5||u+v>1.5)continue;
-        h=Math.min(y,p.getY(a)+u*(p.getY(b)-p.getY(a))+v*(p.getY(c)-p.getY(a)));
+// How far the body reaches from a line along the cabin floor, for each
+// direction and each step along the car. A cloth spans hollows, so every
+// cross-section is its convex outline, mirrors included.
+const floor=.6,turns=24,step=.05;
+function outline(body){
+  const p=body.attributes.position,used=new Set(body.index.array);
+  let a=9,b=-9;
+  for(const i of used){a=Math.min(a,p.getZ(i));b=Math.max(b,p.getZ(i))}
+  const n=Math.ceil((b-a)/step)+1,reach=new Float32Array(n*(turns+1)),wide=new Float32Array(n);
+  for(const i of used){
+    const x=Math.abs(p.getX(i)),y=p.getY(i)-floor,c=(p.getZ(i)-a)/step;
+    for(let j=Math.max(0,Math.ceil(c-2.2));j<=Math.min(n-1,c+2.2);j++){
+      wide[j]=Math.max(wide[j],x);
+      for(let k=0;k<=turns;k++){
+        const t=k/turns*Math.PI/2,o=j*(turns+1)+k;
+        reach[o]=Math.max(reach[o],x*Math.cos(t)+y*Math.sin(t));
       }
-      const k=at(x,z);
-      if(h>top[k])top[k]=h;
     }
   }
-  const q=cover.geometry.attributes.position,bins=k=>Array.from({length:k},()=>0);
-  // First let the loose edge out past the handles and mirrors.
-  const wide=bins(2*Z+1),hem=bins(2*Z+1).fill(9),sheet=bins(2*Z+1),near=(z,f)=>{
-    const c=Math.round(z/cell)+Z;
-    for(let j=Math.max(0,c-3);j<=Math.min(2*Z,c+3);j++)f(j);
+  // Ease the steps between sections without dropping below any of them.
+  const ease=(rows,w)=>{
+    const top=rows.slice();
+    for(let j=0;j<n;j++)for(let k=0;k<w;k++){
+      let m=0;
+      for(let d=-2;d<=2;d++)m=Math.max(m,rows[Math.min(n-1,Math.max(0,j+d))*w+k]);
+      top[j*w+k]=m;
+    }
+    for(let j=0;j<n;j++)for(let k=0;k<w;k++){
+      let m=0;
+      for(let d=-2;d<=2;d++)m+=top[Math.min(n-1,Math.max(0,j+d))*w+k]/5;
+      rows[j*w+k]=m;
+    }
   };
-  for(let i=0;i<q.count;i++)near(q.getZ(i),j=>{hem[j]=Math.min(hem[j],q.getY(i));sheet[j]=Math.max(sheet[j],Math.abs(q.getX(i)))});
-  for(const i of index)near(p.getZ(i),j=>{if(p.getY(i)>hem[j]-.03)wide[j]=Math.max(wide[j],Math.abs(p.getX(i)))});
-  for(let i=0;i<q.count;i++){
-    const j=Math.round(q.getZ(i)/cell)+Z,x=q.getX(i),grow=(wide[j]+.02)/sheet[j]-1;
-    const t=Math.max(0,Math.min(1,Math.abs(x)/sheet[j]*2.5-1.5));
-    if(grow>0)q.setX(i,x*(1+grow*t));
-  }
-  for(let i=0;i<q.count;i++){
-    const x=Math.round(q.getX(i)/cell),z=Math.round(q.getZ(i)/cell);
-    let h=-1;
-    for(let j=-3;j<=3;j++)for(let k=-2;k<=2;k++){
-      if(Math.abs(x+k)>X||Math.abs(z+j)>Z)continue;
-      h=Math.max(h,top[at(x+k,z+j)]);
+  ease(reach,turns+1);ease(wide,1);
+  const at=(rows,w,k,z)=>{
+    const c=Math.min(n-1.001,Math.max(0,(z-a)/step)),j=Math.floor(c),f=c-j;
+    return rows[j*w+k]*(1-f)+rows[(j+1)*w+k]*f;
+  };
+  return {a,b,wide:z=>at(wide,1,0,z),radius(t,z){
+    let r=9;
+    for(let k=0;k<=turns;k++){
+      const c=Math.cos(k/turns*Math.PI/2-t);
+      if(c>.05)r=Math.min(r,at(reach,turns+1,k,z)/c);
     }
-    if(q.getY(i)<h+slack)q.setY(i,h+slack);
+    return r;
+  }};
+}
+
+// Lay a cloth over the body it was sewn for. Full covers also take the
+// car's length. Tapes, the last rows of a cover, stand just off the cloth.
+export function drape(cover,body,tapes=0,slack=.022){
+  const g=cover.geometry,q=g.attributes.position,hull=outline(body);
+  let a=9,b=-9;
+  for(let i=0;i<q.count;i++){a=Math.min(a,q.getZ(i));b=Math.max(b,q.getZ(i))}
+  const full=b-a>4,A=(hull.a-.03)/a,B=(hull.b+.03)/b;
+  for(let i=0;i<q.count;i++){
+    let x=q.getX(i),y=q.getY(i)-floor,z=q.getZ(i);
+    if(full)q.setZ(i,z*=z<0?A:B);
+    const off=slack+(i>=q.count-tapes?.014:0),side=Math.sign(x);
+    if(y<=0){
+      const w=hull.wide(z)+off;
+      if(Math.abs(x)<w&&side)q.setX(i,side*w);
+      continue;
+    }
+    const r=Math.hypot(x,y),R=hull.radius(Math.atan2(y,Math.abs(x)),z)+off;
+    if(r<R){q.setX(i,x*R/r);q.setY(i,floor+y*R/r)}
   }
-  cover.geometry.computeVertexNormals();
+  // Panels meet without sharing corners. Share their normals instead.
+  g.computeVertexNormals();
+  const n=g.attributes.normal,sums=new Map(),key=i=>[q.getX(i),q.getY(i),q.getZ(i)].map(v=>Math.round(v*500)).join();
+  for(let i=0;i<q.count;i++){
+    const k=key(i),v=sums.get(k)??[0,0,0];
+    v[0]+=n.getX(i);v[1]+=n.getY(i);v[2]+=n.getZ(i);sums.set(k,v);
+  }
+  for(let i=0;i<q.count;i++){
+    const v=sums.get(key(i)),l=Math.hypot(...v)||1;
+    n.setXYZ(i,v[0]/l,v[1]/l,v[2]/l);
+  }
   return cover;
 }
 
-// Each fitted car has a distinct transform and visibility, but only four
+// Each fitted car has a distinct transform and visibility, but only five
 // cloth patterns exist. Keep their buffers and materials local to this build.
 export function fittedCovers(W,cars){
   const patterns=[];
   return car=>{
-    const k=car.sunshade?0:car.parkModel===0?1:car.silverCover==='lime'?2:3;
+    const k=car.sunshade?0:car.parkModel===0?1:{lime:2,plain:4}[car.silverCover]??3;
     const fit=patterns[k];
     if(fit)return new Mesh(fit.geometry,fit.material);
     const cloth=k===0?sunshade():k===1?saloonSheet():silverCover(W,car.silverCover);
     const body=cars?.[k===1?0:2][0];
-    return patterns[k]=body?.index?drape(cloth,body):cloth;
+    return patterns[k]=body?.index?drape(cloth,body,k===2||k===3?tapeRows:0):cloth;
   };
 }
