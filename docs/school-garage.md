@@ -20,6 +20,10 @@ The [southbound Baidu view](https://map.baidu.com/@12616811.2,2611933.44,19z#pan
 
 The bike and ramp use the same paving triangles. Each ramp crosses the pavement, rises beneath the roof and falls away behind a barrier. The lower north approach has a suspended sign. Both southern signs sit on the fascia to provide clearance above the uphill approach. The slopes and sign positions are reconstruction choices.
 
+### Flag and light strip
+
+A red flag stands on its own staff above the booth in the 2022 street views (09004800122212280820519846P and 09004800122212280820411236P). A strip of red characters along the lip of the canopy was filmed in 2017. Its text cannot be read, so the wording in the game is invented. Both heights are estimates.
+
 ### Walking past the islands
 
 From the [two-way garage approach](../index.html#campus/garage), change sides on the pavement before entering either lane. The raised strip between the lanes stands about 38 cm above the ramp at x = 251.18 m. Previously the walker could pass straight through it between the two square piers. Both edges of all five strips now block that shortcut up to the barriers. The [garage tests](../tests/school-garage.test.mjs) follow the yellow edges and check that the three lane centres remain open.

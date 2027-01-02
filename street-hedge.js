@@ -11,9 +11,9 @@ const shaded=c=>{
 export function clippedHedge({ground,buf,compact},axis,a,b,width,height,colour,bottom=-.14,alongX=false){
   const across=(u,v)=>alongX?[v,u]:[u,v],normal=([x,y,z])=>alongX?[z,y,-x]:[x,y,z];
   const count=Math.ceil((b-a)/(compact?1.4:.9)),m=(a+b)/2,B=buf('hedge',...across(axis(m),m));
-  const seed=axis(m)*.37+m*.11,slack=Math.min(.13,height*.2),dye=shaded(colour);
+  const seed=axis(m)*.37+m*.11,slack=Math.min(.12,height*.17),dye=shaded(colour);
   const section=z=>{
-    const x=axis(z),h=height+.025-slack*wave(z,seed);
+    const x=axis(z),h=height+slack*(.27-wave(z,seed));
     const l=width/2+.014-.11*Math.min(1,width)*wave(z,seed+2.1),r=width/2+.014-.11*Math.min(1,width)*wave(z,seed+4.4);
     const at=(d,h)=>{
       const [u,v]=across(alongX?x-d:x+d,z);
