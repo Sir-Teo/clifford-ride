@@ -280,7 +280,7 @@ import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 import {gardenGates,serviceLane,collegeApron,schoolParking,schoolSlab,schoolVerge,dormFront,dormApron} from './college-road.js';
-import {gatePlaza,garageBay,inGateMouth,edges as schoolEdges,wide as wideSlab,slabEdge,westCut,west as westSide,wideFrom,wideTo} from './xueyuan-edges.js';
+import {gatePlaza,garageBay,inGateMouth,edges as schoolEdges,wide as wideSlab,slabEdge,westCut,west as westSide,wideFrom,wideTo,centre as schoolAxis,westGrates,eastGrates} from './xueyuan-edges.js';
 import {zebraCrossings} from './tactile.js';
 import {cornerLaneCut} from './hongfu-corner-plan.js';
 import {planHongfu,ownEdge,funnels} from './hongfu-plan.js';
@@ -1550,7 +1550,27 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
       yield side===-1?1012.5:1015.5;
     }
   }
+  // The surveyed grates of 学院路 lie in the slabs along its own kerb lines
+  // and are smaller than the ones on the avenues.
+  const school=r.i===192&&schoolEdges(roads);
+  // Height on the two triangles of the road cell that carries the slab.
+  const slabTop=(x,z)=>{
+    const d=z+590.3,a=3*Math.floor(d/3),u=(d-a)/3,v=(schoolAxis(z)-x-5.5)/(westSide.slab-5.5);
+    const p=(d,o)=>{const q=at(r,d);return ground(q[0]-q[3]*o,q[1]+q[2]*o)};
+    const start=p(a,5.5),end=p(a+3,westSide.slab);
+    if(v<=u){const near=p(a+3,5.5);return start+u*(near-start)+v*(end-near)}
+    const far=p(a,westSide.slab);
+    return start+v*(far-start)+u*(end-far);
+  };
+  if(school)for(const [side,row,offsets] of [[-1,eastGrates,[-.24,.24]],[1,westGrates,[0]]])for(const z of row)for(const o of offsets){
+    const X=side<0?246.2:schoolAxis(z)-westSide.slab+.02,k=offsets.length>1?.5:.62;
+    emit(buf('kerb',X,z),(u,v)=>{
+      const a=X+side*v*k,b=z+o-side*u*k;
+      return [a,(side<0?ground(a,b):slabTop(a,b))+RY[r.c]+.011,b];
+    },z+590.3+o,side);
+  }
   for(const side of [-1,1])for(const d of locations(side)){
+    if(school&&d>62&&d<wideTo)continue;
     if(r.L.some(l=>Math.abs(l-d)<2))continue;
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
     if(!hillside&&!fork&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;

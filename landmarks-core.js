@@ -146,6 +146,7 @@ import {junctionSignals} from './fuhua-signals.js';
 import {inJunction} from './fuhua-junction.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
+import {covers as schoolCovers} from './xueyuan-edges.js';
 import {collegeJunction,collegeStripe,schoolVerge,schoolParking,gardenGates,dormFront,dormApron} from './college-road.js';
 import {xueyuanSite} from './school-approach.js';
 import {xueyuanCrossing} from './xueyuan-crossing.js';
@@ -1011,6 +1012,8 @@ function streets(compact=false){
       const [x,z,u,v]=W.at(q,d);
       slab('laneIron',x+v*o,z-u*o,u,v,.88,.88,y+.012,UV,[.92,.92,.9]);
     }
+    const school=q.i===192&&schoolVerge(RD);
+    if(school)for(const [x,z] of schoolCovers)slab('iron',x,z,0,1,.78,.78,y+.014,UV,[.8,.8,.8]);
     for(let d=12+r()*25;d<q.len-8;d+=30+r()*40){
       // The circular cover in the 绿怡南路 photograph is just east of the triangles.
       const station=W.D.hujing&&q.i===4&&Math.abs(d-190.36)<.04?195.4:d;
@@ -1023,6 +1026,7 @@ function streets(compact=false){
       // The paired covers beside the zebra are placed by collegeCorner.
       if(q.i===4&&Math.abs(d-collegeStripe)<2&&collegeJunction(RD))continue;
       if(fork&&d>80&&d<100)continue;
+      if(school&&d<680)continue;
       if(bend&&(d>525&&d<550||d>655&&d<670))continue;
       const X=a[0]-a[3]*o,Z=a[1]+a[2]*o;
       slab('iron',X,Z,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);

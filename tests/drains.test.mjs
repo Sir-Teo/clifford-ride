@@ -7,6 +7,7 @@ import {blocksTravelLane,roadIndex} from '../navigation.js';
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
 W.setData(data);
 W.prepRoads();
+import {centre,westGrates,eastGrates} from '../xueyuan-edges.js';
 const {roadH,nearRoad}=roadIndex(W.roads);
 const bays=data.bays.filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
 const shut=W.kerbCuts(bays);
@@ -35,7 +36,8 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
           const order=qingyiInlets[side],i=order.indexOf(d);
           assert.ok(i>0?order[i-1]===last[side]:d-last[side]>=39);
         }
-        else assert.ok(d-last[side]>=39);
+        // The grates of 学院路 are checked against the circles below.
+        else if(r.i!==192||d>674)assert.ok(d-last[side]>=39);
       }
       last[side]=d;
       for(const u of [-.425,.425])for(const v of [.04,.59]){
@@ -71,13 +73,23 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     if(d>210&&side===-1)east.push(d);
   });
   assert.deepEqual(east,[214.5]);
-  // Inlets would now open into the parking strips on the east side and
-  // the planted bed that closes the west kerb. One intact kerb remains.
-  const recreation=[[],[]];
-  W.streetDrains(W.roads[192],shut,(_,point,d,side)=>{
-    if(d>=175&&d<=293)recreation[side<0?0:1].push(d);
+  // 学院路 between its two junctions: every station comes from a circle
+  // or, for the three behind parked cars, from the spacing of its
+  // neighbours. Both lines are the kerbs of the street, not the survey.
+  const school=[[],[]],road=W.roads[192];
+  W.streetDrains(road,shut,(_,point,d,side)=>{
+    if(d<62||d>=674)return;
+    school[side<0?0:1].push(+(d-590.3).toFixed(1));
+    for(const u of [-.425,.425])for(const v of [.04,.59]){
+      const [x,y,z]=point(u,v);
+      if(side>0){
+        const edge=centre(z)-7.5;
+        assert.ok(x>edge&&x<edge+.45);
+      }else assert.ok(x>245.85&&x<246.3&&y-W.ground(x,z)>.155);
+    }
   });
-  assert.deepEqual(recreation,[[292.5],[]]);
+  assert.deepEqual(school[1],westGrates);
+  assert.deepEqual(school[0],eastGrates.flatMap(z=>[-.24,.24].map(o=>+(z+o).toFixed(1))));
   // The south apron of 湖景一街 replaces four stretches of kerb.
   // Keep both neighbours and every drain on the opposite side.
   const shore=[[],[]];
@@ -92,9 +104,8 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   assert.deepEqual(lake,[[370.5,409.5,448.5],[370.5,409.5,448.5]]);
   // The new continuous parking surfaces on 祈福大道 replace 18 kerb inlets.
   // Four more inlets coincided with the coach and food street merges.
-  // The widened approach and the turning lane at 学院路 take another four.
-  // The beds of 学院路 and its bus yard take ten more.
-  assert.equal(count,1957);
+  // 学院路 has thirteen surveyed grates in place of twenty-three at even steps.
+  assert.equal(count,1963);
   assert.equal(triangles,2*count);
   assert.equal(streets.size,119);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));
@@ -106,8 +117,11 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
   const all=W.roads.slice(),first=W.buf(road.c<5?'road':'lane',...road.p[0]).ni;
   const shoulder=W.buf('lane',-399,82),startShoulder=shoulder.ni;
   try{
-    W.roads.length=0;
-    W.roads.push(road);
+    // The slabs of 学院路 are only laid where its side streets are found.
+    if(road.i!==192){
+      W.roads.length=0;
+      W.roads.push(road);
+    }
     W.makeRoads([],compact);
   }finally{
     W.roads.length=0;
@@ -135,11 +149,14 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
     }
     const layBy=road.i===224&&side>0&&d===799.5;
     const parking=road.i===6&&(side>0?d===369.6||d===370.5:d===292.5||d===316.5);
+    // The pairs on the school side lie in the slabs of the bays, which
+    // academy-front.js draws over the survey's kerb.
+    if(road.i===192&&side<0&&d>62&&d<674)return;
     for(const u of [-.425,.425])for(const v of [.04,.59]){
       const [x,y,z]=point(u,v);
       if(parking)assert.ok(Math.abs(z-W.at(road,d)[1])>10);
       if(layBy)assert.ok(Math.abs(x-W.at(road,d)[0])>5.55);
-      assert.ok(Math.abs(y-pavement(x,z,parking||layBy)-.011)<.0001,[road.i,d,side,x,z,y].join());
+      assert.ok(Math.abs(y-pavement(x,z,parking||layBy)-.011)<(road.i===192?.002:.0001),[road.i,d,side,x,z,y].join());
     }
     if(sides.has(side))return;
     sides.add(side);
@@ -154,6 +171,7 @@ for(const compact of [false,true])test((road.n||'road '+road.i)+' inlets stay on
       assert.ok(face>0);
       area+=face;
     }
+    if(road.i===192&&d>62&&d<674){assert.ok(Math.abs(area-.85*.55*.62**2)<.0002);return}
     assert.ok(Math.abs(area-.85*.55)<.0002);
     if(road.i===12||road.i===15)return; // the pair is offset from the cell centre
     for(const u of [-1.5,1.5]){

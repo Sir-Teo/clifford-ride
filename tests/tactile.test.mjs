@@ -33,8 +33,13 @@ test('paint retains street endpoints, skips the two tunnel ramps and adds both o
 test('one batch of tiled strips stays entirely on the pavement beside zebra crossings',()=>{
   const {nearRoad}=roadIndex(W.roads);
   const {position:p,uv}=mesh.geometry.attributes;
-  assert.equal(p.count/4,257);
-  assert.equal(mesh.geometry.index.count/3,514);
+  // No studs at the villa side of the two zebras of 学院路 by Gate 5 and the
+  // main gate: the circles of 2017, the newest there, show bare slabs up to
+  // the kerb. The school side keeps its strips.
+  assert.equal(p.count/4,255);
+  assert.equal(mesh.geometry.index.count/3,510);
+  const near=(x,z)=>{let n=0;for(let i=0;i<p.count;i+=4)if(Math.hypot(p.getX(i)-x,p.getZ(i)-z)<4)n++;return n};
+  for(const z of [-298.8,-121.8])assert.equal(near(233,z),0);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
   for(let i=0;i<p.count;i+=4){

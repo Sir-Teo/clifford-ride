@@ -80,3 +80,18 @@ export const garageBay=(x,z)=>x>244.4&&x<250.4&&bayRuns.some(([a,b])=>z>a&&z<b);
 export const lamps=[-480.5,-440.5,-401.3,-321.6,-281,-243.5,-211.9,-78.7,-50.8,-6.6,33];
 // The lanes on the school side of the north gate, open to the garage wall.
 export const gatePlaza=(x,z)=>x>244.4&&x<250.4&&z>-529.2&&z<-503.9;
+
+// Kerb grates, read from level ground projections of the circles. Those at
+// −472, −431 and −370 stand where parked cars hide the kerb and are
+// inferred from the spacing of the others. Nothing else shows along the
+// open stretches. The one at −246 has worn yellow edges and is drawn in
+// xueyuan-verge.js. On the school side two pairs drain the bay slabs.
+export const westGrates=[-515.4,-472,-431,-370,-309,-184.2,-144.2,-80.3,-20.2];
+export const eastGrates=[-62.9,-40.6];
+// Round covers in the concrete, [x, z]. The same circles.
+export const covers=[[244.6,-472.9],[235,-458.4],[244.6,-432.3],[245.7,-417],[235.2,-408.4],[235,-406.4],[246,-389.8],
+  [245.1,-371.1],[246.5,-345],[242,-344.6],[244,-346.7],[233.6,-334.3],[243.6,-307.6],[246.6,-310.1],[233.3,-293],
+  [242.6,-264.6],[234.1,-253.5],[243.3,-223],[245.8,-224.4],[234.4,-212.7],[243.9,-183.2],[234.2,-170],[246.8,-162.3],
+  [243.2,-141.6],[246,-102.1],[243.8,-99.6],[232.6,-89.8],[245.9,-80.9],[244.7,-62.6],[242,-60.6],[244.7,-51],[245.1,-39.4],
+  [232.6,-46.4],[232.3,-7.6],[244.5,1.9],[242.7,21],[246.6,40.6],[232.2,33.5],[241.8,62.3],[232.4,77.6],[232.7,50.5],
+  [235.6,58.2],[244.6,88.1],[241.4,86.7]];
