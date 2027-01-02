@@ -15,7 +15,7 @@ the east stair from the fifth floor.
 | Detail | Source | Standing |
 | --- | --- | --- |
 | Room number 608 | [Gala Night poster, November 2024](https://cliffordschool.org/wp-content/uploads/2024/11/2024-gala-night-clifford-international-school-guangzhou-china.jpg) | Certain for the event |
-| Turquoise on two walls and white on the others, cork board with PERFORMING ARTS, red drum kit, keyboard on an X stand, piano with a floral cloth and three lamps, mauve folding chairs, roller blinds, tiled ceiling | [Gala Night film](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-gala-night-2024.mp4), 00:12–03:24 | Certain |
+| Turquoise on two walls and white on the others, cork board with PERFORMING ARTS, red drum kit, keyboard on an X stand, piano with a floral cloth and three lamps, mauve folding chairs, roller blinds, tiled ceiling, pale door in a pine frame | [Gala Night film](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-gala-night-2024.mp4), 00:12–03:24 | Certain |
 | Sixth floor | The number, and the [six floors the school describes](https://cliffordschool.org/about-us/our-campus/) | Likely |
 | Place on the gallery, room size, second keyboard, seat count, two closed doors beside it | None | Inferred |
 
@@ -43,6 +43,7 @@ off after FINE, so FINE ARTS is likely.
 | --- | --- | --- |
 | Frameless glass with a row of red paper-cuts, trapezoid tables with rounded ends, hanging lights, white columns, black sofas, newspaper rack, scrolls, flag, small plant pictures | Middle school library photographs of 2024: [glass](https://image.jimcdn.com/app/cms/image/transf/dimension=1600x1600:format=jpg/path/s183badb850e02163/image/iec16507997c0c7be/version/1733972134/image.png), [reading side](https://image.jimcdn.com/app/cms/image/transf/dimension=1600x1600:format=jpg/path/s183badb850e02163/image/i464e72b7cd7c5cff/version/1733971845/image.png) | Certain |
 | Orange, blue and purple guides reading 15 14, 13 12 and 11 10 | [Stacks](https://image.jimcdn.com/app/cms/image/transf/dimension=1600x1600:format=jpg/path/s183badb850e02163/image/ie32fbff10cd48be5/version/1733972134/image.png) | Certain |
+| Subjects of the paper-cuts: fish, lantern, vase and medallions | The sheets are seen, their designs are redrawn | Inferred |
 | Building, floor and plan | None. The Grade 7 and 8 classroom is next door | Inferred |
 
 Photographs of a library with yellow tables may show another division. Nothing
