@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {wallGap,wallGaps,crownShape,poseCrown,squeezed,growStreetCrowns} from '../street-canopy.js';
 import {streetTree,figTree,outlines,figOutline} from '../street-trees.js';
 import {rng} from '../world.js';
-import {plantRows,figSpots,fuyinSecond,fenceSpots,greatFig,banyan} from '../street-rows.js';
+import {plantRows,figSpots,bedSpots,fuyinSecond,fenceSpots,greatFig,banyan} from '../street-rows.js';
+import {schoolBeds,besideBays} from '../academy-front.js';
 import {driveClearance} from '../drive-clearance.js';
 
 const road=[[0,-50],[0,50],{c:7,w:6,n:'福荫路'}],path=[[20,-50],[20,50],{c:9,w:2}];
@@ -96,12 +97,14 @@ test('the school row of 学院路 stands on the surveyed islands with a mango ro
   const added=items.splice(n);
   assert.ok(added.every(t=>t.x>402.8&&t.x<404.4&&t.stretch&&t.azimuth!==undefined&&t.c),'added trees draw nothing at random');
   const figs=items.filter(t=>t.crown===4||t.crown===5);
-  assert.equal(figs.length,figSpots.length+1);
+  assert.equal(figs.length,bedSpots().length+1);
+  assert.ok(bedSpots().length>figSpots.length-4,'almost every fig finds its bed');
+  for(const t of figs)if(besideBays(t.z))assert.ok(schoolBeds().some(([a,b])=>t.z>a&&t.z<b),'no fig stands in a parking bay');
   for(const t of figs)if(t.z>-400)for(const [a,b] of [[-378,-358],[-309,-295],[-178,-119],[-50,-38]])
     assert.ok(t.z<a||t.z>b,'gates and the pergola stay open');
-  assert.ok(items.filter(t=>t.crown===1).every(t=>t.x>249.3&&t.x<250.1));
+  assert.ok(items.filter(t=>t.crown===1).every(t=>t.x>253.9&&t.x<254.2));
   const great=figs.filter(t=>t.crown===5);
-  assert.deepEqual(great.map(t=>[t.x,t.z]).sort((a,b)=>a[1]-b[1]),[[banyan.x,banyan.z],[greatFig.x,greatFig.z]]);
+  assert.deepEqual(great.map(t=>[t.x,t.z]).sort((a,b)=>a[1]-b[1]),[[banyan.x,banyan.z],[greatFig.x,great.find(t=>t.z>-400).z]]);
   assert.ok(fenceSpots(24).length===24&&fenceSpots(4).length===4);
   const bare=[{k:0,x:0,z:0,s:1}];
   plantRows(bare,[{n:'福荫路'}]);

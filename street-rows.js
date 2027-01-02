@@ -3,7 +3,9 @@
 // metres. The circles of May 2017 show spreading figs about ten metres
 // apart, one in each island between the nose-in bays, with smaller mangoes
 // along the fence behind them. See docs/street-canopy.md.
-const figX=248,fenceX=249.6;
+import {schoolBeds,besideBays} from './academy-front.js';
+
+const figX=247.9,fenceX=254.04;     // in the beds, and just inside the fence
 
 // Trunks measured by their bearings from two circles each where possible.
 export const figSpots=[-391.2,-381.7,-351.5,-342,-331,-321.7,-312.2,
@@ -36,6 +38,22 @@ export function fenceSpots(n){
 export const fuyinSecond=[-540,-533.8,-514.7,-508.5,-502.9,-493.1,-482.1,-474.1,-467.6,-461.5,-455.1,-448.3,
   -441.2,-434.6,-427.8,-421.3,-414.6,-407.5,-400.1,-393.1,-353.1,-333.1,-320.5,-313.6];
 
+// Bearings are good to a metre or two, the beds are fixed. Each fig goes to
+// the nearest bed between the bays, and two share one only if it is long.
+export function bedSpots(beds=schoolBeds(),beside=besideBays){
+  const out=[];
+  for(const z of figSpots){
+    if(!beside(z)){out.push(z);continue}
+    let best;
+    for(const [a,b] of beds){
+      const m=Math.min(.8,(b-a)/2),v=Math.max(a+m,Math.min(b-m,z));
+      if(out.every(o=>Math.abs(o-v)>4.4)&&(best===undefined||Math.abs(v-z)<Math.abs(best-z)))best=v;
+    }
+    if(best!==undefined&&Math.abs(best-z)<5)out.push(best);
+  }
+  return out.sort((a,b)=>a-b);
+}
+
 // Move the imported row to the pictured spots. No imported tree is
 // dropped. Added ones bring their own turn, height and tint, so the draws of
 // the seeded planting stay in step.
@@ -43,17 +61,21 @@ export function plantRows(items,roads){
   if(!roads.some(r=>r.n==='学院路'))return;
   for(const [i,z] of fuyinSecond.entries())items.push({k:0,x:403.6+.7*Math.sin(i*2.1),z,
     s:.95,stretch:1,azimuth:i*2.4%6.28,crown:1,c:[.58,.6,.54]});
-  const front=items.filter(t=>t.k===0&&t.z>-397&&t.z<70&&t.x>246.4&&t.x<249&&t.y==null)
+  const front=items.filter(t=>t.k===0&&t.z>-397&&t.z<70&&(t.x>246.4&&t.x<251||t.x===254.04)&&t.y==null)
     .sort((a,b)=>a.z-b.z);
-  const back=fenceSpots(Math.max(0,front.length-figSpots.length));
-  const spots=[...figSpots.map(z=>({z,fig:true})),...back.map(z=>({z}))].sort((a,b)=>a.z-b.z);
+  const figs=bedSpots(),back=fenceSpots(Math.max(0,front.length-figs.length));
+  for(let i=front.length;i<figs.length;i++){
+    const t={k:0,s:1,stretch:1,azimuth:i*2.4%6.28};
+    items.push(t);front.push(t);
+  }
+  const spots=[...figs.map(z=>({z,fig:true})),...back.map(z=>({z}))].sort((a,b)=>a.z-b.z);
   front.forEach((t,i)=>{
     const p=spots[i];
     if(!p)return;
     t.x=p.fig?figX+.15*Math.sin(p.z*5):fenceX+.1*Math.sin(p.z*3);
-    t.z=p.z;t.lift=0;
+    t.z=p.z;t.lift=0;delete t.crownPose;
     if(p.fig){
-      t.crown=Math.abs(p.z-greatFig.z)<.1?5:4;
+      t.crown=Math.abs(p.z-greatFig.z)<1.5?5:4;
       t.trunk=t.crown===5?.6:.4;
       if(t.crown===5)t.x=greatFig.x;
     }else{t.crown=1;t.s=.95}
