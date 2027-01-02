@@ -10,7 +10,7 @@ import {paint,strip,arrow} from './street-marks.js';
 import {denseTree,limb} from './street-planting.js';
 import {slab} from './hongfu-plan.js';
 
-const up=[0,1,0],flag=[.7,.8,.92],clip=[.5,.66,.3],steel=[.42,.42,.39],black='#24272a',pi=Math.PI;
+const up=[0,1,0],flag=[.64,.78,.96],clip=[.5,.66,.3],steel=[.42,.42,.39],black='#24272a',pi=Math.PI;
 const level=.165,walk=.275;
 
 // Paired stations as quads, split across into slabs about `size` wide.
@@ -133,8 +133,8 @@ function banyan(env,x,z){
   const y=env.ground(x,z)+.45;
   env.cyl('plain',x,y,z,.62,4.4,'#57422f',9,.42);
   for(let i=0;i<15;i++){
-    const a=i*2.4,r=i<8?.62:.95,u=x+r*Math.cos(a),v=z+r*1.45*Math.sin(a),h=3.5+.45*(i%4);
-    limb(env,[u,y-.1,v],[x+r*.55*Math.cos(a+.3),y+h,z+r*.7*Math.sin(a+.3)],i<8?.27:.15+.05*(i%3),.1,[[.235,.15,.095],[.3,.2,.13],[.17,.11,.07]][i%3]);
+    const a=i*2.4,r=i<8?.62:.95,u=x+r*Math.cos(a),v=z+r*1.45*Math.sin(a),h=4.3+.5*(i%4);
+    limb(env,[u,y-.1,v],[x+r*.55*Math.cos(a+.3),y+h,z+r*.7*Math.sin(a+.3)],i<8?.27:.15+.05*(i%3),.035,[[.235,.15,.095],[.3,.2,.13],[.17,.11,.07]][i%3]);
   }
   env.solid(x,z,2,2.9);
 }

@@ -53,7 +53,7 @@ const schoolEnd={
   front:-3.34, back:2.28, first:-.76, second:1.24, width:1.83,
 };
 
-const white='#cfc3b4',stone='#c5b69d',steel='#869494',dark='#32454a';
+const white='#cfc3b4',stone='#cdb49c',steel='#869494',dark='#32454a';
 
 export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,buf,lin}){
   for(const bridge of bridgePlans(tops,ground)){
@@ -93,7 +93,7 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
       if(buf)for(const d of [-1.9,-1.1,-.3,.5,1.3,2])for(const k of [0,1])
         buf('rail',...point(L/2,d)).quad(...(k?[[0,0],[0,1],[1,1],[1,0]]:[[1,0],[1,1],[0,1],[0,0]])
           .map(([u,v])=>[point(3+u*(L-9),d)[0],y-.44-(1-v)*.22,point(3+u*(L-9),d)[1]]),
-          [k?1:-1,0,0],[[0,0],[0,1],[L/2,1],[L/2,0]],lin('#a39480'));
+          [k?1:-1,0,0],[[0,0],[0,1],[L/2,1],[L/2,0]],lin('#5d5042'));
       for(const s of [9,17])block(s,y-.4,.2,1.1,.05,.5,'#3d3a34');
     }
     for(const s of east?piers:[]){

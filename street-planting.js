@@ -44,16 +44,16 @@ export function bareTree(env,x,z,h,tint=[.36,.31,.26]){
 // Travellers' palm: leaf stalks in one plane, pale green at the base with
 // a skirt of brown sheaths, and long torn blades.
 export function travellersPalm(env,x,z,h,yaw){
-  const {buf,ground,cyl}=env,y=ground(x,z),c=Math.cos(yaw),s=Math.sin(yaw),B=buf('plain',x,z),foot=h*.36;
+  const {buf,ground,cyl}=env,y=ground(x,z),c=Math.cos(yaw),s=Math.sin(yaw),B=buf('plain',x,z),foot=h*.46;
   cyl('plain',x,y-.1,z,.17,foot+.1,'#6b6253',7,.14);
   const p=(u,v,w=0)=>[x+c*u-s*w,y+v,z+s*u+c*w];
   for(let i=0;i<15;i++){
-    const a=(i-7)*.175+.04*Math.sin(i*5),u=Math.sin(a),v=Math.cos(a),r=h*(.56+.1*v),t=i%2?.05:-.05;
+    const a=(i-7)*.12+.04*Math.sin(i*5),u=Math.sin(a),v=Math.cos(a),r=h*(.62+.12*v),t=i%2?.05:-.05;
     const q=(d,e,f=0)=>p(u*d-v*e,foot-.35+v*d+u*e-.3*Math.max(0,d/r-.55)*Math.abs(u)*r*.5,t+f);
     B.quad(q(0,-.06),q(0,.06),q(r*.48,.028),q(r*.48,-.028),[-s,.2,c],uv,i%3?[.42,.44,.15]:[.34,.38,.13]);
-    const w=.34+.04*(i%3),leaf=i%3===0?[.16,.26,.055]:i%3===1?[.085,.17,.032]:[.22,.3,.075];
+    const w=.33+.04*(i%3),leaf=i%3===0?[.16,.26,.055]:i%3===1?[.085,.17,.032]:[.22,.3,.075];
     for(const k of [-1,1]){
-      B.quad(q(r*.44,0),q(r*.56,w*k,.07),q(r*.84,w*.9*k,.07),q(r,0),[-s,.35,c],uv,leaf);
+      B.quad(q(r*.34,0),q(r*.48,w*k,.07),q(r*.84,w*.9*k,.07),q(r,0),[-s,.35,c],uv,leaf);
       B.quad(q(r*.58,w*.5*k,.04),q(r*.62,w*1.25*k,.1),q(r*.7,w*1.2*k,.1),q(r*.7,w*.5*k,.04),[-s,.2,c],uv,leaf.map(v=>v*.8));
     }
   }

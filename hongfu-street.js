@@ -30,6 +30,11 @@ const edges=[
   // Traffic island between the slip road and the stripes.
   {line:[[212.9,-603.9],[213.6,N],[222.3,N],[223.3,-604.2],[223.5,-612.6]],out:-1,kerb:'plain',walk:[]},
   {line:[[212.9,-603.9],[222.6,-612.8],[223.5,-612.6]],kerb:'plain',walk:[]},
+  // Hedged island between 学院路 and the lane that turns into it, and the
+  // rounded end of the strip between the two ways of 学院路.
+  {line:[[244.3,-605],[244.7,-604.7],[252.6,-604.8],[253,-605.3],[244.7,-612.2]],out:-1,kerb:'plain',walk:[]},
+  {line:[[244.3,-605],[244.3,-612],[244.7,-612.2]],kerb:'plain',walk:[]},
+  {line:[[232.3,-618],[232.3,-605.6],[232.8,-604.9],[233.4,-604.9],[233.8,-605.6],[233.8,-618]],kerb:'worn',walk:[]},
   {line:[[-88,S],[50,S]],kerb:'worn',walk:[[1.9,'lane',cement]]},
   {line:[[50,S],[94.3,S]],kerb:'plain',walk:[[1.9,'lane',cement]]},
   {line:[[105.6,S],[196,S],[226,-585.3]],kerb:'plain',walk:[[1.9,'lane',[.5,.41,.32]]]}
@@ -47,12 +52,14 @@ const hedges=[
   {a:213.9,b:217.1,z:-604.35,width:1.2,height:.62,colour:dark},
   {a:220.9,b:223,z:-604.75,width:1.7,height:.66,colour:dark},
   {a:218,b:223,z:x=>-608.1-(x-218)*.62,width:1.1,height:.7,colour:dark},
+  {a:244.65,b:245.75,z:-609.6,width:3.1,height:.72,gold:true},
+  {a:246.4,b:251.9,z:-605.75,width:1.15,height:.74,gold:true},
   {a:33,b:66,z:S+2.1,width:.7,height:.5,colour:dark},
   {a:204.5,b:226,z:x=>southZ(x)+1.75,width:.7,height:.72,colour:dark},
   // Tall hedge grown through the railings of the villas, open at the
   // kindergarten gate.
-  {a:107.3,b:113.6,z:S+2.75,width:.7,height:1.72,bottom:.34,colour:[.62,.78,.36]},
-  {a:120.4,b:198.4,z:x=>southZ(x)+2.95,width:.7,height:1.72,bottom:.34,colour:[.62,.78,.36]},
+  {a:107.3,b:113.6,z:S+2.75,width:.7,height:2.12,bottom:.34,colour:[.62,.78,.36]},
+  {a:120.4,b:198.4,z:x=>southZ(x)+2.95,width:.7,height:2.12,bottom:.34,colour:[.62,.78,.36]},
   {a:121,b:204,z:x=>southZ(x)+2.15,width:.5,height:.34,colour:dark}
 ];
 const fences=[
@@ -82,7 +89,9 @@ const barriers=[
   {type:'blocks',line:[[180.4,-595.85],[211.6,-595.85]],pitch:6.5,link:'bar'},
   {type:'frame',at:[[176.4,-595.7,half]],width:.9,height:1.25},
   {type:'frame',at:[[213,-595.9,half]],width:.62,height:1.15,board:[.03,.12,.33]},
-  {type:'cone',at:[[213.5,-596.35],[213.9,-595.95]]},
+  {type:'cone',at:[[213.5,-596.35],[213.9,-595.95],[233.1,-604.2]]},
+  // Two cones and a striped post keep the brick drive of 活力花园 clear.
+  {type:'cone',at:[[162.3,-607],[162.6,-604.4]]},
   // Mouth of 绿怡东路.
   {type:'cone',at:[[93.6,-583.3],[97.2,-583.6],[100.1,-584.1]]}
 ];
@@ -120,7 +129,7 @@ export function hongfuTrees(){
   for(let i=0;i<14;i++)items.push({k:2,x:34+i*4.1,z:S+2.2+(i%3)*.15,s:.9+.35*((i*5)%3)/2,c:i%3?[.55,.72,.36]:[1.1,1.1,.45],azimuth:i*2});
   for(let i=0;i<10;i++)dense(-84+i*11.4,S+1.6,1.2+.08*Math.sin(i*2.7),green,{azimuth:i*2.6});
   // Terminalia in flat tiers along the planter, turning in December.
-  for(let i=0;i<7;i++)items.push(tree(165.6+i*5.9,N-1.3,1.02+.06*(i%3),3,[1.4,1.16,.46],{azimuth:i*1.3,stretch:.98+.06*(i%2)}));
+  for(let i=0;i<7;i++)items.push(tree(165.6+i*5.9,N-1.3,1.02+.06*(i%3),3,[1.95,1.5,.5],{azimuth:i*1.3,stretch:.98+.06*(i%2)}));
   // One wide fig closes over the island.
   dense(214.6,-605.6,2.0,[.42,.56,.34],{azimuth:1.1,stretch:.92,n:6,spread:4.3});
   dense(232.2,-576.6,1.9,green,{azimuth:.5,n:6});dense(226.6,-575.4,1.5,green,{azimuth:2.5});
@@ -138,7 +147,7 @@ export function hongfuTrees(){
   for(let i=0;i<8;i++)items.push({k:2,x:51.5+i*2.9,z:N-4.5-(i%2)*.7,s:1.15+.3*(i%3),c:i%4?[.8,1,.5]:[1.3,1.2,.4],azimuth:i*2});
   for(let i=0;i<17;i++)items.push({k:2,x:94.8+i*2.45,z:N-4.3-(i%3)*.6,s:1.9+.45*((i*5)%4),c:i%5?[.6,.82,.4]:[1.05,1.1,.4],azimuth:i*2.3,stretch:1.25});
   // Two silver fan palms by the gate, two dark ones before the shop.
-  for(const [x,z,s,c,stretch=1] of [[49.3,N-4.6,1.42,[1.75,1.95,2.3]],[52.6,N-4.8,1.24,[1.75,1.95,2.3]],[132.6,N-3.6,1.3,[1.6,1.75,2.1],1.4],[136.8,N-3.6,1.22,[1.6,1.75,2.1],1.45]])
+  for(const [x,z,s,c,stretch=1] of [[49.3,N-4.6,1.42,[1.75,1.95,2.3]],[52.6,N-4.8,1.24,[1.75,1.95,2.3]],[132.6,N-3.6,1,[.95,1.05,1.25],1.85],[136.8,N-3.6,.95,[.95,1.05,1.25],1.9]])
     items.push({k:1,fanBed:true,x,z,s,c,azimuth:x,stretch});
   // Young trees and shrubs between the clipped hedge and the railings.
   for(let i=0;i<10;i++)items.push({k:2,x:112.6+i*1.85,z:N-2.75+.2*Math.sin(i*2.2),s:1.5+.4*((i*3)%4)/3,lift:.15,c:i%3?[.62,.82,.36]:[1,1.1,.4],azimuth:i*2.3,stretch:1.3});
@@ -150,7 +159,7 @@ export function hongfuTrees(){
 }
 // Generic roadside planting and lamps that the pictures do not show.
 export const hongfuClear=t=>t.k<4&&turnClear(t.x,t.z)||t.k<4&&t.x>-92&&t.z<-580.6&&
-  (t.x<230&&t.z>-609.5||t.x>130&&t.x<209&&t.z>-624||t.x>246&&t.x<392&&t.z>-621.5);
+  (t.x<230&&t.z>-609.5||t.x>130&&t.x<209&&t.z>-624||t.x>230&&t.x<392&&t.z>-621.5);
 
 function surface(env){
   const {buf,ground}=env,white=paint(env,[.70,.70,.67]),yellow=paint(env,[.56,.36,.07],'white');
@@ -197,13 +206,18 @@ function paving({buf,ground}){
   };
   sheet(109,N-2.05,116.6,N-.17,level+.117,[.8,.66,.55]);
   // Herringbone brick across the island, drawn as a fan of its corners.
-  const island=[[213.2,-603.9],[213.7,-603.6],[222.2,-603.6],[223.1,-604.3],[223.3,-612.4],[222.6,-612.6]]
-    .map(([x,z])=>[x,ground(x,z)+level+.113,z]);
-  const B=buf('pave',218,-606);
+  for(const plan of [
+    [[213.2,-603.9],[213.7,-603.6],[222.2,-603.6],[223.1,-604.3],[223.3,-612.4],[222.6,-612.6]],
+    [[244.4,-605],[244.8,-604.8],[252.5,-604.9],[252.8,-605.3],[244.7,-612],[244.4,-611.9]],
+    [[232.4,-618],[232.4,-605.7],[232.8,-605],[233.4,-605],[233.7,-605.7],[233.7,-618]]
+  ]){
+  const island=plan.map(([x,z])=>[x,ground(x,z)+level+.113,z]);
+  const B=buf('pave',...plan[0]);
   for(let i=1;i<island.length-1;i++){
     const o=B.nv;
     for(const p of [island[0],island[i],island[i+1]])B.v(...p,0,1,0,p[0]*.45,p[2]*.45,...brick);
     B.tri(o,o+1,o+2);
+  }
   }
   sheet(163.3,-614.6,207.4,N-3.2,.1,[.42,.27,.24]);
   // Concrete ramp from the carriageway to the brick at the gate.
@@ -401,6 +415,9 @@ function furniture(env){
     box('white',223,y-.1,-604.5,.17,5.6,.17,'#5d7f74');box('metal',222.75,y+3.9,-604.3,.32,1.05,.26,'#1e2423');
     box('metal',219.2,y-.1,-611.1,.06,1.7,.06,'#3d8f63');box('metal',221.4,y-.1,-611.6,.06,1.7,.06,'#3d8f63');
     box('white',220.3,y+.45,-611.35,2.25,1.15,.05,'#3d8f63',.22);box('white',220.3,y+.5,-611.32,2.13,1.03,.06,'#dfe2dd',.22);
+    box('white',247.1,y-.1,-605.9,.17,5.6,.17,'#5d7f74');box('metal',247.35,y+3.9,-606.1,.32,1.05,.26,'#1e2423');
+    solid(247.1,-605.9,.3,.3);
+    env.ball(goldHedge(env),233,y+.5,-609.4,.72,[1,1,1],.9);
     box('metal',217,y-.1,-608.9,.12,7.6,.12,'#8d918f');box('metal',217,y+7.4,-608.2,.09,.08,1.5,'#8d918f');
     solid(222.7,-606,.62,.2);solid(223,-604.5,.3,.3);solid(220.3,-611.35,2.3,.3);solid(x,z,.2,.2);
   }
@@ -423,9 +440,9 @@ function furniture(env){
     travellersPalm(env,x,z,h,a);
   bareTree(env,67.9,N-2.6,5.6);
   // Twisted trunk beside the stripes and the spreading fig across the road.
-  for(const [x,z,k,t] of [[110.4,N-2.6,1,[.33,.27,.2]],[61.6,S+2.2,1.7,[.2,.16,.12]]]){
+  for(const [x,z,k,t] of [[110.4,N-2.6,1,[.2,.155,.11]],[61.6,S+2.2,1.7,[.13,.1,.075]]]){
     const y=ground(x,z),p=(u,v,w)=>[x+u*k,y+v*k,z+w*k];
-    for(const [a,b,r,q] of [[[0,-.1,0],[.1,1.5,.05],.3,.26],[[.1,1.5,.05],[-1.1,3.3,.2],.22,.15],[[.1,1.5,.05],[.9,3.4,-.2],.2,.13],[[-.55,2.4,.1],[-.5,4.4,-.3],.13,.08],[[0,-.1,.1],[-.35,1.6,.15],.2,.14]])
+    for(const [a,b,r,q] of [[[0,-.1,0],[.1,1.5,.05],.3,.26],[[.1,1.5,.05],[-1.1,3.3,.2],.22,.15],[[.1,1.5,.05],[.9,3.4,-.2],.2,.13],[[-.55,2.4,.1],[-.5,4.7,-.3],.13,.04],[[-1.1,3.3,.2],[-1.9,5,.4],.15,.04],[[.9,3.4,-.2],[1.6,5.1,-.5],.13,.04],[[0,-.1,.1],[-.35,1.6,.15],.2,.14]])
       limb(env,p(...a),p(...b),r*k,q*k,t,7);
   }
   // Blue and white name board between the corner hedge and the stripes.
@@ -452,7 +469,7 @@ function looseHedges(env){
   const lime=[.34,.44,.085],mid=[.15,.255,.06];
   let n=0;
   for(const [a,b] of [[107.3,113.6],[120.4,146],[146,172],[172,198.4]])
-    for(const [off,rise,h,w,tone,gaps] of [[2.78,1.5,.6,.42,lime,.1],[2.62,.75,.95,.3,mid,.06],[2.3,.06,.5,.55,mid,.2]])
+    for(const [off,rise,h,w,tone,gaps] of [[2.78,1.9,.6,.42,lime,.1],[2.62,.95,1.15,.3,mid,.06],[2.3,.06,.5,.55,mid,.2]])
       looseStrip(env,line(off,rise)(a,b),b-a,[0,-1],{h,w,tone,gaps,seed:++n});
 }
 

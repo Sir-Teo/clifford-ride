@@ -10,7 +10,7 @@ import {hongfuCorner} from './hongfu-corner.js';
 import {underpassFrame,routeSigns} from './hongfu-signs.js';
 
 const level=.165,up=[0,1,0],square=[[0,0],[0,1],[1,1],[1,0]];
-const black='#24272a',cream='#dcd8ce',grey=[.7,.8,.92];
+const black='#24272a',cream='#dcd8ce',grey=[.64,.78,.96];
 const lerp=(line,x)=>{
   for(let i=1;i<line.length;i++){
     const [a,b]=line[i-1],[c,d]=line[i];
@@ -194,17 +194,18 @@ function furniture(env){
 }
 
 function trees(){
-  const items=[],green=[.5,.64,.4],bright=[1.35,1.6,.6];
+  const items=[],green=[.5,.64,.4],bright=[1.3,1.42,.56];
   const dense=(...a)=>items.push(...denseTree(...a));
   // Small round crowns in the hedge, then along the wall.
+  // A stretch under 1.2 keeps the small ones out of the mature street crowns.
   for(const [i,x] of [269.4,277,285,293.8].entries())dense(x,-583.5,.64,green,{azimuth:i*2.2,n:3,stretch:1.05});
-  for(const [i,x] of [307.7,314.2,320.3,327.6,335.6].entries())dense(x,-582.2,.37+.03*(i%3),[.95,.88,.4],{azimuth:i*1.7,n:3,stretch:1.45});
+  for(const [i,x] of [307.7,314.2,320.3,327.6,335.6].entries())dense(x,-582.2,.45+.03*(i%3),[1.4,1.25,.5],{azimuth:i*1.7,n:3,stretch:1.19});
   for(const [i,x] of [371.8,378,384.6].entries())dense(x,-584.6,.6,green,{azimuth:i*2.9,n:3});
   // Forecourt: a dark round tree, a yellowing one, a terminalia in tiers
   // and a bright round crown beside it.
-  dense(270.6,-612.6,1.3,[.42,.54,.34],{azimuth:.4,n:6});dense(263.2,-612.4,1.05,[1.05,1.1,.48],{azimuth:2.1});
+  dense(270.6,-612.6,1.3,[.62,.78,.42],{azimuth:.4,n:6});dense(263.2,-612.4,1.05,[1.05,1.1,.48],{azimuth:2.1});
   dense(266.8,-610.8,.6,green,{n:3});dense(273,-611,.6,green,{n:3});
-  items.push({k:0,x:283.1,z:-610.6,s:1.05,crown:3,c:[.8,.9,.45],azimuth:.9,stretch:1.05});
+  items.push({k:0,x:283.1,z:-610.6,s:1.05,crown:3,c:[1.2,1.2,.5],azimuth:.9,stretch:1.05});
   dense(288,-610.1,1.02,bright,{azimuth:1.9,n:5});dense(291.6,-609.8,.5,green,{n:3});
   items.push({k:1,x:345.4,z:-617.6,s:.98,azimuth:.7,c:[.8,1,.7]});
   return items;
