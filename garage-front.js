@@ -14,7 +14,9 @@ export const tiledWall=[-580,-553],undercroft=[[-553,-541],[-529,-505]];
 const columns=[-551.9,-546.5,-528.6,-523.3,-518,-512.7,-507.4];
 const X=251.3,back=258.5,uv=[[0,0],[1,0],[1,1],[0,1]];
 
-export function garageFront(W,{deck,ceiling,low}){
+export function garageFront(W,deck){
+  if(!schoolVerge(W.roads))return;
+  const low=deck-6,ceiling=deck-.47;
   const {box,buf,ground,lin,walls}=W,tile=W.tx&&W.cv?terraceMosaic(W):'white';
   const white=lin('#e9e9e4'),stain=lin('#b9bab2'),soffit=lin('#8f9291'),dark=lin('#33383a');
   const top=deck+.84;

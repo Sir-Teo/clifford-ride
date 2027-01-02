@@ -9,8 +9,9 @@ function widen(d,a,b,line){
 }
 export function academyWalk(d,side){
   if(side<0){
-    if(d<92)return widen(d,12,84,north);
-    if(d<188)return widen(d,141,147,outer);
+    if(d<81)return widen(d,12,77,north);
+    // Bays run straight off the lane beside the garage.
+    if(d<193)return widen(d,85,187,lane(4.95));
     if(d<310)return widen(d,271,289,outer);
     if(d<620)return widen(d,397,403,outer);
     if(d<664)return widen(d,653,659,outer);

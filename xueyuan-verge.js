@@ -1,5 +1,7 @@
 // The villa side of 学院路: kerb, low bed, clipped bushes and wire fence.
 // Data and sources are in xueyuan-edges.js.
+import {SphereGeometry} from './lib/three.module.min.js';
+import {speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
 import {looseStrip,tones} from './loose-planting.js';
 import {edges,centre,west,westTrees,clumps,lowBeds,lamps} from './xueyuan-edges.js';
@@ -64,9 +66,66 @@ function barrier(W){
   run(-563,-534.4);run(-518,-508.9);run(-504.2,-404.6);run(-387.4,-129.2);run(-127.6,69.5);
 }
 
+// Poles and plates that stand in the bed, [z, metres west of the centre].
+function fittings(W){
+  const {ground,cyl,box,beam,V,solid,sign}=W,white='#e6e7e2',green='#2f6d55',grey='#a7adac';
+  const foot=(z,o)=>{const x=centre(z)-o;return [x,ground(x,z),z]};
+  const pole=(z,o,h,c,r=.05)=>{const [x,y]=foot(z,o);cyl('metal',x,y-.1,z,r,h+.1,c,7);solid(x,z,.1,.1);return [x,y,z]};
+  // Camera masts: a grey box at head height and a bullet camera on an arm.
+  for(const [z,o,h,at] of [[-544.5,8.9,4.6,2.1],[-507.9,8.1,3.5,0],[-273.2,8.8,4.7,2.5],[7.7,8.8,4.7,2.5]]){
+    const [x,y]=pole(z,o,h,white);
+    if(at)box('metal',x+.12,y+at,z,.18,.42,.3,'#b9bdb9');
+    beam('metal',V(x,y+h-.35,z),V(x+.42,y+h-.3,z+.1),.03,.03,grey);
+    box('metal',x+.5,y+h-.36,z+.12,.34,.11,.12,white,-.2);
+    cyl('metal',x,y+h,z,.012,.5,grey,4);
+  }
+  // White tripod that props the wire opposite the gate, and leaning stays.
+  {
+    const [x,y,z]=foot(-509.6,9.3),head=V(x,y+1.25,z);
+    for(const [u,v] of [[.75,-.5],[.75,.6],[-.3,0]])beam('metal',V(x+u,y,z+v),head,.06,.06,'#d9d5cc');
+    beam('metal',V(x,y+1.2,z),V(x,y+2,z),.06,.06,'#d9d5cc');
+  }
+  for(const z of [-498.2,-369.4,-255,-141,-84.4]){
+    const [x,y]=foot(z,9.75);beam('metal',V(x,y+1.6,z),V(x+.55,y,z+.3),.05,.05,'#c9b7a8');
+  }
+  // Dome camera on the lamp at −486.
+  {const [x,y,z]=foot(-486,9.3);beam('metal',V(x,y+5.6,z),V(x+.9,y+5.75,z),.04,.04,grey);W.put('white',new SphereGeometry(.13,8,6),W.at(x+.9,y+5.55,z),'#c9c8c2')}
+  const plate=(z,o,h,w,t,yaw,draw)=>{
+    const [x,y]=pole(z,o,h+t/2+.05,green,.035);
+    sign('',x+.05*Math.sin(yaw),y+h,z+.05*Math.cos(yaw),yaw,w,t,{draw,streetPlate:true,pixelsPerMetre:170,glow:.08});
+  };
+  const disc=rings=>(g,w,h)=>{g.scale(w/128,h/128);for(const [r,c] of rings){g.beginPath();g.arc(64,64,r,0,7);g.fillStyle=c;g.fill()}};
+  plate(-382.3,8.2,2.1,.6,.6,Math.PI,speed20);
+  plate(-387.6,8,2.1,.6,.6,Math.PI,speed20);
+  plate(-563.6,8.3,2.2,.62,.62,Math.PI,(g,w,h)=>{
+    disc([[63,'#c2292b'],[50,'#f6f4ee']])(g,w,h);
+    g.strokeStyle='#1c1d1d';g.lineWidth=7;g.strokeRect(38,52,26,24);g.beginPath();g.moveTo(64,52);g.lineTo(88,40);g.lineTo(88,88);g.lineTo(64,76);g.stroke();
+    g.strokeStyle='#c2292b';g.lineWidth=10;g.beginPath();g.moveTo(26,26);g.lineTo(102,102);g.stroke();
+  });
+  // Small green address plates on the wire and the blue school-zone board.
+  for(const z of [-417.8,56.2])plate(z,9.7,1.55,.34,.3,Math.PI/2,(g,w,h)=>{
+    g.fillStyle='#1f7f6b';g.fillRect(0,0,w,h);g.strokeStyle='#e9f1ea';g.lineWidth=w*.03;g.strokeRect(w*.05,h*.06,w*.9,h*.88);
+    g.fillStyle='#e9f1ea';g.fillRect(w*.2,h*.3,w*.6,h*.14);g.fillRect(w*.2,h*.58,w*.6,h*.1);
+  });
+  plate(-533.3,8.9,2,1.05,.66,Math.PI,(g,w,h)=>{
+    g.fillStyle='#1d4f9a';g.fillRect(0,0,w,h);g.fillStyle='#f2f4f0';g.textAlign='center';g.textBaseline='middle';
+    g.font='bold '+h*.3+'px "Noto Sans CJK SC",sans-serif';g.fillText('学校路段',w/2,h*.3);g.fillText('车辆慢行',w/2,h*.7);
+  });
+  // White sheet-metal service gate in the wire opposite the side street.
+  {
+    const x=centre(-460.6)-west.wire,z=-460.65,y=ground(x,z)+.04;
+    for(const s of [-1,1])box('metal',x,y-.05,z+s*.98,.07,2.3,.07,white);
+    for(const h of [.05,1.02,2.18])box('metal',x,y+h,z,.05,.06,1.96,white);
+    box('metal',x,y+.1,z,.03,.92,1.9,'#dfe1dc');
+    for(const h of [1.3,1.6,1.9])box('metal',x,y+h,z,.03,.03,1.9,white);
+    solid(x,z,.12,2.05);
+  }
+  const [x,y]=foot(-300.4,8.1);cyl('metal',x,y-.05,-300.4,.05,1.1,white,7);
+}
+
 export function westVerge(W){
   if(!edges(W.roads))return;
-  kerb(W);planting(W);wire(W);barrier(W);
+  kerb(W);planting(W);wire(W);barrier(W);fittings(W);
 }
 
 // Put the surveyed trees and cars where the pictures show them. Trees are
