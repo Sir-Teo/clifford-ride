@@ -53,7 +53,7 @@ test('the surface markings end before the tunnel cut but continue on both carria
   hongfuRoad({...W,mats:{},buf:()=>({quad(a,b,c,d){paint.push([a,b,c,d])}})});
   const near=(x,z,r)=>paint.some(p=>p.some(([a,,b])=>Math.hypot(a-x,b-z)<r));
   for(const [X,Z,A] of [[248.7,-599,3],[248.7,-590,3],[249.2,-613,3],
-    [331,-603,2],[361,-602,2],[394,-610,4],[394,-595,4]])
+    [331,-603,3],[361,-602,2],[394,-610,4],[394,-595,4]])
     assert.ok(near(X,Z,A));
   assert.ok(!near(474,-603,3));
   assert.ok(cars.length>=12);

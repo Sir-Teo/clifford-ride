@@ -1,5 +1,5 @@
 // Portable barriers of the estate's streets: white hooped railings,
-// black and yellow rubber blocks with or without a linking bar, cones and
+// welded bar rails, black and yellow rubber blocks with or without a linking bar, cones and
 // sign frames. Every street passes compact polylines. All parts share the
 // 'plain' and 'hoop' batches, so a longer row costs no further draw call.
 import * as T from './lib/three.module.min.js';
@@ -90,7 +90,22 @@ export function streetBarriers(env,rows){
     }
   };
   for(const {type,line,pitch=3.4,base=.165,link:kind,height=.4,skip,yaw=0,at:places,...o} of rows){
-    if(type==='rail'){
+    if(type==='bars'){
+      // Older welded rail: plain uprights, with a tall hoop on every
+      // other pair and short legs.
+      for(let j=1;j<line.length;j++){
+        const [a,b]=line[j-1],[c,d]=line[j],L=Math.hypot(c-a,d-b),n=Math.round(L/.3),tx=(c-a)/L,tz=(d-b)/L;
+        walls.push([a,b,c,d]);
+        for(let i=0;i<=n;i++){
+          const x=a+(c-a)*i/n,z=b+(d-b)*i/n,y=level(x,z,base),tall=i%4<2;
+          stack(x,z,tx,tz,y,[[.019,.019,i%4?.16:0,white],[.019,.019,tall?1.06:.9,white]]);
+          if(i===n)continue;
+          const X=x+(c-a)/n/2,Z=z+(d-b)/n/2,w=L/n/2;
+          for(const h of [.16,.88])stack(X,Z,tx,tz,y+h,[[w,.02,0,white],[w,.02,.04,white]]);
+          if(i%4===0)stack(X,Z,tx,tz,y+1.03,[[w+.02,.02,0,white],[w-.04,.02,.07,white]]);
+        }
+      }
+    }else if(type==='rail'){
       for(let j=1;j<line.length;j++){
         const [a,b]=line[j-1],[c,d]=line[j],L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/panel));
         const tx=(c-a)/L,tz=(d-b)/L;

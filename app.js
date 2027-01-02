@@ -515,6 +515,7 @@ import {gardenDaylight,phoneShadow} from './garden-daylight.js';
 import {panOffset} from './garden-pan.js';
 import {foodApronLift} from './wonderland-food-apron.js';
 import {hongfuStreet,hongfuClear} from './hongfu-street.js';
+import {mallLift} from './hongfu-mall.js';
 import {gardenApproaches} from './garden-row-frontage.js';
 import {rowGardens,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
@@ -1312,7 +1313,7 @@ const lakePath=(x,z)=>{
   if(x> -220&&x<0&&(D.avenuePalms&&eightLift(x,z)>0||D.avenueApproach&&(southAvenueLift(x,z)>0||insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)))return true;
   if(west&&D.zhongfu&&zhongfuApron(x,z))return true;
   if(D.waterClub&&x>560&&x<820&&z> -880&&z< -680&&atClubWalk(x,z))return true;
-  if(mall&&x>160&&x<640&&z> -960&&z< -540&&(bridgeApproach(x,z)||readerDrive(x,z)||westCourtLift(x,z)>0||wonderEastLift(x,z)>0))return true;
+  if(mall&&x>160&&x<640&&z> -960&&z< -540&&(bridgeApproach(x,z)||mallLift(x,z)>0||readerDrive(x,z)||westCourtLift(x,z)>0||wonderEastLift(x,z)>0))return true;
   if(east&&(
     D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
     D.dquCourts&&x>800&&z> -140&&z<280&&tianhuBayLift(x,z)>0||
@@ -1569,6 +1570,7 @@ const surf=(x,z)=>{
     if(z<0){
       if(x>160&&x<240&&z> -560&&z< -300)bump(luyiVergeLift(x,z));
       if(x>200&&x<600&&z> -920&&z< -580)bump(foodApronLift(x,z));
+      if(mall&&x>246&&x<390&&z> -592)bump(mallLift(x,z));
       if(x>500&&x<1200&&z> -1000)bump(fuhuaLift(x,z));
       if(x>880&&x<1000&&z> -1050&&z< -940)bump(wenxingLift(x,z,ground,wenxing));
       if(x>1140&&x<1320&&z> -860&&z< -720)bump(showroomLift(x,z,showCourts));

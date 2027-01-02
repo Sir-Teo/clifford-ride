@@ -125,12 +125,12 @@ export function courtPlants(env,kerb){
   // Two long, rounded, pale granite beds with clipped yellow-green
   // borders. The break between them frames the black corner fascia.
   for(const [a,b] of [[262.7,268.3],[283.5,291.2]]){
-    const x=(a+b)/2,z=kerb(a)-4.97,y=ground(x,z),rise=.54,shade='#b5aa96';
-    box('plain',x,y-.18,z,b-a,.69,2.8,shade,0);
-    box('plain',x,y+.50,z,b-a,.04,2.58,'#544638',0);
+    const x=(a+b)/2,z=kerb(a)-4.97,y=ground(x,z),rise=.3,shade='#b5aa96';
+    box('plain',x,y-.18,z,b-a,.45,2.8,shade,0);
+    box('plain',x,y+.26,z,b-a,.04,2.58,'#544638',0);
     for(const end of [a,b]){
-      cyl('plain',end,y-.18,z,1.396,.693,shade,24);
-      cyl('plain',end,y+.511,z,1.288,.03,'#544638',24);
+      cyl('plain',end,y-.18,z,1.396,.453,shade,24);
+      cyl('plain',end,y+.271,z,1.288,.03,'#544638',24);
     }
     for(let i=0;i<=5;i++)solid(a+(b-a)*i/5,z,2.38,2.56);
     const shrub=(X,Z,s,c)=>plants.push([X,Z,y+rise-.07,s,c]);
@@ -183,7 +183,7 @@ export function foodShops(F,env){
   block(326,338.37,29.96,2.24,1.31,.58,'#973138','metal');
   block(326.19,338.16,30.13,1.91,1.62,.073,'#e0d9cf','metal');
   for(let x=326.36;x<338.11;x+=.172)panel(x,x+.019,30.13,1.91,1.66,'#beb8b3','white');
-  word('吴系包饺掂   WUU’S',330.73,31.09,1.69,7.55,.98,{tenant:true,fg:'#753439',glow:.92});
+  word('吴系包饺掂   WUU’S',330.73,31.09,1.69,7.55,.98,{tenant:true,fg:'#b3202c',glow:.92});
   word('HK DIMSUM + SWEETSOUP',335.97,31.04,1.69,3.79,.5,{fg:'#8b4947',glow:.93});
   for(const x of [326.85,329.92]){
     const g=base(x);

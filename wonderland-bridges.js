@@ -87,7 +87,16 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
       }
       block(s+inward*.27,roof-.19,0,.68,.36,4.72,white,'plain');
     }
-    for(const s of piers){
+    if(!east){
+      pierPairs(bridge,block,solid,ground,angle);
+      // Strings of small lamps hang in rows below the slab.
+      if(buf)for(const d of [-1.9,-1.1,-.3,.5,1.3,2])for(const k of [0,1])
+        buf('rail',...point(L/2,d)).quad(...(k?[[0,0],[0,1],[1,1],[1,0]]:[[1,0],[1,1],[0,1],[0,0]])
+          .map(([u,v])=>[point(3+u*(L-9),d)[0],y-.44-(1-v)*.34,point(3+u*(L-9),d)[1]]),
+          [k?1:-1,0,0],[[0,0],[0,1],[L/2,1],[L/2,0]],lin('#8f8676'));
+      for(const s of [9,17])block(s,y-.4,.2,1.1,.05,.5,'#3d3a34');
+    }
+    for(const s of east?piers:[]){
       const [x,z]=point(s,0),base=ground(x,z)-.3;
       block(s,base,0,1.08,y-.42-base,1.32,stone,'plain');
       block(s,y-.99,0,1.34,.64,3.94,white,'plain');
@@ -401,27 +410,38 @@ function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam
   for(const h of [.41,.83,1.19])place(0,top+h,0,4.25,.07,.07,steel);
   for(const u of [-2.02,.99,2.12])place(u,top,0,.16,roof-top,.16,white);
 
+  // In December 2022 the east end is an open white frame: square columns
+  // to the ground, ribbed cladding round the upper level, and planting
+  // below. The floor plan keeps the earlier solid outline.
   const shaft=(landing+east)/2,base=ground(...point(L+axis,-shaft))-.22;
-  place(shaft,base,axis,east-landing,roof-base+.68,back-front,'#afebdc','foyer');
-  for(const t of [front-.04,back+.04]){
-    for(const u of [landing,shaft,east])
-      place(u,base,t,.13,roof-base+.77,.14,dark);
-    for(let h=base;h<roof+.46;h+=1.37)
-      place(shaft,h,t,east-landing,.072,.1,dark);
+  const wide=east-landing,deep=back-front,lid=roof+.68;
+  for(const u of [landing+.1,east-.25])for(const t of [front+.25,back-.25])
+    place(u,base,t,.5,lid-base,.5,'#e9e7e1','plain');
+  for(const t of [front+.06,back-.06]){
+    place(shaft,top-.75,t,wide,1.9,.12,'#dfddd7');place(shaft,roof-.5,t,wide,1.1,.12,'#dfddd7');
+    for(let i=0;i<12;i++)place(landing+wide*(i+.5)/12,top-.75,t+(t<axis?-.07:.07),.05,1.9,.04,'#c9c8c2');
+    for(const u of [landing+wide*.33,landing+wide*.67])place(u,top+1.1,t,.07,roof-top-1.6,.08,steel);
   }
-  for(const u of [east+.025,landing-.025]){
-    for(let i=0;i<=4;i++)place(u,base,front+(back-front)*i/4,.12,roof-base+.69,.096,dark);
-    for(let h=base;h<roof+.46;h+=1.37)
-      place(u,h,axis,.085,.072,back-front,dark);
+  place(east-.06,top-.75,axis,.12,lid-top+.75,deep,'#dfddd7');
+  for(let i=0;i<20;i++)place(east+.02,top-.75,front+deep*(i+.5)/20,.05,lid-top+.75,.06,'#c9c8c2');
+  place(shaft,lid,axis,wide+.49,.22,deep+.46,'#dfd7c2');
+  place(shaft,base,axis,wide-.3,.66,deep-.5,'#6f8c46','hedge');
+}
+
+// Square tiled piers stand in pairs under the school crossing.
+function pierPairs({point,y,piers},block,solid,ground,angle){
+  for(const [i,s] of piers.entries()){
+    const pair=i?[.2,-4.3]:[1.95,-2.15];
+    for(const d of pair){
+      const [x,z]=point(s,d),base=ground(x,z)-.3,h=y-.42-base;
+      block(s,base,d,.98,h,.98,'#e0d3bf','plain');
+      for(let k=1.55;k<h;k+=1.5)block(s,base+k,d,.996,.025,.996,'#a98f78','plain');
+      for(const e of [-.497,.497])block(s,base,d+e,.02,h,.012,'#b9a48e','plain');
+      solid(x,z,1,1,angle);
+    }
+    const mid=(pair[0]+pair[1])/2;
+    block(s,y-.62,mid,1.1,.27,pair[0]-pair[1]+1.1,'#efe9dc','plain');
   }
-  place(shaft,roof+.68,axis,east-landing+.49,.22,back-front+.46,'#dfd7c2');
-  place(shaft,base,axis,east-landing+.22,.41,back-front+.23,'#687273','plain');
-  for(const half of [-1,1])place(shaft+half*.419,base+.18,front-.14,.812,2.44,.09,'#91a4a3');
-  place(shaft,base+.18,front-.18,.031,2.44,.016,dark);
-  for(const half of [-1,1])place(shaft+half*.889,base+.18,front-.14,.094,2.44,.22,dark);
-  place(shaft,base+2.62,front-.14,1.92,.26,.24,dark);
-  place(shaft+1.08,base+1.21,front-.14,.135,.34,.056,steel);
-  place(shaft+1.08,base+1.29,front-.175,.062,.069,.016,white);
 }
 
 function bridgeConflict({east,origin,length,piers},{x,z,k}){

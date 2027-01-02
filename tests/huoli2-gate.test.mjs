@@ -15,7 +15,10 @@ test('East approach runs to both towers, with a clear passage through the right 
     cyl(m,x,y,z,r,h){assert.ok(Number.isFinite(y)&&r>0&&h>0)},
     solid:(...args)=>walls.push(args),sign:(...args)=>signs.push(args)});
   assert.ok(W.D.huoli2);
-  assert.equal(signs.length,4);
+  assert.equal(signs.length,5);
+  // The picture screen on the fascia carries no lettering.
+  const [screen]=signs.splice(signs.findIndex(s=>s[0]===''&&s[5]>4),1);
+  assert.ok(screen[7].draw&&screen[3]> -610.9);
   const [foyer]=signs.splice(2,1);
   assert.deepEqual(foyer[0],['CLIFFORD','APARTMENT']);
   const rail=strips.find(([m,q])=>m==='crossRail'&&q[0][0]===163.7);

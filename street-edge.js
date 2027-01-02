@@ -6,7 +6,8 @@
 import {clippedHedge} from './street-hedge.js';
 
 export const paints={yellow:[.62,.37,.055],black:[.032,.032,.034],stone:[.58,.56,.52],
-  plain:[.44,.43,.40],brown:[.31,.235,.175],white:[.72,.71,.67]};
+  plain:[.44,.43,.40],brown:[.31,.235,.175],white:[.72,.71,.67],
+  worn:[.5,.33,.08]};
 
 export function walkLine(line,step){
   const out=[];
@@ -27,11 +28,12 @@ export function walkLine(line,step){
   return out;
 }
 
-// kerb: 'band' alternates yellow and black stones, otherwise a paint.
+// kerb: 'band' alternates yellow and black stones, 'worn' keeps a few
+// yellow ones between bare stone, otherwise a paint.
 // walk: [[width,material,tint,rise],...] outward from the kerb stone.
 export function streetEdge({ground,buf},{line,out=1,kerb='plain',rise=.12,base=.165,stone=.17,
   walk=[],walls,solid=false,skirt=.3}){
-  const rows=walkLine(line,kerb==='band'?1.2:1.5);
+  const rows=walkLine(line,kerb==='band'||kerb==='worn'?1.2:1.5);
   const point=(p,o,y)=>{
     const x=p.x-p.tz*o*out,z=p.z+p.tx*o*out;
     return [x,ground(x,z)+y,z];
@@ -40,7 +42,7 @@ export function streetEdge({ground,buf},{line,out=1,kerb='plain',rise=.12,base=.
     b.quad(e,d,c,a,n,[uv[3],uv[2],uv[1],uv[0]],tint,code);
   for(let i=1;i<rows.length;i++){
     const p=rows[i-1],q=rows[i],k=buf('kerb',p.x,p.z);
-    const tint=kerb==='band'?paints[i%2?'yellow':'black']:paints[kerb];
+    const tint=kerb==='band'?paints[i%2?'yellow':'black']:kerb==='worn'?(i%7===1||i%7===4?paints.worn:paints.stone):paints[kerb];
     const face0=[p.tz*out,0,-p.tx*out],top=base+rise;
     const uv=(a,b)=>[[p.s,a],[p.s,b],[q.s,b],[q.s,a]];
     face(k,point(p,0,base-.05),point(p,.012,top),point(q,.012,top),point(q,0,base-.05),face0,uv(0,.15),tint);
@@ -61,9 +63,19 @@ export function streetEdge({ground,buf},{line,out=1,kerb='plain',rise=.12,base=.
   }
 }
 
+// Vertex colours cannot pass white, so yellow leaves need a tinted copy.
+export function goldHedge({mats}){
+  if(mats.hedge?.clone&&!mats.hedgeGold){
+    mats.hedgeGold=mats.hedge.clone();
+    mats.hedgeGold.color.setRGB(5,2.15,.55);
+  }
+  return mats.hedgeGold?'hedgeGold':'hedge';
+}
+
 // Clipped hedge along x between stations a and b on the line z(x).
-export function streetHedge(env,{a,b,z,width=.8,height=.9,colour=[.62,.72,.34],bottom=-.14}){
-  clippedHedge(env,typeof z==='function'?z:()=>z,a,b,width,height,colour,bottom,true);
+// gold: the yellow privet of the planters, on its own sunlit material.
+export function streetHedge(env,{a,b,z,width=.8,height=.9,colour=[.62,.72,.34],bottom=-.14,gold}){
+  clippedHedge(env,typeof z==='function'?z:()=>z,a,b,width,height,gold?[1,1,1]:colour,bottom,true,gold?goldHedge(env):'hedge');
 }
 
 // Ironwork between piers on a low wall. pitch is the pier spacing. The
@@ -94,11 +106,17 @@ export function ironFence({ground,buf,box,walls},{line,base=.55,wall='#dcd8cd',i
           [nx,0,nz],[[0,0],[0,1],[l/1.1,1],[l/1.1,0]],tint);
         if(emblem&&k===(m>>1)){
           const x=(a+(c-a)*(i+.5)/n),z=(b+(d-b)*(i+.5)/n),y=ground(x,z)+base+iron*.52;
-          for(const s of [.045,-.045]){
-            const q=[[0,-.3],[-.3,0],[0,.3],[.3,0]].map(([e,f])=>
-              [x+(c-a)/L*e+nx*s,y+f,z+(d-b)/L*e+nz*s]);
-            buf('plain',x,z).quad(...q,[nx*Math.sign(s),0,nz*Math.sign(s)],[[0,0],[0,1],[1,1],[1,0]],[.52,.36,.1]);
-          }
+          // An open lozenge with a small crown, and two links either side.
+          const B=buf('plain',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
+          const frame=(at,rise,r,w)=>{
+            for(const s of [.045,-.045])for(const [p,q] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
+              const P=([e,f])=>[x+(c-a)/L*(at+e)+nx*s,y+rise+f,z+(d-b)/L*(at+e)+nz*s];
+              const v=[[p*r,0],[0,q*r],[0,q*(r-w)],[p*(r-w),0]].map(P);
+              B.quad(...(p*q*s>0?v:v.reverse()),[nx*Math.sign(s),0,nz*Math.sign(s)],uv,[.62,.43,.13]);
+            }
+          };
+          frame(0,0,.36,.065);frame(0,-.04,.17,.05);
+          for(const s of [-1,1]){frame(s*L/n*.27,.1,.09,.035);frame(s*L/n*.27,-.08,.09,.035)}
         }
       }
     }

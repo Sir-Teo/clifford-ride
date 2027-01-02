@@ -24,7 +24,7 @@ export function dropoff(env,kerb){
     batch.quad(pt(0,6),pt(1,6),pt(2,6),pt(3,6),[0,1,0],uv,yellow);
     solid(x,rail(x),.105,.105);
   }
-  hoopRails(env,rail,[[327.6,335.6,3],[335.6,376.3,14],[389.17,465.2,26]]);
+  hoopRails(env,rail,[[319.6,327.6,3],[327.6,335.6,3],[335.6,376.3,14],[389.17,465.2,26]]);
   // Cars in the photographed queue face west. Keep the ramp, bridge
   // column, planters and both end manoeuvres open.
   const paint=['#25262a','#e9e8e2','#d9d7d2','#393b3b','#ebe8dd'];

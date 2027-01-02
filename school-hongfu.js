@@ -28,8 +28,8 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box},deck){
   const map=tx(canvas);
   map.wrapS=map.wrapT=RepeatWrapping;
   mats.schoolTile=new MeshStandardMaterial({map,roughness:.75,vertexColors:true});
-  const top=deck+1.39,lip=deck-.133,sill=deck-1.04;
   // Align the small square courses across the face and the rib returns.
+  let lip=deck-.133;
   const tile=(a,b,lo,hi,z,tint,Z=z)=>{
     const u=a===b?z:a,v=a===b?Z:b,uv=(x,y)=>[x*2,(y-lip)*2];
     buf('schoolTile',a,z).quad([b,lo,Z],[a,lo,z],[a,hi,z],[b,hi,Z],
@@ -40,27 +40,48 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box},deck){
   const block=(a,b,y,Y,z,depth,c,m='plain')=>box(m,(a+b)/2,y,z,b-a,Y-y,depth,c);
   // The existing bridge stairs stand just north of the eastern return.
   // The school deck stays at playing level. The screen rises above it.
-  for(const [start,stop,n] of [[251.25,355.9,16],[355.9,396.4,6]]){
-    const court=start>355,w=(stop-start)/n;
-    block(start,stop,lip,top,-580.10,.39,pale);
+  for(const [start,stop,n] of [[251.25,355.9,13],[355.9,396.4,6]]){
+    // West of the courts the face stands a metre higher over the street,
+    // above a level that opens towards the underpass.
+    const court=start>355,w=(stop-start)/n,top=deck+(court?1.39:2.4),sill=court?deck-1.04:deck-.3;
+    lip=deck-.133+(court?0:.85);
+    const face=court?pale:'#ddd5c5';
+    block(start,stop,lip,top,-580.10,.39,face);
     block(start,stop,top,top+.067,-580.1,.46,white);
     // The continuous shadow and sill pass behind the paired ribs.
     const vent=court?start+3*w:start;
-    block(vent,stop,sill,lip,-580.09,.162,'#212525','metal');
-    block(vent,stop,sill,sill+.06,-580.16,.22,'#97968a');
+    if(court){
+      block(vent,stop,sill,lip,-580.09,.162,'#212525','metal');
+      block(vent,stop,sill,sill+.06,-580.16,.22,'#97968a');
+    }else block(start,stop,sill,lip,-580.19,.08,'#212525','metal');
     for(let i=0;i<n;i++){
       const a=start+i*w,b=a+w,x=(a+b)/2;
       const low=Math.min(ground(a,-580),ground(b,-580))-.24;
-      tile(a,b,lip,top,-580.304,pale);
+      tile(a,b,lip,top,-580.304,face);
       if(court&&i<3){
         block(a,b,low,lip,-580.1,.38,pale);
         tile(a,b,low,lip,-580.3,'#cfcdc5');
       }else{
         // A dark reveal, soffit and narrow vertical divisions sit in
         // shadow below the continuous projecting band of tiles.
-        block(a,b,low,sill,-580.065,.224,'#aaa8a1');
-        for(let k=1;k<5;k++)box('metal',a+w*k/5,sill,-580.184,.038,lip-sill,.043,steel);
-        if(i<7)for(let k=1;k<7;k++)
+        // West of the courts the lower level stands open to the path.
+        if(court)block(a,b,low,sill,-580.065,.224,'#aaa8a1');
+        else{
+          // Boards close the lower level: bare grey ones, and red
+          // hoarding with dark frames in the two bays before the ramps.
+          const closed=i<6?1.1+Math.max(0,1-i/5)*1.3:0,red=i===9||i===10;
+          if(i===0)block(a,b,low,lip,-580.1,.38,face);
+          else if(closed){
+            block(a,b,low,low+closed,-580.1,.34,'#bcb6a8');
+            block(a,b,low+closed,sill,-580.19,.08,'#212525','metal');
+          }else{
+            block(a,b,low,i<11?lip:sill+.35,-580.21,.08,'#6d685e');
+            if(red)block(a+.1*w,a+.8*w,low,lip-.1,-580.235,.05,'#641b2d');
+            if(red)for(const k of [.3,.52])block(a+k*w,a+k*w+.9,low+.5,lip-.75,-580.25,.04,'#33343c');
+          }
+        }
+        if(court)for(let k=1;k<5;k++)box('metal',a+w*k/5,sill,-580.184,.038,lip-sill,.043,steel);
+        if(court&&i<7)for(let k=1;k<7;k++)
           block(a,b,sill+k*.128,sill+k*.128+.026,-580.214,.062,'#515455','metal');
       }
       if(!court||i>=3){

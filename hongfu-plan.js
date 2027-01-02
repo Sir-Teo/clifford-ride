@@ -8,6 +8,9 @@ export const north=-603.4,south=-584.2;
 // The run with surveyed edges, west to east.
 export const reach=[-90,228];
 
+// Pale warm concrete, the linear value of streetTints.hongfu.
+export const slab=[.965,.855,.723];
+
 const key=p=>p?.join();
 export function planHongfu(roads){
   const front=roads[569],west=roads[568],east=roads[11],bend=roads[570],link=roads[580];
@@ -30,19 +33,32 @@ export function planHongfu(roads){
   line(bend,[...bend.p.slice(0,-1),merge]);
   if(joined&&key(link?.p.at(-1))==='99.9,-597.5')line(link,[...link.p.slice(0,-1),mouth]);
   for(const r of [front,west,east,bend,roads[571]])if(r)r.finish='hongfu';
+  // The two lanes to the underpass leave beside the centre railing.
+  const service=roads[267];
+  if(key(service?.p[0])==='302.4,-591'&&key(service.p[1])==='348.8,-601.1'){
+    line(service,[service.p[0],[317,-598],[333,-600.4],...service.p.slice(1)]);
+    service.finish='hongfu';
+  }
   return true;
 }
 
-// The funnel between the wide road and the two carriageways. Draw it
-// just below them in the same concrete.
-export const funnel={i:-569,c:4,w:19.2,s:0,p:[[177,-593.8],[232,-593.8]],L:[0,55],len:55};
+// Concrete between the carriageways, which share one slab as far as the
+// underpass island. Draw these just below the lanes in the same finish.
+const fill=(w,p)=>{
+  const L=[0];
+  for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
+  return {i:-569,c:4,w,s:0,p,L,len:L.at(-1)};
+};
+export const funnels=[fill(19.2,[[177,-593.8],[232,-593.8]]),
+  fill(11,[[228,-594.6],[275,-595.4],[300,-597.4],[335,-601],[353,-601.8]])];
 
 // Edges drawn by hongfu-street.js instead of the generic kerb.
 export function ownEdge(r,x,side){
   if(r.finish!=='hongfu')return false;
   if(r.i===569)return x>reach[0];
-  if(r.i===11)return x<(side>0?reach[1]:239);
-  return r.i===568&&x<(side>0?214:239);
+  if(r.i===267)return x<380;
+  if(r.i===11)return side<0?x<347:x<reach[1]||x>262&&x<390;
+  return r.i===568&&x<(side>0?214:380);
 }
 
 // Full-width stripes at 活力花园 and both arms before 学院路.

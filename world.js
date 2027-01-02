@@ -281,7 +281,7 @@ import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 import {gardenGates,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
 import {zebraCrossings} from './tactile.js';
-import {planHongfu,ownEdge,funnel} from './hongfu-plan.js';
+import {planHongfu,ownEdge,funnels} from './hongfu-plan.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {paveShanBay} from './shan-pavers.js';
 import {parkingGrade,parkingRow,paveBay} from './parking-grade.js';
@@ -1856,7 +1856,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else if(D.gardenStalls&&r.i===467)surface=ribbon(m,gardenOpening({ground,buf,mats,lin},r),cs,y,.4);
     else surface=ribbon(m,r,cs,y,main?.21:.4);
-    if(r.i===569&&r.finish)ribbon(m,funnel,[-9.6,-7.2,-4.8,-2.4,0,2.4,4.8,7.2,9.6].map(o=>[o,c]),y-.006,.21);
+    if(r.i===569&&r.finish)for(const f of funnels)ribbon(m,f,Array.from({length:9},(_,i)=>[f.w*(i/8-.5),c]),y-.006,.21);
     for(const d of[0,r.len]){
       if(d&&D.fuyiCourt&&r.i===461)continue;
       const q=at(r,d);disc(m,q[0],q[1],r.widths?laneWidth(q[0])/2:h,y-.002,main?.21:.4,c);

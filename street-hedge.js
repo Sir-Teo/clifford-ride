@@ -1,8 +1,8 @@
 // Follow the surveyed street axis and crossfall. At the Hongfu corner
 // the planting returns east instead of continuing along the avenue.
-export function clippedHedge({ground,buf},axis,a,b,width,height,colour,bottom=-.14,alongX=false){
+export function clippedHedge({ground,buf},axis,a,b,width,height,colour,bottom=-.14,alongX=false,mat='hedge'){
   const across=(u,v)=>alongX?[v,u]:[u,v],normal=([x,y,z])=>alongX?[z,y,-x]:[x,y,z];
-  const count=Math.ceil((b-a)/1.4),m=(a+b)/2,B=buf('hedge',...across(axis(m),m));
+  const count=Math.ceil((b-a)/1.4),m=(a+b)/2,B=buf(mat,...across(axis(m),m));
   const section=z=>{
     const x=axis(z),r=width/2+.016*Math.sin(z*3.15),h=height+.027*Math.cos(z*2.34);
     const at=(d,h)=>{
