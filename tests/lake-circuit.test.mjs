@@ -5,6 +5,7 @@ import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import {lakeCircuit,creeperWall,buoys} from '../lake-circuit.js';
 import {clearCircuit,benches,globes,play,paddle,knot} from '../lake-circuit-plan.js';
+import {front,gardens,gardenLevel} from '../lake-drive-plan.js';
 import {shoreField,shoreDistance} from '../lake-shore.js';
 import {lakeLife} from '../lake-life.js';
 import {lin} from '../mesh-buffer.js';
@@ -38,12 +39,14 @@ test('fittings are finite, on dry ground and clear of the roads',()=>{
     const sum=Object.values(meshes).reduce((n,m)=>n+m.ni/3,0);
     assert.ok(sum<(compact?32000:80000),`${sum} triangles`);
     assert.equal(signs.length,13);
-    assert.ok(creeperWall.runs.every(([a,b])=>walls.some(w=>w[0]===a&&w[2]===b)));
   }
 });
-test('the creeper wall leaves the stair doors open',()=>{
-  for(const x of [492.25,511.1,529.75])
-    assert.ok(creeperWall.runs.every(([a,b])=>x<a-1||x>b+1));
+test('the creeper hangs on the rubble under the east gardens',()=>{
+  for(const [a,b] of creeperWall.runs)for(let x=a;x<=b;x+=3){
+    assert.equal(front(x),creeperWall.z);
+    const i=gardens.findIndex(([p,q])=>x>=p&&x<=q),h=gardenLevel(W.ground,i)-W.ground(x,creeperWall.z);
+    assert.ok(h>3.3&&h<4.9,`${x} ${h}`);
+  }
 });
 test('plants leave the fittings room',()=>{
   const items=data.items.map(([x,z,k,a])=>({x:x/10,z:z/10,k,a}));

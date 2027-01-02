@@ -30,14 +30,19 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   const cream='#e9dfc0',dark='#544e40';
   solid(x,z,w,d,yaw);
   if(x>550){
-    box('plain',x,y-.65,z,w,3.06,d,cream,yaw);
-    box('plain',x,y+2.31,z,w+.6,.16,d+.8,ivory,yaw);
+    box('plain',x,y-.65,z,w,3.06,d,'#e7e4d9',yaw);
     for(const v of [-.96,.96]){
-      const X=x-1.32+v*Math.sin(yaw),Z=z+v+1.32*Math.sin(yaw);
+      const X=x-w/2-.02,Z=z+v;
       box('plain',X,y+1.57,Z,.106,.6,1,dark,yaw);
       for(let i=0;i<3;i++)box('plain',X-.062,y+1.68+i*.16,Z,.06,.044,.97,'#857560',yaw);
     }
-    hip(x,y+2.46,z,w+.86,d+.96,.99,yaw);
+    // Gabled tile roof with its ridge along the road.
+    for(const s of [-1,1]){
+      box('tile',x+s*.87,y+2.95,z,2.03,.11,d+1,'#c8c6dc',0,0,-s*.497);
+      p(s*1.72,0,2.37,.13,d+1.04,.13,ivory);
+      const b=buf('plain',x,z),c=lin('#e7e4d9'),q=(u,h)=>b.v(x+u,y+h,z+s*d/2,0,0,s,0,0,...c);
+      if(s>0)b.tri(q(-w/2,2.39),q(w/2,2.39),q(0,3.2));else b.tri(q(w/2,2.39),q(-w/2,2.39),q(0,3.2));
+    }
     return;
   }
   // Inset the leaves behind the east wall. The threshold clears even
@@ -60,7 +65,7 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   let prev=-b;
   // Two ridges, overhanging red tiles and a cream fascia.
   for(const s of [-1,1]){
-    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#d7a789',0,0,-s*.35);
+    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#c8c6dc',0,0,-s*.35);
     p(s*3.13,0,2.405,.17,d+.96,.207,ivory);
   }
   for(const s of [-1,1]){
@@ -195,7 +200,7 @@ function buildings(site){
   const {inBld,roadGap,ground,box,solid,hip,sign}=site;
   for(const [x,z,w,d,yaw] of lakeSites){
     if(inBld(x,z)||roadGap(x,z)<Math.max(w,d)*.5)continue;
-    if(x===530||x===554.9){serviceBlock(site,x,z,w,d,yaw);continue}
+    if(x===530||x===554.7){serviceBlock(site,x,z,w,d,yaw);continue}
     const south=x===437.5;
     const y=ground(x,south?822.35:z),c=Math.cos(yaw),s=Math.sin(yaw);
     const part=(u,v,h,W,D,H,t,m='plain')=>box(m,x+u*c+v*s,y+h,z-u*s+v*c,W,H,D,t,yaw);

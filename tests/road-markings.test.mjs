@@ -43,7 +43,8 @@ test('transverse bars precede the zebras on the approach side, with no dashes in
   assert.ok(paint.some(([a,b,l,h])=>a>189&&b<190&&l< -4&&h<0));
   // 鸿福路 paints its own two bars at 学院路. See street-marks.js.
   // The mouth of 绿怡东路 has no crossing since 2022.
-  assert.equal(bars,160);
+  // Nor do the three arms of the lake roundabout.
+  assert.equal(bars,157);
   for(const r of [W.roads[333],W.roads[724]]){
     const ds=crossings.get(r);
     assert.ok(laneMarks(r,ds).some(([a,b,l,h])=>a>ds[1]-3.2&&b<ds[1]-2.6&&l<0&&h>0));

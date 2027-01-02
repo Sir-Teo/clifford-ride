@@ -77,27 +77,28 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
   clearSchoolRoofs(items);
   clearMedianLamps(items);
   const found=crossingSites(W.roads,blocked,things(items),roadH);
-  assert.equal(cross.length,276);
+  // No stripes at the roundabout or the mouth of 福荫路 in the 2017 circles.
+  assert.equal(cross.length,273);
   for(const [i,d] of [[224,210.702],[8,144.5],[580,36.85],[580,103.15],[580,254.56],[580,329.58],[580,502.14],[580,613.79]]){
     assert.ok(painted.get(W.roads[i]).includes(d));
     assert.ok(!found.get(W.roads[i])?.includes(d));
   }
   assert(!found.has(W.roads[761]));
-  assert.equal([...found.values()].flat().length,146);
+  assert.equal([...found.values()].flat().length,143);
   assert.ok(found.get(W.roads[20]).includes(503.7));
   assert.ok(found.get(W.roads[20]).includes(724.5));
   assert.ok(found.get(W.roads[20]).includes(923.78));
   assert.ok(found.get(W.roads[20]).includes(1102.5));
   assert.ok(found.get(W.roads[4]).includes(343.6));
   assert.ok(!found.has(W.roads[461]));
-  assert.equal(found.size,91);
+  assert.equal(found.size,90);
   assert.ok(found.get(W.roads[341]).includes(31.5));
   assert.ok(found.get(W.roads[294]).includes(21.5));
   for(const r of [W.roads[333],W.roads[724]]){
     assert.ok(found.get(r)?.some(d=>Math.abs(W.at(r,d)[0]-656.85)<.001));
   }
   for(const d of [169.4,186.4])assert.ok(found.get(W.roads[620]).includes(d));
-  assert.deepEqual(found.get(W.roads[621]),[9.5,68.4,166.2]);
+  assert.deepEqual(found.get(W.roads[621]),[68.4,166.2]);
   assert.deepEqual(found.get(W.roads[192]),[10.5,291.5,468.5]);
   const cut=W.kerbCuts(data.bays);
   for(const [r,ds] of found)for(const d of ds){

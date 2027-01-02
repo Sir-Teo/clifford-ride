@@ -21,6 +21,35 @@ export const mushroomSites=[
   ]}
 ];
 
+// The stone round one centre: the part of a square that lies nearer to it
+// than to any neighbour, in offsets from the centre.
+export function stoneCell(points,[x,y],size=24){
+  let cell=[[-size,-size],[size,-size],[size,size],[-size,size]];
+  for(const [a,b] of points){
+    const dx=a-x,dy=b-y,h=(dx*dx+dy*dy)/2;
+    if(!h||h>size*size*85/72)continue;
+    const cut=[];
+    for(let k=0;k<cell.length;k++){
+      const [u,v]=cell[k],[U,V]=cell[(k+1)%cell.length];
+      const m=u*dx+v*dy-h,n=U*dx+V*dy-h;
+      if(m<=0)cut.push([u,v]);
+      if(m*n<0)cut.push([u+(U-u)*m/(m-n),v+(V-v)*m/(m-n)]);
+    }
+    cell=cut;
+  }
+  return cell;
+}
+// Trace it with every corner rounded off.
+export function stonePath(g,[x,y],cell){
+  g.beginPath();
+  for(let i=0;i<cell.length;i++){
+    const [u,v]=cell[i],[a,b]=cell[(i+1)%cell.length];
+    if(!i)g.moveTo(x+.45*(u+cell.at(-1)[0]),y+.45*(v+cell.at(-1)[1]));
+    g.quadraticCurveTo(x+u,y+v,x+.45*(u+a),y+.45*(v+b));
+  }
+  g.closePath();
+}
+
 // Fit rounded fieldstones to neighbouring centres. Wrap at the two
 // vertical edges, so the irregular pale joints continue round the bends.
 function fieldstones({mats,cv,tx,rng}){
@@ -33,27 +62,10 @@ function fieldstones({mats,cv,tx,rng}){
     const x=16*(i+rand()*.85),y=16*(j+rand()*.85),c=stones[Math.floor(rand()*stones.length)];
     for(let u=x-256;u<=x+256;u+=256)if(u>-36&&u<292)points.push([u,y,c]);
   }
-  for(const [x,y,c] of points){
-    let cell=[[-24,-24],[24,-24],[24,24],[-24,24]];
-    for(const [a,b] of points){
-      const dx=a-x,dy=b-y,h=(dx*dx+dy*dy)/2;
-      if(!h||h>680)continue;
-      const cut=[];
-      for(let k=0;k<cell.length;k++){
-        const [u,v]=cell[k],[U,V]=cell[(k+1)%cell.length];
-        const m=u*dx+v*dy-h,n=U*dx+V*dy-h;
-        if(m<=0)cut.push([u,v]);
-        if(m*n<0)cut.push([u+(U-u)*m/(m-n),v+(V-v)*m/(m-n)]);
-      }
-      cell=cut;
-    }
-    g.beginPath();
-    for(let i=0;i<cell.length;i++){
-      const [u,v]=cell[i],[a,b]=cell[(i+1)%cell.length];
-      if(!i)g.moveTo(x+.45*(u+cell.at(-1)[0]),y+.45*(v+cell.at(-1)[1]));
-      g.quadraticCurveTo(x+u,y+v,x+.45*(u+a),y+.45*(v+b));
-    }
-    g.closePath();g.fillStyle=c;g.fill();g.lineWidth=1;g.strokeStyle='#534a42';g.stroke();
+  for(const p of points){
+    const c=p[2];
+    stonePath(g,p,stoneCell(points,p));
+    g.fillStyle=c;g.fill();g.lineWidth=1;g.strokeStyle='#534a42';g.stroke();
   }
   for(let i=0;i<6600;i++){
     g.fillStyle=rand()<.5?'#ece3d92c':'#21190e2c';g.fillRect(rand()*256,rand()*128,rand()*3,.47+rand());

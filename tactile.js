@@ -17,6 +17,7 @@ import {zhongyunCrossings} from './zhongyun-verge.js';
 import {bendCrossings} from './mingwang-bend.js';
 import {spatialHash} from './navigation.js';
 import {hongfuCrossings} from './hongfu-plan.js';
+import {driveCrossings} from './lake-drive-plan.js';
 import {dropsWithin} from './pavement-drops.js';
 import {at,ground,roadY,kerbCuts,Buf} from './world.js';
 
@@ -117,6 +118,7 @@ export function zebraCrossings(roads){
     }
   }
   hongfuCrossings(roads,crossings);
+  driveCrossings(roads,crossings,at);
   return crossings;
 }
 

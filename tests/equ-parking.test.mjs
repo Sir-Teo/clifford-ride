@@ -33,7 +33,8 @@ test('E区 parking pockets preserve the observed verge, spacing and general dire
   const road=id=>cars.filter(t=>nearRoad(t.x,t.z).r.i===id);
   assert.ok(road(681).length>=3&&road(681).every(t=>t.x<397&&Math.abs(Math.sin(t.s))>.98));
   assert.ok(road(4).filter(t=>t.x>250&&t.z>96&&Math.abs(Math.cos(t.s))>.98).length>5);
-  assert.ok(road(620).length>=8&&road(620).every(t=>t.z<364&&Math.abs(Math.sin(t.s))>.99));
+  // The street views show a retaining wall, not a lawn with cars, along the lake road.
+  assert.equal(cars.filter(t=>t.z>335&&t.x>247&&t.x<545).length,0);
   assert.ok(road(651).length>=4&&road(651).every(t=>t.z<309&&Math.sin(2*t.s)<-.7));
   assert.ok(road(675).length>8&&road(675).every(t=>t.z>260&&Math.sin(2*t.s)>0));
   assert.ok(road(679).length>6&&road(679).every(t=>t.z>218&&Math.sin(2*t.s)<0));

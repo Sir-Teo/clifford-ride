@@ -66,9 +66,9 @@ test('both settings keep the same waterline, shelters, dock piles and crossings'
   const full=draw(false),compact=draw(true);
   for(const k of ['houses','poles','posts','feet','walls'])assert.deepEqual(compact[k],full[k]);
   assert.ok(compact.pixels<64000&&compact.pixels<full.pixels*.42);
-  // Five enclosed buildings remain. The two open shelters by the south
+  // Four buildings keep a hipped roof; the hut by the court has a gable. The two open shelters by the south
   // court have their own pitched tile meshes with a clear path below.
-  assert.equal(full.houses.length,5);
+  assert.equal(full.houses.length,4);
   for(const {buffers:{tile}} of [compact,full]){
     for(const [x,z] of [[329.9,818.3],[336.95,835.55]]){
       assert.ok(tile.P.slice(0,tile.nv*3).some((v,j)=>j%3===0&&Math.abs(v-x)<.01&&

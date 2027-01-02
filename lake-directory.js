@@ -82,7 +82,7 @@ export function lakeDirectory(site){
 
 // The fence passes behind the board with the planting beyond it. Its two ends
 // stop clear of the entrance walk. Length and height are estimates.
-export const picketRuns=[[[402.9,381.72],[411.1,381.72]],[[416.35,379.3],[422.4,379.3]]];
+export const picketRuns=[[[402.9,381.72],[411.1,381.72]]];
 function picketFence({ground,box,beam,V,walls}){
   const white='#e4e4da';
   for(const [a,b] of picketRuns){

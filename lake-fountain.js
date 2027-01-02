@@ -1,36 +1,43 @@
-// North-bank clearing. The aerial resolves a pale blue circle and a
-// small dark centre, but gives little detail below the tree canopy.
+// North-bank clearing. The road circles of 2017 show a shallow pool painted
+// pale blue with a wavy edge, boulders on a pebble deck and a stepped stone
+// island. The aerial gives its place and size. See docs/street-view-lake.md.
+import {looseStrip} from './loose-planting.js';
 import {clippedHedge} from './street-hedge.js';
 import {tiledPool} from './tiled-pool.js';
 
 const x=268.5,z=398.3,tau=2*Math.PI,n=80;
 const at=(a,r)=>[x+r*Math.cos(a),z+r*Math.sin(a)];
 const ring=(a,r,y)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
+// The edge runs in and out between 84% and 100% of the circle.
+export const shore=a=>.92+.055*Math.sin(3*a+.6)+.025*Math.sin(5*a+2);
 const up=[0,1,0];
+const island=[267.1,393.7];
+// Bearing, radius and height of each boulder.
+const boulders=[[-.4,1.05,.42],[-.16,.6,.3],[.8,.75,.48],[1.12,.95,.5],[1.3,.55,.3],[2.12,.9,.46],[2.36,.7,.4],[2.75,.6,.3],[-2.56,.95,.44],[-2.3,.55,.28]];
 
 function basin({buf,mats,ground,lin,cyl,walls},level){
-  tiledPool(mats,'northPool',0x6ca5a6);
+  tiledPool(mats,'northPool',0x86c9e6);
   const stone=buf('plain',x,z),pool=buf('northPool',x,z);
   const h=Math.max(level,...Array.from({length:n},(_,i)=>ground(...at(tau*i/n,9.02))))+.048;
   // Keep a single horizontal water plane. The wall becomes a low
   // retaining wall where the bank falls away towards the lake.
-  const trim=['#867865','#ad9c84','#d0bca0','#ddccb0','#f2e4cc','#6c9292','#87b3b2'].map(lin);
+  const trim=['#6f6658','#8d8170','#a3947c','#a89a84','#b3a68f','#7fb4cc','#93c6dc'].map(lin);
   const profile=[[9.24,-1.9],[9.24,-.115,1],[9.18,-.078,0],[9.18,.026,1],
-    [9.29,.026,0],[9.29,.149,2],[9.268,.174,4],[8.944,.174,3],
-    [8.92,.152,4],[8.92,.044,2],[8.96,.044,5],[8.96,-.085,6]];
-  const waterTint=[.71,.95,1.03,.96,.81,.51];
-  const radii=[.89,1.24,4.4,7.92,8.77,8.98];
+    [9.29,.026,0],[9.29,.066,2],[9.268,.084,4],[8.944,.084,3],
+    [8.92,.07,4],[8.92,.044,2],[8.96,.044,5],[8.96,-.085,6]];
+  const waterTint=[1,1,1.03,1,.94,.78];
+  const radii=[.03,1.24,4.4,7.92,8.77,8.98];
   const start=pool.nv;
   for(const [i,r] of radii.entries())for(let j=0;j<n;j++){
-    const [u,v]=at(tau*j/n,r),c=waterTint[i];
+    const [u,v]=at(tau*j/n,r*(i>1?shore(tau*j/n):1)),c=waterTint[i];
     pool.v(u,h,v,0,1,0,u/2.94,v/2.94,c,c,c);
   }
-  const edge=a=>profile.map(([r,y])=>ring(a,r,h+y)),first=edge(0);
+  const edge=a=>profile.map(([r,y])=>ring(a,r*shore(a),h+y)),first=edge(0);
   let left=first;
   for(let j=0;j<n;j++){
     const a=tau*j/n,b=tau*(j+1)/n,m=(a+b)/2;
     const right=j+1===n?first:edge(b);
-    walls.push([...at(a,9.29),...at(b,9.29)]);
+    walls.push([...at(a,9.29*shore(a)),...at(b,9.29*shore(b))]);
     const shade=1-.081*((j*23)%13)/13;
     for(let i=1;i<profile.length;i++){
       const [r,y]=profile[i-1],[R,Y,index]=profile[i],l=Math.hypot(R-r,Y-y);
@@ -42,26 +49,24 @@ function basin({buf,mats,ground,lin,cyl,walls},level){
     left=right;
     // Fine joints in the retaining courses and the coping above.
     const joint=(r,y,R,Y,normal)=>{
-      const q=[ring(a-.001,r,h+y),ring(a+.001,r,h+y),ring(a+.001,R,h+Y),ring(a-.001,R,h+Y)];
+      const q=[...[[-.001,r,y],[.001,r,y],[.001,R,Y],[-.001,R,Y]].map(([d,r,y])=>ring(a+d,r*shore(a),h+y))];
       stone.quad(...q,normal,q.map(([u,v,w])=>[u-v,w+v]),trim[0]);
     };
     joint(9.242,-.115,9.242,-1.48,[Math.cos(a),0,Math.sin(a)]);
-    joint(8.944,.176,9.268,.176,up);
+    joint(8.944,.086,9.268,.086,up);
     // Darker at the skirt of the centre fitting and inside the coping.
     for(let i=1;i<radii.length;i++){
       const k=start+(i-1)*n,l=k+j,r=k+(j+1)%n;
       pool.tri(l,r,r+n,l,r+n,l+n);
     }
   }
-  // A low dark fitting within the roughly two-metre central mark.
-  // No tall bowl, spray or play equipment can be resolved here.
-  cyl('plain',x,h-.16,z,.98,.22,'#758f8b',32,.89);
-  cyl('metal',x,h+.06,z,.71,.085,'#586d67',32,.68);
-  cyl('metal',x,h+.145,z,.34,.112,'#827864',20,.275);
-  cyl('metal',x,h+.257,z,.248,.021,'#354342',20);
-  // Low, overlapping stones break the blue edge in both road views.
-  // Keep their inferred footprints inside the rim, away from the walk.
-  for(const [u,v,r,H,c] of [[6.74,4.18,.96,.32,1],[6.31,4.92,.74,.22,2],[7.35,3.65,.64,.19,0]]){
+  // Three courses of brown stone step up to a small hollow.
+  for(const [i,[r,y,H,c]] of [[1.32,-.16,.44,'#7d6c57'],[.98,.26,.27,'#8f7c64'],[.62,.5,.24,'#86745d']].entries())
+    cyl('plain',island[0],h+y,island[1],r,H,c,[12,10,9][i],r*.97);
+  cyl('plain',island[0],h+.7,island[1],.36,.06,'#c0a577',8);
+  // Boulders lie along the edge, mostly on the far side from the road.
+  for(const [i,[q,r,H]] of boulders.entries()){
+    const [u,v]=at(q,9.12*shore(q)-r*1.16-.1).map((p,j)=>p-[x,z][j]),c=1+i%4;
     const base=stone.nv;
     for(let i=0;i<7;i++){
       const a=i*tau/7+u,s=Math.sin(a),t=Math.cos(a),R=r*(1+.1*Math.sin(i*4));
@@ -95,7 +100,7 @@ const entry=[[272.92,376.66,.93],[272.43,380.6,.91],[272.21,384.1,.91],
 export function fountainPaving(u,v,margin=0){
   if(u<255-margin||u>280+margin||v<376.66-margin||v>444+margin)return false;
   const r=Math.hypot(u-x,v-z);
-  if(r>=9.12-margin&&r<=11.23+margin)return true;
+  if(r<=11.23+margin&&r>=9.12-margin-1.5&&r>=9.12*shore(Math.atan2(v-z,u-x))-margin)return true;
   return onPath(entry,u,v,margin)||onPath(trail,u,v,margin);
 }
 function onPath(stations,u,v,margin){
@@ -109,9 +114,10 @@ function onPath(stations,u,v,margin){
   return false;
 }
 
-function court({buf,ground,lin,items}){
+function court(site){
+  const {buf,ground,lin,items}=site;
   const path=buf('pave',x,z);
-  const colour=['#c1a887','#ecd6ad','#b59876','#c39478','#d7ac88','#ccb28c'].map(lin);
+  const colour=['#a89781','#b9a88f','#a08f78','#b08c74','#bf9c80','#b3a086'].map(lin);
   const P=([u,v],lift)=>[u,ground(u,v)+lift,v];
   const panel=(q,index,tone=1,inner=tone)=>{
     path.quad(...q,up,q.map(([u,,v])=>[u*.79,v*.79]),colour[index],undefined,[inner,inner,tone,tone]);
@@ -119,7 +125,7 @@ function court({buf,ground,lin,items}){
   const bands=[9.16,9.47,9.58,10.91,11.04,11.21];
   // Fade the contact shadow from under the retaining wall across
   // the first course. Adjacent sectors share the same ground samples.
-  const spoke=j=>bands.map(r=>P(at(tau*j/n,r),.065));
+  const spoke=j=>bands.map((r,i)=>P(at(tau*j/n,r*(i<2?shore(tau*j/n):1)),.065));
   const first=spoke(0);
   let left=first;
   for(let j=0;j<n;j++){
@@ -150,11 +156,15 @@ function court({buf,ground,lin,items}){
   // southwest spur. Retain the clipped shrubs between them.
   const shrub=(u,v,k)=>items.push({x:u,z:v,k:2,s:.68+.24*Math.sin(k*2.13),
     stretch:.88,c:k%4?[.38,.53,.32]:[.48,.58,.32],crown:0,azimuth:k*.27});
-  for(let j=0;j<56;j++){
-    const a=tau*j/56;
-    if(j<=1||j>=54||a>1.97&&a<2.86||j%11===3)continue;
-    const [u,v]=at(a,12.32+.38*Math.cos(j*4.23));
-    if(!onPath(entry,u,v,1.1))shrub(u,v,j);
+  // Loose knee-high hedge between the deck and the worn walk.
+  for(let j=0;j<40;j++){
+    const a=tau*(j+.5)/40;
+    if(a<.25||a>6.04||a>1.9&&a<2.94||j%13===7)continue;
+    for(const [r,H,tone] of [[11.75,.62,[.1,.2,.055]],[12.2,.7,[.14,.27,.075]]]){
+      const [u,v]=at(a,r),l=tau*r/40,c=Math.cos(a),s=Math.sin(a);
+      if(onPath(entry,u,v,1))continue;
+      looseStrip(site,t=>P([u-s*(t-l/2),v+c*(t-l/2)],0),l,[c,s],{h:H,w:.5,tone,gaps:.06,both:true,seed:j*3+(r|0)});
+    }
   }
   for(let i=2;i<trail.length;i++){
     const [u,v,w]=trail[i];

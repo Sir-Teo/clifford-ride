@@ -209,10 +209,10 @@ export function northShore(site,level){
 // the direction of the arrow but not the white lettering above it.
 export function lakeDirections(site){
   const {box,ground,buf,lin,walls}=site;
-  const x=408.15,z=378.45,y=ground(x,z);
+  const x=413.5,z=376.3,y=ground(x,z)+.15;
   pathNotices(site);
-  lakeMirror(site,406.43,z);
-  walls.push([406.31,z+.17,406.46,z+.17],[x-.06,z,x+.06,z]);
+  lakeMirror(site,411.78,z);
+  walls.push([411.66,z+.17,411.81,z+.17],[x-.06,z,x+.06,z]);
   box('metal',x,y-.18,z,.077,2.13,.077,'#3d4044');
   box('plain',x,y+1.19,z,1.02,1.24,.068,'#192d50');
   const B=buf('plain',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
@@ -239,7 +239,7 @@ export function lakeDirections(site){
 function pathNotices({box,ground,walls,buf,lin}){
   const z=380.94,green='#21493f',uv=[[0,0],[1,0],[1,1],[0,1]];
   for(const tall of [false,true]){
-    const x=tall?406.35:405.12,y=ground(x,z),w=tall?.94:.46,h=tall?.89:.289;
+    const x=tall?408.6:407.25,y=ground(x,z),w=tall?.94:.46,h=tall?.89:.289;
     const low=tall?.93:1.095,stone=buf('plain',x,z);
     const P=(u,v,d)=>[x-u,y+low+v,z-d];
     const front=(a,b,w,h,c,d=.03)=>stone.quad(P(a,b,d),P(a+w,b,d),P(a+w,b+h,d),P(a,b+h,d),[0,0,-1],uv,lin(c));

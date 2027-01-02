@@ -7,7 +7,7 @@ import {clippedHedge} from './street-hedge.js';
 
 export const paints={yellow:[.62,.37,.055],black:[.032,.032,.034],stone:[.58,.56,.52],
   plain:[.44,.43,.40],brown:[.31,.235,.175],white:[.72,.71,.67],
-  worn:[.5,.33,.08],rose:[.5,.37,.29],grey:[.27,.27,.27]};
+  worn:[.5,.33,.08],rose:[.5,.37,.29],grey:[.27,.27,.27],old:[.25,.24,.2]};
 
 export function walkLine(line,step){
   const out=[];

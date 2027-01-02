@@ -20,6 +20,7 @@ import {hupanOpenings,hupanPortico,shadeDrive} from './compact-hupan.js';
 import {villas} from './garden-lane.js';
 import {ninthPorch} from './garden-ninth.js';
 import {spatialHash} from './navigation.js';
+import {raised,overDeck} from './lake-drive-plan.js';
 
 function paving({buf,lin},x,z){
   const b=buf('pave',x,z);
@@ -28,10 +29,10 @@ function paving({buf,lin},x,z){
 
 // Keep the same kerb and threshold elevations as the full terraces. Use
 // longer panels over the level stretches and one face for each riser.
-function eastCourts(env,sites){
-  const {ground,roads}=env;
+function eastCourts(site,sites){
+  const natural=site.ground,ground=raised(natural),env={...site,ground},{roads}=env;
   const paths=equPaths(sites,ground,roads),cars=equCars(sites,ground,roads,paths);
-  const plants=equGardens(sites,ground,roads,cars,paths);
+  const plants=equGardens(sites,ground,roads,cars,paths,natural);
   drawEquHedges(env,sites,paths,cars);
   for(const s of sites)if(s.side)compactEquStairs(env,s);
   for(const {a,tx,tz,half:h,length,start,end,n,y,rise,point,height,site} of paths.walks){
@@ -79,7 +80,7 @@ function eastCourts(env,sites){
     }
     return h;
   };
-  return {walks:paths.walks,items:[...cars,...plants],lift};
+  return {walks:paths.walks,items:[...cars,...plants],lift:(x,z)=>overDeck(lift(x,z),natural,ground,x,z)};
 }
 
 // The western garages are low on the southern rise. Keep the drive

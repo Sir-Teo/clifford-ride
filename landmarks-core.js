@@ -1123,6 +1123,8 @@ function streets(compact=false){
       // the school side were placed one by one.
       if(q.i===192&&schoolVerge(RD)&&z> -576&&z<84)continue;
       if(q.i===192&&schoolVerge(RD)&&(schoolParking(x,z)||x<234&&z> -130&&z< -126))continue;
+      // Nor along 环湖北路, which has its own blue bins.
+      if(q.lakeDrive&&z>333&&z<531.5&&x>243&&x<575)continue;
       // None of the street views of 鸿福路 shows these bins or benches.
       if((q.i===11||q.i===267||q.i===568||q.i===569)&&x<430)continue;
       if(bench){for(const v of[-.17,-.02,.13]){const p=L(0,v);box('plain',p[0],g+.42,p[1],1.6,.045,.125,'#8d6a45',ry)}for(const h of[.62,.78]){const p=L(0,-.27);box('plain',p[0],g+h,p[1],1.6,.11,.035,'#8d6a45',ry,-.15)}for(const u of[-.62,.62]){const p=L(u,-.02),b=L(u,-.25);box('metal',p[0],g,p[1],.06,.42,.42,'#2b3033',ry);box('metal',b[0],g+.4,b[1],.05,.5,.05,'#2b3033',ry,-.15)}walls.push([...L(-.8,.2),...L(.8,.2)])}

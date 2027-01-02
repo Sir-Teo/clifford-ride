@@ -201,6 +201,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   if(fitted)assert.ok(carsHere.some(t=>t.x===547.5&&t.z===510.6));
   // Six cars of the villa lane beside 学院路 give way where it was moved.
   // One more stands on the surveyed 鸿福路.
+  // The crossings that never stood at the lake roundabout free one stall.
   assert.equal(carsHere.length,fitted?7871:7492);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);

@@ -40,7 +40,7 @@ test('the one-storey 湖景二十六街 shop casts its own low wall shadow',()=>
 
 test('the clinic, lake galleries, shelter, cabin, two WCs and road 14 building keep their surveyed centres',()=>{
   const expected=[[-463.7,-690.91,7.89],[534,833,8.87],[588,790,8.87],[555,824,8.87],
-    [437.5,818.5,10.07],[554.9,485,4.1],[530,512.15,4.45],[530,521.75,4.45],[-953.8,234.6,11.48]];
+    [437.5,818.5,10.07],[554.7,480.3,4.1],[530,512.15,4.45],[530,521.75,4.45],[-953.8,234.6,11.48]];
   for(const [x,z,h] of expected){
     const {lo,top,floors}=atSite(x,z);
     assert.equal(floors,1);

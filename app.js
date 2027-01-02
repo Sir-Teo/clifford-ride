@@ -523,6 +523,10 @@ import {setGardenReflection,setGardenPlates,setGardenPapers} from './garden-no2-
 import {gardenDaylight,phoneShadow} from './garden-daylight.js';
 import {panOffset} from './garden-pan.js';
 import {foodApronLift} from './wonderland-food-apron.js';
+import {lakeDrive} from './lake-drive.js';
+import {driveLift,driveClear} from './lake-drive-plan.js';
+import {lakeBend} from './lake-bend.js';
+import {bendLift as lakeBendLift,bendClear as lakeBendClear} from './lake-bend-plan.js';
 import {hongfuStreet,hongfuClear} from './hongfu-street.js';
 import {mallLift} from './hongfu-mall.js';
 import {gardenApproaches} from './garden-row-frontage.js';
@@ -1117,6 +1121,7 @@ if(W.tunnel){
   jinshanPlants.push(...jinshanVerge(site,W.tunnel,compact));
 }
 const hongfuItems=hongfuStreet(compactSite(S));
+const driveSite={...compactSite(S),compact},driveItems=[...lakeDrive(driveSite),...lakeBend(driveSite)],driveGap=[0,0,0];
 parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad&&!schoolVerge(W.roads))clippedHedges(W);
@@ -1637,6 +1642,8 @@ const surf=(x,z)=>{
       if(D.eastCourt&&x>660&&x<860&&z>580&&z<760)bump(upperApron(x,z)?.116:eastCourtLift(x,z,W.ground));
       if(x>360&&x<440&&z>20&&z<100)bump(martGround(x,z,W.ground));
       if(shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1486&&z>195&&z<450)))bump(shoreGround.lift(x,z));
+      if(driveItems.length&&x>243&&x<541&&z>333&&z<402.5)bump(driveLift(ground,x,z));
+      if(driveItems.length&&x>531&&x<572&&z>352&&z<531.5)bump(lakeBendLift(ground,x,z));
       if(equGround&&x>120&&x<550&&z>90&&z<369)bump(equGround.lift(x,z));
       if(dquLift&&x>850&&x<1380&&z<230)bump(dquLift(x,z,W.inside));
       if(D.bqu&&x>607&&x<852&&z<85)bump(bquLift(x,z,D.bqu.sites,ground));
@@ -1791,17 +1798,22 @@ for(let i=0;i<D.items.length;i++){
   firstPlant(t);
   if(D.luyiNine)firstGardenPlant(t,!!D.luyiEastCars);
   if(hongfuItems.length&&hongfuClear(t))continue;
+  if(driveItems.length&&t.k<3){
+    // Later plants keep their seeded turn and tint.
+    if(driveClear(t)||lakeBendClear(t)){driveGap[t.k]++;continue}
+    if(driveGap[t.k]&&!t.ghosts){t.ghosts=driveGap[t.k];driveGap[t.k]=0}
+  }else if(driveItems.length&&(driveClear(t)||lakeBendClear(t)))continue;
   if(keepItem(t))items.push(t);
 }
 if(D.ridgeCourt)ridgeVerge(items,ridgeClear);
 if(D.cqu&&D.bqu)fuhuaTrees(W,items);
-const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
+const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),qLean=new T.Quaternion(),eLean=new T.Euler(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 if(D.shoreCourt)shoreVerge(items);
 if(D.hujing)hujingMedian(items);
 gardenCanopy(items);
 qianseGrove(items);
 if(tenthPlants.length){tenthTrees(items);items.push(...tenthPlants)}
-items.push(...gateTrees(),...jinshanPlants,...hongfuItems);
+items.push(...gateTrees(),...jinshanPlants,...hongfuItems,...driveItems);
 if(grounds)items.push(...grounds.items);
 const vergeCars=luyiCars(items);
 items.push(...gardenSpaces,...gardenScooters,...gardenTrees);
@@ -1964,7 +1976,9 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   if(t.ghosts)for(let j=0;j<t.ghosts;j++)if(k===2){rv();if(rv()<.2)rv()}else for(let n=0;n<4;n++)rv();
   const ang=k<3?(t.azimuth??rv()*6.28):t.s;
   const stretch=t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1);
-  mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang),
+  q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang);
+  if(t.lean)q0.premultiply(qLean.setFromEuler(eLean.set(t.lean[1],0,-t.lean[0])));
+  mx.compose(v0.set(t.x,y,t.z),q0,
     v1.set(s,s*(t.crownPose?.stretch??stretch),s)).toArray(o.m,i*16);
   // One draw per car replaced. Kornville consolidates 19 successive
   // templates into one white saloon. The other flags are booleans.
