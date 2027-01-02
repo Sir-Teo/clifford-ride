@@ -2,8 +2,9 @@
 // 2019 photograph from the northeast corner. See docs/kindergarten.md.
 import {R,xc,court,hall,passage,notch,sides,at,reach,bay,piers,first,eave,lintel,band,stair,
   flight,columns,portals} from './school-blue-plan.js';
+import {dormStone} from './dorm-walk.js';
 
-const white='#f3f1e8',shade='#dedbd1',stone='#cdc8bb',teal='#24998d',
+const white='#f3f1e8',shade='#dedbd1',stone='#e2dbcf',teal='#24998d',
   steel='#dfe3e1',ink='#2c3a40',red='#c3323b',roof='#bdb9ad';
 const flat=[0,1,0];
 
@@ -22,7 +23,7 @@ export function blueCourt(W,Y){
     const q=turn?[b,a,d,c]:[a,b,c,d],s=light&&(turn?[light[1],light[0],light[3],light[2]]:light);
     W.buf(m,a[0],a[2]).quad(...q,n,[[0,0],[w,0],[w,h],[0,h]],typeof col==='string'?lin(col):col,undefined,s);
   }
-  const H=h=>Y+h;
+  const H=h=>Y+h,tiles=dormStone(W);
   // ---- straight sides. u runs along, d comes out towards the yard.
   function side(x,z,yaw){
     const c=Math.cos(yaw),s=Math.sin(yaw);
@@ -89,7 +90,10 @@ export function blueCourt(W,Y){
     return xc+Math.sqrt(Math.max(0,r*r-(z-sides.z)**2));
   };
   const slab=(q,t,thick,top,under,light)=>{
-    face(...q.map(([x,z])=>[x,H(t),z]),flat,top);
+    // Floor tiles run through from one slab to the next.
+    const [a,b,c,d]=q.map(([x,z])=>[x,H(t),z]);
+    const e=(b[2]-a[2])*(c[0]-b[0])-(b[0]-a[0])*(c[2]-b[2])>0?[a,b,c,d]:[b,a,d,c];
+    W.buf(tiles,a[0],a[2]).quad(...e,flat,e.map(([x,,z])=>[x/1.92,z/1.92]),lin(top),undefined,light);
     face(...q.map(([x,z])=>[x,H(t-thick),z]),[0,-1,0],under,'plain',light);
   };
   const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];

@@ -27,9 +27,11 @@ The best view of this court is the [community page photograph](https://image.jim
 | Half-metre rubber tiles, the stepped maroon mat and pale blue ring | Certain. Tile counts are close |
 | Navy posts, the yellow crawl tube, noughts and crosses drums, a third chute and red and blue play blocks | Certain as objects. Exact spacing is estimated |
 | Compass orientation | Likely. Trees and masts stand behind the shaded wall on the left, which fits south, with the bow ahead to the west |
-| Door and window order, upstairs rooms, the north side | Inferred. The north side keeps the awards bay below |
+| Door and window order, upstairs rooms and floor tiles, the north side | Inferred. The north side keeps the awards bay below |
 
 The walls of the survey block moved back behind the galleries, by 4.2 to 5 m on each side. The passage to the south therefore starts at z = −27.8 and is 11 m long. The photograph is from 2019, so later changes to the play frame would not show here.
+
+From the southeast corner of the yard by day, the whole frame took 753 draw calls and 1.62 million triangles in full quality, against 776 and 1.66 million before. Compact quality took 430 calls and 509,000 triangles, against 450 and 484,000.
 
 The [primary gallery](https://www.cliffordelementarybilingual.com/facilities/) and [nearby pink courtyard photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i55096f7262177493/version/1789630139/image.jpg) inform the three storeys of white piers, teal balcony fronts, metal rails and windows. The [2022 drone footage at 02:15–02:23](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=135) chiefly shows the west side. These references give campus context only. The door spacing, display cards and bilingual sign are original approximations.
 

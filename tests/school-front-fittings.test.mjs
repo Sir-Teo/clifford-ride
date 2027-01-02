@@ -57,7 +57,7 @@ test('court games lie flat on the red margin of the south courts',()=>{
   for(let i=0;i<nv;i++){
     const [x,y,z]=P.subarray(3*i,3*i+3);
     assert.ok(x>390.65&&x<391.95&&z> -388&&z< -341.4);
-    assert.ok(Math.abs(y-W.ground(x,z)-.099)<.001);
+    assert.ok(Math.abs(y-W.ground(x,z)-.108)<.001);
   }
   assert.ok(marks.circles.every(([,z])=>Math.abs(z-marks.ladder)>3.2));
 });

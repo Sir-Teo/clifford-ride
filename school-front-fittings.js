@@ -13,7 +13,7 @@ export function treeSeat(W){
     const a=(i+.5)*TAU/n,N=[Math.cos(a),0,Math.sin(a)],I=[-N[0],0,-N[2]],j=i+1;
     const u=i/n*Math.round(around),v=j/n*Math.round(around);
     tile.quad(at(j,r,-.16),at(i,r,-.16),at(i,r,h-.07),at(j,r,h-.07),N,
-      [[v,0],[u,0],[u,.37],[v,.37]],W.lin('#f3efe4'),undefined,[.6,.6,1,1]);
+      [[v,0],[u,0],[u,5/6],[v,5/6]],W.lin('#f3efe4'),undefined,[.6,.6,1,1]);
     // Stone coping, a little proud of the tiles, worn where people sit.
     const c=W.lin(['#b9b5ab','#c4c0b6','#b1aea5'][i*5%3]),R=r+.035,q=r-.3;
     rim.quad(at(j,R,h-.07),at(i,R,h-.07),at(i,R,h),at(j,R,h),N,uv,c);
@@ -22,15 +22,6 @@ export function treeSeat(W){
     if(i%2===0)rim.quad([x,y+h-.1,z],at(i+2,q+.02,h-.1),at(j,q+.02,h-.1),at(i,q+.02,h-.1),[0,1,0],uv,soil);
   }
   for(let k=0;k<4;k++)W.solid(x,z,2*r,r*.8,k*Math.PI/4);
-  // Aerial roots hang from the lateral limb. Thin and uneven.
-  const root=W.buf('plain',x,z),bark=W.lin('#6b5a45');
-  for(let i=0;i<(W.compact?0:16);i++){
-    const a=i*2.4,R=.27+.03*i,X=x+R*Math.cos(a),Z=z+R*Math.sin(a),hi=2.9+.5*Math.sin(i*3),lo=i%3?1.25+.5*Math.cos(i*5):h-.1;
-    for(const t of [0,Math.PI/2]){
-      const c=.008*Math.cos(t),s=.008*Math.sin(t),b=.05*Math.sin(i*7);
-      for(const d of [1,-1])root.quad([X-d*c+b,y+lo,Z-d*s],[X+d*c+b,y+lo,Z+d*s],[X+d*c,y+hi,Z+d*s],[X-d*c,y+hi,Z-d*s],[-d*Math.sin(t),0,d*Math.cos(t)],uv,bark);
-    }
-  }
   return Array.from({length:9},(_,i)=>{
     const a=i*TAU/9+.2,R=r-.72;
     return {x:x+R*Math.cos(a),z:z+R*Math.sin(a),k:2,s:.66+.06*Math.sin(i*4),lift:.116+h-.14,c:[.85,1.25,.5]};
@@ -160,7 +151,7 @@ export function courtGames({buf,ground,lin}){
   const flat=(x,z,w,d,c=chalk,a=0)=>{
     const C=Math.cos(a),S=Math.sin(a),q=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([s,t])=>{
       const u=s*w/2,v=t*d/2,X=x+u*C-v*S,Z=z+u*S+v*C;
-      return [X,ground(X,Z)+.099,Z];
+      return [X,ground(X,Z)+.108,Z];
     });
     b.quad(...q,[0,1,0],uv,c);
   };
@@ -180,7 +171,7 @@ export function courtGames({buf,ground,lin}){
     // Read from the north, facing the classrooms.
     for(const k of digits[n]){
       const [u,v,w,d]={a:[0,2,2,.45],g:[0,0,2,.45],d:[0,-2,2,.45],b:[1,1,.45,2.4],c:[1,-1,.45,2.4],e:[-1,-1,.45,2.4],f:[-1,1,.45,2.4]}[k];
-      flat(marks.x-.1*(n===1?0:u),z-.1*v,.1*w,.1*d);
+      flat(marks.x-.1*(n===1?0:u),z+.1*v,.1*w,.1*d);
     }
   }
 }
