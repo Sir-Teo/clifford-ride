@@ -288,6 +288,11 @@ function edges(env){
   // Concrete between each corner kerb and the two straight road edges.
   fan([[420.9,366.1],[427.4,366.1],[423.55,364.95],[421.55,362.65],[420.9,359.3]],worn.map(v=>v*.66),.156);
   fan([[412.5,366.1],[412.5,359.4],[411.75,362.85],[409.55,365.05],[406,366.1]],worn.map(v=>v*.66),.156);
+  // Floor of the wider road at the start of the bend.
+  for(let x=516;x<531;x+=1.5){
+    const X=x+1.5,far=x=>367.2+(x>519?(x-519)**2*.0215:0);
+    draped(env,'lane',[out(X,northKerb(X)-.04,.15),out(X,Math.max(far(X),northKerb(X)),.15)],[out(x,northKerb(x)-.04,.15),out(x,Math.max(far(x),northKerb(x)),.15)],worn.map(v=>v*.78));
+  }
   const I=P.island,ring=Array.from({length:17},(_,i)=>[I.x+(I.r-.15)*Math.cos(-i*Math.PI/8),I.z+(I.r-.15)*Math.sin(-i*Math.PI/8)]);
   fan(ring,[.2,.33,.08],.33);
   // Concrete apron where the two roads meet.
@@ -414,6 +419,18 @@ function beds(env,ground){
   // Long low hedge on the lake side of the walk.
   const beyond=x=>{for(let i=1;i<P.walk.length;i++){const [a,b,w]=P.walk[i-1],[c,d]=P.walk[i];if(x<=c)return b+(d-b)*(x-a)/(c-a)+w+.55}return 381};
   for(const [a,b] of P.inner){run(a,b,beyond,.02,{h:.62,w:.36,tone:[.07,.145,.04],gaps:.04,face:-1});run(a,b,x=>beyond(x)+.25,.02,{h:.6,w:.36,tone:[.08,.16,.04],seed:a+2,gaps:.08})}
+  // Litter and a low hedge between the corner kerb and the walk.
+  {const along=(l,t)=>{const c=[0];for(let i=1;i<l.length;i++)c.push(c[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));const s=t*c.at(-1);let i=1;while(i<l.length-1&&c[i]<s)i++;const u=(s-c[i-1])/(c[i]-c[i-1]);return [l[i-1][0]+(l[i][0]-l[i-1][0])*u,l[i-1][1]+(l[i][1]-l[i-1][1])*u]};
+    const K=P.corner.filter(([x])=>x<263),W=P.walk.slice(0,5),n=11;
+    const pair=i=>{const a=along(K,i/n),b=along(W,i/n),L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L];return {a:[a[0]+u[0]*.16,a[1]+u[1]*.16],b:[b[0]-u[0]*.92,b[1]-u[1]*.92],u}};
+    for(let i=0;i<n;i++){
+      const p=pair(i),q=pair(i+1);
+      draped(env,'lane',[g(...p.a,top-.01),g(...p.b,.09)],[g(...q.a,top-.01),g(...q.b,.09)],litter.map(v=>v*(.6+.15*Math.sin(i*2.3))));
+      for(const [o,h,t] of [[.25,.55,[.1,.2,.055]],[.5,.48,[.13,.25,.07]]]){
+        const A=[p.b[0]-p.u[0]*o,p.b[1]-p.u[1]*o],B=[q.b[0]-q.u[0]*o,q.b[1]-q.u[1]*o],l=Math.hypot(B[0]-A[0],B[1]-A[1]);
+        looseStrip(env,s=>g(A[0]+(B[0]-A[0])*s/l,A[1]+(B[1]-A[1])*s/l,.12),l,[-p.u[0],-p.u[1]],{h,w:.42,tone:t,gaps:.08,seed:i*5+o*9|0,both:true});
+      }
+    }}
   // Roundabout: lime ground cover round darker shrubs.
   const I=P.island;
   for(const [r,h,t,n] of [[I.r-.45,.4,[.25,.4,.08],14],[I.r-.95,.46,[.3,.46,.09],12],[I.r-1.5,.5,[.25,.4,.08],10],[I.r-2.1,.52,[.1,.2,.05],8],[I.r-2.8,.5,[.08,.16,.04],5]])for(let i=0;i<n;i++){
@@ -421,8 +438,8 @@ function beds(env,ground){
     looseStrip(env,u=>g(X-s*(u-l/2),Z+c*(u-l/2),.3),l,[c,s],{h,w:.5,tone:t,seed:i+(r*9|0),both:true});
   }
   // Mondo grass round the banyans and ferns by the garden gate.
-  for(const [x,z] of [[411.2,356],[411.2,349],[411.2,342],[409.3,363.2],[423,361.6],[422.6,359.4],[430,362.4],[433,363.9]])
-    for(const s of [-.5,.5])looseStrip(env,t=>g(x+s*(x<420?.8:1),z-2.4+t*(x<420?1.4:1),top),x<420?4.8:2.6,[1,0],{h:.28,w:.34,tone:tones.moss,seed:z+s*9|0,both:true});
+  for(const [x,z] of [[411.2,356],[411.2,349],[411.2,342],[409.3,363.2],[423,361.6],[422.6,359.4],[430,362.4],[433,363.9],[421.9,360.6],[424,363.4],[422.4,362.8],[424.1,361]])
+    for(const s of [-.5,.5])looseStrip(env,t=>g(x+s*(x<420?.8:1),z-2.4+t*(x<420?1.4:1),top),x<420?4.8:2.6,x<420?[1,0]:[-.55,.83],{h:.34,w:.42,tone:[.1,.19,.055],seed:z+s*9|0,both:true});
   const leaf=buf('plain',430,360),fern=buf('dquFoliage',430,360);
   corner(env,leaf);
   if(!compact)for(const [x,z,s] of [[430.6,362.1,1.1],[432.3,362.9,.9],[434.6,364.1,.95]])
@@ -456,7 +473,7 @@ function corner(env,leaf){
   for(const [x,z,s,i] of [[428.2,362.9,1.2,1],[430,364.5,1,2],[426.9,360.3,.9,3],[433,365.1,.9,4]])philodendron(leaf,x,ground(x,z)+top,z,s,compact?6:12,i);
   const green=[.1,.2,.055];
   // Low broad leaves fill the bed from the path to the planter.
-  for(const [i,[x,z]] of [[427.3,363.4],[427.1,361.9],[427,360.6],[428,363.9],[428.1,362.4],[429,363.3],[429.4,364.2],[430.3,363.9],[431.5,364.3],[433,364.6]].entries())looseCrown(env,x,ground(x,z)+.2,z,.62,.62+.12*Math.sin(i*2.1),i%2?[.14,.28,.07]:[.11,.23,.06],i+20);
+  for(const [i,[x,z]] of [[427.3,363.4],[427.1,361.9],[427,360.6],[428,363.9],[428.1,362.4],[429,363.3],[429.4,364.2],[430.3,363.9],[431.5,364.3],[433,364.6]].entries())looseCrown(env,x,ground(x,z)+.2,z,.75,.95+.2*Math.sin(i*2.1),i%2?[.14,.28,.07]:[.11,.23,.06],i+20);
   for(const [i,[x,z,r,h]] of [[427.4,364.3,.7,.8],[428.8,364.8,.7,.7],[430.6,365.1,.7,.8],[432.4,365.2,.7,.85],[434.4,365.1,.8,.95],[436.3,364.9,.8,1],
     [429.2,361.1,.8,2],[430.6,362,.8,2.1],[433.6,363.6,.8,1.9],[428,358.6,.7,1.8]].entries())looseCrown(env,x,ground(x,z)+.2,z,r,h,green.map(v=>v*(1+.3*Math.sin(i*2.3))),i);
   for(const [k,o] of [.45,1.05,1.7,2.35].entries())for(let i=0;i<4;i++){

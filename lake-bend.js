@@ -47,7 +47,7 @@ function edges(env){
   }
   bed(B.eastLines[0].slice(6),-1,[[.16,top-.01],[1.2,top],[3,.03]],()=>soil);
   bed(B.eastLines[1].slice(0,2),-1,[[.16,top-.01],[2.9,top]],()=>moss);
-  bed(B.eastLines[1].slice(4),-1,[[.16,top-.01],[1.2,top],[3,.05],[6,.05],[9,.05],[12.5,.05],[16,.05]],(p,k)=>k>2?litter:soil);
+  bed(B.eastLines[1].slice(4),-1,[[.16,top-.01],[1.2,top],[3,.05],[6,.05],[9,.05],[12.5,.05],[16,.05]],(p,k)=>k>2?[.24,.2,.1]:soil);
   // Paved floor of the recesses: old concrete, grass pavers in the north.
   for(const [a,b,w,v] of B.bays){
     const n=Math.ceil((b-a)/2.5),m=Math.ceil(Math.max(w,v)/2.7);
@@ -106,7 +106,7 @@ function buildings(env){
   box('plain',b.x-.6,y+.1,b.z+b.d/2,1,2.05,.06,'#87898a');
   box('metal',x-.06,y+2.75,b.z-4.1,.12,.16,.22,'#3a3c3b');cyl('white',x-.09,y+.1,b.z+4.3,.04,3.1,'#dedcd2',6);
   // The rubble wall goes on behind the trees, grey panels over rough stone.
-  for(const [a,d,c,e] of [[541,364,547.4,364.4],[551.4,365,557.6,367.4]]){
+  for(const [a,d,c,e] of [[541,364,548.4,364.45],[550.9,364.9,557.6,367.4]]){
     const L=Math.hypot(c-a,e-d),n=[-(e-d)/L,0,(c-a)/L],g=ground(a,d)-.3,G=ground(c,e)-.3,h=Math.max(g,G)+.3;
     const q=(x,z,y,o)=>[x+n[0]*o,y,z+n[2]*o],face=(m,lo,LO,hi,o,s,t)=>buf(m,a,d).quad(q(a,d,lo,o),q(a,d,hi,o),q(c,e,hi,o),q(c,e,LO,o),n,[[a/8.8,1-(hi-lo)/4.4],[a/8.8,1],[(a+L)/8.8,1],[(a+L)/8.8,1-(hi-LO)/4.4]],t);
     face('driveRubble',g,G,h+1.9,.24,1,[.8,.8,.76]);face('plain',h+1.9,h+1.9,h+3.5,.1,1,[.36,.36,.33]);
@@ -177,7 +177,7 @@ function plants(env){
   for(const [d,h] of [[2.2,.7],[4.4,.9],[6.6,1]])row(down,-1,d,.05,{h,w:.6,tone:d>3?[.085,.17,.05]:[.1,.2,.055],gaps:.3});
   row(south.slice(4,8),-1,.6,top,{h:.5,w:.42,tone:mid,gaps:.1},455,477);row(south.slice(4,8),-1,1.5,.2,{h:.8,w:.5,tone:deep,gaps:.15},455,477);
   for(const d of [2.6,4,5.6])row(south.slice(4,8),-1,d,.08,{h:.85,w:.6,tone:d>3?[.085,.17,.05]:[.12,.23,.06],gaps:.25},455,477);
-  row(south.slice(0,3),-1,2.4,top,{h:.5,w:.45,tone:deep,gaps:.1});row(south.slice(0,3),-1,.6,top,{h:.45,w:.42,tone:deep,gaps:.1});row(south.slice(0,2),-1,1.6,top,{h:.5,w:.45,tone:mid,gaps:.1});
+  row(south.slice(0,3),-1,.6,top,{h:.45,w:.42,tone:deep,gaps:.1});row(south.slice(0,2),-1,1.6,top,{h:.5,w:.45,tone:mid,gaps:.1});
   if(!compact)for(const [x,z,i] of [[553.4,453.8,1],[555.2,453.6,2],[557.8,453.9,3],[556.6,458.8,4],[556,466.2,5]])for(let k=0;k<9;k++)fernCard(fern,x,ground(x,z)+.25,z,k*2.4+i,.8,[.3,.37,.3],{rise:.7});
   for(const [x,z,r,h,i] of [[532.8,383.4,1.1,1.6,1],[551.8,384.3,.8,.9,2],[564.4,391.2,1.3,1.6,3],[560.6,391.4,1.2,1.4,4],[568.6,398,1.3,1.8,5],[568.8,404,1.4,2,6],[568.7,410.5,1.3,1.8,7],[564,418.6,1.2,1.5,8],[563.8,426,.9,1.4,9],[564,434,1.2,1.8,10],
     [562.6,438.5,1.3,2,11],[562.8,443,1.4,2.2,12],[562.9,447.6,1.3,2,13]])looseCrown(env,x,ground(x,z)+.05,z,r,h,i%2?deep:mid,i);
@@ -239,8 +239,8 @@ function items({ground}){
     out.push({x,z,k:0,s:s*.94,crown:i%4===1?0:1,c:bark[i%4],azimuth:i*2.1,stretch:1.3+.12*Math.sin(i*1.7),lift:d<2.6?.16:0,lean:[.05*Math.sin(i*2.3),a],drive:true});
   }
   for(const [i,[x,z,s,a]] of B.bankTrees.entries())
-    out.push({x,z,k:0,s:s*.9,crown:i%3?1:0,c:bark[(i+1)%4],azimuth:i*1.8,stretch:1.15+.1*Math.sin(i*2.2),lift:z<400?.16:.05,lean:[a,.06*Math.sin(i*1.9)],drive:true});
-  for(const [i,[x,z,s]] of B.gums.entries())out.push({x,z,k:0,s:s*.8,crown:1,c:[1.05,1.1,.72],azimuth:i*2.6,stretch:2.15+.2*Math.sin(i*2.3),lift:0,lean:[.03*Math.sin(i*1.3),.03*Math.cos(i*2.1)],drive:true});
+    out.push({x,z,k:0,s:s*(z<392?1.3:1.1),crown:i%3?1:0,c:bark[(i+1)%4],azimuth:i*1.8,stretch:1.15+.1*Math.sin(i*2.2),lift:z<400?.16:.05,lean:[a,.06*Math.sin(i*1.9)],drive:true});
+  for(const [i,[x,z,s]] of B.gums.entries())out.push({x,z,k:0,s:s*1.02,crown:1,c:[1.05,1.1,.72],azimuth:i*2.6,stretch:2.15+.2*Math.sin(i*2.3),lift:0,lean:[.03*Math.sin(i*1.3),.03*Math.cos(i*2.1)],drive:true});
   const rgb=a=>[1,3,5].map(i=>{const v=parseInt(a.slice(i,i+2),16)/255;return v<.04045?v/12.92:((v+.055)/1.055)**2.4}),models=[0,4,1,2,0,5,3,6];
   for(const [i,[x,z,s,c]] of B.cars.entries())out.push({x,z,s:s+half,k:4,parkModel:models[i*3%8],c:rgb(c),drive:true});
   return out;

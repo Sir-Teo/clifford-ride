@@ -62,8 +62,9 @@ export const overDeck=(h,ground,garden,x,z)=>h&&h+(garden(x,z)-ground(x,z));
 // roundabout as far as the east bend, in place of kerbs with paved walks.
 export const reach=531;
 export const centre=x=>x<416.7?369.9+.4*(x-238.3)/178.4:370.3+.2*(x-416.7)/105.2;
-// Beyond x 519 the outer kerb already follows the bend.
-export const northKerb=x=>centre(x)-4.5+(x>519?(x-519)**2*.0215:0);
+// Beyond x 524.5 the outer kerb already follows the bend. The map turns
+// ten metres earlier than the circles show.
+export const northKerb=x=>centre(x)-4.5+(x>524.5?(x-524.5)**2*.0733:0);
 export function southKerb(x){
   if(x>=279)return x<516?centre(x)+4.5:374.98+(x-516)**2*.0155;
   for(let i=1;i<corner.length;i++){
@@ -188,7 +189,7 @@ export const lamps=[[248.6,389.2],[264,378.4],[294.9,375.3],[322.6,375.4],[354.6
   [476.2,375.3],[506,375.5],[528.3,378.4]];
 // Variegated, dark, gold: a, b, distance behind the kerb, width, height.
 export const hedges=[
-  [284,300,1.75,.6,.62,'dark'],[300,323,1.95,.6,.62,'plum'],[346,365.6,1.75,.6,.5,'dark'],[366,401.5,.62,.8,.55,'pale'],
+  [268.2,283.6,1.6,.6,.62,'dark'],[284,300,1.75,.6,.62,'dark'],[300,323,1.95,.6,.62,'plum'],[346,365.6,1.75,.6,.5,'dark'],[366,401.5,.62,.8,.55,'pale'],
   [461.2,470.2,1.15,.85,.6,'gold'],[478.5,511,1.6,.55,.55,'dark'],[408.6,420.8,1.8,.5,.4,'dark']];
 // Long low hedge on the lake side of the walk, as runs of x.
 export const inner=[[255,277.2],[281.5,300],[310,326],[352,372],[373,404],[409,432],[462,484],[490,518]];
