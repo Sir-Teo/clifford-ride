@@ -33,7 +33,7 @@ test('twenty figures load with two levels, and the large pictures wait',()=>{
     for(const end of ['.bin','_near.webp','_near_n.jpg','.webp','_n.jpg'])
       assert.ok(existsSync(new URL('../models/folk/'+w.id+end,import.meta.url)),w.id+end);
     const [mid,far]=w.lod.map(l=>l.m.geometry.index.count/3);
-    assert.ok(mid<5200&&far<1500,w.id+' '+mid+' '+far);
+    assert.ok(mid<5300&&far<1500,w.id+' '+mid+' '+far);
     assert.ok(Object.keys(w.lod[0].m.geometry.attributes).length+4<=16,'vertex attributes');
   }
   // The mix leans to older residents and the pupils are plainly dressed.

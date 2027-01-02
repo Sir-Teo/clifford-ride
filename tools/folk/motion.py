@@ -22,6 +22,14 @@ class Body:
     def get(s,n):
         M=np.load(f'{ROOT}/raw/{s.x}_{n}.npz',allow_pickle=True)['M'];return split(M,s.J)
     def add(s,name,D,r,sec,loop=True):
+        import os
+        fz=D[:,5]@np.array([0,0,1.]);pit=np.arcsin(np.clip(-fz[:,1],-1,1))
+        # Recorded sets hold the head differently. People look ahead, the very old a little down.
+        if not any(q in name for q in('read','text','photo','drink','dance','taichi','swing','stretch')):
+            D=D.copy();m=pit.mean();want=np.radians(13 if name=='old' else 4)+(pit-m)*.7;g=want-pit
+            for j_,q in((4,.45),(5,1)):D[:,j_]=D[:,j_]@rot((1,0,0),g*q)
+            fz=D[:,5]@np.array([0,0,1.]);pit=np.arcsin(np.clip(-fz[:,1],-1,1))
+        if os.environ.get('PITCH'):print(s.x,name,'head down, degrees',np.round(np.degrees([pit.mean(),pit.max()]),1))
         # close the loop over its last rows, then store one row more than the count
         D,r=D.copy(),r.copy()
         if loop:

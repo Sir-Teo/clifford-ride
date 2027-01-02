@@ -86,7 +86,7 @@ def head_frame(P,W,eyes):
 def angles(P,c):
     d=P-c;r=np.linalg.norm(d,axis=1);return np.degrees(np.arctan2(d[:,0],d[:,2])),np.degrees(np.arcsin(np.clip(d[:,1]/np.maximum(r,1e-6),-1,1))),r
 def scalp(P,c,st,soft=4.,jag=1.):
-    az,el,_=angles(P,c);H=np.array(st.get('line',[36,35,26,8,-6,-4,-22,-32,-36]),float);h=np.interp(np.abs(az),AZ,H)-st.get('low',10. if st['style'] in('bob','long') else 6.5)*sm(np.abs(az),62,38)+jag*(1.3*np.sin(az*.21+1)+1.0*np.sin(az*.57)+.8*np.sin(az*1.31+2));return sm(el-h,-soft*.5,soft)
+    az,el,_=angles(P,c);H=np.array(st.get('line',[34,32,24,8,-6,-4,-22,-32,-36]),float);h=np.interp(np.abs(az),AZ,H)-st.get('low',10. if st['style'] in('bob','long') else 6.5)*sm(np.abs(az),62,38)+jag*(1.3*np.sin(az*.21+1)+1.0*np.sin(az*.57)+.8*np.sin(az*1.31+2));return sm(el-h,-soft*.5,soft)
 def strands(w,h,seed,st,dens=1.,curl=0,tip=.55):
     # lengths of hair on a card: root at the top, loose ends below
     S=3;W_,H_=w*S,h;a=np.zeros((H_,W_));l=np.zeros((H_,W_));R=rnd(seed);n=int(w*.62*dens);y=np.arange(H_);dark,light=L2(st['col']),L2(st.get('grey','#b9b6b0'));mix=st.get('mix',0);rgb=np.ones((H_,W_,3))*dark
@@ -102,7 +102,7 @@ def groom(hd,c,st,N,width,seg,seed,lo=0):
     # hd: dict(P,F,bvh,W). Returns quads as strips: P,N,UV(tile 0..1),tri,W
     R=rnd(seed);P,T=hd['P'],hd['T'];m=scalp(P,c,st,3.);tm=m[T].mean(1);A=np.linalg.norm(np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]),axis=1)*(tm>.35);ti=R.choice(len(T),size=N*12,p=A/A.sum());b=R.random((N*12,2));b[b.sum(1)>1]=1-b[b.sum(1)>1];q=P[T[ti,0]]*(1-b.sum(1))[:,None]+P[T[ti,1]]*b[:,:1]+P[T[ti,2]]*b[:,1:]
     # even spacing
-    hl=scalp(q,c,st,26.,.4);gq=1+1.5*(1-hl)**2+(1.5*np.exp(-((q[:,0]-st.get('part',0))/.016)**2)*(q[:,1]>c[1]+.05) if st['style'] in('bob','long') else 0)+(1.3*np.exp(-(np.linalg.norm(q-c-np.array([.012,.085,-.055]),axis=1)/.034)**2) if st['style']=='crop' else 0);d=np.full(len(q),1e9);pick=[0]
+    hl=scalp(q,c,st,26.,.4);gq=1+1.5*(1-hl)**2*(3 if st['style'] in('tail','bun') else 1)+(1.5*np.exp(-((q[:,0]-st.get('part',0))/.016)**2)*(q[:,1]>c[1]+.05) if st['style'] in('bob','long') else 0)+(1.3*np.exp(-(np.linalg.norm(q-c-np.array([.012,.085,-.055]),axis=1)/.034)**2) if st['style']=='crop' else 0);d=np.full(len(q),1e9);pick=[0]
     for _ in range(N-1):d=np.minimum(d,((q-q[pick[-1]])**2).sum(1));pick.append(int((d*gq*gq).argmax()))
     q=q[pick];hl=hl[pick];az,el,_=angles(q,c);k=st['style'];PP,NN,UU,TT=[],[],[],[];n=0;bvh=hd['bvh'];xp=st.get('part',.0)
     tie=c+np.array(st.get('tie',(0,.01,-.115)))
@@ -134,7 +134,7 @@ def groom(hd,c,st,N,width,seg,seed,lo=0):
             f=np.array([p[0]*6,-.4,.15 if abs(a)<60 else -.3]);L=st['len'];lift=.75
         else: # drawn back to a tie
             g=tie-p;f=g/np.linalg.norm(g);L=np.linalg.norm(g)*1.06;lift=.10+.12*top
-        L*=.82+.36*r1;f=np.array(f,float);f-=nr*(f@nr)*.9;f/=max(np.linalg.norm(f),1e-5);lift*=(.35+.65*sm(np.linalg.norm(p-c-np.array([.012,.085,-.055])),.02,.06)) if k=='crop' else 1;dv=f+nr*lift*(.6+.8*lay);dv/=np.linalg.norm(dv);step=L/seg;path=[p-nr*.002];off=(st.get('vol',.008))*(.35+1.1*lay)*(.5+.5*top if k in('crop','back') else 1);ph=R.random()*6.28
+        L*=.82+.36*r1;f=np.array(f,float);f-=nr*(f@nr)*.9;f/=max(np.linalg.norm(f),1e-5);lift*=(.35+.65*sm(np.linalg.norm(p-c-np.array([.012,.085,-.055])),.02,.06)) if k=='crop' else 1;dv=f+nr*lift*(.6+.8*lay);dv/=np.linalg.norm(dv);step=L/seg;path=[p-nr*.002-(f*.011*(1-.6*r1) if k in('tail','bun') else 0)];off=(st.get('vol',.0055 if k in('bob','long') else .008))*(.35+1.1*lay)*(.5+.5*top if k in('crop','back') else 1);ph=R.random()*6.28
         for i in range(seg):
             x=path[-1]+dv*step
             if k=='tail' or k=='bun':g=tie-x;dv=g/max(np.linalg.norm(g),1e-4)
@@ -146,11 +146,14 @@ def groom(hd,c,st,N,width,seg,seed,lo=0):
                 sd=np.sign(p[0]-xp) or 1;lim=.040+.022*sm(c[1]+.055-x[1],0,.05);x[0]=sd*max(sd*x[0],lim)
             h=bvh.find_nearest(Vector(x));v=np.array(h[0]);nn=np.array(h[1]);dist=(x-v)@nn;want=off*min(1,(i+1)/2.)
             if dist<want:x=v+nn*want
-            elif k in('bob','long') and dist>off*1.5+.010 and x[1]>c[1]-.075:x=v+nn*(off*1.5+.010)
+            elif k in('bob','long') and dist>off+.004 and x[1]>c[1]-.075:x=v+nn*(off+.004)
             elif k in('tail','bun') and dist>off*1.6:x=v+nn*off*1.6
+            if k in('bob','long') and x[1]<=c[1]-.06:
+                q_=(x-c)*[1,0,1];l_=np.linalg.norm(q_);x=x-q_*max(0,1-(.088+.008*lay)/max(l_,1e-4))
             g=x-path[-1];g=g/max(np.linalg.norm(g),1e-5);dv=.5*dv/np.linalg.norm(dv)+.5*g;dv/=np.linalg.norm(dv);path.append(path[-1]+g*step if k not in('tail','bun') else x)
         if k in('bob','long') and st.get('under'): # ends turn in towards the neck
             e_=np.array([c[0],0,c[2]])-np.array(path)*np.array([1,0,1]);e_/=np.maximum(np.linalg.norm(e_,axis=1,keepdims=True),1e-4);path=np.array(path)+e_*(np.linspace(0,1,seg+1)**4*.03)[:,None]
+        if k in('bob','long') and any((lambda h_,x_:h_[3]>.030 and x_[1]>c[1]-.07)(bvh.find_nearest(Vector(x_)),x_) for x_ in np.array(path)):continue
         emit(path,width*(.75+.5*R.random())*(.45+.55*hl[idx])*(.75 if k=='crop' and e<12 else 1),st.get('taper',.35),int(R.integers(0,3)))
     if k=='tail':
         M=max(6,int(N*.16));tl=st.get('tail',.27)
@@ -329,11 +332,17 @@ def make(c):
     import hashlib,pickle
     KEY=('col','col2','col3','cols','pattern','w','duty','dir','collar','button','pocket','yoke','yokey','yokearm','pipe','stripe','band','weave','fade','belt','crease','elastic','backpocket','mel','knit','hemw','collarpat','thick','type')
     sig=json.dumps([{q:c.get(q) for q in('sex','age','weight','muscle','height','shape')},[str(x) for x in (c.get('shoes') or [0])[:1]],{q:v for q,v in top.items() if q not in KEY},{q:v for q,v in bot.items() if q not in KEY}],sort_keys=True);cf=f"{V2}/t/sim_{hashlib.md5(sig.encode()).hexdigest()[:12]}.pkl"
+    if c.get('simas'):cf=open(f"{V2}/t/simof_{c['simas']}").read()
+    open(f"{V2}/t/simof_{c['id']}",'w').write(cf)
     if os.path.exists(cf):gar.update(pickle.load(open(cf,'rb')))
     elif tuck:
-        do_top();g=gar['top'];do_bottom((g[0],g[1],g[3]));g2=gar['bot'];S=clear_of(g2[3],g2[1],g[3],g[1],.004);gar['bot']=g2[:3]+(S,)+g2[4:]
+        do_top();g=gar['top'];do_bottom();g2=gar['bot'];S=clear_of(g2[3],g2[1],g[3],g[1],.004);gar['bot']=g2[:3]+(S,)+g2[4:]
     else:do_bottom();g=gar['bot'];do_top((g[0],[q for q in g[1] if g[0][q[0],1]<R[0,1]+top.get('hem',-.10)+.13],g[3]))
     if not os.path.exists(cf):pickle.dump(gar,open(cf,'wb'))
+    # sleeves bunch up where the forearm was left out: calm them, and the cuff most
+    g=gar['top'];e_=np.minimum(*[-(g[0]-e[1])@e[2] if k==0 else -(g[0]-e[1])@e[2] for k,e in enumerate(g[4]['ends'])]);e_=np.minimum(np.abs((g[0]-g[4]['ends'][0][1])@g[4]['ends'][0][2]),np.abs((g[0]-g[4]['ends'][1][1])@g[4]['ends'][1][2]));on=g[2][:,ARM].sum(1)>.6
+    if s=='f' or top.get('sleeve',.2)<.3:
+        S=smooth(g[3],g[1],5 if s=='f' else 2,.5,~on);S=smooth(S,g[1],7,.5,~(on&(e_<.045)));S=clear_of(S,g[1],b.S,b.trunk(0),.006);gar['top']=g[:3]+(S,)+g[4:]
     ti,bi=gar['top'][4],gar['bot'][4];y0,y1,z0,z1,nno=ti['neck'];nk=lambda p:(p-np.array([0,y0,z0]))@nno
     def along(p,sd):
         e=ti['ends'][0 if sd>0 else 1];return -(p-e[1])@e[2]
@@ -351,7 +360,7 @@ def make(c):
     A.dens=lambda q:2500 if q.reshape(-1,3)[:,1].mean()>hc[1]-.19 else 1150
     bp,bT,bTU,buv,_,bim,_,_=kit('eyebrows',c.get('brow','eyebrow001'));bT_=BVHTree.FromPolygons([Vector(q) for q in bp],[tuple(int(x) for x in q) for q in bT]);BR=[]
     for sd in(1,-1):q=bp[bp[:,0]*sd>0];x=np.abs(q[:,0]);o_=np.polyfit(x,q[:,1],2);BR.append((x.min(),x.max(),o_,q[:,2].min()))
-    nose=P[used][np.argmax(np.where(W[used][:,5]>.6,P[used][:,2],-1))];ear=[P[used][np.argmax(np.where((W[used][:,5]>.5)&(np.abs(P[used][:,1]-eyes[0][1])<.05),P[used][:,0]*q,-1))] for q in(1,-1)];mouth=np.array([0,nose[1]-.040,nose[2]-.012]);RS=rnd(rs);spots=[];hcol=L2(st['col'])
+    nose=P[used][np.argmax(np.where(W[used][:,5]>.6,P[used][:,2],-1))];ear=[P[used][np.argmax(np.where((W[used][:,5]>.5)&(np.abs(P[used][:,1]-eyes[0][1])<.05),P[used][:,0]*q,-1))] for q in(1,-1)];mouth=np.array([0,nose[1]-.040,nose[2]-.012]);RS=rnd(rs);spots=[];hcol=L2(st['col']);mx_=st.get('mix',0);hcol=hcol*(1-mx_)+(L2(st['grey'])*.45 if 'grey' in st else hcol)*mx_
     face_=P[used][(W[used][:,5]>.8)&(P[used][:,2]>hc[2])]
     for _ in range(int(max(0,c['age']-50)*.9)):spots.append((face_[RS.integers(len(face_))]*1.,.0012+.003*RS.random()**2,.25+.35*RS.random()))
     moles=[(face_[RS.integers(len(face_))],.0009,.75) for _ in range(3)]
@@ -375,10 +384,12 @@ def make(c):
             a_,b2,c2=bp[bT[fi]][:,:2];v0,v1,v2=b2-a_,c2-a_,p[n_,:2]-a_;dt=v0[0]*v1[1]-v0[1]*v1[0];be=(v2[0]*v1[1]-v2[1]*v1[0])/dt;ga=(v0[0]*v2[1]-v0[1]*v2[0])/dt;uu=buv[bTU[fi]];w[n_]=at(bim[...,3:],(uu[0]*(1-be-ga)+uu[1]*be+uu[2]*ga)[None])[0,0]
         w=np.clip(w*c.get('browd',1.7 if s=='m' else 1.3),0,.92);r=r*(1-w[:,None])+browc*w[:,None];h=h+w*.0003
         # scalp under the hair, fading out at the hairline
-        m=scalp(p,hc,st,7.,1.)*hd;ns=n1[(p[:,0]*1900).astype(int)%512,(np.arctan2(p[:,1]-hc[1],p[:,2]-hc[2])*190).astype(int)%512];w=np.clip(m*1.7+.35*ns*m*(1-m)*4,0,1)*st.get('scalp',.93);r=r*(1-w[:,None])+hcol*(.20+.08*ns)[:,None]*w[:,None]
+        m=scalp(p,hc,st,11.,1.7)*hd;ns=n1[(p[:,0]*1900).astype(int)%512,(np.arctan2(p[:,1]-hc[1],p[:,2]-hc[2])*190).astype(int)%512];w=np.clip(m*1.7+.35*ns*m*(1-m)*4,0,1)*st.get('scalp',.93);r=r*(1-w[:,None])+hcol*((.20 if st['style']in('bob','long','perm') else .09)+.08*ns)[:,None]*w[:,None]
         sh=sm(scalp(p,hc,st,22.,.3),0,.6)*(1-m)*hd;r=r*(1-.20*sh*min(1,st.get('scalp',.93)+.1))[:,None]
         lp=np.exp(-((p[:,0]/.021)**2+((p[:,1]-mouth[1])/.0075)**2))*(p[:,2]>mouth[2]-.03)*c.get('lips',0);r=r*(1-lp[:,None]*np.array([.06,.36,.30]))
         return np.clip(r,.003,.9),h
+    if top.get('v'):
+        q=(A.P0 if hasattr(A,'P0') and A.P0 is not None else A.P);k_=sm(y1-top['v']+.012-q[:,1],0,.014)*(q[:,1]>y1-top['v']-.12)*(q[:,2]>ti['cen'][1])*(np.abs(q[:,0])<.11);A.P=A.P-A.N*(.007*k_)[:,None]
     A.paint=paintskin;parts.append(A)
     # ----- lashes
     lp_,lT,lTU,luv,lw,lim,_,_=kit('eyelashes',c.get('lash','eyelashes01'));q=lim.copy();q[...,:3]=.06;k_=lp_[:,1]>min(e[1] for e in eyes)-.0005;k_=k_[lT].all(1);lT,lTU=lT[k_],lTU[k_];L_=Part(name='lash',zone=6,P=lp_,N=np.tile([0,.2,.98],(len(lp_),1)),T=lT,TU=lTU,uv=luv,W=lw,ao=False,dens=2600,mask=3);L_.paint=sampled(q,luv,lambda r,al,f:(r*0+.012,al*c.get('lasha',.9)));parts.append(L_)
@@ -439,8 +450,11 @@ def make(c):
     # drop trousers hidden under a loose top, and the tucked part of a shirt
     def trim(a,bad):
         k_=~bad[a.T].all(1);a.T,a.TU=a.T[k_],a.TU[k_]
-    if tuck:trim(TP,(TP.P0[:,1]<wt-.05)&(wa(TP.W)<.3))
-    else:trim(BT_,BT_.P0[:,1]>ti['hem']+.055)
+    if tuck:
+        trim(TP,(TP.P0[:,1]<wt-.022)&(wa(TP.W)<.3));TP.P=TP.P-TP.N*(.005*sm(wt+.004-TP.P0[:,1],0,.012)*(wa(TP.W)<.3))[:,None]
+    else:
+        # what the shirt hides is cut away, and the edge that stays is drawn in
+        trim(BT_,BT_.P0[:,1]>ti['hem']+.036);BT_.P=BT_.P-BT_.N*(.009*sm(BT_.P0[:,1]-ti['hem'],-.035,.004))[:,None]
     parts+=[TP,BT_]
     # ----- edges with thickness: every opening rolls inwards
     def roll(a,skip=()):
@@ -456,7 +470,7 @@ def make(c):
             inn/=np.maximum(np.linalg.norm(inn,axis=1,keepdims=True),1e-6);inn=gaussian_filter1d(inn,2,axis=0,mode='wrap');n2=gaussian_filter1d(n_,2,axis=0,mode='wrap');th=a.cfg.get('thick',.0022);rows=[p,p-n2*th-inn*.0006,p-n2*th*2.4+inn*.013];w=a.W[l];S_=np.array(rows).reshape(-1,3);P_,T_,TU_,uv_,W_=strip(rows,[w]*3);Pr=b.unlbs(S_,W_);N_=np.concatenate([vnormals(a.P,a.F)[l],-inn,-n2]);q=Part(name=a.name+'-hem',zone=a.zone,P=Pr,N=N_/np.linalg.norm(N_,axis=1,keepdims=True),T=facing(Pr,T_,N_),TU=None,uv=uv_,W=W_,dens=300,mask=3,ao=False)
             q.TU=TU_ if (q.T==T_).all() else TU_[:,::-1];col=L2(a.cfg['col'])
             q.paint=(lambda P_=uv_,col=col:lambda f,fu,t,b_:(np.outer(1-.72*sm(fu(P_)[:,1],.001,.012),col),None))();parts.append(q)
-    wtop=bi['waist'];roll(TP);roll(BT_,(wtop,))
+    wtop=bi['waist'];roll(TP,(ti['hem'],) if tuck else ());roll(BT_,(wtop,))
     # ----- collars
     nl=[l for l in boundary(TP.F) if len(l)>12 and TP.P0[l][:,1].mean()>R[7,1]];
     if nl:

@@ -153,10 +153,11 @@ def drop(b,o,W,c,pin=None,inner=None,frames=(1,34)):
     # a garment caught between two surfaces can fly apart: again, in finer steps
     P0,F=verts(o),faces(o);L=b.lbs(P0,W);n=o.name.split('.')[0]
     for q,stiff in((7,40),(14,30),(22,20)):
-        S=drop_(b,o if q==7 else mesh(n,P0,F),W,dict(quality=q,stiff=stiff)|c,pin,inner,frames);far=np.linalg.norm(S-L,axis=1)>.22
+        S=drop_(b,o if q==7 else mesh(n,P0,F),W,dict(quality=q,stiff=stiff)|c,pin,inner,frames);far=(np.linalg.norm(S-L,axis=1)>.22)|(np.linalg.norm(S-smooth(S,F,4),axis=1)>.028)
         if not far.any():return S
         print('again:',far.sum(),'points flew off',flush=True)
-    S[far]=L[far];return smooth(S,F,6,.5,~far)
+    # what still spikes goes back to where the body carries it
+    near=smooth(np.repeat(far[:,None].astype(float),3,1),F,8)[:,0]>.01;S[near]=L[near];return smooth(S,F,8,.5,~near)
 def drop_(b,o,W,c,pin=None,inner=None,frames=(1,34)):
     # the body swings from the bind pose to standing, the cloth follows and settles
     n=bpy.context.scene;n.gravity=(0,-9.81,0);n.render.fps=25

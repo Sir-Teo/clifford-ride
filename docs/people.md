@@ -21,11 +21,11 @@ Weaves and prints are computed. No scanned fabric and no photograph of a person 
 
 | Level | Shown | Triangles | Loaded |
 |---|---|---|---|
-| near | the player, and others closer than 6 m | NEAR | when somebody is within 10 m, three figures at most |
-| middle | 6 to 18 m | MID | after the first picture |
-| far | beyond | FAR | with the middle level |
+| near | the player, and others closer than 6 m | 10,500–15,700 | when somebody is within 10 m, three figures at most |
+| middle | 6 to 18 m | 3,800–5,300 | after the first picture |
+| far | beyond | 940–1,280 | with the middle level |
 
-Compact quality keeps the plain passers-by. The player has the near mesh there too, with the smaller pictures, for about 200 kB.
+Compact quality keeps the plain passers-by. The player has the near mesh there too, with the smaller pictures, for about 210 kB.
 
 The small pictures in the resident cards are renders of these same figures.
 
@@ -53,4 +53,4 @@ Only the street count was. 139 public panoramas of the estate (2019 to 2022, day
 
 ## Building them again
 
-Put the downloads in the folder named by `FOLK_WORK` (`src/rb`, `src/mh_mpfb2`, `src/100style`, `mhcc0`, `mhx`, and the older people pack from the repository's history in `oldpack`). With Blender's Python module run `clips1`, `motion` and `motion_out`, then `hero` and `out2` for each person. Then run `lod.mjs`, `gait.mjs`, `lod.mjs` again and `steps.mjs`. One person takes three to six minutes.
+Put the downloads in the folder named by `FOLK_WORK` (`src/rb`, `src/mh_mpfb2`, `src/100style`, `mhcc0`, `mhx`, and the older people pack from the repository's history in `oldpack`). With Blender's Python module run `clips1`, `motion` and `motion_out`, then `hero` and `out2` for each person. Then run `lod.mjs`, `gait.mjs`, `lod.mjs` again and `steps.mjs`. One person takes half a minute to four minutes. Run one at a time: each needs up to 4 GB.

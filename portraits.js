@@ -3,7 +3,7 @@
 // bust drawn from a few words stands in. Nobody here is a real person.
 import {loadImage} from './loading.js';
 const looks={
-  student:{hair:'short',top:'#e9e7df',trim:'#d5d2c8',strap:true},mum:{hair:'bob',top:'#e4e2dc',trim:'#33445c'},
+  student:{hair:'short',top:'#94a097',trim:'#7d897f',strap:true},mum:{hair:'bob',top:'#e4e2dc',trim:'#33445c'},
   kid:{hair:'fringe',top:'#e8e9e6',trim:'#2f4f86'},teacher:{hair:'bob',top:'#e8e2d6',trim:'#d2cab9'},
   guard:{hair:'short',top:'#8fb0cf',trim:'#c7d3de'},courier:{hair:'short',top:'#c8661c',trim:'#3a3d42'},
   jogger:{hair:'tail',top:'#3d8c89',trim:'#2d6c6a'},dance:{hair:'bob',top:'#8c3b4c',trim:'#6d2c3a'},

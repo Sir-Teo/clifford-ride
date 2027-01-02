@@ -16,7 +16,7 @@ export const residents=[
     {build:'child',drives:false,style:{loose:1,spring:1.25,child:true}}),
   person('teacher','teacher',.935,'英语老师','English Teacher','带早读，走路上班','Takes morning reading, walks to work',
     {build:'woman',style:{narrow:.7}}),
-  person('guard','guard',.937,'保安阿叔','Gate Guard','在门岗值早班','Early shift at the gatehouse',
+  person('guard','guard',.943,'保安阿叔','Gate Guard','在门岗值早班','Early shift at the gatehouse',
     {style:{stoop:-.02}}),
   person('courier','courier',.939,'快递小哥','Courier','一天跑二十栋楼','Twenty buildings a day',
     {style:{loose:.3,tempo:1.04}}),
