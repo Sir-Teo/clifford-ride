@@ -43,11 +43,30 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Booths 25 and 26 | Certain, including the numbers. Plan size is scaled from the doors. The side with the door is inferred |
 | Ribbon, shrubs, cycads, benches, slabs, domed bin and green board in the corner garden | Certain. Plant counts are illustrative and the curve is fitted from three views |
 | Stone piers, beams, lanterns and bowed wickets at 二十五街 | Certain. Overall size is scaled from a car. The gates are moved about a metre apart to clear the mapped drive |
-| Chained cones, billboards and the red light strip at the north gate of 学院路 | Seen in 2019 to 2022 but not built. The mapped carriageway is too narrow for the cones beside both lanes |
+| Chained cones at the north gate of 学院路 | Seen in 2019 to 2022 but not built. The mapped carriageway is too narrow beside both lanes |
 | Mirror and left arrow opposite | Certain. Height is estimated |
 | Second mirror on a red and white post, and the old fig with surface roots, where 二十五街 meets 福荫路 | Certain. The mirror stands a few metres north of its real place to clear the mapped junction |
 
 The compact model keeps its open gate leaves. There a short tiled return beside the door carries the notice board. The slimmer signs, lamps, booths, garden and gates are in both models. Cables and the coloured fronts are only in the full one.
+
+## Gardens, walls and kerbs
+
+These parts are shared, so the same pieces can dress other streets. [loose-planting.js](../loose-planting.js) draws untrimmed strips, hanging climbers and small crowns from the leaf sheet of 学院路. [facade-kit.js](../facade-kit.js) puts condensers, drains, stains, eyebrow slabs, loose mosaic, gas risers and tiled canopies on any wall. [street-kit.js](../street-kit.js) lays slotted drain covers, collars round manholes and rows of bicycles. Every part is merged into the existing tiles.
+
+| Detail | How sure |
+| --- | --- |
+| Weeds and creeping shrubs over the foot of the garden walls, tall shrubs behind the rails, climbers over them, small trees above | Certain as types in every street view of 2 May 2017, for example 09004800121705021615527199B, 09004800121705021626042369B and 09004800121705021624185529B. Which garden has which is illustrative |
+| Door awnings of square clay tiles faded to pink | Certain. The joints are taken as 20 cm. About one in seven is given a browner tone |
+| Bronze window frames | Certain on most homes. About one in five is grey, as renewed windows are |
+| Slotted concrete covers along both kerbs of 五街 | Certain there, and not seen on the other streets. The slabs are about 34 cm long by estimate |
+| Condensers on shelves, drains, stains and eyebrow slabs on the gables | Certain along 福荫路 and 福华路. Their places on each gable are fitted to the windows in the model |
+| Missing tiles near the foot of the gables | Certain as a habit, pattern illustrative |
+| Side doors under wide dark canopies near z -384, -424 and -443 on 福华路, the first with two red lanterns | Certain (09004800121705021546032219B and 09004800121705021615182279B). Placed by their share of the gable. The bamboo fence in front of the first is left out, as the model has no garden between that gable and its hedge |
+| Gas risers at garden walls | Certain as a type, about one home in eight is illustrative |
+| Bicycles on the south corners of 五街 and 十四街 with 福荫路 | Certain on the day (09004800121705021610441989B, 09004800121705021609071799B). The count is rounded |
+| Concrete collars round manholes | Certain on 七街 and 福华路, inferred on the others |
+
+The false three metre wall once drawn in front of the C gables on 福华路 is gone. The gable itself stands behind the hedge, as filmed, and only the alleys are walled.
 
 People, number plates and house numbers in the photographs were not copied.
 

@@ -125,7 +125,7 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
                 reflectedLight.indirectSpecular+=vec3(1.,.66,.36)*glint*gloss*streetStrength*.030*inside;
               }
             }`:''}
-            ${green?'pool*=.35+.65*max(0.,dot(normal,mat3(viewMatrix)[1]));':''}
+            ${green?'pool*=.25+.45*max(0.,dot(normal,mat3(viewMatrix)[1]));':''}
             irradiance+=vec3(1.,.60,.29)*pool*streetStrength;
           }
           float openness=1.;
