@@ -204,7 +204,7 @@ function giveWay({buf},x,y,z){
 
 // Opal ball on a slim black pole, standing in the kerb hedge.
 let ball;
-function lamp(W,x,z,lift){
+export function lamp(W,x,z,lift){
   const {cyl,ground,put,at,canopyLamps,walls,mats,night}=W,y=ground(x,z)+lift;
   if(!mats.cquGlobe){
     mats.cquGlobe=new MeshStandardMaterial({vertexColors:true,roughness:.36,emissive:0xffd9a0,emissiveIntensity:0});
@@ -220,9 +220,10 @@ function lamp(W,x,z,lift){
   walls.push([x-.06,z,x+.06,z]);
 }
 
-// Dark grey and blue wheelie bins, lids towards the wall.
-function bins(W,x,z,side,both,lift){
-  for(const [i,c] of (both?['#2a5fae','#33373b']:['#2a5fae']).entries()){
+// Wheelie bins in a row, lids towards the wall.
+const blue='#2a5fae',dark='#33373b';
+export function bins(W,x,z,side,lift,colours=[blue]){
+  for(const [i,c] of colours.entries()){
     const X=x+i*.64+.02*Math.sin(x),y=W.ground(X,z)+lift,a=.04*Math.sin(X*3.1);
     W.box('white',X,y+.07,z,.49,.83,.5,c,a);
     W.box('white',X,y+.9,z-side*.01,.56,.055,.6,c,a);
@@ -313,7 +314,7 @@ export function cquCorners(W){
     const north=row.filter(s=>s.side>0&&s.last);
     for(const s of north.slice(0,-1)){
       const u=s.width/2+(s.group?.5:1.5),[x,z]=cquPoint(s,u,(vergeKerb(s)||s.kerb(u)-.68)+.34);
-      if(open(x+.3,z,1.25))bins(W,x,z,1,(n*5+s.group)%4,.12);
+      if(open(x+.3,z,1.25))bins(W,x,z,1,.12,(n*5+s.group)%4?[blue,dark]:[blue]);
     }
   }
   // Discs across 福华路 at the mouths of 八街, 九街 and 十街, facing it. Stops

@@ -4,7 +4,7 @@
 import {clippedHedge} from './street-hedge.js';
 import {cycad} from './funing-garden.js';
 import {bayLift,kerbX,skew} from './academy-back-plan.js';
-import {card,cquSheet} from './cqu-corners.js';
+import {bins,card,cquSheet,lamp} from './cqu-corners.js';
 
 const cream='#e9e3d2',edge='#d7cfba',frame='#eef0ec',uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -12,6 +12,11 @@ const cream='#e9e3d2',edge='#d7cfba',frame='#eef0ec',uv=[[0,0],[1,0],[1,1],[0,1]
 export function domedBin({cyl,solid},x,z,y){
   cyl('plain',x,y-.05,z,.2,.72,'#23292b',10);cyl('plain',x,y+.2,z,.208,.26,'#d5d2c8',10);
   cyl('plain',x,y+.74,z,.34,.2,'#2f3537',12,.1);cyl('plain',x,y+.66,z,.05,.1,'#23292b',6);solid(x,z,.44,.44);
+}
+export function lawnBoard(W,x,z,lift=0,face=-1){
+  const y=W.ground(x,z)+lift;
+  for(const d of [-.13,.13])W.box('metal',x,y-.1,z+d,.022,.86,.022,'#98a09a');
+  card(W,[x-.03*face,y+.52,z],0,face,.46,.34,'lawn','green');
 }
 export function guardBooth(W,x,z,lift,number,door){
   const {box,buf,lin,ground,mats,solid,cyl}=W,y=ground(x,z)+lift,glass=mats.foyer?'foyer':'plain';
@@ -136,6 +141,7 @@ export function cquLawn(W){
     clippedHedge(W,()=>-130.35,w,e,.7,.5,[.42,.56,.36],-.14,true);
     W.walls.push([w,-130.35,e,-130.35]);
   }
+  lamp(W,594.2,-130.35,.07);bins(W,588.9,-129.55,1,.07,['#2a5fae','#33373b']);
   // Worn slabs between the lawn and the hedge, and across the gap.
   for(const [x,z,w,d,c] of [[595.25,-156.1,.62,3.1,'#aaa79d'],[595.1,-139.3,.62,3.4,'#a5a297'],[595.3,-143.25,1.5,.72,'#9f9b90'],[595.2,-142.5,1.3,.62,'#aba79b'],
     [593.1,-160.35,.95,.5,'#9d998d'],[593.3,-159.7,1,.5,'#a8a498'],[593,-159.05,.9,.48,'#a09c90']])
@@ -151,14 +157,14 @@ export function cquLawn(W){
   }
   for(const [x,z,s,c] of [[583.2,-139.4,.62],[584.9,-141.6,.7],[585.2,-144.6,.6],[582.8,-144.2,.9],[583.1,-157,.7],[583.9,-149.3,1.2,[1.25,.8,.84]]])
     items.push({x,z,k:2,s,c:c??[.5,.8,.42]});
-  for(const [x,z,s] of [[583.6,-140.6,.86],[583.1,-146.2,1.05],[583.2,-154.9,.97],[596.1,-156.6,.74],[596.2,-146.8,.8]])
+  // The last four stand close round the gable of 福临一街, which shows only
+  // between their trunks. Stop 09004800121705021545261839B.
+  for(const [x,z,s] of [[583.6,-140.6,.86],[583.1,-146.2,1.05],[583.2,-154.9,.97],[596.1,-156.6,.74],[596.2,-146.8,.8],
+    [613.5,-569.6,.98],[619.2,-568.9,1.12],[626.6,-551.6,1.08],[633.2,-549.8,1.14]])
     items.push({x,z,k:0,s,crown:z%2>-1?1:0,azimuth:z,c:[.6,.78,.5]});
   // Litter bin with a domed lid, and a small green board.
-  const gx=594.9,gz=-143.5,y=ground(gx,gz);
-  domedBin(W,gx,gz,y);
-  const q=ground(594.5,-144.9);
-  for(const d of [-.13,.13])box('metal',594.5,q-.1,-144.9+d,.022,.86,.022,'#98a09a');
-  card(W,[594.53,q+.52,-144.9],0,-1,.46,.34,'lawn','green');
+  domedBin(W,594.9,-143.5,ground(594.9,-143.5));
+  lawnBoard(W,594.5,-144.9);
   guardBooth(W,594,-161.95,0,'n25',[-1,0]);
   parasol(W,592.05,-162.3,0);
   box('plain',592.1,ground(592.1,-161.4)+.38,-161.4,.3,.05,.3,'#46617c');

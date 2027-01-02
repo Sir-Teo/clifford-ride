@@ -5,10 +5,10 @@
 // only a narrow paved strip is left behind it. Stops and the inferred parts: docs/fuhua-courts.md.
 import {sideDoor,wallFrame} from './facade-kit.js';
 import {looseStrip,smallTree,climber,tones} from './loose-planting.js';
-import {card} from './cqu-corners.js';
+import {bins,card} from './cqu-corners.js';
 import {bquGate} from './bqu-gardens.js';
-import {gardenIron} from './cqu-gardens.js';
-import {domedBin} from './cqu-lawn.js';
+import {cquGate,gardenIron} from './cqu-gardens.js';
+import {domedBin,lawnBoard,parasol} from './cqu-lawn.js';
 import {makeYard,yardBed} from './cqu-mouths.js';
 
 export const footwayAtKerb=run=>run.side<0&&run.n<=5;
@@ -128,11 +128,7 @@ function clubFront(W,axis){
     for(let k=0;k<4;k++)box('plain',x-.06,y+.95+k*.3,z,.01,.2,.2,'#e6ebe6');
     box('plain',x-.06,y+2.18,z,.01,.14,.3,'#e6ebe6');
   }
-  for(const [i,c] of ['#2a5fae','#33373b','#2a5fae'].entries()){
-    const z=-494.5+i*.66,x=at(z,6.95),y=g(z,6.95)+.05;
-    box('white',x,y+.07,z,.5,.85,.5,c);box('white',x+.01,y+.92,z,.6,.06,.57,c);box('metal',x+.18,y,z,.17,.18,.5,'#1b1c1d');
-    solid(x,z,.6,.55);
-  }
+  for(const [i,c] of ['#2a5fae','#33373b','#2a5fae'].entries())bins(W,at(-494.5,6.95),-494.5+i*.66,1,.05,[c]);
   // Notice board on two posts.
   {
     const z=-481.3,x=at(z,7.6),y=g(z,7.6);
@@ -170,22 +166,17 @@ export function fuhuaEdge(W,runs){
     const run=z<-400?first:runs.find(r=>r.side<0&&r.a<z&&r.b>z)??runs.find(r=>r.side<0&&r.n===8);
     const x=run.axis(z)-(z<-400?6.75:6.3);
     domedBin(W,x,z,W.ground(x,z)+(z<-400?.2:.1));
-    const q=W.ground(x,z+.8)+.1;
-    for(const d of [-.13,.13])W.box('metal',x,q-.1,z+.8+d,.022,.86,.022,'#98a09a');
-    card(W,[x+.03,q+.52,z+.8],0,-1,.46,.34,'lawn','green');
+    lawnBoard(W,x,z+.8,.1);
   }
   // The same by the corner opposite 八街, and one blue wheelie bin at 一街.
   {
     const x=first.axis(-283.7)+5.5,y=W.ground(x,-283.7);
     domedBin(W,x,-283.7,y+.24);
-    const X=x+.3,Z=-282.3,q=W.ground(X,Z)+.1;
-    for(const d of [-.13,.13])W.box('metal',X,q-.1,Z+d,.022,.86,.022,'#98a09a');
-    card(W,[X-.03,q+.52,Z],0,1,.46,.34,'lawn','green');
-    const u=first.axis(-570.6)-7.7,v=-570.6,h=W.ground(u,v)+.05;
-    W.box('white',u,h+.07,v,.55,.9,.5,'#2a5fae');W.box('white',u,h+.97,v,.62,.06,.57,'#2a5fae');
-    W.solid(u,v,.6,.55);
+    lawnBoard(W,x+.3,-282.3,.1,1);
+    bins(W,first.axis(-570.6)-7.7,-570.6,1,.05);
   }
   gardens(W,runs);
+  lastGardens(W);
   oddments(W,first.axis);
 }
 
@@ -276,6 +267,47 @@ function oddments(W,axis){
 // mesh north of 福临四街, and a pair of low hedges before the next gable,
 // with a tiled hood and a vine on wires across its door.
 export const openGarden=(run,s)=>run.side>0&&(run.n===3&&s===run.south?'bamboo':run.n===4&&s===run.north?'hedge':null);
+// A pair of light iron leaves, swung a radians into the yard.
+function leaves(W,x,z,y,a,c){
+  if(!W.compact&&W.cv)gardenIron(W);
+  for(const d of [1,-1]){
+    const F=wallFrame(W,x-d*.79,z,Math.sin(a),Math.cos(a)*d);
+    F.sheet(W.mats?.cquIron?'cquIron':'rail',0,.8,y+.08,y+1.1,0,c,[[0,0],[3,0],[3,1],[0,1]]);
+    for(const h of [.08,.62,1.08])F.block('metal',.4,0,y+h,.8,.03,.03,c);
+  }
+}
+// What sets the last gardens of 三街, 六街, 七街 and 十一街 and the first of
+// 福临四街 apart. Stops in docs/cqu-corners.md.
+function lastGardens(W){
+  const {D,box,cyl,ground,compact}=W,wall=(road,side)=>{
+    const s=D.cqu.sites.find(s=>s.road===road&&s.side===side&&s.last&&s.x+s.width/2>590),v=cquGate(s).v;
+    return x=>s.z+s.slope*(x-s.x)+side*v;
+  };
+  const bank=(z,o,a,l,h,tone)=>{for(const [d,k] of compact?[[o,1]]:[[o,.7],[o-.3,1]])
+    looseStrip(W,t=>[a+t,ground(a+t,z(a+t)+d)+(1-k)*h,z(a+t)+d],l,[0,1],{h:h*k,w:.55,tone,seed:a|0,both:true})};
+  const n3=wall(695,1),s3=wall(695,-1),n6=wall(697,1),s6=wall(697,-1),n7=wall(174,1),n11=wall(261,1);
+  const at=(x,z)=>ground(x,z)+.2;
+  leaves(W,594.5,n3(594.5),at(594.5,n3(594.5)),0,'#1b1a18');
+  box('plain',593.5,at(593.5,n3(593.5))-.4,n3(593.5),.42,1.5,.42,'#b9aca4');
+  parasol(W,583.2,n3(583)-1.3,.1,'#b4486a');
+  bank(s3,.25,587.2,7,2.1,tones.dark);
+  bank(n6,-.3,578.6,6,2.2,tones.moss);
+  const y=at(588.6,n6(588.6))+.95,z=n6(588.6)-.35;
+  box('plain',588.6,y,z,2.7,.07,.42,'#6b665c');
+  for(const [x,r,h] of [[587.6,.13,.42],[588.6,.1,.34],[589.5,.17,.2]])cyl('plain',x,y+.07,z,r*.8,h,'#5d4c3e',8,r*.6);
+  for(const u of [0,1.15,2.3])for(const h of [.3,.6])box('metal',590.6+u,at(591,s6(591)-1)-.1+h,s6(591)-1.35,1.05,.03,.03,'#1f1f1e');
+  bank(n7,.2,584.9,7.4,2,tones.lime);
+  leaves(W,583.6,n7(583.6)+.1,at(583.6,n7(583)),0,'#e4e5df');
+  if(!compact)for(let i=0;i<14;i++)box('plain',576+i*.42,at(577,n7(577))+.45,n7(577)-.1,.025,1.5,.025,'#a39a70',0,0,i%2?.75:-.75);
+  bins(W,595,n11(595)+1.6,1,.125,['#2a5fae','#33373b']);
+  // White balusters before the first garden south of 福临四街.
+  const b=D.bqu.sites.find(s=>s.side<0&&s.first&&Math.abs(s.z-12.9+248)<7);
+  if(b){
+    const Z=b.z-bquGate(b).v-.25,X=b.x-b.width/2,g=at(X,Z);
+    for(let i=0;i<(compact?8:16);i++)cyl('plain',X+.3+i*(compact?.6:.3),g-.1,Z,.07,.62,'#dcdcd4',6,.045);
+    for(const h of [-.12,.5])box('plain',X+2.5,g+h,Z,4.9,.1,.2,'#dcdcd4');
+  }
+}
 // The alleys behind those gardens, where they open on 福临四街. White scroll
 // leaves between marble piers in the bamboo to the north, black ones between
 // brick piers to the south. Stop 09004800121705021626397669B.
@@ -287,13 +319,7 @@ function fourthGate(W,z,x,north){
     box(white?'white':'plain',x+u,y-.3,z,.42,1.25,.42,white?'#c9c6c0':'#9b8d80');box('plain',x+u,y+.95,z,.52,.07,.52,white?'#8f8a84':'#6f675f');
     W.solid?.(x+u,z,.42,.42);
   }
-  if(!compact&&W.cv)gardenIron(W);
-  for(const [u,d] of [[1.16,1],[2.74,-1]]){
-    // Both leaves stand half open into the alley.
-    const a=.9,c=Math.cos(a)*d,s=-north*Math.sin(a),F=wallFrame(W,x+u,z,-s,c),l=d>0?0:-.8;
-    F.sheet(W.mats?.cquIron?'cquIron':'rail',d>0?0:-.8,d>0?.8:0,y+.08,y+1.1,0,white?'#d9d5c8':'#1b1a18',[[0,0],[3,0],[3,1],[0,1]]);
-    for(const h of [.08,.62,1.08])F.block('metal',l+.4,0,y+h,.8,.03,.03,white?'#d9d5c8':'#1b1a18');
-  }
+  leaves(W,x+1.95,z,y,north*.9,white?'#d9d5c8':'#1b1a18');
   walls.push([x+.95,z,x-.1,z],[x+2.95,z,x+4.2,z]);
   for(const [a,l] of white?[[-.25,1],[3.25,1.5]]:[[3.25,1.2]])for(const [o,v,h] of white?[[0,0,2],[.25,1.3,2.1],[.45,2.5,1.8]]:[[0,0,1.2]])
     looseStrip(W,t=>[x+a+t,y-.1+v,z-north*.3],l,[0,north],{h,w:.5+o,tone:white?tones.lime:tones.dark,seed:a*8+v*5+40|0,both:true,step:.5});

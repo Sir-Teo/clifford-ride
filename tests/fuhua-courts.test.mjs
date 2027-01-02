@@ -59,7 +59,7 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · C gable f
   const site={...W,details:null,walls,fits,buf:k=>bufs[k]??=new W.Buf(),
     box:(...p)=>boxes.push(p),sign:(...p)=>signs.push(p),cyl(){},solid(){}};
   fuhuaFronts(compact?northernSite(site):site);
-  assert.equal(walls.length,139);
+  assert.equal(walls.length,144);
   for(const [x,z,X,Z] of walls)for(let j=0;j<=60;j++){
     const {e}=nearRoad(x+(X-x)*j/60,z+(Z-z)*j/60);
     assert.ok(e>.3,[x,z,X,Z,e].join());

@@ -536,6 +536,11 @@ function garden(entry,side,plants){
     // The last garden on 七街 has white pickets, 09004800121705021623552449B.
     panel('cquIron',s.road===174&&s.last&&s.side>0?'#dfe0da':iron,v,0,rail,strip(Math.round(Math.abs(U-u)/.32)));
     panel('metal','#423a31',v+.016,rail-.12,rail-.085);
+    // A cast lily over the middle bar on 八街 to 十三街.
+    if([251,703,261,702,701].includes(s.road)){
+      const m=(u+U)/2,h=(y+Y)/2+rail,w=.13,f=v+.03;
+      quad('metal',[[m-w,h-.06,f],[m,h-.28,f],[m+w,h-.06,f],[m,h+.16,f]],'#1f1c19');
+    }
   }
   // Coloured sheets behind the bars. Green on 八街, yellow and teal on
   // 十六街, frosted on 三街, cream and grey elsewhere.
