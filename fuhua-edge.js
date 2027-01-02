@@ -249,13 +249,6 @@ function oddments(W,axis){
     const a=-229.3,b=-226.9,y=(W.roadY?.(5)??.15)+.008,P=(d,z)=>{const x=axis(z)+d;return [x,ground(x,z)+y,z]};
     buf('lane',axis(a),a).quad(P(-3.4,a),P(-3.4,b),P(-.5,b),P(-.5,a),[0,1,0],[[0,0],[0,.7],[.9,.7],[.9,0]],lin('#dfe1e0'));
   }
-  // Brown direction board at the nose of the planted island, no names on it.
-  {
-    const x=608.75,z=-532.5,y=ground(x,z)+.3;
-    for(const d of [-.3,.3])cyl('metal',x+d,y-.2,z-d,.028,2.35,'#4b3a2c',6);
-    box('plain',x,y+.75,z,.84,1.3,.05,'#54382a',Math.PI/4);
-    for(const f of [-1,1])for(let k=0;k<4;k++)box('plain',x-.03*f*.7,y+1.72-k*.25,z-.03*f*.7,.5-.06*(k&1),.07,.006,'#d8cfbd',Math.PI/4);
-  }
   // White square parasols behind two stone planters with a hedge, in front
   // of the restaurant.
   for(const [a,b] of [[-410.2,-405.4],[-403.3,-384.7]]){

@@ -109,6 +109,18 @@ export function fuhuaPool(env){
         m.quad(P(l,z,h),P(l,Z,h),P(r,Z,h),P(r,z,h),up,uv,lin(c));
     }
   }
+  // Street lamp with a round disc at the kerb, and a low path light.
+  {
+    const x=605.95,z=-513.3,y=ground(x,z)+.26;
+    cyl('metal',x,y,z,.075,5.4,'#8f9391',8,.05);box('metal',x+.22,y+5.3,z,.5,.09,.16,'#b4b7b5');
+    for(const [r,w,c] of [[.45,.05,'#e8eae6'],[.4,.056,'#2b6db0'],[.25,.062,'#5fa044'],[.13,.068,'#e0b53c']]){
+      const B=buf('plain',x,z),v=y+2.6,P=(i,s)=>{const a=i*tau/16;return [x+.5+r*Math.cos(a),v+r*Math.sin(a),z+s*w/2]};
+      for(const s of [-1,1])for(let i=0;i<8;i++)B.quad(P(s>0?i:16-i,s),P(s>0?i+1:15-i,s),P(s>0?15-i:i+1,s),P(s>0?16-i:i,s),[0,0,s],uv,lin(c));
+    }
+    box('metal',x+.06,y+2.58,z,.1,.05,.05,'#8f9391');
+    cyl('metal',607,ground(607,-507.5)+.2,-507.5,.09,.62,'#1d2022',8);cyl('white',607,ground(607,-507.5)+.55,-507.5,.094,.14,'#e6e2d2',8);
+    env.solid(x,z,.2,.2);
+  }
   // Date palms close the view behind the fountain, with dark figs over them.
   for(let i=0;i<11;i++){
     const a=-.75+i*.25,r=15.4+1.5*(i%2),x=621.7+r*Math.cos(a),z=-508+r*.92*Math.sin(a);

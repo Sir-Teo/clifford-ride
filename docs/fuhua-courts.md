@@ -53,6 +53,10 @@ Seen in the pictures:
 - No stripes cross 福华路 inside the north gate or 福临路 at its mouth (…545196919B, …545312359B), so the generated ones were removed.
 - Where 福临路 leaves 福华路 the island is filled with low clipped cover out to the kerbs, and a slip lane passes behind it beside the pool (…545346779B, …545402109B). [`fuhua-fork.js`](../fuhua-fork.js) fits both between the mapped kerbs and the pool rim, which leaves the lane about four metres. Traffic does not use it.
 
+- No path runs behind the kerbside hedge. Loose ground cover fills the strip up to the wall (…546076249B, …546188619B, …546226939B, …546265919B).
+- The gable facing the island has a tall narrow window over a low wide one and a condenser high on the wall, with no street tree before it (…545346779B).
+- The shops stand behind knee-high planters of split yellow stone, a date palm in each, with three steps between them. The terrace is a worn checkerboard of brown and grey tiles and the footway is pale brick. Cars stand along the kerb, some with two wheels up, and scooters fill the gaps (…545506489B, …545546639B, …545574959B). The cars and scooters in the game are not those of the pictures.
+
 Inferred: the door of the gable south of 三街 that no stop shows, distances along each wall to about half a metre, species, and the backs of all fittings. The works by the shops, goods on the rails and passing vehicles were left out. Generated benches and bins were removed from this stretch because no picture shows them.
 
 ## Scope and checks

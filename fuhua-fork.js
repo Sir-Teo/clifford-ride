@@ -27,7 +27,7 @@ let drawn=false;
 export const forkLift=(x,z)=>drawn&&x<625&&z<-520&&z>-532&&inside(lane,x,z)?.155:0;
 export const atFork=(x,z)=>x>605&&x<625&&z<-520&&z>-538&&(inside(lane,x,z)||inside(island,x,z));
 
-export function fuhuaFork({ground,buf,lin,walls,compact,cyl,box,solid},items){
+export function fuhuaFork({ground,buf,lin,walls,compact,cyl,box,solid,sign},items){
   // The lighter scene keeps both footways, so its cover stops behind them.
   const low=compact?[[607.8,-534.1],[613.1,-529.95],[612.8,-528.1],[608.6,-525.9],[607.8,-526]]:island;
   const B=buf('hedge',610,-530),green=[.66,.72,.36],mid=[609.6,-530],H=.3;
@@ -63,6 +63,17 @@ export function fuhuaFork({ground,buf,lin,walls,compact,cyl,box,solid},items){
     box('white',u-.12,h+2.5,v,.22,.4,.3,'#c9cdcb');
     solid(u,v,.2,.2);
   }
+  // Direction board of the restaurant on one post by the northern tip, and
+  // three boulders at the edge of the mound. Stop 09004800121705021545312359B.
+  {
+    const u=607.3,v=-535.1,h=ground(u,v);
+    box('metal',u,h,v,.13,.9,.09,'#1b1b1b');box('plain',u,h+.72,v,.86,1.32,.06,'#171616');
+    box('plain',u,h+.74,v-.034,.82,1.28,.012,'#35201a');
+    sign?.(['祈福农家菜馆','Clifford Farm Restaurant','↑ 前行25米'],u,h+1.33,v-.043,Math.PI,.74,.62,{fg:'#c99a55',bg:'#35201a',serif:true,fill:.86,glow:0});
+    solid(u,v,.9,.2);
+  }
+  for(const [u,v,r] of [[608.5,-532.25,.3],[607.75,-531.9,.33],[609.2,-532.1,.27]])
+    for(const [k,t] of [[1,0],[.8,.62]])cyl('plain',u,ground(u,v)+.24+t*r,v,r*k,r*.62,'#8d7864',7,.72);
   if(compact)return;
   drawn=true;
   const L=buf('lane',612,-525),K=buf('kerb',612,-525),tint=lin('#b4bcc2'),m=3;
