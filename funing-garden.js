@@ -234,7 +234,7 @@ function play(W){
   solid(x+.91,z-.9,.47,.46);
 }
 
-function cycad(W,x,z,h){
+export function cycad(W,x,z,h){
   const {ground,solid,cyl,buf,lin}=W;
   const y=ground(x,z),B=W.details?W.details.batch('plain',x,z,W.Buf):buf('plain',x,z);
   cyl('plain',x,y-.06,z,.168,h+.06,'#66503b',9,.23);

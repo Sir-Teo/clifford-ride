@@ -13,6 +13,7 @@ import {nineProfile} from './luyi-nine.js';
 import {courtPoles} from './cuiyi-signs.js';
 import {tenth} from './luyi-streets.js';
 import {firstPlate} from './luyi-first-stop.js';
+import {cquRoads} from './cqu-site.js';
 import {hujingPlate,fifteenStreet,fifteenPole} from './hujing-shelter.js';
 
 // Only supply readings for recognised names. In particular, never turn a
@@ -108,7 +109,10 @@ export function signSites(roads,index,streetName=r=>r.n){
       const d=fuxiangPosts[r.i];
       if(d)corner(2,Math.abs(d),Math.sign(d)*3.75,'福祥');
     }
+    const green=r.i!==4&&r.n.startsWith('福华')&&cquRoads.includes(r.i);
     for(const end of [false,true]){
+      // C区 corners carry the green estate plates in cqu-corners.js.
+      if(green&&r.p.at(end?-1:0)[0]<610)continue;
       // Tenth's east end has a blue plate beside a no-entry disc.
       if(end&&r.i===259&&streetName(r,r.p.at(-1)[0])==='福祥十街')continue;
       if(!end&&(plate||bend&&r.i===580))continue;
