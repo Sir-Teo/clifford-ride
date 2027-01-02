@@ -274,7 +274,7 @@ vec3 bounceLight(vec3 base){
     shine=polish*transom(schoolP,r)*(.38+1.5*grazing);
     // A lamp high over a court spreads into a faint, soft patch.
     float high=max(0.,lampRig.x-schoolP.y);
-    lamps=polish*smoothstep(.3-.02*min(high,12.),.86+.03*min(high,12.),fitting(schoolP,r))*(.24+2.*grazing)/(1.+.016*high*high);
+    lamps=polish*smoothstep(.3-.02*min(high,12.),.86+.03*min(high,12.),fitting(schoolP,r))*(.13+1.9*grazing)/(1.+.016*high*high);
 #ifdef ROOM_FINE
     // Feet dull the finish in broad, uneven patches.
     float wear=.86+.5*cloud(schoolP*1.3)+.22*cloud(schoolP*5.1);
