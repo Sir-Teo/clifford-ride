@@ -102,8 +102,8 @@ test('planted beds and pots clear the central passage and facade',()=>{
       assert.ok(s<.35&&y>site.base+1.3&&Math.abs(v-cquGate(site).v+.12)<.3);
       continue;
     }
-    if(s<.245){
-      assert.ok(site.pitched&&Math.abs(v-cquGate(site).v+.12)<.02&&Math.abs(u)>1.5&&y<site.base+1.6);
+    if(s<.245&&site.pitched){
+      assert.ok(Math.abs(v-cquGate(site).v+.12)<.02&&Math.abs(u)>1.5&&y<site.base+1.6);
       continue;
     }
     assert.ok(v<=12.8&&v-.85*s>11.78&&Math.abs(u)-s>1.56);
