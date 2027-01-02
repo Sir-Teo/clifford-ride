@@ -12,7 +12,7 @@ export function shrubShoots(g,rng,{seed=18241,hue:baseHue=95,density=35,width=1,
   };
   function blade(x,y,angle,len,light,newTip){
     const w=len*width*(.14+random()*.105),tip=w*shift()*.93,r=shift();
-    const hue=(newTip?75:baseHue)+r*23,colour=l=>'hsl('+hue+','+(newTip?47:31+random()*12)+'%,'+l+'%)';
+    const hue=(newTip?75:baseHue)+r*23,colour=l=>'hsl('+hue+','+(crown?newTip?30:19+random()*10:newTip?47:31+random()*12)+'%,'+l+'%)';
     // A folded, slightly asymmetrical blade, brighter on the outward side.
     g.save();g.translate(x,y);g.rotate(angle);
     g.beginPath();g.moveTo(0,0);

@@ -145,7 +145,7 @@ function leafMat(draw,opt={},S=512,sheer=0){const g=leafSheet(S);g.scale(S/256,S
      // With the sun behind the blade, only some yellow green comes through.
      if(sheer>0.){float far=dot(across,normalize(vViewPosition))*dot(across,directLight.direction);
        reflectedLight.directDiffuse*=mix(vec3(.36,.46,.16),vec3(1.),smoothstep(-.12,.1,far));}
-     {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.3+.05);}
+     {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.3+.05)*(1.-.4*sheer);}
      #endif
      // Light filters down through a street tree, so its shade stays olive.
      // The crown normal can face away from the view, where the highlight runs
@@ -200,7 +200,7 @@ export function treeModels(compact=false){
   const foliage=(draw,opt,S=compact?256:512,sheer)=>leafMat(draw,opt,S,sheer);
   const bark=barkMaterial();
   const leafDraw=(n,sz,h0)=>g=>{const r=rng(2);for(let i=0;i<n;i++){const k=i/n,a=r()*7,d=Math.sqrt(r())*112,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d,s=sz*(.7+r()*.6),l=13+k*15+r()*9;g.save();g.translate(x,y);g.rotate(r()*7);g.scale(s,s*(.55+r()*.45));const q=g.createLinearGradient(0,-6,0,6);q.addColorStop(0,`hsl(${h0+r()*22},${34+r()*18}%,${l+5}%)`);q.addColorStop(.5,`hsl(${h0+r()*18},${34+r()*18}%,${l}%)`);q.addColorStop(1,`hsl(${h0+10},38%,${l*.72}%)`);g.fillStyle=q;g.beginPath();g.moveTo(-11,0);g.bezierCurveTo(-5,-7.5,5,-6,12,0);g.bezierCurveTo(5,6,-5,7.5,-11,0);g.fill();g.restore()}};
-  const leaf=foliage(g=>shrubShoots(g,rng,{seed:275,hue:77,density:29,width:1.08,crown:true}),{},undefined,1),bush=foliage(g=>shrubShoots(g,rng));
+  const leaf=foliage(g=>shrubShoots(g,rng,{seed:275,hue:76,density:29,width:1.08,crown:true}),{},undefined,1),bush=foliage(g=>shrubShoots(g,rng));
   const frond=foliage(g=>{const r=rng(4);for(let i=0;i<252;i+=2.6)for(const s of[-1,1]){const l=(26+86*Math.sin(Math.min(1,(i+24)/256)*Math.PI*.93))*(.88+r()*.2);g.strokeStyle=`hsl(${76+r()*20},${32+r()*16}%,${13+r()*13}%)`;g.lineWidth=2.5;g.beginPath();g.moveTo(i,128);g.quadraticCurveTo(i+13,128+s*l*.55,Math.min(254,i+30+r()*6),128+s*l);g.stroke()}g.strokeStyle='#7f8449';g.lineWidth=4;g.beginPath();g.moveTo(0,128);g.lineTo(250,128);g.stroke()});
   const wood=(W,n)=>{
     const L=W.map(([a,b,r0,r1,k])=>{
@@ -232,14 +232,14 @@ export function treeModels(compact=false){
       for(let i=0;i<(proxy?pair?2:1:per);i++){
         const angle=yaw+i*2.4+(direction()-.5)*.47;
         if(mantle){
-          // Lay most sprays over the outline like tiles, turned down a
-          // little at the skirt. They cover far more per card than flat
-          // ones, seen from the lane or from under the crown. Every third
-          // one stands out to break the edge.
-          const loose=i%3===2?1.5:.62;
-          const facing=new T.Vector3(t.x-c.x,(t.y-c.y)*1.25+.35,t.z-c.z).normalize();
-          facing.y=Math.max(-.12,facing.y);
-          facing.add(new T.Vector3(direction()-.5,direction()-.5,direction()-.5).multiplyScalar(loose)).normalize();
+          // Shoots point outward and up, and only their ends droop. Most
+          // sprays lie like tiles on that slope, turned to the light. Every
+          // third one follows the shoot itself and breaks the edge.
+          const out0=new T.Vector3(t.x-c.x,0,t.z-c.z).normalize();
+          const rise=(t.y-c.y)/(hi-lo);
+          const facing=i%3===1?out0.multiplyScalar(-.55).setY(.8):
+            out0.multiplyScalar(.75).setY(.62+.9*Math.max(0,rise));
+          facing.add(new T.Vector3(direction()-.5,direction()-.5,direction()-.5).multiplyScalar(i%3===2?1.7:.95)).normalize();
           const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),facing)
             .multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),yaw+i*2.4));
           const p=t.clone();
@@ -295,7 +295,7 @@ export function treeModels(compact=false){
   };
   const A=streetTree(17,0,rng),B=streetTree(29,1,rng),O=streetTree(43,2,rng);
   const TI=(()=>{const r=rng(61),W=[],tips=[],V=(x,y,z)=>new T.Vector3(x,y,z);for(let i=0;i<5;i++)W.push([V(0,i*1.75-.1,0),V(0,i*1.75+1.7,0),.17-i*.03,.14-i*.03,0]);[[2.6,2.9],[3.9,3],[5.2,2.5],[6.4,1.9],[7.5,1.2],[8.4,.5]].forEach(([y,R],t)=>{const n=6;for(let i=0;i<n;i++){const a=i/n*6.283+t*.6+r()*.3,e=V(Math.cos(a)*R,y+.45+r()*.15,Math.sin(a)*R),s=V(0,y,0);W.push([s,e,.05,.02,1]);for(const f of[.42,.72,1]){const m=s.clone().lerp(e,f);tips.push(m);if(f>.5)for(const o of[-1,1]){const q=m.clone().add(V(Math.cos(a+1.57*o)*R*.26,.05,Math.sin(a+1.57*o)*R*.26));W.push([m,q,.018,.01,2]);tips.push(q)}}}});return{W,tips}})();
-  const leafB=foliage(g=>shrubShoots(g,rng,{seed:220,hue:86,density:31,width:1.13,crown:true}),{},undefined,1),fine=foliage(leafDraw(620,.62,78)),bloom=foliage(g=>{leafDraw(330,.98,80)(g);const r=rng(12);for(let i=0;i<29;i++){const a=r()*7,d=Math.sqrt(r())*108;g.save();g.translate(128+Math.cos(a)*d,128+Math.sin(a)*d);g.rotate(r()*7);g.scale(.75+r()*.5,.6+r()*.5);for(let k=0;k<5;k++){g.rotate(1.2566);g.fillStyle=`hsl(${312+r()*14},${41+r()*16}%,${37+r()*22}%)`;g.beginPath();g.ellipse(7,0,7.5,3.3,0,0,7);g.fill()}g.fillStyle='#e9c9dd';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}});
+  const leafB=foliage(g=>shrubShoots(g,rng,{seed:220,hue:82,density:31,width:1.13,crown:true}),{},undefined,1),fine=foliage(leafDraw(620,.62,78)),bloom=foliage(g=>{leafDraw(330,.98,80)(g);const r=rng(12);for(let i=0;i<29;i++){const a=r()*7,d=Math.sqrt(r())*108;g.save();g.translate(128+Math.cos(a)*d,128+Math.sin(a)*d);g.rotate(r()*7);g.scale(.75+r()*.5,.6+r()*.5);for(let k=0;k<5;k++){g.rotate(1.2566);g.fillStyle=`hsl(${312+r()*14},${41+r()*16}%,${37+r()*22}%)`;g.beginPath();g.ellipse(7,0,7.5,3.3,0,0,7);g.fill()}g.fillStyle='#e9c9dd';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}});
   const kind=(Q,lf,per,s,sd,jx,jy,ps)=>{
     const tiered=Q===TI;
     const full=tiered?(compact?null:wood(Q.W,7)):streetBark(Q,true,compact);

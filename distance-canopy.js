@@ -44,17 +44,18 @@ export function canopyProfile({tips,W},radius,height,cluster,type,leafMat,rng){
         for(const tip of order){
           const [x,y]=project(tip);
           const light=Math.min(1,Math.max(0,.36+.64*tip.y/height+.09*depth(tip)/radius));
-          const s=cluster*(.71+.38*rng1())*step;
+          // The plain crowns are open, so each cluster stays apart from the next.
+          const s=cluster*(type<2?.6+.3*rng1():.71+.38*rng1())*step;
           const tier=type===3&&!overhead;
-          const spread=tier?.39:.85;
+          const spread=tier?.39:type<2?.66:.85;
           // Dark body, broken silhouette and sunlit terminal leaves.
           for(let k=0;k<46;k++){
             const a=rng1()*Math.PI*2,d=k?Math.sqrt(rng1())*s:0;
             const h=type===2&&k>12&&rng1()<.48?324:(type<2?69:79)+rng1()*19;
-            const l=light*(type<2?k?14+rng1()*19:12:k?14+rng1()*20:13);
-            g.fillStyle='hsl('+h+','+(h>200?44:32+rng1()*20)+'%,'+(h>200?l+24:l)+'%)';
+            const l=light*(type<2?k?13+rng1()*19:11:k?14+rng1()*20:13);
+            g.fillStyle='hsl('+h+','+(h>200?44:type<2?20+rng1()*12:32+rng1()*20)+'%,'+(h>200?l+24:l)+'%)';
             g.beginPath();g.ellipse(x+d*Math.cos(a),y+d*Math.sin(a)*spread,
-              k?.176*s:.75*s,k?.124*s:.69*s*spread,tier?a*.04:a,0,Math.PI*2);g.fill();
+              k?(type<2?.14:.176)*s:.75*s,k?(type<2?.09:.124)*s:.69*s*spread,tier?a*.04:a,0,Math.PI*2);g.fill();
           }
         }
       }

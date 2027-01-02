@@ -15,8 +15,10 @@ export const outlines=[[4.1,7.85,3.3,.32],[3.6,8,2.8,.34]];
 function envelope([foot,top,radius,widest],lobe,a,h){
   const up=Math.max(0,h-widest)/(1.02-widest),down=Math.max(0,widest-h)/widest;
   const round=Math.sqrt(Math.max(0,1-up*up))*(1-.2*down*down);
-  const swell=1+.11*Math.sin(2*a+lobe)+.08*Math.sin(3*a-lobe*1.7+h*4);
-  return polar(a,radius*round*swell,foot+(top-foot)*h);
+  // One side is heavier, and neither the skirt nor the top lies level.
+  const swell=1+.17*Math.sin(a+lobe)+.1*Math.sin(2*a-lobe*.7)+.09*Math.sin(3*a-lobe*1.7+h*4);
+  const tier=.5+.3*Math.sin(2*a+lobe*2.3)+.2*Math.sin(3*a+lobe);
+  return polar(a,radius*round*swell,foot+(top-foot)*h+(1-h)*.95*tier-.45*h*(1-tier));
 }
 
 export function streetTree(seed,kind,rng){
@@ -40,6 +42,8 @@ export function streetTree(seed,kind,rng){
   // branches start partway up a leader instead of at its end.
   const counts=bloom?[2,2,1]:upright?(seed%2?[3,2,2]:[4,3]):seed%2?[3,2,1]:[3,3];
   const n=counts.reduce((a,b)=>a+b,0),m=bloom?n:n-1,lobe=seed*1.9;
+  // The second form of each kind is the open one, with bare limbs in view.
+  const open=!bloom&&seed%10===8;
   let start=0,highJoint;
   for(const count of counts){
     const a=bearing+tau*(start+(count-1)*.5)/m;
@@ -76,6 +80,8 @@ export function streetTree(seed,kind,rng){
         if(!bloom){
           // Share the outline out evenly, so the crown closes over its own
           // forks: a drooping skirt, the shoulder and the upper slope.
+          // Here and there a whole cluster is missing and the limb shows.
+          if(!top&&(k===0&&index%3===1||open&&k===1&&index%3===2))continue;
           const sector=tau/m,at=k===0&&!top?knuckle:fork;
           const phi=top?k*2.1+lobe:theta+(k-1)*sector*.2+(r()-.5)*.2;
           const h=top?[.985,.9,.86][k]:[.03,.36,.68][k]+(r()-.5)*.12;
@@ -86,7 +92,7 @@ export function streetTree(seed,kind,rng){
           path(3,[at,tip],[g*.47,g*.24]);
           tips.push(tip);
           for(let l=-1;l<=1;l+=2){
-            if(!top&&r()<(upright?.16:.2))continue;
+            if(!top&&r()<(open?.4:.2))continue;
             const bud=envelope(outlines[kind],lobe,phi+l*(top?.8:sector*(.33+.07*r())),
               Math.max(0,Math.min(1,h+(r()-.5)*.24-(k?0:.02))));
             const t=.8+.2*r();bud.x*=t;bud.z*=t;
@@ -235,8 +241,14 @@ export function streetBark(tree,close,compact=false){
   return g;
 }
 
+// Young verge trees are slighter than the trees squeezed in by a house.
+export const sapling=({s,growth,stretch})=>s<.75&&(stretch??growth??1)<1.2;
+
 // Stable at the planting location, even when a new street is inserted.
-export function companionTree({x,z}){
+// The open form suits a young tree, which has not filled out yet.
+export function companionTree(t){
+  const {x,z}=t;
+  if(sapling(t))return 1;
   return Math.sin(x*38.119+z*61.531)>0?1:0;
 }
 

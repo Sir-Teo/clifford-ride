@@ -94,7 +94,7 @@ export function growStreetCrowns({a,m,c},near,houses){
     poseCrown(m,i,shape,[dx,dz]);
     if(t.crown===undefined)t.kind=roadKind(t,road);
     // Full-grown leaves are darker than the fresh green of young planting.
-    if(c&&!t.c)for(const [k,v] of [.70,.73,.66].entries())c[3*i+k]*=v;
+    if(c&&!t.c)for(const [k,v] of [.63,.62,.58].entries())c[3*i+k]*=v;
     n++;
   }
   return n;
