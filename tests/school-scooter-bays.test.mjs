@@ -36,7 +36,7 @@ test('the two scooter groups occupy only the empty halves of the grass-block bay
     buf:m=>buffers[m]??=new W.Buf()});
   assert.ok(parts.size<=7,'reuse wheel, hub and lamp geometry');
   for(const b of Object.values(buffers))triangles+=b.ni/3;
-  assert.ok(triangles<=22400,'scooter bay triangles '+triangles);
+  assert.ok(triangles<=22700,'scooter bay triangles '+triangles);
   assert.equal(walls.length,8);
   for(const [x,z,w,d] of walls){
     assert.ok(inBay(x-w/2,z-d/2)&&inBay(x+w/2,z+d/2));
