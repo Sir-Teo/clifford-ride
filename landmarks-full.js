@@ -272,7 +272,7 @@ function cliffordSchool(site,sports){
     upperCourt(site,block(5776));
     makeLowerCourt(site,block(767));
     lakeItems.push(...makeRearWalk(site,block(767)));
-    makeKindergarten(site);
+    lakeItems.push(...makeKindergarten(site));
     schoolGarden(site);
     fieldGallery(site);
     lakeItems.push(...makeAcademyPlaza(site),...rearLawn(site),...makeSchoolPool(site),...makeDormCourt(site));

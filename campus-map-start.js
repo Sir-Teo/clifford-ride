@@ -110,7 +110,7 @@ export function campusMapStart(x,z){
   if(inside(256,-120,271,-53))return at('pitches');
   if(inside(271,-125,278,-53))return at(z< -85?'arcade':'skylights');
 
-  if(inside(343,-55,364.4,-32)||inside(360.5,-32,364.4,-7.8))return at('kindergarten');
+  if(inside(338,-59.2,368.6,-27.8)||inside(360.5,-32,364.4,-7.8))return at('kindergarten');
   if(inside(279.2,-125.5,337.7,-16))return at(z< -110?'lower':'loweryard');
   if(inside(320,-13.6,321.92,22.9))return at('dormpath');
   if(inside(307,13.8,326.5,38.63))return at('garden');
