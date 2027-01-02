@@ -2,6 +2,7 @@
 // Positive x faces the ride. The two shopfronts share one roof.
 import {SphereGeometry} from './lib/three.module.min.js';
 import {clippedHedge} from './street-hedge.js';
+import {looseStrip} from './loose-planting.js';
 import {fuyinRing} from './fuyin-mart-plan.js';
 import {primeBoard} from './funing-mart.js';
 import {martFinish} from './qianse-shopfront.js';
@@ -292,8 +293,12 @@ function serviceEnd(W,y,slab){
   path.quad(...q.map(([x,z])=>[x,z===78.19?y+.004:ground(x,z)+.15,z]),
     [0,1,0],q.map(([x,z])=>[(x+z)*.77,(z-x)*.77]),lin('#d3cfc2'));
   for(const [x,w] of [[396.39,3.36],[401.14,3.71]]){
-    clippedHedge(W,()=>x,77.94,80.49,w,1.54,[.65,.79,.39]);
-    clippedHedge(W,()=>x+.041,80.46,81.175,w-.41,1.335,[.81,1.04,.42]);
+    // Loose yellow-green shrubs, lower than the windows.
+    const l=w-.5,y=ground(x,79.6)+.1,lime=[.3,.43,.1];
+    clippedHedge(W,()=>x,78.1,80.75,l,.95,[.62,.84,.27]);
+    for(const [z,h] of [[80.72,.98],[80.1,1.25],[79.2,1.3]])
+      looseStrip(W,t=>[x-l/2+t,y+(z<80.5?.25:0),z],l,[0,1],{h:z<80.5?h-.25:h,w:.34,tone:lime,both:z<79.5,seed:Math.round(x+z*9)});
+    for(const s of [-1,1])looseStrip(W,t=>[x+s*l/2,y,78.3+t],2.4,[s,0],{h:1,w:.3,tone:lime,seed:Math.round(x)+s});
     solid(x,79.54,w,3.28);
   }
   // Blue wayfinding panel. Only the up arrow is legible.

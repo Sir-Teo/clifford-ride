@@ -8,7 +8,6 @@ import {academyLift,academyBlocked,upperWestY} from '../academy-site.js';
 import {gateWalkLift} from '../school-apron.js';
 import {gatePlant} from '../college-gates.js';
 import {collegeApron} from '../college-road.js';
-import {collegeVerge} from '../college-corner.js';
 import {schoolPlant} from '../academy-front.js';
 import {roadIndex,roadLift,segmentDistance} from '../navigation.js';
 
@@ -75,7 +74,6 @@ test('the two through lanes and cross paths clear the caps, planted beds and tra
   // Gate 5 moves its avenue trees before schoolPlant adjusts the verge.
   const trees=D.items.filter(([x,z,k])=>k<=2&&x>2450&&x<2850&&z>=-3200&&z<=-1690)
     .map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>{
-      collegeVerge(t);
       return !gatePlant(t)&&!schoolPlant(t)&&!academyBlocked(t,west);
     });
   assert.ok(trees.some(t=>t.x>261&&t.x<263));

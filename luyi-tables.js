@@ -24,7 +24,7 @@ const sites=[
   [591,'绿怡六街',4.6,[[209.5,80.34,-85.29]],18],
   // West of the east bend, opposite the last pair of archways.
   [593,'绿怡十街',4.6,[[209.5,79.96,-217.295]],22],
-  [4,'绿怡南路',10,[[28.5,-63.1,89.03],[238.5,146.90,89.17],[307.5,215.90,89.11],[349.5,257.90,89.09],
+  [4,'绿怡南路',10,[[28.5,-63.1,89.03],[238.5,146.90,89.17],[313.5,221.90,89.1],[352.5,260.90,89.08],
     [493.5,401.90,89.01],[514.5,422.90,88.99],[679.5,587.90,88.82],[703.5,611.90,88.59],
     [934.5,842.83,82.97],[958.5,866.82,82.57]]],
   // Use a straight cell just before the bend. The gutter vertices at
@@ -59,7 +59,7 @@ const sites=[
   // Across both approaches to booth 28, east and west of the service road.
   [630,'绿怡花园十六街',5.5,[[16.6,223.40,-395.8]]],
   [192,'学院路',11,[[184.5,240.02,-405.80],[433.5,239.45,-156.8],
-    [481.5,239.36,-108.8],[658.5,238.95,68.20],[694.5,238.87,104.2],[754.5,238.73,164.2],
+    [481.5,239.36,-108.8],[655.5,238.96,65.20],[694.5,238.87,104.2],[754.5,238.73,164.2],
     [838.5,238.53,248.2],[913.5,238.4,323.2]]],
   // Worn rubber across the western mouths of 20, 21 and 23,
   // with another behind the open iron leaves on 23 east.
@@ -153,7 +153,7 @@ export function clearTableParking(t){
   // Keep the hatching beside the College Road crossing clear. Both
   // parallel rows continue beyond the corresponding speed tables.
   if(t.x===252.4&&t.z===93)t.x=271;
-  if(t.x===234.4&&t.z===69.9){t.x=234.5;t.z=57.5}
+  if(t.x===234.5&&t.z===63.7)t.z=57.5;
   if(t.x===258.6&&t.z===93)t.x=264.8;
   if(t.x===-156.9&&t.z===-355.6)t.z=-349.4;
   if(t.x===587.2&&t.z===92.7)t.x=574.8;

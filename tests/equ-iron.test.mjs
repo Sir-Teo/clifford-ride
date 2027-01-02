@@ -40,5 +40,5 @@ test('E区 ring bands meet the pickets between piers and keep the door openings 
       total++;
     }
   }
-  assert.equal(total,234);
+  assert.equal(total,226);
 });

@@ -26,7 +26,7 @@ function kerb(W){
     B.quad(p(Z,.012,.105),p(z,.012,.105),p(z,w,.11),p(Z,w,.11),up,[[u,.15],[0,.15],[0,.3],[u,.3]],top);
     B.quad(p(z,w,.11),p(z,w,-.25),p(Z,w,-.25),p(Z,w,.11),[-1,0,0],[[0,0],[0,.3],[u,.3],[u,0]],front);
   });
-  run(from,-402.1);run(-388.9,to);
+  run(from,-402.1);run(-388.9,78.5);
   const {x:l,X:r,from:a,to:b}=gateMouth,tint=lin('#d6cfc4'),sheet=buf('lane',l,a),p=(x,z)=>[x,ground(x,z)+y+.012,z];
   for(let i=0;i<2;i++)for(let j=0;j<2;j++){
     const x=l+(r-l)*i/2,X=x+(r-l)/2,z=a+(b-a)*j/2,Z=z+(b-a)/2;
@@ -97,13 +97,20 @@ function wire(W){
       beam('metal',V(x,y+1.53,z),V(X,Y+1.53+sag,Z),.014,.014,post);
     }
   };
-  run(-516.4,-461.8);run(-459.5,-405.2);run(-387.2,wireGaps[0][0]);run(wireGaps[0][1],wireGaps[1][0]);run(wireGaps[1][1],69.5);
+  run(-516.4,-461.8);run(-459.5,-405.2);run(-387.2,wireGaps[0][0]);run(wireGaps[0][1],wireGaps[1][0]);run(wireGaps[1][1],57.3);
+  // On past the booth, close behind the hedge of the island.
+  for(let i=0;i<7;i++){
+    const z=57.3+i*2.7,Z=z+2.7,x=i?230.28:centre(z)-west.wire,X=230.28,y=ground(x,z),Y=ground(X,Z);
+    cyl('metal',x,y-.1,z,.028,1.72,post,5);
+    buf(mat,x,z).quad([x,y+.06,z],[X,Y+.06,Z],[X,Y+1.5,Z],[x,y+1.5,z],[1,0,0],[[0,0],[9.3,0],[9.3,5],[0,5]],c);
+    beam('metal',V(x,y+1.51,z),V(X,Y+1.51,Z),.014,.014,post);
+  }
 }
 
 function barrier(W){
   // One long body for bushes and wire. The low bed can be stepped on.
   const run=(a,b)=>chunk(a,b,24,(z,Z)=>{const m=(z+Z)/2;W.solid(centre(m)-9.35,m,1.35,Z-z)});
-  run(-563,-534.4);run(-518,-508.9);run(-504.2,-404.6);run(-388.8,wireGaps[0][0]);run(wireGaps[0][1],wireGaps[1][0]);run(wireGaps[1][1],69.5);
+  run(-563,-534.4);run(-518,-508.9);run(-504.2,-404.6);run(-388.8,wireGaps[0][0]);run(wireGaps[0][1],wireGaps[1][0]);run(wireGaps[1][1],57.3);
 }
 
 // Poles and plates that stand in the bed, [z, metres west of the centre].

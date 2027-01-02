@@ -24,9 +24,9 @@ test('paint retains street endpoints, skips the two tunnel ramps and adds both o
   assert.deepEqual(marks.get(W.roads[621]),[9.5,68.4,166.2]);
   assert.ok(!zebraCrossings(W.roads.with(716,{...W.roads[716],p:[]})).get(W.roads[621])?.includes(68.4));
   assert.deepEqual(marks.get(W.roads[1]),[11.5]);
-  assert.deepEqual(marks.get(W.roads[4]),[14.5,340.1,W.roads[4].L[7]-7.65,W.roads[4].L[7]+7.65,W.roads[4].len-10]);
+  assert.deepEqual(marks.get(W.roads[4]),[14.5,343.6,W.roads[4].L[7]-7.65,W.roads[4].L[7]+7.65,W.roads[4].len-10]);
   assert.deepEqual(marks.get(W.roads[705]),[9.25]);
-  assert.deepEqual(zebraCrossings(W.roads.with(48,{...W.roads[48],w:8})).get(W.roads[4]),[14.5,340.1,W.roads[4].len-10]);
+  assert.deepEqual(zebraCrossings(W.roads.with(48,{...W.roads[48],w:8})).get(W.roads[4]),[14.5,343.6,W.roads[4].len-10]);
   assert.equal(zebraCrossings([W.roads[4]]).size,0);
 });
 
@@ -36,8 +36,8 @@ test('one batch of tiled strips stays entirely on the pavement beside zebra cros
   // No studs at the villa side of the two zebras of 学院路 by Gate 5 and the
   // main gate: the circles of 2017, the newest there, show bare slabs up to
   // the kerb. The school side keeps its strips.
-  assert.equal(p.count/4,255);
-  assert.equal(mesh.geometry.index.count/3,510);
+  assert.equal(p.count/4,253);
+  assert.equal(mesh.geometry.index.count/3,506);
   const near=(x,z)=>{let n=0;for(let i=0;i<p.count;i+=4)if(Math.hypot(p.getX(i)-x,p.getZ(i)-z)<4)n++;return n};
   for(const z of [-298.8,-121.8])assert.equal(near(233,z),0);
   assert.equal(mesh.castShadow,false);

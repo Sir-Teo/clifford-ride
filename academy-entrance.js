@@ -67,6 +67,19 @@ function lettering(text){
   };
 }
 
+// The red cloth under the names in May 2017 congratulates a pupil on an
+// early place at 北京大学. The name on it is left out.
+function banner(g,w,h){
+  g.fillStyle='#c9241f';g.fillRect(0,0,w,h);
+  g.fillStyle='#f3c934';g.textAlign='center';g.textBaseline='middle';
+  for(const [text,size,y,wide] of [['热烈祝贺我校同学被北京大学提前录取！',.5,.36,.8],
+    ['Congratulations to Our School Student on Admission to Beijing University!',.23,.79,.9]]){
+    g.font=`700 ${size*h}px "PingFang SC","Noto Sans SC",sans-serif`;
+    const k=w*wide/(g.measureText(text).width||w);
+    g.save();g.translate(w/2,y*h);g.scale(k,1);g.fillText(text,0,0);g.restore();
+  }
+}
+
 // Scale the drawing to the width measured in the circles.
 function placed(W){
   const {x:X,z:Z,k}=gate,b=W.ground(X,Z);
@@ -180,6 +193,7 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
     for(const [text,k,w,H] of [['祈福英语实验学校',1,6.8,1.02],['CLIFFORD SCHOOL',-1,6.9,.9]])
       sign(text,X,h+6.0,z+k*dir*4.66,yaw,w,H,opts(text));
     sign('',X,h+6.28,z,yaw,1.75,1.75,{draw:roundel,pixelsPerMetre:97,glow:.19});
+    if(dir<0)sign('',X-.14,h+4.56,z+.3,yaw,15.4,.98,{draw:banner,bg:'#c9241f',pixelsPerMetre:64,glow:.05});
   }
 }
 

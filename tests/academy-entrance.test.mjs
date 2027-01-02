@@ -86,7 +86,7 @@ for(const compact of [false,true])test('entrance signs, gatehouses, both yellow 
   academyEntrance(site,schoolGatehouses);
   for(const [,x,y,z] of objects)assert.ok(Number.isFinite(y)&&W.inside(ring,x,z));
   const front=signs.filter(q=>q[4]===-Math.PI/2&&q[5]>1);
-  assert.deepEqual(front.map(s=>s[0]),['祈福英语实验学校','CLIFFORD SCHOOL','']);
+  assert.deepEqual(front.map(s=>s[0]),['祈福英语实验学校','CLIFFORD SCHOOL','','']);
   assert.ok(front[0][3]<front[2][3]&&front[2][3]<front[1][3]);
   assert.equal(signs.filter(s=>s[0]==='2号门').length,1);
   // The upper bar has openwork crosses on both sides of the footpath.

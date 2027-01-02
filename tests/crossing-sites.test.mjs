@@ -8,6 +8,8 @@ import {westVerge} from '../xueyuan-verge.js';
 import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import {roadIndex,blocksTravelLane,spatialHash} from '../navigation.js';
+import {frontLift} from '../college-front-plan.js';
+import {dormGateLift} from '../college-road.js';
 import {zebraCrossings} from '../tactile.js';
 import {crossingSites} from '../crossing-sites.js';
 import {clearMedianLamps} from '../gate-median.js';
@@ -86,7 +88,7 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
   assert.ok(found.get(W.roads[20]).includes(724.5));
   assert.ok(found.get(W.roads[20]).includes(923.78));
   assert.ok(found.get(W.roads[20]).includes(1102.5));
-  assert.ok(found.get(W.roads[4]).includes(340.1));
+  assert.ok(found.get(W.roads[4]).includes(343.6));
   assert.ok(!found.has(W.roads[461]));
   assert.equal(found.size,91);
   assert.ok(found.get(W.roads[341]).includes(31.5));
@@ -108,7 +110,8 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
         assert(!blocked(X,Z));
         // The corner of 鸿福路 has its own paved island with no generic kerb.
         // 学院路 has a slab with its own kerb line on the villa side.
-        if(cut(X,Z,r,.35))assert.ok(r.i===192&&(d===10.5?turnLift(X,Z)>.2:westCut(X,Z)&&onSlab(X,Z)));
+        // 绿怡南路 runs on over the slabs to the kerb of its verge.
+        if(cut(X,Z,r,.35))assert.ok(r.i===4&&(frontLift(X,Z)||dormGateLift(X,Z))>0||r.i===192&&(d===10.5?turnLift(X,Z)>.2:westCut(X,Z)&&onSlab(X,Z)));
         assert(nearRoad(X,Z,q=>q.c<=8).e>.35);
       }
     }

@@ -104,8 +104,9 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
   assert.deepEqual(lake,[[370.5,409.5,448.5],[370.5,409.5,448.5]]);
   // The new continuous parking surfaces on 祈福大道 replace 18 kerb inlets.
   // Four more inlets coincided with the coach and food street merges.
+  // 绿怡南路 keeps five fewer where its slabs run past the old edge.
   // 学院路 has thirteen surveyed grates in place of twenty-three at even steps.
-  assert.equal(count,1963);
+  assert.equal(count,1958);
   assert.equal(triangles,2*count);
   assert.equal(streets.size,119);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));

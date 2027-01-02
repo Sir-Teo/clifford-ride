@@ -75,6 +75,7 @@ import {benchPlan,benchCut} from './xiaofeng-parking.js';
 import {utilityPlan,utilityCut} from './yihu-utility-plan.js';
 import {eastLine} from './luyi-east-axis.js';
 import {luyiEastParking,southRow,shadeApron} from './luyi-east-parking.js';
+import {frontCut,frontWide} from './college-front-plan.js';
 import {shopPlan,shopCut} from './yihu-shops-plan.js';
 import {releaseSurfaceCopies,releasePixels} from './texture-copies.js';
 import {releasePaint} from './static-paint.js';
@@ -1127,6 +1128,9 @@ export function prepRoads(overlay=junctions){
       (i===595||i===596)&&D.cuiyiSouth?cuiyiSouthLine(i,line):i===597?street597(line):i===598?street598(line):i===599?street599(line):i===585?firstStreet(line):i===593?tenthLine(line,east):line);
     // 学院路 meets both mouths of the drop-off loop where the gates stand.
     if(i===192&&D.academy&&raw[3]?.join()==='239.5,-180.4'){raw[3]=gateLoop.at(-1).slice();raw[4]=gateLoop[0].slice()}
+    // The lane behind the villas opens onto 绿怡南路 beside the booth, three
+    // metres east of the mapped line.
+    if(D.academy&&(i===4||i===635||i===636))for(const p of raw)if(p[0]===222.8&&(p[1]===89.1||p[1]===71.6))p[0]=225.8;
     if(i===78&&D.eastArm)raw.splice(1,0,...sixthBends.map(p=>p.slice()));
     if(i===12&&D.shan)raw.splice(1,raw.length-1,...fifthLine.map(p=>p.slice()));
     // The fence between 十三街 and 学院路 is continuous. End the
@@ -1259,7 +1263,7 @@ function ribbon(m,r,cols,yo,uv,shut){
     const east=surface&&D.eastArm&&r.i===78&&d<96?eastArmWear(d):null;
     const width=r.widths?laneWidth(q[0]):r.w,cut=(r.w-width)/2;
     const slab=surface&&r.slab&&d>wideFrom&&d<wideTo?westSide.slab-h0:0;
-    const profile=surface?(east?east[0]:roadProfile(r,d,false,width+slab)):65535,row=batch.nv;
+    const profile=surface?(east?east[0]:roadProfile(r,d,false,width+slab+(shut===undefined&&D.academy?frontWide(r.i,...q):0))):65535,row=batch.nv;
     // Compact pavements used to carry their tan tiles across side streets.
     // Lower both edges together ahead of each opening and through bay cuts.
     let y=yo;
@@ -1348,6 +1352,7 @@ export function kerbCuts(bays){
   if(gates)on(192,(x,z)=>collegeApron(x,z));
   if(shade)on(4,(x,z)=>shadeApron(x,z));
   if(dorm)on(4,(x,z)=>dormApron(x,z));
+  if(dorm&&D?.equ)on([4,192,635],(x,z,r)=>frontCut(r.i,x,z));
   if(front)on(192,(x,z)=>schoolParking(x,z)||schoolSlab(x,z)||westCut(x,z)||garageBay(x,z)||gatePlaza(x,z)||cornerLaneCut(x,z));
   if(front)on([630,635],(x,z)=>inGateMouth(x,z,.4));
   if(D?.yue)on(20,(x,z)=>yueParking(x,z,.16)||yueThroat(x,z));

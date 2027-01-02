@@ -2,15 +2,10 @@
 // The cars, gate and fence share the same drop to the kerb in both tiers.
 import {CircleGeometry,CylinderGeometry,SphereGeometry} from './lib/three.module.min.js';
 import {gateReturn} from './dorm-plan.js';
-import {clippedHedge} from './street-hedge.js';
-import {dormFront,dormGateLift,dormWalkStart} from './college-road.js';
+import {dormFront,dormGateLift,dormShoulder as shoulder,dormWalkStart} from './college-road.js';
 
 const ivory='#e3e0d4',cap='#c9c6b9',iron='#252624',up=[0,1,0];
 const ink=[.017,.021,.028],white=[.93,.92,.9],silver=[.55,.58,.61];
-const rows=[
-  [264.7,1,[.022,.051,.135]],[282.95,0,[.389,.039,.043]],[294.3,0,white],[297.95,1,ink],
-  [312.55,0,ink],[316.2,0,white],[339.35,4,white],[357.6,2,silver],[368.55,0,ink]
-];
 
 export function dormPlant(t){
   if(t.k>2||t.x<251.6||t.x>410||t.z<74.6||t.z>83.9)return false;
@@ -26,27 +21,18 @@ export function dormPlant(t){
 }
 
 function paving(W){
-  const {buf,ground,lin}=W,light=lin('#d6d2c8'),paint=lin('#ddd8bb');
-  // Share the shoulder grid up to the mart, whose flags cover the
-  // first 1.55 m. Keep a common row there and avoid a 2 cm kerb sliver.
-  const lane=buf('lane',325,80),depths=[76.64,78.19,80,82,84.18],prev=[];
-  for(let x=251.6;;x=Math.min(x+2,x<394.9?394.9:411.4)){
-    for(let i=x>394.9?1:0;i<depths.length;i++){
-      const z=depths[i],j=prev[i];
-      const k=lane.v(x,ground(x,z)+.143,z,0,1,0,x*.21,z*.21,...light);
-      if(j!==undefined&&i>(x>394.9?1:0))lane.tri(j-1,j,k,j-1,k,k-1);
-      prev[i]=k;
-    }
-    if(x===411.4)break;
-  }
-  for(const [x,n] of [[262.875,15],[337.525,14]]){
-    for(let i=0;i<=n;i++){
-      const a=x+i*3.65-1.95;
-      for(let j=0;j<3;j++){
-        const X=a+1.3*j,z=77.24+1.53*j;
-        const v=[[X,z],[X+1.3,z+1.53],[X+1.376,z+1.53],[X+.076,z]];
-        buf('plain',X,z).quad(...v.map(([a,b])=>[a,ground(a,b)+.155,b]),up,v.map(([a,b])=>[a*.21,b*.21]),paint);
-      }
+  const {buf,ground,lin}=W,light=lin('#d6d2c8');
+  // The slabs run on to the kerb of the hedge at z 80. They reach the
+  // gate and the service lane by the mart over dropped kerbs, and the
+  // flags of the mart cover the first 1.55 m beside it.
+  const lane=buf('lane',325,80),depths=[76.64,78.19,80,82,84.18];
+  for(const [a,b,first] of shoulder){
+    const n=Math.ceil((b-a)/2),prev=[];
+    for(let k=0;k<=n;k++)for(let i=first;i<depths.length;i++){
+      const x=a+(b-a)*k/n,z=depths[i],j=prev[i];
+      const v=lane.v(x,ground(x,z)+.143,z,0,1,0,x*.21,z*.21,...light);
+      if(j!==undefined&&i>first)lane.tri(j-1,j,v,j-1,v,v-1);
+      prev[i]=v;
     }
   }
   const P=buf('pave',325,70);
@@ -104,19 +90,15 @@ function pier(W,x,z,large=false){
 }
 
 function frontage(W){
-  const {ground,box,solid}=W;
-  fence(W,250.5,68,251.7,75.64);
-  for(const [a,b] of [[251.7,316.65],[333.35,390.27]]){
+  const {ground,box}=W;
+  fence(W,250.5,68,254.4,75.64);
+  for(const [a,b] of [[254.4,316.65],[333.35,390.27]]){
     const count=Math.round((b-a)/4.46),w=(b-a)/count;
     for(let j=0;j<count;j++){
-      const x=a+j*w,u=x+w/2,y=ground(u,76.53);
+      const x=a+j*w;
       pier(W,x,75.64);
       fence(W,x,75.64,x+w,75.64);
-      box('plain',u,y-.045,76.81,w+.015,.31,.136,cap);
-      clippedHedge(W,()=>u,75.83,76.803,w+.017,.754,[.73,.94,.49]);
-      if(j%4!==2)clippedHedge(W,()=>u,75.57,76.651,w-.82,1.944+.171*Math.sin(j),[.49,.68,.39],.516);
     }
-    solid((a+b)/2,76.21,b-a,1.26);
     pier(W,b,75.64);
   }
   fence(W,390.27,75.64,394.71,76.42,.195,true);
@@ -153,5 +135,5 @@ function frontage(W){
 export function dormGate(W){
   if(!W.D?.academy||!dormFront(W.roads))return [];
   paving(W);frontage(W);
-  return rows.map(([x,parkModel,c],i)=>({x,z:79.74,k:4,s:Math.PI+.705+.052*Math.sin(i*4.56),parkModel,c}));
+  return [];
 }

@@ -1,3 +1,4 @@
+import {frontWalk} from './college-front-plan.js';
 import {eastSurvey,eastItem} from './luyi-east-axis.js';
 import {at} from './road-surface.js';
 // Parallel spaces on the concrete itself, without a lowered pavement.
@@ -121,7 +122,7 @@ export function eastParkingShift(z,dir,bus){
 
 // The shaded parking strip east of the junction with 绿怡东路.
 export const southRow=roads=>eastRows(roads[580]??{})&&roads[4]?.n==='绿怡南路'&&roads[4].w===10&&
-  roads[4].p[2]?.join()==='222.8,89.1'&&roads[636]?.n==='绿怡花园一街'&&roads[636].p[0]?.join()==='140.2,71.9';
+  roads[4].p[2]?.join()==='225.8,89.1'&&roads[636]?.n==='绿怡花园一街'&&roads[636].p[0]?.join()==='140.2,71.9';
 export const shadeApron=(x,z)=>x>=121&&x<=217.8&&z>=80.34&&z<=84.28;
 export const shadeLift=(x,z)=>shadeApron(x,z)?.143:x>=122.65&&x<=124.55&&z>=76.1&&z<80.34?.117:0;
 
@@ -188,6 +189,8 @@ export function eastWalk(r,z,side=-1){
 // The north parking strip has a continuous gap along the hedge. Pass
 // the last mirror before coming back to the pavement at the side lane.
 export function shadeWalk(x,side){
+  const front=frontWalk(x,side);
+  if(front!==undefined)return {mix:1,offset:front,turn:.035};
   if(x< -90||x>1321)return;
   if(x>858){
     // D区. Skirt the north planting and the four shop bins, then

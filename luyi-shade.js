@@ -24,7 +24,7 @@ export function shadeVerge(t){
 }
 
 function shoulder({ground,buf,lin}){
-  const up=[0,1,0],pale=lin('#ccc7b9'),dark=lin('#aba79e');
+  const up=[0,1,0],pale=lin('#c0b8a6'),dark=lin('#a0978a');
   function slab(x,X,z,Z,m,c,y){
     const v=[[x,z],[x,Z],[X,Z],[X,z]];
     buf(m,x,z).quad(...v.map(([a,b])=>[a,ground(a,b)+(y??shadeLift(a,b)),b]),
@@ -128,6 +128,6 @@ export function shadeGarden(W){
   corner(W);
   const row=cars.map(([x,parkModel,c])=>({x,z:82.43,k:4,s:-Math.PI/2,parkModel,c}));
   // Taller, coarser growth between the clipped lip and the tree trunks.
-  for(let x=126.1;x<216;x+=1.53)row.push({x,z:78.82+.08*Math.sin(x),k:2,s:1.66+.27*Math.cos(x*.52)});
+  for(let x=126.1;x<216;x+=1.53)row.push({x,z:78.82+.08*Math.sin(x),k:2,c:[.3,.44,.19],s:1.66+.27*Math.cos(x*.52)});
   return row;
 }
