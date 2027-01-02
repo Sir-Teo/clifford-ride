@@ -1,4 +1,5 @@
 import {wallSeed} from './architecture.js';
+import {terraced} from './wonderland-terrace.js';
 import {retailMaterials} from './wonderland-window.js';
 import {stationGlass} from './transport-north.js';
 import {fashionEntrance} from './wonderland-fashion.js';
@@ -92,7 +93,8 @@ function pavement(patch,a,b){
   },.082);
 }
 
-export function wonderlandWest({top},site){
+export function wonderlandWest({top},whole){
+  const site=terraced(whole,top);
   const {box,sign,buf,ground,patch,lin,SHOPS}=site;
   if(site.mats){
     retailMaterials(site);

@@ -157,8 +157,10 @@ test('compact balconies and screens follow the 24 surveyed edges with no extra b
         screens.push([id,...[a[0],b[0]]]);
     }
     for(const [a,b,c,d,n,uv,col,seed] of windows){
-      assert.ok(Math.abs(a[1]+3.1*30+1.4-roof)<1e-5);
-      assert.equal(uv[2][1],30);
+      // Two more storeys over the low front of the podium.
+      const rows=uv[2][1];
+      assert.ok(rows===30||rows===32&&a[2]>-656,[rows,a].join());
+      assert.ok(Math.abs(a[1]+3.1*rows+1.4-roof)<1e-5);
       assert.equal(seed&15,0);
       assert.ok([0,2].includes((uv[0][0]+(seed>>4))%4));
     }

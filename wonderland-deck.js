@@ -1,4 +1,5 @@
 import {westRing} from './wonderland-west-plan.js';
+import {deckPart} from './wonderland-terrace.js';
 // Approximate roof masses between the mapped tower pairs. Positions follow
 // the aerial rectangles in figures 2–3. Their construction is inferred.
 import {roofSupport,shoppingCentre} from './architecture.js';
@@ -11,7 +12,7 @@ const banks=[
 const equipment=[[404,-836],[527,-821],[422,-681],[509,-675]];
 
 export function deckPlan(mall,towers){
-  const onRoof=roofSupport(mall.p,{ux:1,uz:0});
+  const onRoof=roofSupport(deckPart(mall.p),{ux:1,uz:0});
   const bounds=towers.map(({p,lobby})=>{
     const xs=p.map(a=>a[0]),zs=p.map(a=>a[1]);
     if(lobby){
@@ -77,7 +78,7 @@ export function buildDeck(mall,towers,{box,buf,cyl,patchCanvas,texture,mats,plan
   deckPaving(g,towers,plan,rng);
   mats.deck=new T.MeshStandardMaterial({map:texture(canvas),roughness:.93});
   const B=buf('deck',410,-741),k=B.nv;
-  const outline=westRing(mall.p,true);
+  const outline=deckPart(westRing(mall.p,true));
   const v=outline.map(([x,z])=>new T.Vector2(x,z));
   for(const [x,z] of outline)B.v(x,y,z,0,1,0,(x-250)/330,1-(z+890)/280,1,1,1);
   for(const f of T.ShapeUtils.triangulateShape(v,[]))B.tri(k+f[0],k+f[1],k+f[2]);

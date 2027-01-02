@@ -197,7 +197,8 @@ test('the entire compact export including gate panels and garage bays stays with
   // The rear doorway from Lower Elementary to the kindergarten walk adds 14.
   // The set-back base and kitchen dock behind the theatre add 30.
   // The corrected fall of 福荫路 splits one more apron across the slope.
-  assert.ok(combined<=521130,combined+' block and apron vertices');
+  // The low front of the mall on 鸿福路 and its roof edge add 76.
+  assert.ok(combined<=521206,combined+' block and apron vertices');
   assert.ok(bytes<=3*1024*1024,bytes);
   const {U,C,I,ni}=cells.compactHome;
   const switches=[0,0,0,0];

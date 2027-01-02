@@ -2,6 +2,7 @@
 // existing tower windows, room lights and roof sheet for every face.
 import {schoolPlan,frontLayout} from './wonderland-skyline.js';
 import {shoppingCentre,wallSeed} from './architecture.js';
+import {onTerrace} from './wonderland-terrace.js';
 
 const white=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
 
@@ -11,11 +12,13 @@ export function compactWonderland(t,B,R,lin){
   if(!plan)return;
   const {id,faces}=plan;
   const cream=lin('#eae6dc'),shadow=lin('#9e9b94'),metal=lin('#6b7377'),frame=lin('#686662');
-  const roof=t.top,levels=t.floors-shoppingCentre.floors,top=roof-1.4,foot=top-3.1*(levels-1);
+  const roof=t.top,top=roof-1.4;
   return function edge(i,bottom){
     const kind=faces[i]?.[0];
     if(!kind)return false;
     const [x,z]=t.p[i],[X,Z]=t.p[(i+1)%t.p.length];
+    // Two more storeys show where the front of the podium is low.
+    const levels=t.floors-shoppingCentre.floors+(onTerrace((x+X)/2,(z+Z)/2)?2:0),foot=top-3.1*(levels-1);
     const L=Math.hypot(X-x,Z-z),u=(X-x)/L,v=(Z-z)/L,N=[-v,0,u];
     const P=(s,d,y)=>[x+s*u-d*v,y,z+s*v+d*u];
     function solid(a,b,y,Y,d,c){

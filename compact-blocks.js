@@ -36,6 +36,7 @@ import {compactTerrace} from './bqu-compact.js';
 import {broadHip} from './garden-block.js';
 import {compactGardenVilla} from './garden-compact.js';
 import {westRing} from './wonderland-west-plan.js';
+import {deckPart,terraceRoof,terraced} from './wonderland-terrace.js';
 import {roofMaterial,slabVertices} from './compact-roof.js';
 import {skylit} from './compact-skylight.js';
 import {tileRepair,terraceColour} from './cqu-roofs.js';
@@ -330,7 +331,8 @@ export function compactBlocks(tops,env){
     const stack=tower(t),row=match(t),site=row?.s,house=env.luyi?.houses.get(t);
     const lake=row?.kind==='hujing'&&p.length===28&&t.flat&&floors===4;
     const wall=lin(house?'#f6f6f1':lake?'#e1effd':stack?stack.paint:t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
-    const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
+    const B=buf(home?'compactHome':'compactTower',cx,cz);
+    let R=buf('compactRoof',cx,cz);
     const skyline=compactWonderland(t,B,R,lin)??compactBanshan(t,B,R,lin)??compactHuoli(t,B,R,lin)??compactYihu(t,B,R,lin,D,ground)??compactBreeze(t,B,R,lin,D);
     if(row)frontage(row,t,B,R,env);
     if(row?.kind==='garden'&&!site.quarters){
@@ -340,7 +342,7 @@ export function compactBlocks(tops,env){
     // Both Lake View and Haojing have straight casements. The home
     // sheet still supplies their gates, garden walls and garages.
     const gallery=row?.kind==='hupan';
-    const facade=gallery||lake?buf('compactTower',cx,cz):B;
+    let facade=gallery||lake?buf('compactTower',cx,cz):B;
     const threshold=stack&&towerWalk(stack,R,env);
     let y,rings;
     const pitched=t.terrace||row?.kind==='cqu'&&site.pitched;
@@ -366,16 +368,22 @@ export function compactBlocks(tops,env){
     }
     const eave=lake&&hujingCompactRoof(R,site,t,lin);
     if(eave)y=top;
+    if(t.mall)terraceRoof({buf:()=>({quad:(a,b,c,d,n,uv,tint)=>R.quad(a,b,c,d,n,plaster,tint)}),lin},top);
     if(y===undefined){
       y=top;
       const stair=row?.kind==='cqu'&&!site.pitched?site:null;
       const rc=lin(gallery&&site.front<0?hupanDeckTint(site.index):stair?terraceColour(stair):st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
       if(academy&&(t.academy===766||t.academy===767))rings=schoolRings(p,sign,t.academy);
-      const outline=t.mall?westRing(p,true):p;
+      const outline=t.mall?deckPart(westRing(p,true)):p;
       slabVertices(R,rings?rings.flat():outline,y,rc,stair);
       const vectors=ring=>ring.map(q=>new T.Vector2(...q));
       for(const [a,b,c] of T.ShapeUtils.triangulateShape(vectors(rings?rings[0]:outline),rings?rings.slice(1).map(vectors):[]))
         R.tri(start+a,start+b,start+c);
+    }
+    if(t.mall){
+      // The front along 鸿福路 is two low storeys.
+      const low=terraced({buf:b=>b},top);
+      R=low.buf(R);facade=low.buf(facade);
     }
     for(const p of rings??[t.p])for(let i=0;i<p.length;i++){
       if(setback&&i!==0)continue;
