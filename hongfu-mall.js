@@ -6,6 +6,7 @@ import {streetBarriers} from './street-barriers.js';
 import {paint,strip,arrow} from './street-marks.js';
 import {denseTree} from './street-planting.js';
 import {turnLift} from './hongfu-corner-plan.js';
+import {shareBike} from './hongfu-street.js';
 import {hongfuCorner} from './hongfu-corner.js';
 import {underpassFrame,routeSigns} from './hongfu-signs.js';
 
@@ -188,6 +189,10 @@ function furniture(env){
   // Slim post lamp with a small globe at the kerb.
   cyl('metal',293,ground(293,-606.9)+.1,-606.9,.05,7.3,'#4a4d4c',7);cyl('white',293,ground(293,-606.9)+7.35,-606.9,.13,.3,'#efeee8',8);
   solid(293,-606.9,.15,.15);
+  // A row of bicycles against the school wall, west of the hedge.
+  const frames=[[.03,.035,.04],[.16,.03,.03],[.05,.08,.16],[.2,.2,.19]];
+  for(let i=0;i<8;i++)shareBike(env,367.6+i*.72,-586.1-.12*(i%3),1.38+.09*Math.sin(i*2),frames[i*3%4],'#3a3c3d');
+  solid(370.1,-586.2,5.6,1.3);
   // Striped bins east of the piers.
   for(const [x,z] of [[362.2,-584.6],[365.6,-584.9]])for(let i=0;i<3;i++)
     box('plain',x,top(x,z)-.02+i*.2,z,.42-.05*i,.2,.42-.05*i,i%2?'#2a2a2b':'#cf9b2c');

@@ -339,8 +339,8 @@ function swordLeaves({buf,ground,cyl},x,z,h){
 }
 
 // Parked hire bicycle, turquoise, without branding.
-export function shareBike({box,buf,ground},x,z,yaw){
-  const y=ground(x,z)+.285,c=Math.cos(yaw),s=Math.sin(yaw),B=buf('plain',x,z),teal=[.09,.5,.47],grey=[.05,.055,.055];
+export function shareBike({box,buf,ground},x,z,yaw,teal=[.09,.5,.47],crate='#25605c'){
+  const y=ground(x,z)+.285,c=Math.cos(yaw),s=Math.sin(yaw),B=buf('plain',x,z),grey=[.05,.055,.055];
   const p=(u,v,w)=>[x+c*u-s*w,y+v,z+s*u+c*w];
   const tube=(a,b,d,e,r,k)=>{
     const L=Math.hypot(d-a,e-b),m=-(e-b)/L*r,n=(d-a)/L*r;
@@ -356,7 +356,7 @@ export function shareBike({box,buf,ground},x,z,yaw){
   }
   for(const l of [[-.52,.32,-.05,.3],[-.05,.3,.38,.62],[-.05,.3,-.2,.82],[-.52,.32,-.2,.68],[.52,.32,.36,.98]])tube(...l,.03,teal);
   tube(.36,.98,.28,1.04,.02,grey);tube(-.34,.84,-.06,.85,.04,grey);
-  box('plain',x+c*.55,y+.72,z+s*.55,.34,.2,.3,'#25605c',-yaw);
+  box('plain',x+c*.55,y+.72,z+s*.55,.34,.2,.3,crate,-yaw);
   box('plain',x+c*.3,y+1.02,z+s*.3,.05,.03,.52,'#26292a',-yaw);
 }
 
@@ -415,10 +415,10 @@ function furniture(env){
     box('white',x-.5,y+2.3,z,.86,.66,.04,'#5fb3ab');
     for(const s of [1,-1])sign('鸿福路',x-.5,y+2.66,z+s*.03,s>0?0:Math.PI,.8,.56,{bg:'#58aea6',fg:'#eefaf6',glow:0,streetPlate:true,draw:streetPlate});
     box('white',222.7,y-.1,-606,.62,1.85,.12,'#35408c');box('white',222.7,y+1.12,-606,.56,.56,.14,'#e6e6ee');
-    box('white',223,y-.1,-604.5,.17,5.6,.17,'#5d7f74');box('metal',222.75,y+3.9,-604.3,.32,1.05,.26,'#1e2423');
+    box('white',223,y-.1,-604.5,.17,5.6,.17,'#486b60');box('metal',222.75,y+3.9,-604.3,.32,1.05,.26,'#1e2423');
     box('metal',219.2,y-.1,-611.1,.06,1.7,.06,'#3d8f63');box('metal',221.4,y-.1,-611.6,.06,1.7,.06,'#3d8f63');
     box('white',220.3,y+.45,-611.35,2.25,1.15,.05,'#3d8f63',.22);box('white',220.3,y+.5,-611.32,2.13,1.03,.06,'#dfe2dd',.22);
-    box('white',247.1,y-.1,-605.9,.17,5.6,.17,'#5d7f74');box('metal',247.35,y+3.9,-606.1,.32,1.05,.26,'#1e2423');
+    box('white',247.1,y-.1,-605.9,.17,5.6,.17,'#486b60');box('metal',247.35,y+3.9,-606.1,.32,1.05,.26,'#1e2423');
     solid(247.1,-605.9,.3,.3);
     env.ball(goldHedge(env),233,y+.5,-609.4,.72,[1,1,1],.9);
     box('metal',217,y-.1,-608.9,.12,7.6,.12,'#8d918f');box('metal',217,y+7.4,-608.2,.09,.08,1.5,'#8d918f');
