@@ -44,6 +44,7 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Ribbon, shrubs, cycads, benches, slabs, domed bin and green board in the corner garden | Certain. Plant counts are illustrative and the curve is fitted from three views |
 | Stone piers, beams, lanterns and bowed wickets at 二十五街 | Certain. Overall size is scaled from a car. The gates are moved about a metre apart to clear the mapped drive |
 | Mirror and left arrow opposite | Certain. Height is estimated |
+| Second mirror on a red and white post, and the old fig with surface roots, where 二十五街 meets 福荫路 | Certain. The mirror stands a few metres north of its real place to clear the mapped junction |
 
 People, number plates and house numbers in the photographs were not copied.
 

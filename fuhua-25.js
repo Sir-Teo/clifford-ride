@@ -118,5 +118,22 @@ export function fuhuaCourtGates(W){
   fence(W,mid+5.66,mid+13.5,z,lift);
   for(const [a,b] of [[mid-10.9,mid-5.9],[mid+5.9,mid+13.5]])
     clippedHedge(W,()=>z-.62,a,b,.72,.42,[.66,.98,.62],-.14,true);
-  return [];
+  // A white and red banded post carries the second mirror on 福荫路.
+  const px=411.25,pz=292.5,py=ground(px,pz);
+  driveMirror(W,px,pz,.94,.34,'#dfe0da');
+  for(let i=0;i<4;i++)box('metal',px-.94*.178,py+.16+i*.46,pz-.34*.178,.092,.2,.092,'#b93329');
+  walls.push([px-.2,pz,px-.05,pz]);
+  // Old fig at the corner with its roots over the kerb bed.
+  const tx=422.1,tz=307.6,ty=ground(tx,tz);
+  for(let i=0;i<11;i++){
+    const a=i*.571+.2*Math.sin(i*4),l=.85+.55*Math.abs(Math.sin(i*2.3));
+    const at=(d,t,h)=>V(tx+d*Math.cos(a+t),ground(tx+d*Math.cos(a+t),tz+d*Math.sin(a+t))+h,tz+d*Math.sin(a+t));
+    let p=at(.1,0,.62);
+    for(const [d,t,h,w] of [[.3,.02,.2,.15],[.62*l,.1,.06,.11],[l,.1+.22*Math.sin(i*3),.01,.07]]){
+      const q=at(d,t,h);beam('plain',p,q,w,w*.8,i%3?'#7b6c58':'#8a7a64');p=q;
+    }
+  }
+  return [{x:tx,z:tz,k:0,s:1.25,crown:1,azimuth:2.1,c:[.62,.78,.5]}];
 }
+// Seeded planting that stood in the eastern gate.
+export const gateBlocked=t=>t.k<3&&t.x>551.6&&t.x<556&&t.z>303.9&&t.z<309.5;
