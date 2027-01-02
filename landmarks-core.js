@@ -1006,6 +1006,13 @@ function streets(compact=false){
       const [x,z,u,v]=W.at(q,d);
       slab('iron',x-v*t,z+u*t,u,v,.88,.88,y+.012,UV,[.93,.93,.91]);
     }
+    // Both mouths of every C区 street have two or three covers in pale rings,
+    // for example 09004800121705021615097049B.
+    if(W.D.cqu&&/^福华.+街$/.test(q.n))for(const [X,o] of [[420.8,.3],[428.2,-.5],[593.4,.55],[596.6,-.35],[600,-1]]){
+      const [x,z,u,v]=W.at(q,Math.abs(X-q.p[0][0])),b=x-v*o,c=z+u*o;
+      slab('iron',b,c,u,v,.78,.78,y+.012,UV,[.8,.8,.8]);
+      coverCollar({ground,buf,lin},b,c,y+.013,.39);
+    }
     const bend=!!W.D.cuiyiEast&&eastRows(q);
     if(bend)for(const [d,o] of [[536.2,1.16],[543.38,1.92],
       // Three utility covers between the yellow table and gate islands.

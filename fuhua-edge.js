@@ -2,7 +2,7 @@
 // seen on 2 May 2017. Here the footway runs at the kerb: plain cement, a row
 // of loose slabs over the drain, then the hedge with the trees in it, then
 // whatever closes each gable. Further south the hedge moves to the kerb and
-// there is no footway. Stops and the inferred parts: docs/fuhua-courts.md.
+// only a narrow paved strip is left behind it. Stops and the inferred parts: docs/fuhua-courts.md.
 import {sideDoor,wallFrame} from './facade-kit.js';
 import {looseStrip,smallTree,climber,tones} from './loose-planting.js';
 import {card} from './cqu-corners.js';

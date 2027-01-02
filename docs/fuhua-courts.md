@@ -42,7 +42,7 @@ Sixteen panoramas of 2 May 2017 were compared with the game at the same points, 
 
 Seen in the pictures:
 
-- As far as the speed strip south of 七街 a plain cement footway runs at a dark kerb. Loose slabs over the drain come next, then the hedge with the street trees in it, then the wall or fence. South of the strip the hedge stands at the edge of the lane and there is no footway (…546076249B, …546136809B, …546188619B).
+- As far as the speed strip south of 七街 a plain cement footway runs at a dark kerb. Loose slabs over the drain come next, then the hedge with the street trees in it, then the wall or fence. South of the strip the hedge stands at the edge of the lane with a narrow paved strip behind it (…546076249B, …546136809B, …546188619B).
 - The gables of 二街 to 七街 each have their own side door, meters, windows and enclosure: black spear rails with gilt rings (…545402109B), a knee-high tiled wall (…545546639B, …545574959B), hoop rails round a paved corner (…545506489B) and split bamboo below two lanterns (…546032219B).
 - The kerb turns into every street on a radius of about a metre and a half, with the cement footway behind it as far as 七街 and the end of the hedge behind it from there on (…545441739B, …545506489B, …546136809B). [`cqu-mouths.js`](../cqu-mouths.js) fits the turn to each mouth.
 - A bed of dark red and green cover edges the lawns by 一街, with a thicket against the houses (…545261839B, …545312359B).
@@ -53,7 +53,7 @@ Seen in the pictures:
 - No stripes cross 福华路 inside the north gate or 福临路 at its mouth (…545196919B, …545312359B), so the generated ones were removed.
 - Where 福临路 leaves 福华路 the island is filled with low clipped cover out to the kerbs, and a slip lane passes behind it beside the pool (…545346779B, …545402109B). [`fuhua-fork.js`](../fuhua-fork.js) fits both between the mapped kerbs and the pool rim, which leaves the lane about four metres. Traffic does not use it.
 
-- No path runs behind the kerbside hedge. Loose ground cover fills the strip up to the wall (…546076249B, …546188619B, …546226939B, …546265919B).
+- A paved strip of about a metre runs between the kerbside hedge and the wall all the way south of 七街. It shows at the corners, where the view looks along the wall (…546076249B, …546136809B, 09004800121705021626267999B, 09004800121705021638412749B). From the middle of a gable the hedge hides it. The strip is wider in the game because the mapped road is narrower than the real one. People walk in the road here, as in the pictures.
 - The gable facing the island has a tall narrow window over a low wide one and a condenser high on the wall, with no street tree before it (…545346779B).
 - The shops stand behind knee-high planters of split yellow stone, a date palm in each, with three steps between them. The terrace is a worn checkerboard of brown and grey tiles and the footway is pale brick. Cars stand along the kerb, some with two wheels up, and scooters fill the gaps (…545506489B, …545546639B, …545574959B). The cars and scooters in the game are not those of the pictures.
 
