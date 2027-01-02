@@ -5,6 +5,7 @@ import {beamShader,trafficLighting} from './traffic-lighting.js';
 import {spatialHash} from './navigation.js';
 import {releasePixels} from './texture-copies.js';
 import {bakeStrip,stripTexture,strip,lowSun} from './street-dusk.js';
+import {figureLight} from './figure-light.js';
 
 export function lensPosition(lamp){
   return {x:lamp.x+1.5*Math.cos(lamp.s),z:lamp.z-1.5*Math.sin(lamp.s)};
@@ -83,8 +84,11 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
   field.needsUpdate=true;
   // 学院路 gets its own narrow map with the shade of the crowns in it.
   const school=trees?stripTexture(bakeStrip(lenses,trees,ground,compact?1:.5)):null;
-  const strength={value:0},traffic=trafficLighting();
-  const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
+  const strength=figureLight.streetStrength,traffic=trafficLighting();
+  const transform=figureLight.streetTransform.value.set(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
+  // People read the same pools.
+  figureLight.streetField.value=field;figureLight.streetStrip.value=school;
+  if(school)figureLight.stripBox.value.set(strip.x,strip.z,strip.w,strip.d);
   // These static batches use map coordinates directly. Modulate diffuse
   // irradiance to preserve the asphalt texture, markings and surface colour.
   // Lawns and clipped hedges take the pool too, or a garden under its own

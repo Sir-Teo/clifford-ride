@@ -47,6 +47,10 @@ Whoever was driving a car in traffic gets out on the other side, looks back and 
 
 [Passers-by](../passer-by.js) look round at a runner or a slow car. If they are in the way they take a step to the side, never off a crossing or into a wall.
 
+## The light on them
+
+Outdoors they stand in the same sun and sky as the houses. In a school room they take the room's own light: [figure-light.js](../figure-light.js) keeps a coarse copy of the light each room works out for its walls and desks and reads it at the player's place for six directions. The change runs over the first stride or two behind the door. Others in the same room share that reading. At night a figure on a pavement also takes the pool of the street lamp drawn on the ground there.
+
 ## What was observed
 
 Only the street count was. 139 public panoramas of the estate (2019 to 2022, daytime, dry) showed about four people and 0.03 umbrellas per person. The ages in the crowd lean older than the registered 14 % over 60, because older residents are out more by day. That lean is assumed.

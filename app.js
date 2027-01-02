@@ -525,6 +525,7 @@ import {living} from './living.js';
 import {busStopLimit} from './bus-stops.js';
 import {loadCars} from './assets.js';
 import {loadFolk} from './folk.js';
+import {roomFollower} from './figure-light.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
@@ -4017,6 +4018,14 @@ function frame(){
   gpu.end();
   art.update(cam);
 }
+// How far somebody is behind a school door, 0 at the sill and 1 after a stride or two.
+function behindDoor(x,z){
+  if(!door)return 0;
+  const hall=door.teaching(z,x);
+  if(hall.inside(x,z))return clamp(hall.depth(z,x)/1.2,0,1);
+  return door.wing.inside(x,z)?clamp((entranceZ-z)/1.2,0,1):0;
+}
+const roomOf=roomFollower(S);
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
 // The temporal filter follows the car or the figure in front of the lens.
 const bodyLow=new T.Vector3(),bodyHigh=new T.Vector3();
@@ -4271,6 +4280,7 @@ function tick(dt){
   }
   lawn?.update(dt,mode==='ride'&&!driving.active&&!lens.active?player:null,wind.value,calm,
     Math.abs(fx-292)<135&&Math.abs(fz+153)<126);
+  roomOf(player,player.y,mode==='ride'?behindDoor(player.x,player.z):0,dt,calm);
   finds?.update(dt,player,mode==='ride'&&!underground,time);avatar.root.visible=(!driving.active||boards.active)&&!lens.active&&(mode==='ride'||fly?.to==='ride');
   boards.update(dt,player);if(boards.active&&driving.active)avatar.update(0,0,0,0,0,dt);
   boards.doors.seat(playerModel.root,driving.active&&!boards.active,driving.car,playerModel.halfWidth);life.notice.car=driving.active;

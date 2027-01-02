@@ -8,6 +8,7 @@ import {fetchAsset,loadImage} from './loading.js';
 import {loadPicture,dropPicture} from './texture-copies.js';
 import {fitRider} from './scooter-rider.js';
 import {makeProps} from './folk-props.js';
+import {lightFigure} from './figure-light.js';
 
 const BONES=22,WIDTH=BONES*3,STILL=25;
 const base='./models/folk/';
@@ -183,7 +184,7 @@ function paint({map,normalMap,bones,w,time,near,grain=1500}){
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+body)
       .replace('#include <beginnormal_vertex>','vec3 still=position,facing=normal;live(still,facing);bone();vec3 objectNormal=vec3(dot(R0.xyz,facing),dot(R1.xyz,facing),dot(R2.xyz,facing)),stood=bp(still);glance(stood,objectNormal);')
       .replace('#include <begin_vertex>','vec3 transformed=stood;');
-    dress(s);
+    dress(s);lightFigure(s,'instanceMatrix[3].xz',false);
   };
   m.customProgramCacheKey=()=>near?'folk-near':'folk';
   return m;
@@ -202,7 +203,7 @@ export function playerPaint({map,normalMap,nape,eyes,scale=1}){
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 fx;const vec4 iF=vec4(0.),iG=vec4(.37,0.,0.,1.),iT=vec4(0.),iB=vec4(0.);\n'+live)
       .replace('#include <beginnormal_vertex>','vec3 still=position,objectNormal=normal;live(still,objectNormal);')
       .replace('#include <begin_vertex>','vec3 transformed=still;');
-    dress(s);
+    dress(s);lightFigure(s,'(modelMatrix*vec4(0.,0.,0.,1.)).xz',true);
   };
   m.customProgramCacheKey=()=>'folk-player';
   return m;

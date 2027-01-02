@@ -7,6 +7,7 @@ import {loadPicture,dropPicture} from './texture-copies.js';
 import {fetchAsset} from './loading.js';
 import {readMesh,unrollMotion,unzip,playerPaint} from './folk.js';
 import {merge} from './models.js';
+import {litWithPlayer} from './figure-light.js';
 import {bodyMotion,builds,boneCount} from './body-motion.js';
 import {profile} from './walk.js';
 import {resident,savedResident,saveResident} from './residents.js';
@@ -106,7 +107,7 @@ function satchel(){
   for(let i=0;i<3;i++)panel(.059+i*.014,1.122,-.252,.009,.017,.003,i===2?orange:'#dee8cd',.36);
   panel(.006,1.286,-.207,.225,.008,.008,zip);
   panel(.086,1.277,-.213,.014,.028,.008,orange,.16,.003);
-  return new T.Mesh(merge(list,true),new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide}));
+  return new T.Mesh(merge(list,true),litWithPlayer(new T.MeshStandardMaterial({vertexColors:true,roughness:.9,side:T.DoubleSide})));
 }
 
 // Until somebody is dressed there is nobody to see. If their files never
@@ -114,7 +115,7 @@ function satchel(){
 function unseen(){
   const g=new T.BufferGeometry();
   for(const [k,n,A] of [['position',3,Float32Array],['normal',3,Float32Array],['skinIndex',4,Uint8Array],['skinWeight',4,Float32Array]])g.setAttribute(k,new T.BufferAttribute(new A(n*3),n));
-  return new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.85}));
+  return new T.SkinnedMesh(g,litWithPlayer(new T.MeshStandardMaterial({vertexColors:true,roughness:.85})));
 }
 
 function shadow(){
