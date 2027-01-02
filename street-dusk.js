@@ -75,7 +75,7 @@ export const leafGlow=`
     float green=smoothstep(.45,.95,diffuseColor.g/max(.004,diffuseColor.r));
     vec3 glow=source*pow(diffuseColor.rgb,vec3(.84))*vec3(1.16,.87,.25)*
       lobe*(.13+.87*open)*(.15+.85*green);
-    reflectedLight.directDiffuse+=lowSun*glow/(1.+.45*glow.r);
+    reflectedLight.directDiffuse+=lowSun*(1.-.35*sheer)*glow/(1.+.45*glow.r);
   }
   #endif`;
 

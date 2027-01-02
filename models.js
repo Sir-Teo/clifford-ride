@@ -257,9 +257,9 @@ export function treeModels(compact=false){
           // Fresh leaves catch the light on some of the outer sprays.
           const fresh=!inner&&level>.3&&direction()<.17?.5:0;
           const rim=Math.min(1,Math.hypot(t.x-c.x,t.z-c.z)/3.4);
-          const sh=(inner?.3:.34+.3*rim*rim+.14*direction())+.42*level+fresh*.5;
+          const sh=(inner?.3:.34+.3*rim*rim+.14*direction())+.42*level+fresh*.34;
           const bend=(direction()<.5?-1:1)*(.05+.04*direction());
-          L.push(card(p,n,side,q,sh,bend,inner?-.2:warmth*.6+fresh));
+          L.push(card(p,n,side,q,sh,bend,inner?-.2:warmth*.55+fresh*.55));
           continue;
         }
         const tilt=i===0?.32+.48*direction():(direction()-.5)*1.78;
