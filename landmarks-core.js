@@ -1211,7 +1211,7 @@ export function compactLandmarks(scene,entryFor){
     if(lower){
       makeLowerCourt(campus,lower);
       lakeItems.push(...makeRearWalk(campus,lower));
-      makeKindergarten(campus);
+      lakeItems.push(...makeKindergarten(campus));
     }
     academyEntrance(campus,schoolGatehouses);
     schoolGarden(campus);

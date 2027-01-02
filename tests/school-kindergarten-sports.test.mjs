@@ -56,7 +56,7 @@ test('the tricycle fork joins the centre bar and both grips rise inside the whee
 });
 
 test('the hopper grips start inside the ball and diverge above the two colour patches',()=>{
-  const x=353.45+.843,z=-53.304;
+  const x=353.45+.843,z=-57.504;
   const grips=boxes.filter(([,u,,v])=>Math.abs(u-x)<.2&&Math.abs(v-z)<.01);
   assert.equal(grips.length,2);
   for(const [,u,h,,w,H,,,,,angle] of grips){

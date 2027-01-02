@@ -5,6 +5,7 @@ import * as W from '../world.js';
 import {dormWalkLift} from '../dorm-walk.js';
 import {dormCourtLift} from '../dorm-court.js';
 import {groundStart} from '../campus-grounds.js';
+import {hall} from '../school-blue-plan.js';
 import {kindergartenLift} from '../school-kindergarten.js';
 import {rearWalkLift,rearWalkBlocked,makeRearWalk} from '../school-rear-walk.js';
 import {campusLenses} from '../campus-light.js';
@@ -46,10 +47,11 @@ test('the two coloured paths and both yards tie into the old walk without lawn g
 });
 
 test('the bridge covers only the passage and each lamp has a corresponding baked light',()=>{
-  const ceiling=boxes.find(([,x,,z,w,,d])=>x===362.45&&z===-24.4&&w>3.9&&d===15.2);
+  const ceiling=boxes.find(([,x,,z,w,,d])=>x===362.45&&z===-22.3&&w>3.9&&d===11);
   assert.ok(ceiling);
-  assert.equal(ceiling[3]-ceiling[6]/2,-32);
-  assert.ok(ceiling[2]-W.ground(362.45,-24.4)>3);
+  // The blue court's south gallery covers the first 4.2 m of the old bridge.
+  assert.ok(Math.abs(ceiling[3]-ceiling[6]/2-hall.south)<1e-9);
+  assert.ok(ceiling[2]-W.ground(362.45,-22.3)>3);
   const lights=campusLenses(W.ground).filter(l=>l.x===362.45);
   assert.equal(lights.length,3);
   for(const {x,z,h} of lights){

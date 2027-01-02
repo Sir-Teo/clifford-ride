@@ -15,14 +15,17 @@ test('the back of Elementary has three glazed rows, a clear turn and an open kin
   let cylinders=0;
   const trees=rearLawn({...W,tops:[t],mats:{academyVine:true},
     buf:m=>cells[m]??=new W.Buf(),
-    solid:(...s)=>solids.push(s),
+    solid:(...s)=>solids.push(s),sign(){},
     cyl:(m,x,y,z,r,h,c,n)=>{cylinders+=4*n},
     box:(m,x,y,z,w,h,d)=>boxes.push({x,y,z,w,h,d})});
-  assert.equal(trees.length,2);
+  // Two lawn trees and the bush by the waste sorting point, which
+  // replaces one ground-floor window in the corner bay.
+  assert.equal(trees.filter(t=>t.k===0).length,2);
+  assert.equal(trees.length,4);
   for(const [a,b] of [[[337.7,-125.5],[338,-78.7]],[[338,-78.7],[385.9,-79]]]){
     assert.ok(academyWall(767,a,b)&&academyWall(767,b,a));
   }
-  assert.equal(cells.classroom.nv,4*(10*3+9*3-1));
+  assert.equal(cells.classroom.nv,4*(10*3-1+9*3-1));
   assert.equal(boxes.filter(p=>p.d===.48&&p.h===1.04).length,10);
   for(const p of boxes){
     if(Math.abs(p.x-346.5)<1.3+p.w/2&&Math.abs(p.z+78.75)<.5)
