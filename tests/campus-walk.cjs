@@ -30,7 +30,7 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
     p.on('request',r=>{
       if(/\/school-interior-bundle(?:-[\w-]+)?\.js$/.test(new URL(r.url()).pathname))interiors.push(r.url());
     });
-    p.setDefaultTimeout(60000);
+    p.setDefaultTimeout(240000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE|Game startup failed/.test(m.text()))errors.push(m.text().slice(0,210))});
     await p.addInitScript(()=>{

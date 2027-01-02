@@ -66,3 +66,12 @@ test('a reading which names no page is left out',()=>{
   const data=new Uint8Array([1,2,9,255,200,0,9,255]);
   assert.deepEqual([...readPages(data,(l,m,x,y)=>x<16?l*1000+m*100+y*10+x:-1)],[[1121,1]]);
 });
+
+test('the surface request pass sees exactly the layers of the main camera',async()=>{
+  const {asked}=await import('../page-feedback.js'),{FEEDBACK}=await import('../scan-shading.js');
+  const eye=mask=>asked(mask)&~63,sees=(camera,object)=>(eye(camera)&asked(object))!==0;
+  for(const camera of [1,2,4,8,16,32,1|16,2|16])for(const object of [1,2,1|2,1|32,4])
+    assert.equal(sees(camera,object),(camera&object)!==0,camera+' '+object);
+  assert.equal(asked(asked(3)),asked(3));
+  assert.ok(FEEDBACK+6<=31);
+});
