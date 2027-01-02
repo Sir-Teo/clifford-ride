@@ -127,7 +127,7 @@ export function fuhuaCourtGates(W){
   const tx=422.1,tz=307.6,ty=ground(tx,tz);
   for(let i=0;i<11;i++){
     const a=i*.571+.2*Math.sin(i*4),l=.85+.55*Math.abs(Math.sin(i*2.3));
-    const at=(d,t,h)=>V(tx+d*Math.cos(a+t),ground(tx+d*Math.cos(a+t),tz+d*Math.sin(a+t))+h,tz+d*Math.sin(a+t));
+    const at=(d,t,h)=>V(tx+d*Math.cos(a+t),ground(tx+d*Math.cos(a+t),tz+d*Math.sin(a+t))+h+.13,tz+d*Math.sin(a+t));
     let p=at(.1,0,.62);
     for(const [d,t,h,w] of [[.3,.02,.2,.15],[.62*l,.1,.06,.11],[l,.1+.22*Math.sin(i*3),.01,.07]]){
       const q=at(d,t,h);beam('plain',p,q,w,w*.8,i%3?'#7b6c58':'#8a7a64');p=q;

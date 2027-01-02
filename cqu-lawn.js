@@ -50,7 +50,7 @@ export function guardBooth(W,x,z,lift,number,door){
   roof.quad([x-r,top,z-r],[x-r,top,z+r],[x+r,top,z+r],[x+r,top,z-r],[0,1,0],uv,lin('#e4dece'));
   cyl('plain',x-.34,top-.01,z+.2,.055,.12,'#b92f2b',8,.045);
   card(W,[x+.67,y+1.9,z],0,-1,.36,.22,number,'back');
-  card(W,[x+.66,y+1.9,z+.44],0,-1,.2,.2,'red','back');
+  card(W,[x+.66,y+1.9,z+.42],0,-1,.16,.16,'red','back');
   solid(x,z,1.36,1.36);
 }
 export function parasol(W,x,z,lift,c='#c6b9b7'){
@@ -79,7 +79,7 @@ function bench({box,ground,solid},x,z,a,w=1.95){
 // Ends of the red ribbon at the gable, its outer bend and the far tip.
 const ribbon=[[581.6,-136.4],[584.2,-137.1],[586.5,-139.3],[587.6,-142.8],[587.3,-146.6],[586,-150.2],[584.7,-154],[583.4,-158.6]];
 function bed(W,compact){
-  const {ground,buf,lin}=W,dye=['#7d1f45','#a83262','#5b1a33','#c0507c'].map(lin),step=compact?.62:.4;
+  const {ground,buf,lin}=W,dye=['#7d1f45','#a83262','#5b1a33','#c0507c'].map(lin),step=compact?.58:.34;
   let count=0;
   for(let i=0;i+1<ribbon.length;i++){
     const [x,z]=ribbon[i],[X,Z]=ribbon[i+1],l=Math.hypot(X-x,Z-z),nx=(z-Z)/l,nz=(X-x)/l;
@@ -93,9 +93,9 @@ function bed(W,compact){
     for(let t=step/2;t<l;t+=step)for(const d of [-.36,0,.36]){
       const k=count++,u=x+(X-x)*t/l+nx*d+.1*Math.sin(k*3),v=z+(Z-z)*t/l+nz*d+.1*Math.cos(k*5),y=ground(u,v)+.12;
       for(let j=0;j<(compact?3:5);j++){
-        const a=j*6.283/(compact?3:5)+k*.79,c=Math.cos(a),s=Math.sin(a),H=.5+.13*Math.cos(j*4.7+1.7*k)+(d?0:.1);
+        const a=j*6.283/(compact?3:5)+k*.79,c=Math.cos(a),s=Math.sin(a),H=.46+.17*Math.cos(j*4.7+1.7*k)+(d?0:.12);
         const p=(w,h,r)=>[u+r*c-w*s,y+h,v+r*s+w*c];
-        B.quad(p(-.03,0,0),p(.07,H*.66,.17),p(0,H,.33),p(-.08,H*.64,.17),[-c*.5,.86,-s*.5],
+        B.quad(p(-.02,0,0),p(.05,H*.7,.2),p(0,H*.94,.42),p(-.055,H*.68,.2),[-c*.5,.86,-s*.5],
           [[0,0],[.2,.1],[.1,.2],[0,.1]],dye[(k+j)%4],undefined,[.5,.95,1,.85]);
       }
     }
@@ -138,11 +138,15 @@ export function cquLawn(W){
   bench(W,588,-133.9,.2);bench(W,585.1,-161.7,.06);bench(W,594.7,-136.2,Math.PI/2+.03);
   bed(W,compact);foliage(W,compact);
   for(const [x,z,h] of [[585.3,-147.6,.86],[584,-151.6,1.3],[585.6,-153.4,.55]])cycad(W,x,z,h);
-  for(let i=0;i<9;i++)
-    items.push({x:587.2-.33*i+.3*Math.sin(i*2.7),z:-149.6-.95*i,k:2,s:.4+.06*Math.sin(i*4),c:i%3?[1.35,1.4,.5]:[1.1,1.15,.62]});
+  // Yellow and green shrubs in front of the northern half of the ribbon.
+  for(let i=0;i<16;i++){
+    const t=i>>1,b=i%2;
+    items.push({x:588.5-.34*t+.62*b+.16*Math.sin(i*2.7),z:-149-1.02*t-.4*b,k:2,s:.58+.08*Math.sin(i*4),
+      c:i%3?[2.5,2.1,.62]:[1.7,1.75,.8]});
+  }
   for(const [x,z,s,c] of [[583.2,-139.4,.62],[584.9,-141.6,.7],[585.2,-144.6,.6],[582.8,-144.2,.9],[583.1,-157,.7],[583.9,-149.3,1.2,[1.25,.8,.84]]])
     items.push({x,z,k:2,s,c:c??[.5,.8,.42]});
-  for(const [x,z,s] of [[583.6,-140.6,.86],[583.1,-146.2,1.05],[583.2,-154.9,.97],[596.1,-156.6,1],[596.2,-145.6,1.06]])
+  for(const [x,z,s] of [[583.6,-140.6,.86],[583.1,-146.2,1.05],[583.2,-154.9,.97],[596.1,-156.6,.74],[596.2,-146.8,.8]])
     items.push({x,z,k:0,s,crown:z%2>-1?1:0,azimuth:z,c:[.6,.78,.5]});
   // Litter bin with a domed lid, and a small green board.
   const gx=594.9,gz=-143.5,y=ground(gx,gz);
