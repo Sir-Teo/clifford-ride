@@ -137,6 +137,12 @@ export function garageBays(W){
   }
   for(const s of [-1,1])cyl('metal',248.4+s*.3,y+.9,-486.1,.012,1.05,'#8d9294',5);
   kerbBin({...W,ground:(x,z)=>ground(x,z)+.143},246,-443.6,false);
+  // The compact school has no fence of its own here. Give the creepers
+  // the same bars and piers that the full build draws at x 250.5.
+  if(W.compact&&W.fence){
+    W.fence([[250.5,-505],[250.5,-442]],1.7,3.3);
+    W.fence([[250.5,-420],[250.5,-402]],1.7,3.3);
+  }
   // Creepers over the school fence, thickest along the top rail.
   for(const [a,b] of [[-504.6,-442.6],[-419.4,-402.4]])for(let z=a;z<b;z+=8){
     const l=Math.min(8,b-z),line=h=>t=>[250.62,ground(250.62,z+t)+h,z+t];
