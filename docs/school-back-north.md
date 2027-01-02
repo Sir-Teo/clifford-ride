@@ -35,3 +35,5 @@ Baidu records a camera height with every panorama. On 福荫路 it falls from 26
 In 2017 a level garden path led from the locked gate to the school. The asphalt yard had replaced it by 2021. The gate is kept as a remnant and stays shut. The turnstiles and closed road end at 鸿福路 are left out because the game's road continues through the junction.
 
 Run `node --test tests/school-east-front.test.mjs`. It checks the fall of the road, clearance under the slab, the walk from the barriers to the gap, and the public pavement.
+
+`tests/school-east-walk.cjs` takes the walker in through the gap, down to the bank and back to the barrier lanes in a browser.
