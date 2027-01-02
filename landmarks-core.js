@@ -47,6 +47,7 @@ import {isOffice,isTerminal,northernSite} from './north-landmarks.js';
 import {laundryFront} from './laundry-view.js';
 import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
 import {yihuCorner,yihuJunction} from './yihu-junction.js';
+import {lakeCircuit,lakeLip} from './lake-circuit.js';
 import {lakeRecreation,promenadeRail} from './lake-recreation.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
 import {vergeSpan} from './lakeview-verge.js';
@@ -914,16 +915,17 @@ function metro(compact=false,items=lakeItems){
 function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false,items=lakeItems){
   if(!wl)return;
   const lv=wl.y;
-  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,details:W.details,Buf:W.Buf};
+  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,compact,details:W.details,Buf:W.Buf};
   lakePromenade(site,lv);
   lakeRecreation({...site,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
+  lakeCircuit({...site,canopyLamps,sign,rng,lin,put,at,walls},wl,lv);
   if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});
   // a low stone edge all round the water, with a rail on the promenade side
   const E=wl.o;
+  lakeLip(site,E,lv);
   for(let i=0;i<E.length;i++){
     const a=E[i],b=E[(i+1)%E.length];
     if(Math.hypot(b[0]-a[0],b[1]-a[1])<1)continue;
-    beam('plain',V(a[0],lv+.12,a[1]),V(b[0],lv+.12,b[1]),.7,.7,'#a79f8c');
     if(a[0]>536&&a[1]>700&&a[1]<790)promenadeRail({...site,lin,roads:W.roads},a,b,lv,E);
   }
 }

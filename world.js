@@ -2505,7 +2505,7 @@ export function makeWater(scene,trees=D.items){
       const b=new Buf();
       for(const q of all)b.v(q[0],y,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);
       for(const t of f)b.tri(t[0],t[1],t[2]);
-      const mat=lakeReflection(waterMat,trees,ground,y,tops,night);
+      const mat=lakeReflection(waterMat,trees,ground,y,tops,night,{o,h,y});
       const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);
     }else{
       const base=shared.nv;

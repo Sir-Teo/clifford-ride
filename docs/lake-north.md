@@ -1,6 +1,6 @@
 # 祈福湖 north shore
 
-At the [north entrance](../index.html#northbank), look to the right for a [timber park plan](../index.html#survey/413.55/377.8/235/-7/64/1.62). Turn right in the first clearing. Follow the paving between [three silver canopies](../index.html#northlanding) to the water. [Looking down](../index.html#survey/386/390/175/-30/60/11) shows how the three circular pads fit together. Continue west on the [path to the northwest pool](lake-north-trail.md).
+At the [north entrance](../index.html#northbank), look to the right for a [timber park plan](../index.html#survey/413.55/377.8/235/-7/64/1.62). Turn right in the first clearing. Follow the paving between [three glass canopies](../index.html#northlanding) to the water. [Looking down](../index.html#survey/386/390/175/-30/60/11) shows how the three circular pads fit together. Continue west on the [path to the northwest pool](lake-north-trail.md).
 
 ## Seeing through the trees
 
@@ -22,15 +22,11 @@ Run `node --test tests/lake-north.test.mjs tests/lake-recreation.test.mjs` for b
 
 ## Under the three roofs
 
-[Stand at the turn](../index.html#survey/385.65/395.5/165/0/69/1.65) and look up from the tile joints. In the May 2017 [western view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607180999B&from=PC) and [next position](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607196429B&from=PC) dark lines widen directly below the roof rims. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607196429B&from=PC) separates the pale inner lip from a darker outer bank around the rear column. The game interprets the lines as 16 tapered seams per collar. Their spacing, finish and the colours of the flush channel remain estimates. The sign and landing stay in their previous positions.
+[Stand at the turn](../index.html#survey/385.65/395.5/165/0/69/1.65) and look up through the glass. The Terry Fox run film at 1:10–1:46 shows the canopies close up: clear panels on grey steel struts, a salmon rim, fat columns clad in pink tile and curved blue water channels between stone terraces. Those details are certain. The red tiled shelter behind them in the film matches these three pads, so the place is likely. The 12 sides, heights and number of struts are estimates.
 
-The paving ends under each foot without any collapsed triangles at its centre. The 92 vertical bars end inside the upper and lower rails and follow each beam's straight slope. These changes and the collar seams save 464 source triangles together. The JS module grew by about 410 bytes gzipped. At the turn in full Chromium at 960 × 540 with shadows refreshed after 60 ticks, submitted triangles fell from 2,982,964 to 2,982,304 and calls rose from 474 to 476. The [through walk](../tests/estate-north-trail.cjs) covered 418.69 m in both Chromium and compact touch WebKit with a maximum 3.67 cm step and no WebGL errors.
+## Lake directory
 
-### Reflections along the rim
-
-Follow the bright upper edge and darker underside across the [western canopy](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607180999B&from=PC) and compare the [nearer rim](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607196429B&from=PC). The model rounds the reflection across the existing strip. Its curvature, copper colour and the amount of shade under the lip are estimates. At the foot of each column the dark edge now follows the circular ledge. The horizontal tile joints sit 4 mm above the face, matching the vertical ones.
-
-Four connected sections replace the overlapping cylinders at each column. [The geometry checks](../tests/lake-north.test.mjs) cover the ledge, shared edges, collar shading and rim. The three supports use 384 triangles combined, down from 576. The module grew by 210 bytes with gzip -9. Looking from the turn at (385.65, 395.5) with a 54° vertical field of view, draw calls fell from 428 to 427 on desktop Chromium and from 121 to 120 on touch WebKit. Both completed the 418.69 m walk with no WebGL errors and a maximum step of 3.67 cm.
+The board stands in a rough dark log frame with crossed ends behind a white picket fence. "Clifford Lake Directory", the green and blue plan and a key of about 19 lines with mostly red dots are certain from the [school banner film](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-banner-video.mp4) at 0:07. Its place is likely: the 2017 street view shows the same frame here. The key cannot be read, so it is drawn as strokes. The Chinese title is inferred.
 
 ## Mirror and direction board at the north entrance
 
@@ -54,11 +50,11 @@ The [walk test](../tests/fuyin-lake-walk.cjs) crosses from the east pavement and
 
 ## Finding the shelters from the map
 
-The [three silver roofs](../index.html#explore/384/402/12) and the [red gable](../index.html#explore/349/396/12) use the same centres and dimensions as the 3D shelters. The paving outlines follow the modelled terrace edges and connecting walk. The roof fills let the route show through. Tapping a silver roof selects the overlook walk clear of its column. The red roof leads to the gap between the two supports.
+The [three glass roofs](../index.html#explore/384/402/12) and the [red gable](../index.html#explore/349/396/12) use the same centres and dimensions as the 3D shelters. The paving outlines follow the modelled terrace edges and connecting walk. The roof fills let the route show through. Tapping a glass roof selects the overlook walk clear of its column. The red roof leads to the gap between the two supports.
 
 The 2017 views above show reflective panels over a narrow warm rim. The [view farther west](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607147909B&from=PC) shows the red tiled shelter. Roof sizes, underside colour and the exact paving edges under trees are estimates. The light sectors on the map indicate reflections, not a count of panels. The images do not establish a continuous upper path through the trees, so the map keeps the existing trail alignment.
 
-The silver panels meet the rim directly. Sharing the edge vertices and removing the covered cap saves 34 triangles per roof in both detail levels. The map reuses the existing cached canopy drawing and adds no image files.
+The map reuses the existing cached canopy drawing and adds no image files.
 
 ## Crossing the clearing
 

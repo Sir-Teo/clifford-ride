@@ -158,6 +158,7 @@ import {southFan} from './lake-forecourt.js';
 import {galleryLift} from './lake-gallery.js';
 import {onPier,pierHeight,pierTop,pierStation} from './lake-pier.js';
 import {onLakePlaza,lakePlazaLift,plazaStation} from './lake-plaza.js';
+import {lakeLife} from './lake-life.js';
 import {lakeWalk,lakeFloor,lakePaving,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkCanopy,parkPlants,parkPaving,parkLift} from './park-walk.js';
@@ -2383,6 +2384,7 @@ const blocked=(x,z)=>{if(D.fuyi&&atFuyiBed(x,z))return true;for(const p of bldH.
 const sites=crossingSites(W.roads,blocked,thingH,roadH);
 performance.mark('L-life');
 const life=makeLife({sites,S,compact,camera:cam,sunDirection:sdir,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,clearFoot,scoot:CARS,gates:GATES});
+const lakeBirds=lake?lakeLife(S,lake,{compact,calm}):null;
 // street signs at junctions
 const doSigns=streetSigns(S,W.roads,roadH,localStreetName,compact);
 W.releaseTextureCopies(S);
@@ -4271,6 +4273,7 @@ function tick(dt){
   if(driving.actor){trafficList.length=0;trafficList.push(driving.actor);for(let i=0;i<veh.length;i++)trafficList.push(veh[i]);fleet=trafficList}
   streetLights.traffic(fleet,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH,low);
   life.update(dt,player.x,player.z,low,time===2?(reduced?12:34):99,player,time===2,weather.wet.value,mode==='air'&&al<18);
+  lakeBirds?.update(dt,cam,time,weather.rain.value);
   turf.visible=litter.visible=low;if(low){doSigns(player.x,player.z);const f=GR*.45;doTurf(player.x+Math.sin(player.h)*f,player.z-Math.cos(player.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}
   if(AC && AC.state==='running'){
     const walking=mode==='ride',v=walking?Math.abs(player.v):0,t=AC.currentTime;

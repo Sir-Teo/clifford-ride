@@ -8,6 +8,7 @@ import {lightShelters,sailMasts} from './lake-lighting.js';
 import {clearLandingTrees} from './lake-plaza.js';
 import {farBank} from './lake-bank.js';
 import {westLookout} from './lake-walk.js';
+import {bollardRun} from './lake-fittings.js';
 import {lakeCanopy,yihuPlan} from './lake-towers.js';
 
 export function lakeLook(hash,ground){
@@ -92,7 +93,8 @@ function shade(site,level){
   sailFountain(site);
 }
 
-function westLawn({items,box},level){
+function westLawn(site,level){
+  const {items,box,V}=site;
   nearHedge(items,level);
   // Low planting and a masonry edge run beside the two landings.
   // Keep the existing volleyball court, jetty and platform clear.
@@ -102,11 +104,8 @@ function westLawn({items,box},level){
     const z=(end(a)+end(b))/2;
     box('plain',(a+b)/2,level-.96,z,w,1.72,1.03,stone,yaw);
     box('plain',(a+b)/2,level+.76,z,w,.127,1.13,'#cfbfaa',yaw);
-    box('plain',(a+b)/2,level+1.51,z,w,.086,.097,'#65564a',yaw);
-    for(let i=0,n=Math.ceil(w/2.4);i<n;i++){
-      const x=a+(b-a)*i/n;
-      box('plain',x,level+.86,end(x),.124,.764,.124,'#746252',yaw);
-    }
+    // Pale wall, close-set posts and a dark rail, as seen across the water.
+    bollardRun(site,[V(a,level+.876,end(a)),V(b,level+.876,end(b))],{pitch:1.24,bars:false,last:b===551});
     for(let i=a+2;i<b;i+=4.4){
       const h=1.1+.63*Math.sin(i*1.27);
       box('hedge',i,level+.37,end(i)+1.77,4.57,h,2.46,'#899379',yaw);

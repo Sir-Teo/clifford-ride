@@ -3,6 +3,7 @@
 import {clippedHedge} from './street-hedge.js';
 import {sailGate} from './lake-sail-gate.js';
 import {pierTop} from './lake-pier.js';
+import {bollardRun} from './lake-fittings.js';
 
 // Widths of the clearing, footpath under the trees and flared street mouth.
 export const sailSections=[[798.7,7.65],[807.25,7.65],[812,7.65],[820,7.65],[824.7,2.04],[838,1.68],
@@ -164,43 +165,11 @@ export function sailPromenade(site,level){
 
 // The protected deck lies above the water polygon. The rear balustrades
 // climb with the paving to avoid clipping through the grass.
-export function sailRail({ground,V,solid,buf,mats},level){
+export function sailRail(site,level){
+  const {ground,V,solid,buf,mats}=site,stone=mats.lakeStone?'lakeStone':'plain';
   const height=(x,z)=>sailFloor(x,z,ground,level);
-  const mesh=buf(mats.lakeStone?'lakeStone':'plain',384,806);
+  const mesh=buf(stone,384,806);
   const dark=[.22,.172,.126],light=[.42,.336,.276];
-  // Taper the foot and flare the cap from the same square shaft.
-  // The three courses meet along shared outlines with no buried lids.
-  const cap=[.738,.61,.434],corners=[[-1,-1],[-1,1],[1,1],[1,-1]];
-  function post({x,y,z}){
-    const p=(u,v,h,r)=>[x+u*r,y+h,z+v*r];
-    function course(h,r,H,R,col){
-      const slope=(r-R)/(H-h),k=.5/Math.hypot(1,slope);
-      for(const [u,v] of corners)
-        mesh.quad(p(u,v,h,r),p(v,-u,h,r),p(v,-u,H,R),p(u,v,H,R),
-          [(u+v)*k,2*slope*k,(v-u)*k],uv,col);
-    }
-    course(-.061,.187,.126,.153,[.25,.178,.122]);
-    course(.126,.153,.838,.153,[.54,.402,.27]);
-    course(.838,.153,.915,.186,cap);
-    mesh.quad(...corners.map(([u,v])=>p(u,v,.915,.186)),up,uv,cap);
-  }
-  // A small bevel faces the walk. End faces are buried in the stone.
-  const profile=[[.0535,-.0595],[.0535,.0425],[.0365,.0595],[-.0535,.0595],[-.0535,-.0595]];
-  const wood=[.188,.093,.069];
-  function rails(a,b){
-    const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),u=dx/len,v=dz/len,slope=(b.y-a.y)/len;
-    const B=profile.map(([r,h])=>[a.x-v*r,a.y+h,a.z+u*r]);
-    const C=profile.map(([r,h])=>[b.x-v*r,b.y+h,b.z+u*r]);
-    for(let j=0;j<5;j++){
-      const k=(j+1)%5,r=profile[k][0]-profile[j][0],h=profile[k][1]-profile[j][1];
-      const scale=Math.hypot(h,r,r*slope);
-      const n=[(u*slope*r-v*h)/scale,-r/scale,(v*slope*r+u*h)/scale];
-      for(const y of [.35,.696]){
-        const q=[B[j],C[j],C[k],B[k]].map(([x,H,z])=>[x,H+y,z]);
-        mesh.quad(...q,n,uv,wood,undefined,j===1?[1,1,1,1]:[.78,.78,.94,.94]);
-      }
-    }
-  }
   for(const side of [-1,0,1]){
     const point=(u,h)=>{
       const x=side?384+7.3*side:376.7+u,z=side?799.065+u:799.065;
@@ -210,13 +179,9 @@ export function sailRail({ground,V,solid,buf,mats},level){
       Array.from({length:10},(_,i)=>i*14.6/9);
     const c=point(runs.at(-1)/2,0);
     solid(c.x,c.z,side?.36:14.94,side?14.58:.36);
-    let prev;
-    for(let j=0;j<runs.length;j++){
-      const A=point(runs[j],0);
-      if(!side||j)post(A);
-      if(prev)side===-1?rails(A,prev):rails(prev,A);
-      prev=A;
-    }
+    // The older picture of the sails shows these posts barely a post's
+    // width apart along the water, under one dark line of rail.
+    bollardRun(site,runs.map(u=>point(u,0)),{pitch:.86,mesh:stone,first:!side});
     // Recessed joints and algae-darkened course across all three visible
     // sides of the retaining wall. No additional texture or material.
     const L=side?14.65:15,N=18;
