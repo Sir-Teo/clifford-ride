@@ -4,9 +4,10 @@
 // lists the picture behind each and what is only likely.
 import {lin} from './mesh-buffer.js';
 import {IcosahedronGeometry,TorusGeometry} from './lib/three.module.min.js';
-import {play,paddle,knot,benches,globes} from './lake-circuit-plan.js';
+import {play,playPlants,bowlBeds,shopBoards,hedgeRuns,hedgeX,paddle,knot,benches,globes} from './lake-circuit-plan.js';
 import {globeLamp,globeMaterial,stoneBench,tuft} from './lake-fittings.js';
-import {beachWidth} from './lake-island.js';
+import {crown,fernCard,litterMat,philodendron,random,rock,shoot} from './lake-growth.js';
+import {beachWidth,mossAt,sandHeight} from './lake-island.js';
 import {shoreField} from './lake-shore.js';
 import {onPier} from './lake-pier.js';
 
@@ -115,9 +116,9 @@ function boards(site){
     for(const s of [-1,1])sign('',x+.71,y+2.38,z+s*.013,s<0?Math.PI:0,.84,.3,{draw:street,pixelsPerMetre:px*1.4,glow:.08,day:.02});
     solid(x,z,.1,.1);
   }
-  // Red direction board to the lakeside shops, among the planting.
-  {
-    const x=545.2,z=869.7,y=ground(x,z);
+  // Red direction boards to the lakeside shops, one on each side of 环湖南路.
+  for(const [x,z] of shopBoards){
+    const y=ground(x,z);
     for(const s of [-1,1])box('metal',x+s*.47,y-.45,z,.05,2.7,.05,'#231f22');
     for(const h of [.93,2.2])box('metal',x,y+h,z,.98,.05,.05,'#231f22');
     box('metal',x,y+.98,z,.9,1.22,.03,'#b51f2e');
@@ -216,6 +217,10 @@ function playTower(site){
   }
   tube(buf('plain',x,z-3),line,.4,lin(blue),12,7);
   for(const i of [5,9]){const [u,h,v]=line[i];cyl('metal',u,ground(u,v)-.1,v,.045,h-.36-ground(u,v)+.1,posts,7)}
+  // Philodendrons screen the road side. Red cordylines stand at their south end.
+  const leaves=buf('plain',x+r,z);
+  for(const [u,v,s,seed] of playPlants)
+    philodendron(leaves,x+u,ground(x+u,z+v),z+v,s,site.compact?9:17,seed);
   solid(x,z,1.35,4);
   solid(x+.3,z-3.5,1,2.9);
 }
@@ -256,50 +261,43 @@ function tube(mesh,line,r,c,n,open=99){
   });
 }
 
-// ---- bowls of shrubs on stone columns, west verge
-const blob=new IcosahedronGeometry(1,1),stoneBlob=new IcosahedronGeometry(1,0);
+// ---- bowls of shrubs on stone columns, west verge. North of each trio a bed
+// sweeps along the kerb: cycad, philodendron and lime shrubs over a dark
+// purple carpet, in the order of the May 2017 view.
+const blob=new IcosahedronGeometry(1,1);
 function bowls(site){
-  const {cyl,ground,solid,put,at,buf}=site;
-  for(const [X,Z,flip] of [[225.9,629,1],[225.9,614,-1]]){
-    for(const [i,[u,v,h]] of [[.62,-.95,.8],[.28,.12,1.08],[1.0,1,.72]].entries()){
-      const x=X+u,z=Z+v*flip,y=ground(x,z);
-      cyl('plain',x,y-.12,z,.205,.2,'#a79b86',12,.2);
-      cyl('plain',x,y+.08,z,.185,h-.14,'#c2b7a1',12,.172);
-      cyl('plain',x,y+h-.07,z,.2,.08,'#b3a78f',12,.215);
-      cyl('plain',x,y+h,z,.15,.2,'#6d4b36',12,.31);
-      cyl('plain',x,y+h+.2,z,.325,.045,'#7d5940',12,.325);
-      for(let k=0;k<(site.compact?4:9);k++){
-        const a=k*2.4,r=.05+.17*Math.sqrt(k/9);
-        tuft(buf('plain',x,z),x+r*Math.cos(a),y+h+.2,z+r*Math.sin(a),.2+.08*(k%3),9,a+i,k%3?[.3,.42,.08]:[.22,.34,.06]);
-      }
+  const {cyl,ground,solid,buf,items,compact}=site;
+  const shrub=(x,y,z,s,stretch,c,i)=>items?.push({x,y,z,k:2,s,stretch,azimuth:i*2.399,c,circuit:true});
+  for(const [X,Z] of bowlBeds){
+    for(const [i,[u,v,h]] of [[.62,.95,.8],[-.2,.12,1.08],[1,-.9,.72]].entries()){
+      const x=X+u,z=Z+v,y=ground(x,z);
+      cyl('plain',x,y-.12,z,.215,.2,'#9d8c76',14,.212);
+      cyl('plain',x,y+.08,z,.2,h-.24,'#b9a892',14,.19);
+      cyl('plain',x,y+h-.17,z,.178,.03,'#8d7d69',14,.178);
+      cyl('plain',x,y+h-.14,z,.19,.13,'#c0b09a',14,.205);
+      for(const [b,H,r0,r1,c] of [[0,.05,.13,.17,'#4d3527'],[.05,.1,.17,.29,'#6a4732'],[.15,.07,.29,.335,'#744f38'],[.22,.035,.35,.35,'#83593f']])
+        cyl('plain',x,y+h+b,z,r0,H,c,16,r1);
+      for(let k=0;k<(compact?2:4);k++)
+        shrub(x+.12*Math.cos(k*1.7+i),y+h+.16,z+.12*Math.sin(k*1.7+i),.36+.05*(k%2),.72,[1.25,1.36,.62],k+i*3);
       solid(x,z,.5,.5);
     }
-    // Dark purple groundcover and two boulders behind the columns.
-    for(let i=0;i<(site.compact?30:64);i++){
-      const a=i*2.4,r=Math.sqrt(i/(site.compact?30:64)),x=X-.95+1.15*r*Math.cos(a),z=Z+flip*.5+2.7*r*Math.sin(a);
-      tuft(buf('plain',x,z),x,ground(x,z)+.01,z,.17+.07*(i%3),9,a,i%4?[.15,.055,.12]:[.22,.07,.14]);
+    const leaves=buf('plain',X,Z-3),bed=(u,v)=>[X+u,ground(X+u,Z-v),Z-v];
+    const [cx,cy,cz]=bed(-.35,4);
+    cyl('plain',cx,cy-.1,cz,.19,.62,'#4a3b2c',10,.15);
+    crown(leaves,cx,cy+.48,cz,1.28,compact?16:30,{width:.13,pairs:compact?8:14,colour:[.075,.15,.04],droop:.12},X+Z);
+    philodendron(leaves,...bed(-.5,6.9),1.35,compact?10:18,Z);
+    for(const [u,v,s] of [[-1,1.6,.75],[-1.3,2.6,.8],[-1.5,5.4,.85]])crown(leaves,...bed(u,v),s,compact?8:15,{width:.3,pairs:6,colour:[.05,.105,.035],droop:.3},v*9);
+    for(const [u,v,w,h,d,c] of [[-.2,5.2,.5,.34,.4,[.36,.3,.22]],[.25,5.6,.34,.25,.3,[.42,.36,.28]]]){
+      const [x,y,z]=bed(u,v);
+      rock(leaves,x,y+h*.55,z,w,h,d,v*3,c);
     }
-    for(const [u,v,s] of [[-.9,1.5,.42],[-1.4,-.9,.34]])
-      put('plain',stoneBlob,at(X+u,ground(X+u,Z+v)+.1,Z+v,u*9,.3,0,[s,s*.7,s*.85]),'#8e8878');
-    fern(buf('hedge',X-1.7,Z),X-1.7,ground(X-1.7,Z)+.28,Z,1.05,16,[.2,.3,.1],0);
-  }
-}
-
-// Arching fronds from one root. `fall` drops the tips of a wall plant.
-function fern(mesh,x,y,z,size,n,c,fall,front){
-  for(let i=0;i<n;i++){
-    const a=front!=null?front+(i/(n-1)-.5)*2.7:i*tau/n+.3*Math.sin(i*5),l=size*(.78+.3*Math.abs(Math.sin(i*2.7)));
-    const rise=.55+.35*Math.sin(i*1.9),C=Math.cos(a),S=Math.sin(a),first=mesh.nv,m=5;
-    for(let j=0;j<=m;j++){
-      const t=j/m,d=l*t,h=l*(rise*t-(1.02+fall)*t*t*.72),w=.16*size*Math.sin(Math.PI*Math.min(1,.12+t*.9))+.008;
-      const f=(.5+.75*t)*(i%2?1:.84);
-      // A shallow fold along the rib gives each half its own light.
-      for(const e of [-1,0,1])
-        mesh.v(x+C*d-S*w*e,y+h-(e?.045*size:0),z+S*d+C*w*e,-.3*C-.45*S*e,.82,-.3*S+.45*C*e,.5+.5*e,t*2,...c.map(v=>v*f*(e?1:1.25)*2.1));
-    }
-    for(let j=0;j<m;j++)for(let e=0;e<2;e++){
-      const p=first+j*3+e;
-      mesh.tri(p,p+1,p+4);mesh.tri(p,p+4,p+3);
+    for(const [u,v,s] of [[.35,2.3,.82],[.2,3,.78],[.4,6.1,.74]]){const [x,y,z]=bed(u,v);shrub(x,y-.05,z,s,.92,[1.2,1.32,.56],v*5)}
+    // The carpet is widest in the middle and pointed towards the kerb ends.
+    const n=compact?34:86;
+    for(let i=0;i<n;i++){
+      const t=(i+.5)/n,v=1.7+6.2*t,half=.5+.62*Math.sin(Math.PI*t),u=.95-.3*Math.cos(t*5)+half*(((i*.618034)%1)*2-1);
+      const [x,y,z]=bed(u,v);
+      shrub(x,y-.07,z,.47+.1*Math.sin(i*1.9),.5,i%5?[.4,.1,1.35]:[.62,.15,1.8],i);
     }
   }
 }
@@ -310,24 +308,37 @@ function fern(mesh,x,y,z,size,n,c,fall,front){
 export const creeperWall={runs:[[478,490.9],[493.6,509.7],[512.5,528.3],[531.2,544]],z:361.9,h:4.15};
 function creepers(site){creeperWall.runs.forEach(([a,b],i)=>creeperRun(site,a,b,3107+i*97))}
 function creeperRun(site,a,b,seed){
-  const {buf,ground,put,at,walls,box,beam,V,compact}=site,{z,h}=creeperWall;
+  const {buf,ground,put,at,walls,box,beam,V,compact,items}=site,{z,h}=creeperWall;
   const wall=buf('hedge',(a+b)/2,z),bare=buf('plain',(a+b)/2,z),L=b-a,n=Math.round(L/1.6),step=L/n,rows=5;
   const rand=(s=>()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296))(seed);
   const top=x=>ground(x,z)+h-.9*Math.max(0,(x-532)/12)**2,low=x=>ground(x,z+.3)-.25;
-  // Bulging sheet of leaves. Height and depth wander so no course repeats.
+  // Dark stems and shade against the masonry. The leaves stand off it.
   const grid=[];
   for(let i=0;i<=n;i++){
     const x=a+i*step,col=[];
     for(let j=0;j<=rows;j++){
-      const t=j/rows,y=low(x)+(top(x)-low(x)+.25)*t,bulge=.1+.2*rand()+.16*Math.sin(t*Math.PI);
-      const tone=(.34+.4*t)*(.66+.6*rand())*(j===2||j===3?.62:1)*(1+.3*Math.sin(x*.7+t*4));
-      col.push(wall.v(x+(i&&i<n?.5*(rand()-.5):0),y,z+bulge,.2*(rand()-.5),.28,.94,x*.52,y*.52,tone*.86,tone*.9,tone*.5));
+      const t=j/rows,y=low(x)+(top(x)-low(x)+.1)*t,tone=(.2+.17*t)*(.7+.6*rand())*(j===2||j===3?.6:1);
+      col.push(wall.v(x,y,z+.05+.09*rand(),.2*(rand()-.5),.2,.96,x*.52,y*.52,tone*.95,tone*.82,tone*.5));
     }
     grid.push(col);
   }
   for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
     wall.tri(grid[i][j],grid[i+1][j],grid[i+1][j+1]);wall.tri(grid[i][j],grid[i+1][j+1],grid[i][j+1]);
   }
+  // Ivy shoots overlap like shingles, thin under the fronds where the picture
+  // shows bare stems, and spill over the coping and round both door jambs.
+  const leaf=buf('dquFoliage',(a+b)/2,z),greens=[[.3,.3,.33],[.4,.37,.33],[.24,.27,.3],[.52,.46,.3],[.34,.33,.38]];
+  const ivy=compact?1.9:8.5;
+  for(let i=0,m=Math.round(L*h*ivy);i<m;i++){
+    const x=a+((i*.618034)%1)*L,t=((i*.7548777+.3*Math.sin(i))%1+1)%1,bare=t>.3&&t<.56&&Math.sin(x*1.3)+.5*Math.sin(x*3.1)>-.5;
+    if(bare&&i%4)continue;
+    const g=greens[i*7%5],f=(.55+.5*t)*(.8+.4*rand()),s=(.27+.27*rand())*(compact?1.7:1);
+    shoot(leaf,x,low(x)+(top(x)-low(x)+.22)*t+.2,z+.1+.12*rand(),Math.PI/2+(rand()-.5)*1.5,s,s*.72,.12+.24*rand(),4+i%3,g.map(v=>v*f));
+  }
+  for(let x=a;x<b;x+=compact?.6:.27)
+    shoot(leaf,x+.2*rand(),top(x)+.3,z+.02,Math.PI/2+(rand()-.5),.6+.5*rand(),.5,.3+.16*rand(),4+(rand()*3|0),greens[rand()*5|0].map(v=>v*1.1));
+  for(const [x,A] of [[a,Math.PI],[b,0]])for(let i=0;i<(compact?8:22);i++)
+    shoot(leaf,x,low(x)+(top(x)-low(x))*((i*.618034)%1)+.25,z+.1-.5*rand(),A+(rand()-.5)*1.1,.45+.3*rand(),.42,.16+.14*rand(),4+i%3,greens[i%5].map(v=>v*.75));
   // Masonry behind, seen over the coping and at both ends.
   const cap=lin('#aba290'),face=lin('#6d6555'),back=z-.45;
   for(let i=0;i<n;i+=2){
@@ -345,23 +356,29 @@ function creeperRun(site,a,b,seed){
   for(const [x,s] of [[a,-1],[b,1]])
     bare.quad([x,ground(x,z)-.3,back],[x,ground(x,z)-.3,z+.1],[x,top(x)+.12,z+.1],[x,top(x)+.12,back],[s,0,0],uv,face);
   walls.push([a,z+.2,b,z+.2],[a,back,b,back],[a,back,a,z+.2],[b,back,b,z+.2]);
-  // A shaggy band of fronds at mid height over a beard of dead stalks.
-  for(let x=a+.8,i=0;x<b-.6;x+=(compact?1.25:.72)+rand()*.5,i++){
-    const y=low(x)+(top(x)-low(x))*(.56+.17*rand()),s=.75+.6*rand(),shade=.62+.5*rand();
-    fern(wall,x,y,z+.28,s,compact?6:9,[.2*shade,.25*shade,.09*shade],.5,Math.PI/2);
-    for(let k=0;k<(compact?4:13);k++){
-      const u=x+(rand()-.5)*.95,l=.35+1.25*rand()*rand()+.3*rand(),d=z+.27+.25*rand(),w=.009+.014*rand(),f=.45+.6*rand(),lean=(rand()-.3)*.34;
-      const first=bare.nv,c=lin(['#4a382b','#5d4736','#3a2c23','#6a5a44'][k%4]);
-      for(const [t,e] of [[0,1],[.5,1.5],[1,.3]])for(const q of [-1,1])
-        bare.v(u+lean*t+q*w*e,y-.02-l*t,d+.1*Math.sin(t*3),.35*q,.1,.93,0,t,...c.map(v=>v*f));
+  // A shaggy band of fronds at mid height over ropes of dead stalks and roots.
+  for(let x=a+.7;x<b-.5;x+=(compact?1.25:.8)+rand()*.5){
+    const y=low(x)+(top(x)-low(x))*(.55+.2*rand()),s=.95+.6*rand(),f=.7+.6*rand(),many=compact?7:12;
+    for(let k=0;k<many;k++)
+      fernCard(leaf,x+.1*(rand()-.5),y+.12*rand(),z+.2,Math.PI/2+(k/(many-1)-.5)*2.9+.2*rand(),s*(.75+.35*rand()),
+        [.34*f,.36*f,.44*f],{rise:.25+.65*rand(),fall:1.2,width:.4});
+    for(let k=0;k<(compact?5:20);k++){
+      const q=(k%2?.22:-.2)+(rand()-.5)*.26,l=.5+1.3*rand()**.7,d=z+.2+.2*rand(),w=.008+.013*rand(),f=.5+.7*rand(),lean=(rand()-.25)*.28;
+      const first=bare.nv,c=lin(['#4d3d33','#64503f','#3b2e27','#75665a'][k%4]);
+      for(const [t,e] of [[0,1],[.5,1.6],[1,.3]])for(const g of [-1,1])
+        bare.v(x+q+lean*t+g*w*e,y-.02-l*t,d+.12*Math.sin(t*2.6),.35*g,.1,.93,0,t,...c.map(v=>v*f));
       for(const j of [0,2]){bare.tri(first+j,first+j+1,first+j+3);bare.tri(first+j,first+j+3,first+j+2)}
     }
   }
-  // Elephant ears and low shrubs on the strip behind the kerb.
-  for(let i=0,x=a+.5;x<b-.4;i++,x+=.62+rand()*.5){
-    const v=z+.75+rand()*.75,y=ground(x,v),s=.55+.5*rand();
-    if(i%(x<505?4:3)===0||x<496){put('hedge',blob,at(x,y+.22,v,x,0,0,[.62+.25*rand(),.42+.32*rand(),.5]),i%2?'#8b9d5c':'#6f8a4b');if(i%2)continue}
-    for(let k=0;k<(compact?2:4);k++)ear(bare,x,y,v,s*(.75+.35*rand()),Math.PI/2+(rand()-.5)*3.4,.45+.6*rand());
+  // Hibiscus and ixora make a low leafy bank at the west end. Elephant ears
+  // take over farther east, as in the picture.
+  for(let i=0,x=a+.3;x<b-.2;i++,x+=.5+rand()*.22){
+    const v=z+.62+.55*rand(),y=ground(x,v),east=x>500;
+    if(!east||i%2)items?.push({x,y:y-.08,z:v,k:2,s:.82+.34*rand(),stretch:.92+.4*rand(),azimuth:i*2.4,c:[.5+.3*rand(),.72+.2*rand(),.46],circuit:true});
+    if(east||i%4===0){
+      const s=.5+.4*rand();
+      for(let k=0;k<(compact?3:8);k++)ear(bare,x+.2*(rand()-.5),y,z+.75+.5*rand(),s*(.7+.4*rand()),Math.PI/2+(rand()-.5)*3.2,.5+.9*rand());
+    }
   }
   for(const [x,h] of [[480.4,.66],[481.9,.57],[482.3,.8],[500.3,.74]]){
     if(x<a||x>b)continue;
@@ -373,15 +390,20 @@ function creeperRun(site,a,b,seed){
   }
 }
 function ear(mesh,x,y,z,s,a,tilt){
-  const C=Math.cos(a),S=Math.sin(a),h=s*(.55+.5*tilt),c=[.085,.19,.04];
+  const C=Math.cos(a),S=Math.sin(a),h=s*(.55+.5*tilt),c=[.06,.135,.035];
   // Stalk, then a heart-shaped blade folded along its middle.
   const p=(d,w,l)=>[x+C*d-S*w,y+l,z+S*d+C*w],first=mesh.nv,put=(q,e,f)=>mesh.v(...q,-.35*C-.4*S*e,.82,-.35*S+.4*C*e,.5+.3*e,q[1],...c.map(v=>v*f));
   put(p(0,-.02,0),0,.4);put(p(0,.02,0),0,.4);put(p(s*.3,0,h),0,.9);
   mesh.tri(first,first+1,first+2);
-  const k=mesh.nv,tip=[.95,.5*h];
-  for(const [d,w,l,e,f] of [[.3,0,h,0,1.25],[.14,-.24,h-.02,-1,.95],[.14,.24,h-.02,1,.95],[.55,-.34,h-.09,-1,1],[.55,.34,h-.09,1,1],[.6,0,h-.05,0,1.3],[tip[0],0,tip[1],0,1]])
-    put(p(s*d,s*w,l),e,f);
-  for(const [i,j,m] of [[0,1,3],[0,3,5],[5,3,6],[0,4,2],[0,5,4],[5,6,4]])mesh.tri(k+i,k+j,k+m);
+  // Rib first, then the scalloped rim of each half from notch to tip.
+  const k=mesh.nv,rib=[[.3,0],[.55,-.02],[.78,-.08],[1,-.24]],rim=[[.12,.1,-.05],[.13,.25,-.1],[.34,.36,-.13],[.58,.33,-.14],[.8,.2,-.16]];
+  for(const [d,l] of rib)put(p(s*d,0,h+s*l),0,1.2);
+  for(const e of [-1,1]){
+    const q=mesh.nv;
+    for(const [i,[d,w,l]] of rim.entries())put(p(s*d,s*w*e,h+s*(l+(i%2?.03:0))),e,i%2?.8:1);
+    for(const t of [[0,q-k,q-k+1],[0,q-k+1,q-k+2],[0,q-k+2,1],[1,q-k+2,q-k+3],[1,q-k+3,2],[2,q-k+3,q-k+4],[2,q-k+4,3]])
+      mesh.tri(k+t[0],k+t[1],k+t[2]);
+  }
 }
 
 // ---- clipped knot garden east of the sail axis
@@ -435,7 +457,7 @@ export function walkFurniture(site,lake){
     const h=3.2+.12*Math.sin(x);
     globeLamp(site,x,ground(x,z),z,h);
     // The fitting's pool of light on the path.
-    site.canopyLamps?.push({x,z,h:h+.02});
+    site.canopyLamps?.push({x,z,h:h+.02,reach:10.5});
   }
 }
 
@@ -510,24 +532,59 @@ export function lakeLip({buf,compact},ring,level){
   }
 }
 
-// Two loose courses of dark rock below the sand, grass between, and the
-// standing birds of the January 2022 photograph.
+// Broken granite in two loose courses below the sand with weeds between, a
+// gravelly gap or two, moss across the back of the beach and bits blown down
+// from the trees. All read from the January 2022 photograph.
 function beachEdge(site,level){
-  const {buf,put,at,ground}=site;
-  const rand=(s=>()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296))(77);
-  for(let z=527,i=0;z<577.6;z+=.3+rand()*.2,i++){
-    const edge=beachWidth(z)[0];
-    for(const d of [-.3,.22,.7]){
-      const x=edge+d+(rand()-.5)*.35,s=.17+.2*rand();
-      put('plain',stoneBlob,at(x,Math.max(d>0?ground(x,z)+.085:0,level+.033+Math.max(0,d)*.104)+s*.2,z+(rand()-.5)*.3,rand()*6,rand(),rand(),[s*1.25,s*.7,s]),
-        ['#33363a','#414446','#292c2f','#4b4a42'][(i+(d>0))%4]);
+  const {buf,ground,compact}=site,r=random(77),stone=buf('road',333,552),height=(x,z)=>sandHeight(x,z,ground,level);
+  // The asphalt scan is dark and granular, so the tints that turn it into
+  // mid-grey granite are brighter than white, more so for the phone texture.
+  const granite=['#77736e','#6b6b6b','#857c70','#605e5b','#8b857c','#75695c'].map(c=>lin(c).map(v=>v*(compact?8.4:5.6)));
+  const open=z=>Math.abs(z-541.4)<1.1||Math.abs(z-565.2)<1.5;
+  const edge=z=>beachWidth(Math.max(526.1,Math.min(577.9,z)))[0];
+  for(const [d,h,s,pitch] of [[-.5,-.06,.27,.36],[-.14,.1,.24,.36],[.16,.24,.2,.5],[.8,.36,.19,.42],[1.06,.5,.2,.4]])
+    for(let z=526.6+r()*.4;z<577.8;z+=pitch*(compact?1.45:1)*(.6+.8*r())){
+      if(open(z)&&r()<.85)continue;
+      const k=s*(compact?1.05:1)*(.65+.8*r()+(r()<.08?.5:0)),x=edge(z)+d+(r()-.5)*.24,y=level+h+(r()-.5)*.1;
+      rock(stone,x,d>0?Math.min(height(x,z)+k*.35,Math.max(y,height(x,z)+k*.05)):y,z,k*(1+.5*r()),k*(.62+.35*r()),k*(.9+.4*r()),z*7+d,granite[r()*6|0],{wet:level+.1,coarse:compact||k<.24});
     }
-    if(i%3===0)tuft(buf('plain',edge,z),edge+.8+rand()*.5,level+.12,z,.3+.22*rand(),6,rand()*9,[.16,.25,.06]);
+  // Gravel in the gaps and along the wet foot.
+  for(let i=0;i<(compact?40:150);i++){
+    const z=i%3?(i%2?541.4:565.2)+(r()-.5)*3:527+50*r(),x=edge(z)-.35+1.5*r(),s=.03+.06*r();
+    rock(stone,x,Math.max(height(x,z),level)+s*.3,z,s*1.3,s*.7,s,i,granite[r()*6|0],{coarse:true});
   }
-  for(const [x,z,white,yaw] of [[338.4,545,0,2.2],[334.2,558,1,3.5],[341.5,549.6,1,.5],[345.3,534.8,0,4],[343.2,571.3,0,2.9],[347.6,560.4,0,3.3]]){
-    const [a]=beachWidth(Math.max(527,Math.min(577,z)));
-    wader(buf('white',x,z),x,Math.max(ground(x,z)+.085,level+.033+Math.min(.48,Math.max(0,x-a)*.104)),z,white?1.12:.8,white,yaw);
+  const weeds=buf('dquFoliage',333,552);
+  for(let i=0;i<(compact?60:170);i++){
+    const z=527+50*(i+r())/(compact?60:170),x=edge(z)+.42+.3*r(),patchy=Math.sin(z*.9)+.6*Math.sin(z*2.3);
+    if(patchy<-.55||open(z))continue;
+    const s=.3+.2*r();
+    if(i%3)site.items?.push({x,z,y:level+(compact?.28:.1)+.22*r(),k:2,s:(s+.1*patchy)*(compact?1.25:1),stretch:.62+.3*r(),azimuth:r()*tau,c:r()<.3?[.9,1,.5]:[.55,.72,.42],circuit:true});
+    else for(const q of [0,2,4.1])shoot(weeds,x,level+.16,z,q+r(),s,s*.7,.14+.1*r(),4+(i+q|0)%3,[.42,.44,.36],false);
   }
+  // Moss thickens towards the trees and the south end.
+  const sheet=buf('plain',345,552),moss=[[.52,.33,.28],[.66,.4,.31],[.42,.29,.27],[.74,.44,.34]];
+  for(let i=0;i<(compact?360:3000);i++){
+    const z=527.6+49.6*r(),[w,e]=beachWidth(z),x=w+1.7+(e-w-1.9)*r()**.7;
+    if(x>e-.15||mossAt(x,z)<.22+.45*r())continue;
+    litterMat(weeds,x,z,(.07+.2*r()*r())*(compact?1.7:1),height,r()*tau,4+(r()*4|0),moss[r()*4|0],.014+.01*r());
+    if(i%24===0)tuft(sheet,x,height(x,z),z,.05+.08*r(),compact?4:7,i,[.1,.14,.045]);
+  }
+  // Leaves, seed cases and twigs.
+  const litter=['#3a3128','#57452f','#6b5a3e','#2b2722'].map(lin);
+  for(let i=0;i<(compact?60:420);i++){
+    const z=527.5+50*r(),[w,e]=beachWidth(z),x=w+1.3+(e-w-1.5)*r(),twig=i%15===0,s=twig?.16+.3*r():.014+.03*r(),g=twig?.009:s*(.4+.5*r());
+    const A=r()*tau,C=Math.cos(A),S=Math.sin(A),y=(X,Z)=>height(X,Z)+.022,q=(u,v)=>{const X=x+C*u-S*v,Z=z+S*u+C*v;return [X,y(X,Z),Z]};
+    sheet.quad(q(-s,-g),q(s,-g),q(s,g),q(-s,g),up,uv,litter[i%4]);
+  }
+  // Low dark kerb where the sand stops against the grass.
+  const kerb=lin('#4b4a41');
+  for(let z=527;z<577;z+=2){
+    const P=(Z,h)=>{const x=beachWidth(Z)[1]-.05;return [x,height(x,Z)+h,Z]},Q=(Z,h)=>{const [x,y,v]=P(Z,h);return [x+.17,y,v]};
+    sheet.quad(P(z,-.1),P(z+2,-.1),P(z+2,.17),P(z,.17),[-1,0,0],uv,kerb);
+    sheet.quad(P(z,.17),P(z+2,.17),Q(z+2,.17),Q(z,.17),up,uv,kerb.map(v=>v*1.3));
+  }
+  for(const [x,z,white,yaw] of [[338.4,545,0,2.2],[334.2,558,1,3.5],[341.5,549.6,1,.5],[345.3,534.8,0,4],[343.2,571.3,0,2.9],[347.6,560.4,0,3.3]])
+    wader(buf('white',x,z),x,height(x,z),z,white?1.12:.8,white,yaw);
 }
 // Standing bird. Egrets hold a tall S-shaped neck, night herons hunch.
 export function wader(mesh,x,y,z,s,white,yaw){
@@ -553,7 +610,22 @@ export function wader(mesh,x,y,z,s,white,yaw){
   }
 }
 
+// ---- 环湖西路: a dark clipped hedge behind the row of fan palms.
+function westHedge({box,ground,items,walls,compact}){
+  for(const [a,b] of hedgeRuns){
+    const n=Math.round((b-a)/3),d=(b-a)/n;
+    for(let i=0;i<n;i++){
+      const z=a+(i+.5)*d,y=Math.min(ground(hedgeX,z-d/2),ground(hedgeX,z+d/2));
+      box('hedge',hedgeX,y-.15,z,.95,1.62+.05*Math.sin(i*2.1),d+.03,i%2?'#6f8256':'#778a5b');
+      for(let k=0;k<(compact?2:4);k++)items?.push({x:hedgeX+.2+.12*Math.sin(i*3+k),y:y+.8+.28*(k%2),z:z+(k/(compact?2:4)-.37)*d,
+        k:2,s:.92+.12*Math.sin(k+i),stretch:.72,azimuth:Math.PI/2+.5*Math.sin(i+k*2),c:[.5,.66,.44],circuit:true});
+    }
+    walls.push([hedgeX+.47,a,hedgeX+.47,b]);
+  }
+}
+
 export function lakeCircuit(site,lake,level){
+  westHedge(site);
   boards(site);
   paddlingPool(site);
   playTower(site);
