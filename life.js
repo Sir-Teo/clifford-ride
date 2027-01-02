@@ -508,6 +508,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(id===688&&o.d>303||id===230&&o.d<83)o.side=1;
         if(sharedRows[id])o.side=sharedRows[id].side;
         if(id===619)o.side=1;
+        if(id===620&&o.d>240)o.side=-1;
         if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
         if(id===645||id===646||id===455||id===474||id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
         // The eastern walk of 332 ends where the opposing carriageway

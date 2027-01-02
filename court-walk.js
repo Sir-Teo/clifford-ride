@@ -134,6 +134,9 @@ courtTurns.push(...terraceTurns);
 export const fixedSide={454:1,456:1,610:1,624:-1,538:-1};
 export const fittedLanes={...westRuns,...lakeRuns};
 export const streetRuns={
+  // The ring beside the lake has no walk north of the toilets until the
+  // planting of the bend, where people use the walk in the park.
+  620:[[5,188.5],[268,620]],
   268:[[5,121.6]],
   454:[[5,43.104]],456:[[2.202,37.441]],...fittedLanes,
   242:[[6,12.5]],280:[[11.5,33]],286:[[5,66.8]],320:[[5,48.2]],321:[[25.8,54.5]],
