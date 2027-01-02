@@ -4,6 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {cquApproaches,cquLift} from '../cqu-gardens.js';
 import {mouthCorner,mouthCut,hedgeTurn,cornerLift,corners} from '../cqu-mouths.js';
+import {cornerBikes} from '../cqu-growth.js';
 
 W.setData(data);W.prepRoads();
 const {ground,roads,roadY,D}=W,sites=D.cqu.sites,limit=(s,u)=>s.kerb(u);
@@ -49,4 +50,11 @@ test('the hedge south of 七街 follows the turn and stays behind its kerb',()=>
   assert.ok(t.b>-335&&t.b< -333);
   assert.equal(t.bend(-350),0);
   assert.ok(t.bend(t.b)>.3&&t.bend(t.b)<.8);
+});
+
+test('the rows of bicycles at the corners leave the mapped lanes free',()=>{
+  for(const [x,z,,n] of cornerBikes)for(let i=0;i<n;i++)for(const d of [-.85,.85]){
+    const gap=W.roadGap(x+.1+i*.5,z+d);
+    assert.ok(gap>-.06,[x,z,i,gap]);
+  }
 });

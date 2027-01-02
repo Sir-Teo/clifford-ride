@@ -11,7 +11,7 @@ import {gasRiser,wallFrame} from './facade-kit.js';
 // Rows of bicycles at the corners of 五街 and 十四街 with 福荫路, along the
 // south kerb, and under the trees either side of the north gate on 一街. Stops
 // 09004800121705021610441989B, 09004800121705021609071799B and 09004800121705021545261839B.
-export const cornerBikes=[[418.2,-448.75,-.02,9],[418.6,-81.3,-.02,13],[583.4,-577,0,9],[613.2,-577,0,8]];
+export const cornerBikes=[[418.4,-448.15,-.02,9],[419.4,-80.35,-.02,13],[583.4,-578.95,0,9],[613.2,-579.08,0,8]];
 
 const leaf=[[.5,.72,.38],[.62,.86,.44],[.42,.62,.36],[.74,.94,.44],[.56,.7,.46]];
 const bloom=[[2.3,.55,.5],[2.1,.5,1.05],[2.2,1.25,.5]];
