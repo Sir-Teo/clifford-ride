@@ -139,7 +139,7 @@ export function signSites(roads,index,streetName=r=>r.n){
             x=-175.52;z=731.58;
           }
           // 十六街 has its bracket behind the two traffic discs, clear of booth 28.
-          if(!end&&r.i===630&&r.n==='绿怡花园十六街'&&r.p[1]?.join()==='221.1,-395.8'){
+          if(!end&&r.i===630&&r.n==='绿怡花园十六街'&&r.p[1]?.join()==='227.4,-395.8'){
             x=217.34;z=-399.76;
           }
           // Keep the 青怡六街 blade on the planted nose, outside the apron.

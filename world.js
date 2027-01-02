@@ -279,7 +279,7 @@ import {kangyiModel} from './kangyi-site.js';
 import {hupanModel,sceneBuildings,siteBuildings} from './hupan-site.js';
 import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
-import {gardenGates,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
+import {gardenGates,serviceLane,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
 import {gatePlaza,garageBay,edges as schoolEdges,wide as wideSlab,slabEdge,westCut,west as westSide,wideFrom,wideTo} from './xueyuan-edges.js';
 import {zebraCrossings} from './tactile.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
@@ -1808,7 +1808,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   if(D.kornvilleEntry?.islandCars&&roads.some(r=>r.i===1099))islandFloor({buf,ground});
   if(D.kornvilleEntry?.innerCars&&roads.some(r=>r.i===1097))villaCourtFloor({buf,ground});
   const crossings=zebraCrossings(roads);
-  const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9');
+  const W=lin('#bfd6ed'),G=lin('#bec9d1'),stone=lin('#a6a9a9'),blocks=lin('#a9a7a3');
   const tints=Object.fromEntries(Object.entries(streetTints).map(([k,v])=>[k,lin(v)]));
   causewayBanks(cause,buf,grid);
   if(D.ninthJunction)ninthSkirt({ground,buf});
@@ -1856,7 +1856,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.qiEntry&&onEntry(r)){entryPaving({ground,buf,lin});continue}
     if(finish==='corner')streetConcrete({buf,ground,at},r,y,c,[...streetCars,...gardenScooters]);
     else if(D.gardenStalls&&r.i===467)surface=ribbon(m,gardenOpening({ground,buf,mats,lin},r),cs,y,.4);
-    else surface=ribbon(m,r,cs,y,main?.21:.4);
+    else surface=serviceLane(r)?ribbon('pave',r,cs.map(([o])=>[o,blocks]),y+.012,.62):ribbon(m,r,cs,y,main?.21:.4);
     for(const d of[0,r.len]){
       if(d&&D.fuyiCourt&&r.i===461)continue;
       const q=at(r,d);disc(m,q[0],q[1],r.widths?laneWidth(q[0])/2:h,y-.002,main?.21:.4,c);

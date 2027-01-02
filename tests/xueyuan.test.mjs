@@ -47,14 +47,14 @@ test('the southbound school ride requires the surveyed two-way segment',()=>{
 
 test('the villa row keeps to its kerb and leaves the bike lane open',()=>{
   const west=parked.filter(b=>b.right<0),east=parked.filter(b=>b.left>0);
-  assert.equal(west.length,8);
+  assert.equal(west.length,6);
   assert.equal(east.length,0);
   assert.equal(west[0].dir,-1);
   assert.ok(west.some(b=>b.dir===1));
   for(const row of [west]){
     let prev=-Infinity;
     for(const b of row.sort((a,b)=>a.start-b.start)){
-      assert.ok(b.start>prev+.8,'end clearance');
+      assert.ok(b.start>prev+.8,'end clearance '+b.start+' '+prev);
       prev=b.end;
       assert.ok(b.corners.every(([x,z])=>{
         const u=Math.abs(across(x,z));

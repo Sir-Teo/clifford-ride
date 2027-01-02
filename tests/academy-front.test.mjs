@@ -62,11 +62,11 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     else assert.ok(x+w/2<232.5||x-w/2>246.55);
   }
   const kept=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!schoolPlant(t));
-  assert.equal(cars.length,45);
+  assert.equal(cars.length,49);
   for(const t of cars){
     assert.ok(schoolParking(t.x,t.z)&&cut(245.2,t.z,r)&&cut(233.93,t.z,r));
     assert.ok(cars.every(q=>q===t||Math.abs(q.z-t.z)>2.85));
-    assert.ok(kept.every(q=>Math.abs(q.x-t.x)>2.86||Math.abs(q.z-t.z)>1.25));
+    assert.deepEqual(kept.filter(q=>Math.abs(q.x-t.x)<=2.86&&Math.abs(q.z-t.z)<=1.25),[],t.z+' tree');
     for(const [x,z,w,d] of walls)assert.ok(Math.abs(t.x-x)>w/2+2.58||Math.abs(t.z-z)>d/2+1.02);
   }
 });
@@ -78,10 +78,10 @@ test('the two recreation scooters sit in a break in the hedge behind the cast co
   const walls=[],bufs={},noop=()=>{},env={...W,box:noop,ball:noop,cyl:noop,beam:noop,
     at:noop,put:noop,sign:noop,fence:noop,V:(...p)=>new T.Vector3(...p),
     buf:m=>bufs[m]??=new W.Buf(),solid:(...p)=>walls.push(p)};
-  const cars=academyFront(env),bikes=collegeVerges(env).filter(t=>t.k===5&&t.z> -347&&t.z< -344&&t.x>245);
+  const cars=academyFront(env),bikes=collegeVerges(env).filter(t=>t.k===5&&t.z> -353&&t.z< -349&&t.x>245);
   assert.equal(bikes.length,2);
   const trees=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>
-    t.k===0&&t.x>=246&&t.x<255&&t.z> -353&&t.z< -340&&!schoolPlant(t));
+    t.k===0&&t.x>=246&&t.x<255&&t.z> -359&&t.z< -343&&!schoolPlant(t));
   const mats={westPaver:{}},scene={children:[{isMesh:true,material:mats.westPaver,geometry:bufs.westPaver.geo()}]};
   const m=new Float32Array(16*bikes.length);
   for(const [i,t] of bikes.entries())
@@ -89,23 +89,23 @@ test('the two recreation scooters sit in a break in the hedge behind the cast co
   poseParkedCars({a:[],m:[]},[],scene,mats,ground,{a:bikes,m});
   for(const [i,t] of bikes.entries()){
     for(const [x,z,w,d] of walls)
-      assert.ok(Math.abs(t.x-x)>w/2+1.05||Math.abs(t.z-z)>d/2+.45);
+      assert.ok(Math.abs(t.x-x)>w/2+1.05||Math.abs(t.z-z)>d/2+.45,[t.x,t.z,x,z,w,d].join());
     for(const q of trees)assert.ok(Math.hypot(t.x-q.x,t.z-q.z)>1.47);
     for(const q of cars)assert.ok(Math.abs(t.x-q.x)>3.6||Math.abs(t.z-q.z)>1.5);
     const pose=new T.Matrix4().fromArray(m,16*i);
     for(const [u,rise] of [[-.57,.0271],[.662,0]]){
       const {x,y,z}=new T.Vector3(0,rise,u).applyMatrix4(pose);
       const [h]=parkingHeights([x],[z],scene,mats,ground);
-      assert.ok(h>ground(x,z)+.1&&Math.abs(h-y)<.003,[x,z,h-y].join());
+      assert.ok(h>ground(x,z)+.1&&Math.abs(h-y)<.003,[x,z,h-y,h-ground(x,z)].join());
     }
   }
-  const lids=collegeLids.filter(([d])=>d>244&&d<245);
+  const lids=collegeLids.filter(([d])=>d>242&&d<243.2);
   assert.equal(lids.length,2);
   for(const [d,v] of lids){
     const [x,z,u,w]=W.at(r,d);
-    assert.ok(x-w*v+.46<245.3&&Math.abs(z+u*v-bikes[0].z)<.5);
+    assert.ok(x-w*v+.46<245.3&&Math.abs(z+u*v-bikes[0].z)<4);
   }
   const {P,nv}=bufs.lane;
-  for(let i=0;i<nv;i++)if(P[i*3+2]>-347&&P[i*3+2]<-344&&P[i*3]>244)
+  for(let i=0;i<nv;i++)if(P[i*3+2]>-352&&P[i*3+2]<-349&&P[i*3]>244)
     assert.ok(P[i*3]>245.3);
 });

@@ -89,6 +89,7 @@ import {garageBays,garageFront} from './garage-front.js';
 import {onSlab,garageBay,gatePlaza} from './xueyuan-edges.js';
 import {westVerge,vergeItems} from './xueyuan-verge.js';
 import {villaYards} from './villa-garages.js';
+import {villaLane,laneItems} from './villa-lane.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {schoolNotices,noticeApron} from './school-notices.js';
 import {shadeLift,southRow} from './luyi-east-parking.js';
@@ -1240,6 +1241,7 @@ if(atSchoolVerge){
   eastGarden.push(...academyFront(site),...schoolNotices(site));
   westVerge(site);
   villaYards(site);
+  villaLane(site);
   eastGarden.push(...garageBays(site));
 }
 const atDormGate=D.academy&&dormFront(W.roads);
@@ -1897,6 +1899,7 @@ if(D.kangyi)items.push(...approachCars(),...gatePalms());
 if(D.avenueApproach)items.push(avenueMoped());
 performance.mark('I-stand');
 vergeItems(items,W.roads);
+laneItems(items,W.roads);
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
 D.items=[];

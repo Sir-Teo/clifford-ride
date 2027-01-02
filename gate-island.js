@@ -90,6 +90,15 @@ export function gateIsland(W){
     box('metal',x,y+1.26,z+.05,.2,.02,.66,'#d3d4ce',turn);
     solid(x,z,.14,.14);
   }
+  // Beside the west column: a banded post and a cast block, then the
+  // painted stretch of the villa kerb under the canopy.
+  {
+    const h=ground(232.9,-513.5)+.15,g=ground(233.2,-514.3)+.15;
+    for(let i=0;i<5;i++)cyl('metal',232.9,h+i*.12,-513.5,.055,.12,i%2?'#26282b':'#d8a62c',7);
+    for(const [y,w,c] of [[0,.44,'#33353a'],[.14,.42,'#d8a62c'],[.25,.34,'#33353a'],[.35,.32,'#d8a62c']])box('plain',233.2,g+y,-514.3,w,y===0?.14:.11,w,c);
+    solid(232.9,-513.5,.14,.14);solid(233.2,-514.3,.44,.44);
+    for(let i=0;i<3;i++)box('kerb',232.73,ground(232.73,-517)+.13,-516.9-1.9*i,.16,.11,1.8,'#d3a031');
+  }
   // Yellow height boards on the two south columns.
   for(const x of [236.35,241])box('metal',x,ground(x,-513.84)+1.7,-513.83,.24,.72,.02,'#d8c04a');
   // Concrete lanes on the school side, flush with the carriageway.

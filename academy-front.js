@@ -13,17 +13,19 @@ import {clippedHedge} from './street-hedge.js';
 const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
 const paint={
   pearl:[.96,.96,.91],silver:[.57,.59,.61],ink:[.021,.027,.036],ruby:[.326,.055,.047],
-  rose:[.71,.288,.32],ash:[.182,.194,.211],champagne:[.512,.442,.323],bronze:[.147,.084,.067]
+  rose:[.71,.288,.32],ash:[.182,.194,.211],champagne:[.512,.442,.323],bronze:[.147,.084,.067],navy:[.03,.06,.15]
 };
 // Pairs of stalls interleaved with the beds in the 2017 views. Positive
 // indices face into the school, negative ones face the road. Zero is vacant.
 const courts=[
-  // Three views along the Recreation Center show five cars nose in,
+  // The south end, from −349 to −330, is read off two 2017 circles at
+  // z −358 and −333. Three views along the Recreation Center show five cars nose in,
   // a clear strip, then three more. The last field is the width of the
   // opening between the light saloon and the dark one.
   {lo:-393,hi:-325,pairs:[
     [-387,2,'bronze',1,'silver'],[-377.8,1,'champagne',2,'pearl'],[-372.08,1,'silver',1,'bronze'],
-    [-366.36,1,'silver',1,'ink',1.35],[-359.29,4,'champagne',2,'ash'],[-341.43,1,'ink',2,'ink']]},
+    [-366.36,1,'silver',1,'ink',1.35],[-359.29,4,'champagne',2,'ash'],[-346.6,1,'ink',2,'navy'],
+    [-338.2,1,'silver',1,'champagne'],[-332,2,'pearl',1,'silver']]},
   {lo:-265,hi:-197,pairs:[
     [-260.1,-1,'silver',0],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'silver',0],
     [-230.1,1,'ash',4,'pearl'],[-219.5,0,null,-1,'ink'],[-210.3,1,'pearl',-2,'silver'],
@@ -82,7 +84,8 @@ export function schoolPlant(t){
     if(t.z===-361.8){t.x=250.78;t.z=-352.65}
   }
   // Keep the tree in the island rather than in the scooter recess.
-  if(t.k===0&&t.x===247.8&&t.z===-343.3){t.x=250.82;t.z=-348.87}
+  if(t.k===0&&t.x===247.8&&t.z===-348.8){t.x=254.04;return false}
+  if(t.k===0&&t.x===247.8&&t.z===-343.3){t.x=248.6;t.z=-342.4}
   if(!schoolParking(t.x,t.z))return false;
   // The four poles on the front path already align with planted dividers.
   // Seat them inside the hedge so that the entire strip remains usable.
@@ -92,7 +95,7 @@ export function schoolPlant(t){
   const slot=pairs.find(([z])=>Math.abs(z-t.z)<bedWidth+.51);
   if(slot){
     const z=slot[0]+(slot[0]>t.z?-1:1)*(bedWidth+.88);
-    if(z<lo+.55||z>hi-.55||t.x>251.13)t.x=254.04;
+    if(z<lo+.55||z>hi-.55||t.x>251.13||pairs.some(([v])=>Math.abs(v-z)<bedWidth))t.x=254.04;
     else t.z=z;
   }
   return false;
@@ -127,7 +130,7 @@ function court(W,{lo,hi,pairs},cars){
     const end=z-bedWidth;
     // On the south edge of the recreation island, two scooters stand
     // side by side on the same open blocks as the dark cars.
-    const stop=recreation&&z===-341.43?end-2.26:end;
+    const stop=recreation&&z===-346.6?end-2.26:end;
     if(stop-prev>1){
       const x=249.1;
       parkingBorder(W,x,prev+.08,stop-.08);

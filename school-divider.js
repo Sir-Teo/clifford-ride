@@ -38,7 +38,7 @@ export function dividerLaneX(x,z,h){
 export const collegeLids=[
   [35.46,-1.98],[86.11,4.63],[182.86,3.72],
   // The paired discs below the two scooters in the recreation strip.
-  [244.32,-4.82],[244.63,-2.65],[251.86,4.57],[294.58,4.67],
+  [242.6,-4.82],[242.95,-2.65],[251.86,4.57],[294.58,4.67],
   [373.84,4.75],[406.54,-4.73],
   // From the blue bicycle towards the next tree bed, stepping into the lane.
   [487.54,-4.44],[489.9,-3.04],[494.52,4.66],

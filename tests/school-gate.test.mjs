@@ -58,9 +58,10 @@ test('starting inside either end of the island moves the rider to the proper lan
 
 test('bays beside the garage hold the 2017 row nose to the fence without touching beds or each other',()=>{
   const cars=bays.filter(t=>t.k===4).sort((a,b)=>a.z-b.z);
-  assert.equal(cars.length,17);
+  // One of them stands alone on the bare earth north of the courts.
+  assert.equal(cars.length,18);
   for(const [i,t] of cars.entries()){
-    assert.ok(garageBay(t.x,t.z)&&t.x-2.45>centre(t.z)+4.6);
+    assert.ok((garageBay(t.x,t.z)||t.z===-397.4)&&t.x-2.45>centre(t.z)+4.6);
     if(i)assert.ok(t.z-cars[i-1].z>2.2);
     for(const [x,z,w,d] of solids)if(w>4)assert.ok(Math.abs(t.z-z)>d/2+.9,[t.z,z].join());
   }

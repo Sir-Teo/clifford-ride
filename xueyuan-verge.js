@@ -1,6 +1,6 @@
 // The villa side of 学院路: kerb, low bed, clipped bushes and wire fence.
 // Data and sources are in xueyuan-edges.js.
-import {SphereGeometry} from './lib/three.module.min.js';
+import {SphereGeometry,CylinderGeometry} from './lib/three.module.min.js';
 import {speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
 import {looseStrip,tones} from './loose-planting.js';
@@ -118,7 +118,12 @@ function fittings(W){
   };
   const disc=rings=>(g,w,h)=>{g.scale(w/128,h/128);for(const [r,c] of rings){g.beginPath();g.arc(64,64,r,0,7);g.fillStyle=c;g.fill()}};
   plate(-382.3,8.2,2.1,.6,.6,Math.PI,speed20);
-  plate(-387.6,8,2.1,.6,.6,Math.PI,speed20);
+  // Convex mirror for cars leaving 十六街.
+  {
+    const [x,y,z]=pole(-386.6,8.3,2.75,green,.035);
+    for(const [r,d,c] of [[.44,.03,'#5f6a68'],[.4,.06,'#c3cfd0'],[.24,.09,'#dfe7e7']])
+      W.put('metal',new CylinderGeometry(r*.9,r,.03,W.compact?10:16),W.at(x-.5*d,y+2.3,z-.87*d,3.66,Math.PI/2),c);
+  }
   plate(-563.6,8.3,2.2,.62,.62,Math.PI,(g,w,h)=>{
     disc([[63,'#c2292b'],[50,'#f6f4ee']])(g,w,h);
     g.strokeStyle='#1c1d1d';g.lineWidth=7;g.strokeRect(38,52,26,24);g.beginPath();g.moveTo(64,52);g.lineTo(88,40);g.lineTo(88,88);g.lineTo(64,76);g.stroke();
@@ -133,14 +138,30 @@ function fittings(W){
     g.fillStyle='#1d4f9a';g.fillRect(0,0,w,h);g.fillStyle='#f2f4f0';g.textAlign='center';g.textBaseline='middle';
     g.font='bold '+h*.3+'px "Noto Sans CJK SC",sans-serif';g.fillText('学校路段',w/2,h*.3);g.fillText('车辆慢行',w/2,h*.7);
   });
-  // White sheet-metal service gate in the wire opposite the side street.
+  // Black camera notice on a green post and the blue board on the fence,
+  // placed from two circles of December 2022. Neither text is legible.
+  plate(-526.8,10.4,2.65,.56,.78,Math.PI*.75,(g,w,h)=>{
+    g.fillStyle='#20242b';g.fillRect(0,0,w,h);g.strokeStyle='#dfe3e2';g.lineWidth=w*.04;g.strokeRect(w*.06,h*.05,w*.88,h*.9);
+    g.fillStyle='#eef0ee';g.save();g.translate(w*.5,h*.36);g.rotate(-.35);g.fillRect(-w*.27,-h*.09,w*.44,h*.16);g.fillRect(w*.19,-h*.06,w*.1,h*.1);g.restore();
+    g.fillRect(w*.62,h*.42,w*.07,h*.16);for(const k of [.68,.79])g.fillRect(w*.2,h*k,w*.6,h*.05);
+  });
   {
-    const x=centre(-460.6)-west.wire,z=-460.65,y=ground(x,z)+.04;
-    for(const s of [-1,1])box('metal',x,y-.05,z+s*.98,.07,2.3,.07,white);
-    for(const h of [.05,1.02,2.18])box('metal',x,y+h,z,.05,.06,1.96,white);
-    box('metal',x,y+.1,z,.03,.92,1.9,'#dfe1dc');
-    for(const h of [1.3,1.6,1.9])box('metal',x,y+h,z,.03,.03,1.9,white);
-    solid(x,z,.12,2.05);
+    const x=centre(-519.4)-10.35,y=ground(x,-519.4);
+    box('white',x,y+.95,-519.4,.03,.9,.6,'#1f5aa6');
+    for(let i=0;i<4;i++)box('white',x+.02,y+1.64-.17*i,-519.4,.02,.06,.44-.05*i,'#dfe7ee');
+  }
+  // White service gate: one leaf, a metre wide, with a rounded head. The
+  // upper part is open behind a small plate, the lower part is boarded.
+  {
+    const x=centre(-460.6)-west.wire+.2,z=-460.65,y=ground(x,z)+.04;
+    for(const s of [-1,1]){
+      box('metal',x,y-.05,z+s*.56,.08,2.3,.08,white);
+      box('metal',x+.03,y+.12,z+s*.44,.05,2.06,.1,white);
+    }
+    box('metal',x,y+2.24,z,.08,.07,1.18,white);
+    for(const [h,t] of [[2.08,.1],[.98,.14],[.72,.14],[.46,.14],[.12,.06]])box('metal',x+.03,y+h,z,.04,t,.88,white);
+    box('metal',x+.05,y+1.12,z-.2,.02,.52,.34,'#dfe1dc');
+    solid(x,z,.14,1.2);
   }
   const [x,y]=foot(-300.4,8.1);cyl('metal',x,y-.05,-300.4,.05,1.1,white,7);
 }

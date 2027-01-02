@@ -35,19 +35,15 @@ export function villaYards(W,rows=villaGarages){
     }else for(let i=0;i<=bays;i++)box('plain',front-.15,y,a+.15+i*step,.3,eave-.25,.3,wall);
     box('plain',front-.15,y+eave-.25,z,.3,.27,l,wall);
     if(tiled){
-      const n=Math.hypot(w+.45,top-eave),N=[(top-eave)/n,(w+.45)/n,0];
-      buf('tile',mid,z).quad(q(front+.35,eave-.04,b+.3),q(front+.35,eave-.04,a-.3),q(back,top,a-.3),q(back,top,b+.3),N,
-        [[0,0],[l/2.27,0],[l/2.27,n/2.27],[0,n/2.27]],[.476,.526,1.06]);
+      const n=Math.hypot(w+.45,top-eave),N=[(top-eave)/n,(w+.45)/n,0],hip=Math.min(1.9,l*.3),e=1/2.27;
+      buf('tile',mid,z).quad(q(front+.35,eave-.04,b+.3),q(front+.35,eave-.04,a-.3),q(back,top,a+hip),q(back,top,b-hip),N,
+        [[0,0],[l*e,0],[(l-hip)*e,n*e],[hip*e,n*e]],[.476,.526,1.06]);
+      for(const [v,s] of [[a-.3,1],[b+.3,-1]]){
+        const r=Math.hypot(hip+.3,top-eave),p=[q(front+.35,eave-.04,v),q(back,eave-.04,v),q(back,top,v+s*(hip+.3)),q(back,top,v+s*(hip+.3))];
+        buf('tile',mid,z).quad(...(s>0?p:[p[1],p[0],p[2],p[3]]),[0,(hip+.3)/r,-s*(top-eave)/r],[[0,0],[w*e,0],[w*e,r*e],[w*e,r*e]],[.476,.526,1.06]);
+      }
       box('white',front+.33,y+eave-.15,z,.08,.14,l+.6,'#a65a48');
-      for(const [v,s] of [[a-.3,-1],[b+.3,1]]){
-        const p=[q(front+.35,eave-.16,v),q(back,top-.12,v),q(back,top,v),q(front+.35,eave-.04,v)];
-        buf('white',mid,z).quad(...(s>0?p:p.reverse()),[0,0,s],uv,clay);
-      }
-      // The gable ends close the wall up to the slope.
-      for(const [v,s] of [[a,-1],[b,1]]){
-        const p=[q(front,eave-.05,v),q(back,eave-.05,v),q(back,top-.1,v),q(front,eave-.03,v)];
-        buf('plain',mid,z).quad(...(s>0?p:p.reverse()),[0,0,s],uv,wall);
-      }
+      for(const v of [a-.3,b+.3])box('white',mid+.17,y+eave-.15,v,w+.35,.14,.08,'#d8d6cd');
       if(!W.compact)box('white',front+.42,y+eave-.1,z,.11,.1,l+.5,'#d8d6cd');
     }else{
       box('plain',mid,y+eave,z,w,.14,l,wall);
@@ -56,10 +52,14 @@ export function villaYards(W,rows=villaGarages){
     }
     solid(mid,z,w,l);
   }
-  // The clipped cone at the corner of 十六街.
-  const H=buf('hedge',217.2,-391.3),g=ground(217.2,-391.3),p=i=>[217.2+.75*Math.cos(i*Math.PI/4),g+.1,-391.3+.75*Math.sin(i*Math.PI/4)],t=[217.2,g+2.7,-391.3];
-  for(let i=0;i<8;i++){
-    const a=(i+.5)*Math.PI/4;
-    H.quad(p(i+1),p(i),t,t,[.94*Math.cos(a),.33,.94*Math.sin(a)],[[0,0],[.6,0],[.3,2.6],[.3,2.6]],[.2,.34,.1]);
+  // The clipped cone in its brick planter at the corner of 十六街.
+  const x=220.5,z=-390.7,g=ground(x,z),H=buf('hedge',x,z),n=W.compact?7:11;
+  box('plain',x,g-.1,z,2.1,1.3,1.6,'#8f4f3c');box('plain',x,g+1.2,z,2.24,.08,1.74,'#a5644d');
+  for(let i=0;i<5;i++)W.ball('hedge',x+.95,g+1.28,z-.64+.32*i,.16,'#c23a3c');
+  solid(x,z,2.1,1.6);
+  for(let j=0;j<3;j++)for(let i=0;i<n;i++){
+    const r=[1,.72,.38,.03],h=[1.3,2.35,3.5,4.6],a=i*2*Math.PI/n,b=a+2*Math.PI/n,m=(a+b)/2;
+    const p=(t,k)=>[x+r[k]*Math.cos(t),g+h[k],z+r[k]*Math.sin(t)];
+    H.quad(p(b,j),p(a,j),p(a,j+1),p(b,j+1),[.95*Math.cos(m),.31,.95*Math.sin(m)],[[.6,h[j]],[0,h[j]],[0,h[j+1]],[.6,h[j+1]]],[.17,.33,.09]);
   }
 }

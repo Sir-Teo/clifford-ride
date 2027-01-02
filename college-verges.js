@@ -20,7 +20,7 @@ const west=[
   // South of the sixteenth street the row was read off the 2017 circles
   // at z −452.7 to −14.2. The stretch from −266 to −142 stood empty.
   [-448.6,0,grey],[-443,0,grey],[-437.4,0,cream],[-431.6,0,white],[-424.6,2,dark],[-415.4,1,dark],[-409.3,0,white],
-  [-377.2,1,dark],[-371,1,white],[-362.8,1,wine],[-354,0,grey],[-347.8,4,gold],[-342.5,1,white],[-336.9,0,grey],
+  [-377.2,1,dark],[-371,1,white],[-362.8,1,red],[-354,0,grey],[-347.8,4,gold],[-342.5,1,white],[-336.9,0,grey],
   [-331.2,0,dark],[-324.9,2,grey],[-318.8,1,wine],[-312.6,1,white],[-306.2,0,white],
   [-284.6,1,dark],[-278.5,1,wine],[-269.4,1,dark],[-138.8,0,gold],[-129.4,2,grey],[-114,0,dark],[-105.2,1,wine],
   [-54.8,0,dark],[-24.2,1,white],
@@ -328,8 +328,8 @@ export function collegeVerges(W){
   const items=parallelRows(W.roads[192]);
   for(const [x,z,s,c] of laneScooters)items.push({x,z,s,c:W.lin(c),k:5});
   // A red scooter by the hedge and a dark one slightly farther in.
-  items.push({x:247.72,z:-346.01,k:5,s:1.48,c:W.lin('#9d2937')},
-    {x:248.34,z:-345.05,k:5,s:1.65,c:W.lin('#242930')});
+  items.push({x:247.72,z:-351.18,k:5,s:1.48,c:W.lin('#9d2937')},
+    {x:248.34,z:-350.22,k:5,s:1.65,c:W.lin('#242930')});
   // Lower foliage at the foot of the clipped runs beside the garage.
   // Stop short of the opening aligned with 十八街.
   if(!edges(W.roads))for(const [a,b] of [[-578.9,-541.1],[-513.9,-404.4]]){

@@ -35,18 +35,18 @@ test('十三街 still joins the service lane and only 十六街 opens onto 学�
     assert.ok(advance(f,6,allowed,()=>0,true));
     return f.r.i;
   };
-  assert.equal(run(thirteen,82,1,cruiseRoad),635);
+  assert.equal(run(thirteen,87,1,cruiseRoad),635);
   assert.equal(run(main,189,1,cruiseRoad),630);
   assert.equal(run(main,189,1,motorRoad),192);
   for(const dir of [1,-1])assert.equal(run(main,main.L[2]-dir*3,dir,cruiseRoad),192);
   const plates=signSites(roads,roadH);
   assert.ok(plates.some(t=>t.name===sixteen.n&&t.x===217.34));
-  assert.ok(!plates.some(t=>t.name===thirteen.n&&t.x>221.4));
+  assert.ok(!plates.some(t=>t.name===thirteen.n&&t.x>227.2));
 });
 
 test('both painted tables have wheel contact and both zebra ends keep their raised pavement',()=>{
   const cut=W.kerbCuts(D.bays);
-  for(const [r,d] of [[sixteen,22.9],[main,184.5]]){
+  for(const [r,d] of [[sixteen,16.6],[main,184.5]]){
     const local=tables.filter(t=>t.r===r&&!t.slab&&Math.abs(d-t.d)<8);
     assert.deepEqual(local.map(t=>[t.d,t.table]),[[d,true]]);
     const t=local[0];
@@ -230,10 +230,10 @@ test('the two markers sit on the west table and the parked row leaves the villa 
   const hem=cloth.filter(p=>p[1]<ground(a,b)+1.6);
   assert.equal(hem.length,32);
   assert.equal(hem.filter(p=>p[1]<ground(a,b)+1.5&&radius(p)<r-.03).length,16);
-  assert.ok(Math.hypot(bike.x-a,bike.z-b)<r&&bike.x>a+.4&&bike.x<229.2);
-  assert.ok(Math.hypot(a-228.47,b+400.41)>r+1.55);
+  assert.ok(Math.hypot(bike.x-a,bike.z-b)<r&&bike.x>a+.4&&bike.x<230.6);
+  assert.ok(Math.hypot(a-229.72,b+400.41)>r+1.55);
   assert.ok(covered.silverCover&&saloon.x+5<covered.x);
-  const west=tables.find(t=>t.r===sixteen&&t.d===22.9);
+  const west=tables.find(t=>t.r===sixteen&&t.d===16.6);
   for(const car of [covered,saloon]){
     const d=seg(car.x,car.z,sixteen.p[1],sixteen.p[2])[0];
     assert.ok(car.x+2.4<west.x-.94&&car.z>west.z);

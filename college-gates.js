@@ -168,7 +168,7 @@ function sixteen(W){
   sign(['紧急援助','Emergency Aid'],x+.846,y+2.148,z-.19,pi/2,.72,.255,
     {bg:'#e8c482',fg:'#912b22',fill:.77,pixelsPerMetre:266,glow:.06});
   // Umbrella and striped post nestled in the planting behind the booth.
-  umbrella(W,228.47,-400.41);
+  umbrella(W,229.72,-400.41);
   boothHedge(W);
   const Y=ground(231.77,-401.74);
   for(let i=0;i<4;i++)cyl('metal',231.77,Y+i*.321,-401.74,.084,.321,i%2?red:ivory,8);
@@ -224,7 +224,7 @@ function sixteen(W){
   cyl('metal',post,leg+.085,v-2.51,.029,.46,ink,7);
   solid(post,v-1.25,.155,2.68);
   diagonalCone(W,232.88,-393.74,'#172844',.124);
-  discs(W,217.96,-399.06);
+  discs(W,224.05,-399.6);
 }
 
 // The former through line is a continuous hedge and green wire fence.
@@ -248,7 +248,7 @@ function gardenFence(W){
   // behind the mesh is intermittent, leaving views through to the villas.
   // The full street now has its clipped bushes and galvanised wire in
   // xueyuan-verge.js. Keep this run for the older survey without them.
-  if(edges(W.roads)){discs(W,217.88,-308.51);slowBoard(W,230.9);return}
+  if(edges(W.roads)){discs(W,223.75,-308.9);slowBoard(W,230.9);return}
   wireHedge(W,231.52,-390.6,-321.29,(W,x,a,b)=>{
     clippedHedge(W,()=>x+.454,a,b,.872,.517,[.34,.734,.389]);
     // The low sprays show most clearly in the openings between crowns.

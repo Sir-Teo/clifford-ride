@@ -31,7 +31,7 @@ export function carriageOffset(z,usual,dir=1){
 
 const silver=[.49,.51,.53],pearl=[.82,.83,.81],ink=[.023,.026,.029],
   grey=[.135,.144,.16],blue=[.022,.071,.124],wine=[.21,.029,.026],bronze=[.13,.1,.075];
-const west=[[-489.5,1,ink],[-483.7,2,pearl],[-471,0,grey],[-465.6,0,bronze],[-460.2,0,silver],[-454.6,0,wine]];
+const west=[[-489.5,1,ink],[-483.7,2,pearl],[-471.42,0,grey],[-465.8,0,bronze],[-460.2,0,silver],[-454.6,0,wine]];
 export function xueyuanCars(){
   return west.map(([z,parkModel,c],i)=>({
     x:centre(z)-6.5,z,k:4,parkModel,c,s:heading+(i?0:Math.PI)

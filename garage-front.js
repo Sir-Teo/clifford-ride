@@ -137,6 +137,16 @@ export function garageBays(W){
     looseStrip(W,line(1.6),l,[-1,0],{h:.7,w:.24,tone:tones.dark,hang:true,gaps:.45,seed:Math.round(-z)+3});
     looseStrip(W,line(.02),l,[-1,0],{h:.8,w:.4,tone:tones.dark,gaps:.25,seed:Math.round(-z)+5});
   }
+  // Bare earth under the big trees between the last bay and the courts.
+  const earth=buf('lane',248,-397),loam=lin('#7a6249');
+  for(let z=-402.6;z<-393.05;z+=1.6){
+    const Z=Math.min(-393,z+1.6),q=(x,v)=>p(x,v,.16-.05*Math.max(0,(x-246)/4.4));
+    for(let k=0;k<3;k++){
+      const u=(t,v)=>lip(v)+.08+(250.4-lip(v))*t/3,c=loam.map(v=>v*(.86+.2*Math.sin(z*2.1+k*1.9)**2));
+      earth.quad(q(u(k,z),z),q(u(k,Z),Z),q(u(k+1,Z),Z),q(u(k+1,z),z),up,[[k,z],[k,Z],[k+1,Z],[k+1,z]].map(([a,b])=>[a*.3,b*.3]),c);
+    }
+  }
+  items.push({x:247.95,z:-397.4,k:4,parkModel:1,c:[.03,.033,.04],s:Math.PI/2});
   for(const [z,parkModel,c,turn=0] of stalls)items.push({x:247.95,z,k:4,parkModel,c,s:Math.PI/2+turn});
   for(const [z,x,s,c] of scooters)items.push({x,z,k:5,s,c});
   return items;
