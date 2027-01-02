@@ -4,9 +4,9 @@
 // Which home has which is illustrative. See docs/cqu-corners.md.
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
-import {cquApproaches} from './cqu-gardens.js';
+import {cquApproaches,frontLine} from './cqu-gardens.js';
 import {cquCars} from './cqu-parking.js';
-import {looseCrown,looseStrip,tones} from './loose-planting.js';
+import {climber,looseStrip,smallTree,tones} from './loose-planting.js';
 import {gasRiser,wallFrame} from './facade-kit.js';
 
 // Rows of bicycles at the corners of 五街 and 十四街 with 福荫路, along the
@@ -19,18 +19,9 @@ const bloom=[[2.3,.55,.5],[2.1,.5,1.05],[2.2,1.25,.5]];
 export const sheltered=(s,side)=>wallSeed(s.seed,59+side)%100<(s.n>=17?17:29);
 
 export function gardenGrowth(W){
-  const {D,ground,buf,lin,compact}=W,items=[],sites=D.cqu?.sites;
+  const {D,ground,compact}=W,items=[],sites=D.cqu?.sites;
   if(!sites)return items;
   const cars=cquCars();
-  const bark=['#5d5244','#6b6255','#4b4238'].map(lin),uv=[[0,0],[.1,0],[.1,.6],[0,.6]];
-  // A forked stem of three flat sides, mostly hidden in its own leaves.
-  const stem=(x,y,z,X,Y,Z,r,c)=>{
-    const B=buf('plain',x,z);
-    for(let i=0;i<3;i++){
-      const a=i*2.094,b=a+2.094,m=a+1.047,p=(t,k,x,y,z)=>[x+r*k*Math.cos(t),y,z+r*k*Math.sin(t)];
-      B.quad(p(b,1,x,y,z),p(a,1,x,y,z),p(a,.6,X,Y,Z),p(b,.6,X,Y,Z),[Math.cos(m),0,Math.sin(m)],uv,c);
-    }
-  };
   for(const {s,gate} of cquApproaches(sites,ground).entries)for(const side of [-1,1]){
     const k=wallSeed(s.seed,131+side),r=i=>(wallSeed(k,i,7)%1000)/999,a=s.width/2;
     const put=(u,v,y,size,tall,c,i)=>{
@@ -40,15 +31,14 @@ export function gardenGrowth(W){
     };
     const out=[0,s.side],hue=i=>[tones.weed,tones.dark,tones.moss,tones.lime][(k>>5)+i&3];
     const line=(u,v,y)=>t=>{const [x,z]=cquPoint(s,side*(u+t),v);return [x,y,z]};
-    const roof=sheltered(s,side),top=s.base+(s.pitched?1.05:1.72),kind=k%20;
+    const roof=sheltered(s,side),F=frontLine(s,gate,ground,side),kind=k%20;
     const green=i=>leaf[(k>>4)+i*3&7]??leaf[i%5],span=a-2.35;
     if(s.road!==4&&kind<6&&!roof){
       // One small tree, its crown a metre or so above the rail.
-      const u=2.1+span*(.2+.6*r(1)),v=gate-.72,h=s.base+(s.pitched?1.5:2.05)+.65*r(2);
-      const [x,z]=cquPoint(s,side*u,v),R=.8+.3*r(3);
-      stem(x+.05,s.base-.1,z,x,h+.5,z,.05+.02*r(5),bark[k%3]);
-      looseCrown(W,x,h-.35,z,R,1.5+.6*r(4),hue(0),k);
-      if(!compact)put(u-.5+r(10),v,s.base-.05,.55,1.3,green(2),4);
+      const u=2.1+span*(.2+.6*r(1)),[x,z]=cquPoint(s,side*u,gate-.72);
+      smallTree(W,x,s.base,z,{h:F.coping(side*u)+F.rail-s.base+.3+.6*r(2),r:.8+.3*r(3),
+        crown:1.5+.6*r(4),girth:.05+.02*r(5),lean:[.3*r(6)-.15,0],tone:hue(0),seed:k%997});
+      if(!compact)put(u-.5+r(10),gate-.72,s.base-.05,.55,1.3,green(2),4);
     }else if(s.road!==4&&kind<11){
       // A bank of shrubs pressing through the bars.
       const h=(roof?1.25:1.5)+.6*r(1),l=(span+.3)*(.6+.4*r(2));
@@ -56,10 +46,10 @@ export function gardenGrowth(W){
       for(let i=0;i<(compact?1:2);i++)
         put(1.95+(l-.2)*(i+.25+.5*r(i+11))/2,gate-.62,s.base-.05,.66+.26*r(i+19),(roof?.9:1.2)+.5*r(i+23),green(i),i);
     }else if(kind<(s.pitched?17:16)){
-      // Climbers lie along the rail and hang down the street side.
+      // Climbers root behind the wall, cover the bars and spill over them.
       const from=1.7+r(30)*.4,l=(a-.3-from)*(.7+.3*r(31));
-      looseStrip(W,line(from,gate-.1,top-.1),l,out,{h:.55+.35*r(32),w:.34,hang:true,
-        tone:(k>>9)%11===0?tones.bougainvillea:hue(1),seed:k});
+      climber(W,t=>{const u=side*(from+t),[x,z]=cquPoint(s,u,F.v);return [x,F.coping(u)+F.rail+.02,z]},l,out,
+        {soil:s.base,h:Math.min(F.rail+.25,.5+.35*r(32)),w:.3,tone:(k>>9)%11===0?tones.bougainvillea:hue(1),seed:k%997});
     }else if(!compact&&kind<18)
       put(2.1+span*r(1),gate-.66,s.base-.05,.6+.2*r(2),1.3+.5*r(3),green(1),1);
   }
@@ -88,9 +78,8 @@ export function gardenGrowth(W){
       {h:.5+.35*r(1),w:.5,tone:[tones.dark,tones.moss,tones.weed][k%3],gaps:.25,seed:k});
     if(narrow||k%3)continue;
     for(let i=0;i<(compact?2:3);i++){
-      const [x,z]=cquPoint(s,d*(s.width/2+.75+.3*r(i+50)),5.6+1.2*i+.5*r(i+55)),y=ground(x,z),h=2.5+1.9*r(i+60);
-      stem(x,y-.1,z,x+.25*r(i+65)*d,y+h+.3,z+.1,.055,bark[(k+i)%3]);
-      looseCrown(W,x+.15*d,y+h-.6,z,.75+.25*r(i+70),1.7,tones.moss,k+i);
+      const [x,z]=cquPoint(s,d*(s.width/2+.75+.3*r(i+50)),5.6+1.2*i+.5*r(i+55)),h=2+1.9*r(i+60);
+      smallTree(W,x,ground(x,z),z,{h,r:.75+.25*r(i+70),crown:1.7,lean:[.25*r(i+65)*d,.1],tone:tones.moss,seed:(k+i)%997});
     }
   }
   return items;

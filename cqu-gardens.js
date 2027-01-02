@@ -137,7 +137,7 @@ function kit({buf,lin,walls,ground,mats,rng},entry){
     for(const i of [r,l])quad(m,[[i,y,a],[i,y,b],[i,Y,b],[i,Y,a]],c);
     quad(m,[[l,Y,a],[l,Y,b],[r,Y,b],[r,Y,a]],c);
   }
-  return {...entry,quad,post,face,collision,tile,random:rng(s.seed+61),pots:rng(s.seed+89),
+  return {...entry,ground,quad,post,face,collision,tile,random:rng(s.seed+61),pots:rng(s.seed+89),
     at:(u,v)=>grade(s,ground,u,v)};
 }
 
@@ -393,19 +393,30 @@ function pot({s,quad},u,v,y,r,h,c){
   for(const i of [0,3])quad('plain',[3,2,1,0].map(j=>at(i+j,1.04,.97)),'#40362b');
 }
 
+// The low homes of 一街 to 六街 keep fronts of their own.
+const lowFront=(s,side)=>s.pitched?wallSeed(s.seed,113+(side<0?0:1))%7:-1;
+
+// Coping and top rail of one street front, which step up with the street.
+// Planting leans on this line.
+export function frontLine(s,gate,ground,side){
+  const u=side*1.56,U=side*s.width/2,v=gate-.12,front=lowFront(s,side),drop=s.pitched?.297:0;
+  const [y,Y]=[u,U].map(x=>Math.max(s.base+.67,grade(s,ground,x,v)+.89)-drop);
+  const rail=front===3||front===4?0:front===0||front===5?.64:s.pitched?.546:1.06;
+  return {v,front,rail,y,Y,coping:x=>mix(y,Y,limitUnit((x-u)/(U-u)))};
+}
+const limitUnit=t=>Math.min(1,Math.max(0,t));
+
 function garden(entry,side,plants){
   const {s,gate,at,tile,post,quad,collision,random}=entry;
   const a=s.width/2,end=side<0?s.first:s.last;
   const u=side*1.56,U=side*a,v=gate-.12;
-  // The two storey homes of 一街 to 六街 keep low fronts of their own. On
-  // 五街 some have orange boards, some red tile, some only a row of pots.
-  const front=s.pitched?wallSeed(s.seed,113+(side<0?0:1))%7:-1;
+  // On 五街 some have orange boards, some red tile, some only a row of pots.
+  const line=frontLine(s,gate,entry.ground,side),{front}=line;
   const tone=random()<.48?cream:stained;
   const colour=front===1||front===4?'#b47a62':front===3?'#d3bd90':front===6?'#c4b3a6':tone;
   const skin=front===1||front===4||front===3?'plain':tile;
   const low=Math.min(at(u,v),at(U,v))-.34;
-  const drop=s.pitched?.297:0;
-  const y=Math.max(s.base+.67,at(u,v)+.89)-drop,Y=Math.max(s.base+.67,at(U,v)+.89)-drop;
+  const {y,Y}=line;
   const panel=(m,c,f,l,h,uv)=>quad(m,[[u,y+l,f],[U,Y+l,f],[U,Y+h,f],[u,y+h,f]],c,uv);
   for(const f of [gate,gate-.24])quad(skin,[[u,low,f],[U,low,f],[U,Y,f],[u,y,f]],
     colour,undefined,[.46,.53,.91,.96]);
