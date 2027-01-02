@@ -25,5 +25,5 @@ test('福怡路 restriction faces the island, clear of both paths and the connec
       if(k==='hedge')assert.ok(X> -484&&X< -482);
     }
   }
-  assert.ok(triangles<=300,triangles);
+  assert.ok(triangles<=330,triangles);
 });

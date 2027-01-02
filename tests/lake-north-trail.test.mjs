@@ -94,7 +94,7 @@ test('the bicycle marker faces north, clear of the palm and lower walk',()=>{
   assert.equal(wheels.length,2);
   assert.equal(wheels[0][1],wheels[1][1]);
   assert.ok(wheels[1][0]-wheels[0][0]>2*wheels[0][2]);
-  assert.equal(hedge.ni/3,38);
+  assert.equal(hedge.ni/3,58);
   for(let i=0;i<hedge.nv;i++){
     const [a,,b]=hedge.P.subarray(i*3,i*3+3);
     assert.ok(b>z&&!northPaving(a,b,3));

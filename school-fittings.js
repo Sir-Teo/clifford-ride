@@ -41,15 +41,22 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     for(let j=0;j<depth/step;j++){
       for(let i=-1;i<=width/length;i++){
         const x=i*length-h+(planks?j%3*.51:0),z=j*step;
-        const tone=Math.round(6*Math.sin(i*27+j*85));
+        // Tiles from several boxes: each has its own depth and warmth.
+        const tone=Math.round(6*Math.sin(i*27+j*85)+(planks?0:5*Math.sin(i*61.7+j*37.3))),warm=planks?0:Math.round(3*Math.sin(i*13.1-j*29.9));
         g.fillStyle=planks?'rgb('+(219+tone)+' '+(184+tone)+' '+(155+tone)+')':
-          'rgb('+(226+tone)+' '+(225+tone)+' '+(220+tone)+')';
+          'rgb('+(224+tone+warm)+' '+(222+tone)+' '+(216+tone-warm)+')';
         g.fillRect(x+.002,z+.002,length-.004,step-.004);
         if(planks){
           g.fillStyle='#8d5d3812';
           for(let k=0;k<5;k++)g.fillRect(x+length*(k%2)*.29,z+step*(k+.37)/6,length*.67,.003);
         }
       }
+    }
+    // Joints darken where people walk and keep their colour by the walls.
+    if(!planks)for(let j=0;j<depth/step;j++)for(let i=-1;i<=width/length;i++){
+      const x=i*length-h,z=j*step,walked=Math.max(0,1-Math.abs(x)/(h*.8))*(.55+.45*Math.sin(i*7.3+j*4.1));
+      g.fillStyle='rgba(74,66,56,'+(.1+.3*Math.max(0,walked)).toFixed(3)+')';
+      g.fillRect(x-.0035,z,.007,length);g.fillRect(x,z-.0035,length,.007);
     }
     // Fine scuffs on the sealed finish, with faded patches along the grain.
     for(let i=0;i<3700;i++){
@@ -58,7 +65,7 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
       g.fillRect(x,z,planks?.04+i%7*.026:.01+i%5*.007,.006+i%3*.002);
     }
     const grad=g.createLinearGradient(-h,0,h,0);
-    for(const [t,c] of [[0,'#625a56aa'],[.07,'#61564826'],[.56,'#ffffff04'],[.92,'#fffde398'],[1,'#594b424c']])
+    for(const [t,c] of [[0,'#625a56aa'],[.07,'#61564826'],[.56,'#ffffff04'],[.92,'#fffde34a'],[1,'#594b424c']])
       grad.addColorStop(t,c);
     g.fillStyle=grad;g.fillRect(-h,0,width,depth);
     const ends=g.createLinearGradient(0,0,0,depth);
@@ -66,7 +73,7 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
     g.fillStyle=ends;g.fillRect(-h,0,width,depth);
     for(let j=0;j<4;j++){
       const z=depth*(j+.13)/4;
-      g.fillStyle='#fffce14c';
+      g.fillStyle='#fffce130';
       g.beginPath();g.moveTo(h,z);g.lineTo(h-3,z+.85);g.lineTo(h-3,z+depth*.16+.85);g.lineTo(h,z+depth*.16);g.fill();
     }
   });

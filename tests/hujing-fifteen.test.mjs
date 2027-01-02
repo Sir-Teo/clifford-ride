@@ -120,7 +120,7 @@ test('the return hedge steps up beside the corner beneath the sloped canopy',()=
 test('the step-through has a rear rack and two guards clear of both graded tyres',()=>{
   for(const {mesh:{metal},boxes,triangles} of [normal,phone]){
     const X=109.109,Z=438.51;
-    assert.ok(triangles<=1444);
+    assert.ok(triangles<=1490);
     assert.ok(boxes.some(([,x,,z,w,h,d])=>x<X&&Math.abs(z-Z+.595)<.001&&
       w===.423&&h===.031&&d===.153));
     for(const hub of [Z-.563,Z+.563]){

@@ -44,6 +44,10 @@ The circles were taken under an overcast sky, so compare the leaves with the whi
 
 Exact heights, the lean of each tree and the gaps are inferred.
 
+## Cost
+
+Measured at the twelve stops against the commit before, four views each. In full mode draw calls change by less than 2 percent at any stop, triangles by 2.9 percent at most, and textures settle at the same number. In compact mode triangles change by 0.3 percent at most and the texture count is equal. Let the page load all its streets before you measure. The first stop reads low until then.
+
 ## Check
 
 Compare the stops above in both modes, by day, at sunset and at night. Walk along 第九街 and look up. Then run:

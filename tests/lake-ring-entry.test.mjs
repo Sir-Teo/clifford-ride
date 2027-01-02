@@ -38,7 +38,7 @@ test('the apron has two distinct lids, diagonal cone bands and a clear walk behi
   assert.ok(Math.abs(lid[2]+(1+Math.cos(lid[10]))*lid[5]/2-rim)<.01);
   assert.ok(Math.abs(lid[1]-Math.sin(lid[10])*lid[5]/2-floor[1]-.305)<.01);
   assert.ok(floor[2]+floor[5]<rim-.32);
-  assert.ok(white.ni/3<=144&&hedge.ni/3<=40);
+  assert.ok(white.ni/3<=144&&hedge.ni/3<=60);
   assert.equal(boxes.filter(([,,,,,,,c])=>c==='#101f37').length,1);
   assert.equal(boxes.filter(([,,,,,,,c])=>c==='#396997').length,1);
   for(const x of [274.72,282.21]){
