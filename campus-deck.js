@@ -44,6 +44,8 @@ export function createDeck(W){
   const risers=[];
   for(const {x,booth,w,start,end,seats,edge,side} of plan.westBanks){
     block(field,x,booth,w,4.5);
+    // The roof drain on the seat side is overhead for walkers only.
+    block(field,x+.72,booth+side*2.37,.11,.27,true);
     block(field,253.61,(start+end)/2,.22,end-start);
     block(field,x,edge-side*.1,w,.2);
     for(const [a,b] of seats)for(let i=0;i<tiers;i++)

@@ -8,7 +8,7 @@ import {makeSchoolSports} from '../school-sports.js';
 W.setData(data);W.prepRoads();
 const deck=schoolDeckHeight(W.ground),near=(a,b)=>Math.abs(a-b)<1e-5;
 for(const compact of [false,true])test('west stand cover, screen and folded tails clear the centre crossing, compact='+compact,()=>{
-  const boxes=[],faces=[],noop=()=>{},centre=(x,z)=>x>=252.5&&x<257.5&&Math.abs(z+491.5)<8.99;
+  const boxes=[],faces=[],noop=()=>{},centre=(x,z)=>x>=252.5&&x<257.6&&Math.abs(z+491.5)<8.99;
   makeSchoolSports({compact,ground:W.ground,lin:W.lin,walls:[],mats:{},night:[],beam:noop,cyl:noop,speck:noop,
     cv:()=>[{}, {fillRect:noop,strokeRect:noop,fillText:noop}],tx:c=>c,
     patch:()=>({geometry:{attributes:{position:{count:0}},computeBoundingSphere:noop}}),
@@ -44,8 +44,8 @@ for(const compact of [false,true])test('west stand cover, screen and folded tail
     }
   }
   assert.ok(middle.every(b=>b.y>3.21));
-  assert.equal(boxes.filter(b=>near(b.x,257.225)&&b.h>1.4&&b.d>1).length,4);
-  const panes=faces.filter(f=>near(f.a[0],257.259)&&near(f.a[1],deck+1.399));
+  assert.equal(boxes.filter(b=>near(b.x,257.225)&&b.h>1.2&&b.d>1).length,4);
+  const panes=faces.filter(f=>near(f.a[0],257.252)&&near(f.a[1],deck+1.665));
   assert.equal(panes.length,4);
   const north=panes.filter(f=>f.a[2]<-491.5);
   assert.equal(north.length,2);

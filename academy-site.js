@@ -5,6 +5,7 @@ import {southGalleryLift} from './field-gallery-south.js';
 import {westYards} from './academy-west-plan.js';
 import {rampLevel,gateWalkLift} from './school-apron.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
+import {barYardLift,yard} from './school-bar-yard.js';
 // Clifford School, east of 学院路. Distances in game metres. The source
 // rings stay in the survey and are also used in the comparison viewer.
 import {galleryLift} from './academy-gallery.js';
@@ -147,7 +148,7 @@ export function academyBlocked({x,z,k},west){
   // The field turn, the parking strip beside it and the last turn
   // behind Administration are all paved past the straight runs above.
   if(x>=334.5&&x<=355.5&&z>=-394.45&&z<=-390.15)return true;
-  if(x>=354.5&&x<=394.2&&z>=-398.3&&z<=-388)return true;
+  if(x>=354.5&&x<=yard.r+2&&z>=-406&&z<=-378)return true;
   if(x>=337.7&&x<=343.4&&z>=-128.8&&z<=-125.3)return true;
   if(x>=331&&x<=338.5&&z>=-326&&z<=-289.5)return true;
   if(west&&x>=255.4&&x<280&&z>=-120.5&&z<=-48.7)return true;
@@ -170,6 +171,8 @@ export function westWalkLift(x,z,g){
 export const fieldPathLift=(x,z)=>
   z<=-398.5&&(x>=271&&x<fieldGate.l&&z>=fieldGate.z||x>fieldGate.r&&x<=398&&z>=(x>355.8?-405:fieldGate.z))?.045:0;
 export function academyLift(x,z,g,base,poolWingBase,west){
+  const bars=barYardLift(x,z,g);
+  if(bars!=null)return bars;
   if(x>=251.5&&x<=265&&z>=-396&&z<=-351.5){
     const ramp=rampLevel(x,z,g,base);
     if(ramp!=null)return ramp-g(x,z);
@@ -180,7 +183,7 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   }
   if(x>=281&&x<=338.5&&z>=-327&&z<=-309)return .045;
   if(z>=fieldGate.z&&z<=-388&&x>=fieldGate.l&&x<=fieldGate.r)return fieldApproachY(x,z,g)-g(x,z);
-  if(z>=-398&&z<=-388&&x>fieldGate.r&&x<=394)return .085;
+  if(z>=-398&&z<=-388&&x>fieldGate.r&&x<=yard.l)return .085;
   const walk=gateWalkLift(x,z);
   if(walk!=null)return walk;
   if(z>=-309&&z<=-284&&Math.abs(x-306.75)<=approachWidth(z))return .045;
