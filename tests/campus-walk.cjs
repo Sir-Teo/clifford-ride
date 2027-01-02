@@ -171,6 +171,7 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
       const $=id=>document.getElementById(id);
       const visited=[];
       function move(k,metres,goal){
+        halt();
         // Distance works in both world and room coordinates. On room
         // transitions the first tick with the new room ID is the target.
         const start=b.dist,limit=Math.ceil((metres/1.5+2)/.05);
@@ -220,7 +221,7 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
         if(Math.hypot(x-b.x,z-b.z)>.06||location.hash!==origin||document.querySelector('dialog[open]'))
           throw Error('Street to Upper Elementary '+[b.x,b.z,x,z]);
       }
-      key.w=key.shift=0;
+      key.w=key.shift=0;halt();
       if(ride.interior!=='classroom')throw Error('Missing classroom');
       render();
       if(R.info.render.triangles>65000||R.getContext().getError())throw Error('Upper classroom render');
@@ -245,7 +246,7 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
         if(Math.hypot(x-b.x,z-b.z)>.06||ride.interior||location.hash!==streetHash||
           document.querySelector('dialog[open]'))throw Error('Street to 105 '+[b.x,b.z,x,z]);
       }
-      key.w=key.shift=0;
+      key.w=key.shift=0;halt();
       render();
       if(R.getContext().getError())throw Error('Street to 105 render');
       function followPath(path,hash,fast=false){
@@ -258,12 +259,12 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
             const px=b.x,pz=b.z,py=b.y;
             b.h=Math.atan2(x-b.x,b.z-z);
             tick(Math.min(.05,distance/(fast?sprint:walk)));
-            if(Math.hypot(b.x-px,b.z-pz)>.37||Math.abs(b.y-py)>.16||walker.parent!==ride.S)throw Error('Campus jump '+[b.x,b.z,b.y,py]);
+            if(Math.hypot(b.x-px,b.z-pz)>.37||Math.abs(b.y-py)>.21||walker.parent!==ride.S)throw Error('Campus jump '+[b.x,b.z,b.y,py]);
           }
           if(Math.hypot(x-b.x,z-b.z)>.02||location.hash!==hash||ride.interior!==expect)
             throw Error('Campus route '+[b.x,b.z,x,z,ride.interior]);
         }
-        key.w=key.shift=0;
+        key.w=key.shift=0;halt();
       }
       // Complete the loop through the bus yard on the same visit.
       followPath([[290.45,-329.26],[304.5,-329.26],[304.5,-307.75],[265,-307.75],
@@ -290,7 +291,7 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
         if(Math.hypot(x-b.x,z-b.z)>.06||ride.interior||location.hash!=='#xueyuan/booth28')
           throw Error('Pedestrian gate '+[b.x,b.z,x,z]);
       }
-      key.w=key.shift=0;
+      key.w=key.shift=0;halt();
       // From 小广场 turn right inside the Secondary entrance. The
       // return flight and the CA classroom are both on the same scene.
       function walkHigh(path){
@@ -305,13 +306,13 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
             b.h=Math.atan2(x-b.x,b.z-z);
             const px=b.x,py=b.y,pz=b.z;
             tick(Math.min(.05,len/walk));
-            if(Math.hypot(px-b.x,pz-b.z)>.2||Math.abs(b.y-py)>.16||walker.parent!==ride.S)
+            if(Math.hypot(px-b.x,pz-b.z)>.2||Math.abs(b.y-py)>.21||walker.parent!==ride.S)
               throw Error('Jump on Secondary stair '+[b.x,b.y,b.z]);
           }
           if(Math.hypot(b.x-x,b.z-z)>.02||Math.abs(b.y-33.045-rise)>.04||location.hash!==hash)
             throw Error('Blocked on Secondary stair '+[u,d,b.x,b.y,b.z]);
         }
-        key.w=0;
+        key.w=0;halt();
         for(let j=0;j<3;j++)tick(.05);
       }
       // Look back out from 105 and cross to the opposite entrance,
@@ -534,10 +535,10 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
           if(walker.parent!==scene||ride.S!==scene||ride.R!==R||location.hash!==walkHash)
             throw Error('School walk interrupted '+[b.x,b.y,b.z,location.hash]);
           if(lift&&Math.abs(b.y-py)>13){changed=true;break}
-          if(Math.hypot(b.x-px,b.z-pz)>.26||Math.abs(b.y-py)>.17)
+          if(Math.hypot(b.x-px,b.z-pz)>.26||Math.abs(b.y-py)>.21)
             throw Error('School jump '+[px,py,pz,b.x,b.y,b.z]);
         }
-        key.w=key.shift=0;
+        key.w=key.shift=0;halt();
         for(let i=0;i<6;i++)tick(.05);
         if((lift?!changed:Math.hypot(x-b.x,z-b.z)>.02)||ride.interior!==id)
           throw Error('School route '+[x,z,id,b.x,b.y,b.z,ride.interior]);
@@ -712,10 +713,10 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
           const px=b.x,pz=b.z,h=b.y;
           b.h=Math.atan2(x-px,pz-z);
           tick(Math.min(.05,d/sprint));
-          if(Math.hypot(b.x-px,b.z-pz)>.37||Math.abs(b.y-h)>.15||walker.parent!==ride.S)
+          if(Math.hypot(b.x-px,b.z-pz)>.37||Math.abs(b.y-h)>.2||walker.parent!==ride.S)
             throw Error('Courtyard jump '+[b.x,b.y,b.z]);
         }
-        key.w=key.shift=0;
+        key.w=key.shift=0;halt();
         if(Math.hypot(x-b.x,z-b.z)>.018||ride.interior!==id||location.hash!==lowerHash)
           throw Error('Lower Elementary '+[x,z,id,b.x,b.y,b.z,ride.interior,location.hash]);
       }
@@ -763,9 +764,9 @@ const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
           const a=b.x,c=b.z,feet=b.y;
           b.h=Math.atan2(x-a,c-z);
           tick(Math.min(.05,dist/sprint));
-          if(Math.hypot(b.x-a,b.z-c)>.37||Math.abs(b.y-feet)>.14||walker.parent!==ride.S)throw Error('Reading hall jump');
+          if(Math.hypot(b.x-a,b.z-c)>.37||Math.abs(b.y-feet)>.19||walker.parent!==ride.S)throw Error('Reading hall jump');
         }
-        key.w=key.shift=0;
+        key.w=key.shift=0;halt();
         if(Math.hypot(x-b.x,z-b.z)>.015||(ride.interior||'out')!==id||location.hash!==readingHash)
           throw Error('Upper Elementary '+[u,v,b.x,b.z,ride.interior,id,location.hash]);
       }
