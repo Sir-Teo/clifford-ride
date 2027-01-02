@@ -306,7 +306,7 @@ export function cquCorners(W){
   }
   // Discs across 福华路 at the mouths of 八街, 九街 and 十街, facing it. Stops
   // 09004800121705021546136809B, ...546226939B and ...546304049B.
-  for(const [x,z,f] of [[608.8,-326.1,['up','20']],[612.5,-285.1,['no']],[610,-244.3,['up','20']]])post(W,x,z,-1,0,f,.1);
+  for(const [x,z,f] of [[608.8,-326.1,['up','20']],[608.9,-284.9,['no']],[610,-244.3,['up','20']]])post(W,x,z,-1,0,f,.1);
   cquGables(W);
   return gardenGrowth(W);
 }

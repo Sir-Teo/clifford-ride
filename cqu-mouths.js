@@ -104,7 +104,7 @@ export function mouthCorner(W,g,limit,laneTop){
   const up=[0,1,0];
   for(let i=1;i<us.length;i++){
     const u=us[i-1],U=us[i],k=kerb(u),K=kerb(U),t=Math.hypot(U-u,K-k),n=[(k-K)/t,0,s.side*(U-u)/t];
-    const soil=planted||(u+U)/2<u0;
+    const soil=planted;
     quad('lane',[P(u,k-.02,laneTop),P(u,limit(s,u)+.06,laneTop),P(U,limit(s,U)+.06,laneTop),P(U,K-.02,laneTop)],up,'#c3c8cb');
     const e=.17,B=Math.min(rear(u),k-e),C=Math.min(rear(U),K-e);
     quad('lane',[P(u,B,h-.006),P(u,k-e+.01,h-.006),P(U,K-e+.01,h-.006),P(U,C,h-.006)],up,soil?'#64584a':'#a9adae');

@@ -3,7 +3,7 @@
 // pool. Stops 09004800121705021545312359B, 09004800121705021545346779B and
 // 09004800121705021545402109B, 2 May 2017. The widths are fitted between the
 // mapped kerbs and the pool rim.
-const island=[[605.62,-536.8],[607.1,-537.55],[614.9,-531.45],[615.2,-529],[613.9,-528],[608,-525.35],[606.4,-524.95],[605.62,-525.4]];
+const island=[[605.62,-537.65],[606.5,-538.1],[614.9,-531.45],[615.2,-529],[613.9,-528],[608,-525.35],[606.4,-524.95],[605.62,-525.4]];
 // North and south edge of the lane from 福华路 to 福临路.
 const north=[[605.35,-524.75],[608.2,-525],[611.5,-526.6],[614.95,-528.35],[616.9,-530.7]];
 const south=[[605.35,-520.6],[609.2,-520.5],[612.4,-522.45],[616.7,-523.2],[624.3,-524.85]];
@@ -21,7 +21,7 @@ const inside=(p,x,z)=>{
 // The kerb opens at both ends of the lane. Beside the island it stays, with
 // planting in place of the footway.
 export const slipCut=(i,s,x,z)=>i===230?s>0&&z>-524.9&&z<-520.5:i===698&&x>616.7&&x<624.2&&z>fulin(x)-1.5;
-export const coverCut=(i,s,x,z)=>i===230?s>0&&z>-539&&z<-520.5:i===698&&x>604&&x<624.2&&z>fulin(x)-1.5;
+export const coverCut=(i,s,x,z)=>i===230?s>0&&z>-541&&z<-520.5:i===698&&x>604&&x<624.2&&z>fulin(x)-1.5;
 let drawn=false;
 export const forkLift=(x,z)=>drawn&&x<625&&z<-520&&z>-532&&inside(lane,x,z)?.155:0;
 export const atFork=(x,z)=>x>605&&x<625&&z<-520&&z>-538&&(inside(lane,x,z)||inside(island,x,z));
@@ -54,6 +54,14 @@ export function fuhuaFork({ground,buf,lin,walls,compact},items){
   for(let i=1;i<north.length;i++)for(let j=0;j<m;j++){
     const at=(k,t)=>P(north[k].map((v,c)=>v+(south[k][c]-v)*t/m),.155),q=[at(i-1,j),at(i-1,j+1),at(i,j+1),at(i,j)];
     L.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.31,z*.31]),tint);
+  }
+  // The kerbs meet in a blunt nose, with plain road in front of it.
+  const nose=[[605.45,-537.95],[605.62,-538.34],[606.02,-538.56],[606.4,-538.43]],tip=[605.38,-539.2];
+  for(let i=1;i<4;i++){
+    const p=nose[i-1],q=nose[i],l=Math.hypot(q[0]-p[0],q[1]-p[1]),n=[(q[1]-p[1])/l,-(q[0]-p[0])/l],back=([x,z])=>[x-n[0]*.2,z-n[1]*.2];
+    L.quad(P(p,.155),P(q,.155),P(tip,.155),P(tip,.155),[0,1,0],[p,q,tip,tip].map(v=>v.map(a=>a*.31)),tint);
+    K.quad(P(back(p),.27),P(back(q),.27),P(q,.27),P(p,.27),[0,1,0],[[0,0],[l,0],[l,.17],[0,.17]],lin('#77797a'));
+    K.quad(P(q,.1),P(p,.1),P(p,.27),P(q,.27),[n[0],0,n[1]],[[0,0],[l*.5,0],[l*.5,.08],[0,.08]],lin('#5f6365'));
   }
   // A dark kerb round the back of the island.
   for(let i=2;i<7;i++){
