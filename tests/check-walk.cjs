@@ -46,7 +46,7 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,boo
           }
           b.h=Math.atan2(x-b.x,b.z-z);
           const u=b.x,v=b.z,y=b.y;
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));                    // never past the corner at a sprint
           const offset=Math.abs((x-X)*(b.z-Z)-(z-Z)*(b.x-X))/length;
           const move=Math.hypot(u-b.x,v-b.z),step=Math.abs(y-b.y);
           if(!Number.isFinite(step+offset)||offset>.15||move>.36||step>limit)

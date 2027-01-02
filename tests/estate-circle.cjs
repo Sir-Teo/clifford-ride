@@ -45,7 +45,7 @@ async function run(){
           }
           b.h=Math.atan2(x-b.x,b.z-z);
           const y=b.y;
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           const step=Math.abs(b.y-y);
           if(!Number.isFinite(step))throw Error('Invalid floor at '+[b.x,b.z]);
           if(step>maxStep){maxStep=step;peak=[b.x,b.z]}

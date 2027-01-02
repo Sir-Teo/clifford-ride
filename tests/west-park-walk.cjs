@@ -15,7 +15,7 @@ async function check(page,quality){
         if(d<.02)break;
         b.h=Math.atan2(x-b.x,b.z-z);
         const y=b.y;
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         step=Math.max(step,Math.abs(b.y-y));
       }
       if(Math.hypot(x-b.x,z-b.z)>.02||!clearFoot(b.x,b.z,.25))throw Error('Blocked '+[b.x,b.z,x,z]);

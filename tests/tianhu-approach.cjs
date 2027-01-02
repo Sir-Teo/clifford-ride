@@ -64,7 +64,7 @@ async function run(){
           if(d<.01)break;
           const a=b.x,c=b.z,y=b.y;
           b.h=Math.atan2(x-b.x,b.z-z);
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           travelled+=Math.hypot(b.x-a,b.z-c);
           delta=Math.max(delta,Math.abs(b.y-y));
         }
