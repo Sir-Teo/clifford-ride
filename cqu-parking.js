@@ -60,7 +60,9 @@ function diagonal(site){
   if(last||side>0||road===4)return;
   const random=rng(seed+31),a=width/2;
   const occupancy=[693,684,686].includes(road) ? .42 : [263,685].includes(road) ? .96 : .82;
-  if(random()>occupancy)return;
+  // The views of 2 May 2017 from 五街 to 十七街 show an unbroken row.
+  const full=[696,697,174,251,703,259,261,702,701,700,699].includes(road);
+  if(random()>occupancy&&!full)return;
   const maxDepth=Math.min(kerb(a-3),kerb(a+3))+2.75-1-vergeKerb(site)-.1;
   const limit=Math.asin(Math.min(1,maxDepth/Math.hypot(5.2,2.4)))-Math.atan2(2.4,5.2);
   const angle=limit*(.68+.31*random());
@@ -70,7 +72,10 @@ function diagonal(site){
   if(shuffle<0)return;
   const u=a+(2*random()-1)*shuffle,front=vergeKerb(site)+.1;
   const tilt=n%4!==0?angle:-angle;
-  parked(site,u,front+across,Math.PI/2-tilt,random);
+  // The wide houses leave room for two between their gates.
+  const pair=full&&width>14;
+  const half=Math.max(2.9,along+.05);
+  for(const d of pair?[-half,half]:[0])parked(site,pair?a+d:u,front+across,Math.PI/2-tilt,random);
 }
 
 // 十八街 has a wider paved strip, with pairs backing in at about

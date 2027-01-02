@@ -3,6 +3,7 @@
 // pool. Stops 09004800121705021545312359B, 09004800121705021545346779B and
 // 09004800121705021545402109B, 2 May 2017. The widths are fitted between the
 // mapped kerbs and the pool rim.
+import {cycad} from './funing-garden.js';
 const island=[[605.62,-537.65],[606.5,-538.1],[614.9,-531.45],[615.2,-529],[613.9,-528],[608,-525.35],[606.4,-524.95],[605.62,-525.4]];
 // North and south edge of the lane from 福华路 to 福临路.
 const north=[[605.35,-524.75],[608.2,-525],[611.5,-526.6],[614.95,-528.35],[616.9,-530.7]];
@@ -26,10 +27,10 @@ let drawn=false;
 export const forkLift=(x,z)=>drawn&&x<625&&z<-520&&z>-532&&inside(lane,x,z)?.155:0;
 export const atFork=(x,z)=>x>605&&x<625&&z<-520&&z>-538&&(inside(lane,x,z)||inside(island,x,z));
 
-export function fuhuaFork({ground,buf,lin,walls,compact},items){
+export function fuhuaFork({ground,buf,lin,walls,compact,cyl,box,solid},items){
   // The lighter scene keeps both footways, so its cover stops behind them.
   const low=compact?[[607.8,-534.1],[613.1,-529.95],[612.8,-528.1],[608.6,-525.9],[607.8,-526]]:island;
-  const B=buf('hedge',610,-530),green=[1.22,1.06,.56],mid=[609.6,-530],H=.42;
+  const B=buf('hedge',610,-530),green=[.66,.72,.36],mid=[609.6,-530],H=.3;
   const P=([x,z],h)=>[x,ground(x,z)+h,z],uv=q=>q.map(([x,,z])=>[x*.4,z*.4]);
   low.forEach((p,i)=>{
     const q=low[(i+1)%low.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);
@@ -47,8 +48,21 @@ export function fuhuaFork({ground,buf,lin,walls,compact},items){
     B.quad(...(out>0?side:[side[1],side[0],side[3],side[2]]),[n[0]*out,.25,n[1]*out],[[0,0],[l*.4,0],[l*.4,.2],[0,.2]],green);
     walls.push([...p,...q]);
   });
-  for(const [x,z,s] of [[609.47,-530.55,.82],[610.93,-528.9,1.03],[608.9,-527.4,.71]])
-    items.push({x,z,k:1,s,crown:1,azimuth:x*3,c:[.78,.95,.74]});
+  // One tall fan palm and two cycads on a bare mound, a camera on a white
+  // pole behind them. Each is placed by its bearing from the second stop.
+  const [x,z]=[609.2,-530.5],y=ground(x,z);
+  cyl('lane',x,y+H-.02,z,1.75,.26,'#5d4b3a',compact?8:16,.8);
+  items.push({x,z,k:1,species:2,s:1.22,crown:1,lift:.45,azimuth:1,c:[.78,.95,.74]});
+  solid(x,z,.8,.8);
+  const W={ground,buf,lin,cyl,solid};
+  cycad(W,607.5,-530.9,1.45);cycad(W,610.3,-529.5,1.6);
+  {
+    const u=608.5,v=-533.2,h=ground(u,v);
+    cyl('metal',u,h,v,.075,5.2,'#dfe2e1',8,.05);
+    box('metal',u-.45,h+5.05,v,.95,.06,.06,'#dfe2e1');box('white',u-.9,h+4.86,v,.32,.15,.14,'#cfd3d2');
+    box('white',u-.12,h+2.5,v,.22,.4,.3,'#c9cdcb');
+    solid(u,v,.2,.2);
+  }
   if(compact)return;
   drawn=true;
   const L=buf('lane',612,-525),K=buf('kerb',612,-525),tint=lin('#b4bcc2'),m=3;

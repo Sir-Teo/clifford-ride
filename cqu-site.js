@@ -114,6 +114,11 @@ for(const id of cquRoads)for(const side of [-1,1]){
     if(U-p.width/2>.05)add(p,p.width/2,U,0,0);
   }
 }
+// Distance from the centre line to that kerb, or nothing on other streets.
+export function vergeReach(id,side){
+  const s=cquSites.find(s=>s.road===id&&s.side===side);
+  return s&&vergeKerb(s)?s.kerb(0)+axes[cquRoads.indexOf(id)].offset-vergeKerb(s):0;
+}
 // The mapped kerb gives way to the one round the verge.
 export function vergeCut(r,x,z){
   const i=cquRoads.indexOf(r.i);

@@ -47,7 +47,7 @@ test('the hedge fillers preserve the shared colour and orientation sequence',()=
   const hedges=cquTrees().filter(t=>t.k===2);
   assert.equal(stems.length,702);
   assert.ok(stems.every(t=>t.c===undefined&&t.stretch===undefined&&t.azimuth===undefined));
-  assert.equal(hedges.filter(t=>t.azimuth===undefined).length,1202);
+  assert.equal(hedges.filter(t=>t.azimuth===undefined).length,1201);
   assert.ok(hedges.every(t=>t.c.every(Number.isFinite)));
   const fill=hedges.filter(t=>t.azimuth!==undefined);
   assert.ok(fill.length>500&&fill.every(t=>Number.isFinite(t.azimuth)));

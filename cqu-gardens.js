@@ -273,8 +273,8 @@ function path(entry,compact=false){
   if(compact)steps=0;
   if(verge){
     const p=[[-half,h,compact?11.33:door],[-half,h,start],[half,h,start],[half,h,compact?11.33:door]];
-    // Pale 30 cm tiles in the porch.
-    quad(compact?'plain':'bquTile',p,'#e2dcd8',p.map(([u,,v])=>[u/19.2,v/19.2]),[.55,.95,.95,.55]);
+    // Worn pinkish 30 cm tiles in the porch.
+    quad(compact?'plain':'bquTile',p,compact?'#b5a29a':'#bd978a',p.map(([u,,v])=>[u/19.2,v/19.2]),[.55,.95,.95,.55]);
     const y=at(0,start)-.1;
     if(h-surface(0,start+.02)>.01||h>y)quad('plain',[[-half,y,start],[half,y,start],[half,h,start],[-half,h,start]],'#b9b2aa');
   }else if(!compact)tread(door,start,h,h,'#afb9c3');
@@ -356,7 +356,7 @@ function baskets({s,gate,quad,pots},u,U,y,Y,add){
   const flowers=pots()<.27;
   for(let j=0;j<count;j++){
     const k=(start+j*step)/span,x=mix(u,U,k);
-    const top=mix(y,Y,k)+.975,h=top-.058-.18*pots();
+    const top=mix(y,Y,k)+1.15,h=top-.058-.18*pots();
     const a=.092+.026*pots(),v=rail+.112;
     const finish=pots()<.74?'#a86549':'#605b49';
     // The 十一街 close-up shows fine hangers and dark pot bases.
@@ -401,11 +401,11 @@ function baskets({s,gate,quad,pots},u,U,y,Y,add){
 // their placement independent of the gates, baskets and street trees.
 function shelter({s,gate,post,face,quad},side,y,Y){
   const seed=wallSeed(s.seed,59+side);
-  if(seed%100>=(s.n>=17?17:29))return;
+  if(!sheltered(s,side))return;
   const a=s.width/2,u=side*1.39,U=side*(a-.12);
   const l=Math.min(u,U),r=Math.max(u,U),front=gate-.12,rear=10.85;
   const edge=s.base+3.01+(seed%9)*.012,high=s.base+3.49;
-  const tone=['#b9bcb7','#c6cac7','#b3bdba','#aec0c3','#ccd0cc'][(seed>>6)%5];
+  const tone=['#989c97','#a5a9a5','#949d9a','#8fa0a3','#a9aca8'][(seed>>6)%5];
   const frame='#858d8a',lip='#ced1ca';
   const roof=(x,v,h=0)=>[x,mix(high,edge,(v-rear)/(front-rear))+h,v];
   quad('white',[roof(l,rear),roof(l,front),roof(r,front),roof(r,rear)],tone,
@@ -490,10 +490,12 @@ const lowFront=(s,side)=>s.pitched?wallSeed(s.seed,113+(side<0?0:1))%7:-1;
 // Planting leans on this line.
 export function frontLine(s,gate,ground,side){
   const u=side*1.56,U=side*s.width/2,v=gate-.12,front=lowFront(s,side),drop=s.pitched?.297:0;
-  const [y,Y]=[u,U].map(x=>Math.max(s.base+.67,grade(s,ground,x,v)+.89)-drop);
-  const rail=front===3||front===4?0:front===0||front===5?.64:s.pitched?.546:1.06;
+  const [y,Y]=[u,U].map(x=>Math.max(s.base+.6,grade(s,ground,x,v)+.82)-drop);
+  const rail=front===3||front===4?0:front===0||front===5?.64:s.pitched?.7:1.24;
   return {v,front,rail,y,Y,coping:x=>mix(y,Y,limitUnit((x-u)/(U-u)))};
 }
+// A clear roof over the garden, on about every third home.
+export const sheltered=(s,side)=>wallSeed(s.seed,59+side)%100<(s.n>=17?17:33);
 const limitUnit=t=>Math.min(1,Math.max(0,t));
 
 function garden(entry,side,plants){
@@ -511,7 +513,7 @@ function garden(entry,side,plants){
   for(const f of [gate,gate-.24])quad(skin,[[u,low,f],[U,low,f],[U,Y,f],[u,y,f]],
     colour,undefined,[.46,.53,.91,.96]);
   quad(skin,[[u,y,gate],[U,Y,gate],[U,Y,gate-.24],[u,y,gate-.24]],front===4?'#4a4b4b':front===1?'#9c6550':cream);
-  const rail=s.pitched?.546:1.06;
+  const rail=s.pitched?.7:1.24;
   if(front===0||front===5){
     // Close boards on two rails, each cut a little differently.
     const n=Math.round(Math.abs(U-u)/.155),w=.136/Math.abs(U-u)/2;

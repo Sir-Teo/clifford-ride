@@ -10,11 +10,12 @@ import {condenser,eyebrow,gasRiser,ledge,sideDoor,wallFrame,wear} from './facade
 // frame], a post box and a pair of lanterns. Measured from the stops in
 // docs/fuhua-courts.md. The door of 3:1 is inferred from its neighbours.
 const ends={
-  '2:-1':{door:[-522.2,2.3],meters:-523.55},
+  '2:-1':{door:[-522.2,2.3],meters:-523.55,unit:[-524.3,5.3],win:[-518.9,1.66,'#3b3d3c',2.15,1.15],
+    up:[[-519.3,.55,'#3b3d3c',5.1,1.35],[-522.9,1.15,'#3b3d3c',4.9,1.75]]},
   '2:1':{door:[-506.2,2.35],meters:-504.95,win:[-509.6,1.95,'#e6e8e6']},
-  '3:-1':{unit:-484.4,vine:-483},
+  '3:-1':{unit:[-484.4,2.35],vine:-483},
   '3:1':{door:[-466.2,2.6],meters:-464.9},
-  '4:-1':{door:[-442.2,2.8],unit:-437.2},
+  '4:-1':{door:[-442.2,2.8],unit:[-437.2,2.35]},
   '4:1':{door:[-424.9,3.1],meters:-423.6,post:-423.55,win:[-428.9,1.95,'#4a3a22']},
   '5:-1':{win:[-400.6,1.9,'#4a3a22']},
   '9:-1':{high:-242.3},
@@ -22,7 +23,7 @@ const ends={
 };
 export const gableEnds=(s,d)=>d>0&&s.x+s.width/2>590&&ends[s.n+':'+s.side]||null;
 // The first storey with the usual gable casement.
-export const plainFrom=(s,d)=>{const e=gableEnds(s,d);return e?e.high?s.floors:1:0};
+export const plainFrom=(s,d)=>{const e=gableEnds(s,d);return e?e.high||e.up?s.floors:1:0};
 
 export function cquGables(W){
   const {D,compact}=W,sites=D.cqu?.sites;
@@ -56,14 +57,14 @@ export function cquGables(W){
 }
 
 // The frame runs north from the back wall line on this side.
-function fittings(W,F,x,u,{door,meters,win,unit,post,vine,lanterns,high}){
+function fittings(W,F,x,u,{door,meters,win,up=[],unit,post,vine,lanterns,high}){
   const g=z=>W.ground(x+.1,z)+.12;
   if(door)sideDoor(F,u(door[0]),g(door[0]),{width:door[1],lanterns,tint:'#54413a',bronze:true});
   if(meters)for(const [i,c] of ['#b9bdb9','#8d9a92'].entries())
     F.block('plain',u(meters)+(i-.5)*.42,.07,g(meters)+1.5+.05*i,.32,.4,.15,c);
   if(post)F.block('plain',u(post),.1,g(post)+.72,.42,.26,.2,'#a68f5e');
-  if(win){
-    const [z,w,c]=win,y=g(z)+1.15,h=1.38,at=u(z);
+  for(const q of win?[win,...up]:up){
+    const [z,w,c,lift=1.15,h=1.38]=q,y=g(z)+lift,at=u(z);
     F.block('metal',at,.01,y,w,h,.05,c);
     for(const k of [-.25,.25]){
       const l=at+k*w-w/4+.05,r=at+k*w+w/4-.03;
@@ -73,7 +74,7 @@ function fittings(W,F,x,u,{door,meters,win,unit,post,vine,lanterns,high}){
     eyebrow(F,at,y+h+.06,w+.5,.34);F.block('plain',at,.1,y-.07,w+.12,.07,.2,ledge);
     wear(F,1,at,y-.08,w*.8,1.05,z&1);
   }
-  if(unit)condenser(F,u(unit),g(unit)+2.35,{foot:g(unit)});
+  if(unit)condenser(F,u(unit[0]),g(unit[0])+unit[1],{foot:g(unit[0])});
   if(high){
     const at=u(high),y=g(high)+2.55;
     F.block('metal',at,.01,y,.72,.62,.05,'#3c3e3c');F.sheet('plain',at-.32,at+.32,y+.04,y+.58,.04,'#23282a');

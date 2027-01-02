@@ -4,7 +4,7 @@
 // Which home has which is illustrative. See docs/cqu-corners.md.
 import {wallSeed} from './architecture.js';
 import {cquPoint,vergeKerb} from './cqu-site.js';
-import {cquApproaches,frontLine,gasMeters} from './cqu-gardens.js';
+import {cquApproaches,frontLine,gasMeters,sheltered} from './cqu-gardens.js';
 import {climber,looseStrip,smallTree,tones} from './loose-planting.js';
 import {gasRiser,wallFrame} from './facade-kit.js';
 
@@ -16,7 +16,7 @@ export const cornerBikes=[[418.4,-448.15,-.02,9],[419.4,-80.35,-.02,13],[583.4,-
 const leaf=[[.5,.72,.38],[.62,.86,.44],[.42,.62,.36],[.74,.94,.44],[.56,.7,.46]];
 const bloom=[[2.3,.55,.5],[2.1,.5,1.05],[2.2,1.25,.5]];
 // The clear glass roofs start at 2.97 m. Keep crowns below them.
-export const sheltered=(s,side)=>wallSeed(s.seed,59+side)%100<(s.n>=17?17:29);
+export {sheltered};
 
 export function gardenGrowth(W){
   const {D,ground,compact}=W,items=[],sites=D.cqu?.sites;
@@ -37,11 +37,13 @@ export function gardenGrowth(W){
       const u=2.1+span*(.2+.6*r(1)),[x,z]=cquPoint(s,side*u,gate-.72);
       smallTree(W,x,s.base,z,{h:F.coping(side*u)+F.rail-s.base+.3+.6*r(2),r:.8+.3*r(3),
         crown:1.5+.6*r(4),girth:.05+.02*r(5),lean:[.3*r(6)-.15,0],tone:hue(0),seed:k%997});
-      if(!compact)put(u-.5+r(10),gate-.72,s.base-.05,.55,1.3,green(2),4);
+      looseStrip(W,line(1.9,gate-.5,s.base-.05),span*.9,out,{h:1.2+.5*r(7),w:.5,tone:hue(2),seed:k+3,gaps:.15});
     }else if(s.road!==4&&kind<11){
       // A bank of shrubs pressing through the bars.
-      const h=(roof?1.25:1.5)+.6*r(1),l=(span+.3)*(.6+.4*r(2));
-      looseStrip(W,line(1.9,gate-.62,s.base-.05),l,out,{h,w:.42,tone:hue(0),seed:k});
+      // Most have long outgrown the fence.
+      const h=(roof?1.5:2.05)+.75*r(1),l=(span+.3)*(.7+.3*r(2));
+      looseStrip(W,line(1.9,gate-.75,s.base-.05),l,out,{h,w:.62,tone:hue(0),seed:k});
+      if(!compact)looseStrip(W,line(1.95,gate-.35,s.base+.35),l*.85,out,{h:h*.62,w:.5,tone:hue(1),seed:k+5,gaps:.2});
       for(let i=0;i<(compact?1:2);i++)
         put(1.95+(l-.2)*(i+.25+.5*r(i+11))/2,gate-.62,s.base-.05,.66+.26*r(i+19),(roof?.9:1.2)+.5*r(i+23),green(i),i);
     }else if(kind<(s.pitched?17:16)){

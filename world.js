@@ -256,7 +256,7 @@ import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
 import {bquModel} from './bqu-site.js';
-import {cquModel,vergeCut as bedCut} from './cqu-site.js';
+import {cquModel,vergeCut as bedCut,vergeReach} from './cqu-site.js';
 import {coverCut,slipCut} from './fuhua-fork.js';
 import {mouthCut,yardCut} from './cqu-mouths.js';
 import {hujingModel} from './hujing-site.js';
@@ -1551,6 +1551,12 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
     if(!hillside&&!fork&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
     const apron=side>0?outerStep(r.i,d):0;
+    // 福华 streets are wider than mapped. The slots lie at the verge kerb.
+    const reach=D?.cqu&&!r.s?vergeReach(r.i,nz<0?-1:1):0;
+    if(reach){
+      emit(buf('kerb',x,z),(u,v)=>{const o=v-reach,a=x+tx*u+nx*o,b=z+tz*u+nz*o;return [a,ground(a,b)+.147,b]},d,side);
+      continue;
+    }
     const X=x-nx*(r.w/2+apron),Z=z-nz*(r.w/2+apron);
     if(qingyi&&D.qiVerge&&vergeInlet(ground,buf('kerb',x,z),emit,d,side))continue;
     // The kerb cut along 青怡路 opens the shoulder to the parking

@@ -7,6 +7,7 @@ import {seventhBooth,seventhBikes,seventhCorner} from './fuhua-seventh.js';
 import {endScreens} from './cqu-end-screens.js';
 import {cquGate} from './cqu-gardens.js';
 import {hedgeTurn} from './cqu-mouths.js';
+import {looseStrip,tones} from './loose-planting.js';
 import {drainSlabs,footwayAtKerb,fuhuaEdge,gableEdge,hedgeLine,openGarden} from './fuhua-edge.js';
 
 const white='#fafbf9',coping='#e3e4df',rim='#babcb7';
@@ -91,6 +92,10 @@ function pavement(W,run){
         [[0,i*.41],[0,(i+1)*.41],[(r-l)*.32,(i+1)*.41],[(r-l)*.32,i*.41]],colour);
     }
   }
+  // No path runs behind the kerbside hedge. Ground cover fills the strip up to
+  // the wall (09004800121705021546076249B, …188619B, …226939B, …265919B).
+  if(side<0&&!inside)for(const [d,h,tone] of [[5.75,.52,tones.dark],[6.5,.42,tones.moss]])
+    looseStrip(W,t=>point(a+.3+t,d,.2),b-a-.6,[-side,0],{h,w:.42,tone,seed:n*7+d|0,both:true,gaps:.06,step:W.compact?1.6:.8});
   for(const [z,d] of [[a,-1],[b,1]]){
     const l=d===side?6.59:outer,r=d===side?outer:6.59;
     const end=z+d*taper,len=Math.hypot(taper,.26),t=len*.38;
@@ -236,7 +241,7 @@ export function fuhuaTrees(W,items){
     // Behind the footway north of 七街 the trunks stand further apart, and
     // the railed gable of 二街 has none.
     const few=footwayAtKerb(run),count=few?3:(n*7+side)%5===0?5:4;
-    for(let i=0;i<(few&&n===2?1:count);i++){
+    for(let i=0;i<(few&&n===2?0:count);i++){
       let z=a+2.14+(b-a-4.28)*i/(count-1)+.53*Math.sin(i*6.91+n*11);
       const x=axis(z)+side*line;
       const lamp=lamps.find(t=>Math.abs(t.x-x)<.76&&Math.abs(t.z-z)<1.55);

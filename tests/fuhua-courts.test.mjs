@@ -38,7 +38,7 @@ test('the privet follows the grade, with space for the original lamps and trees 
   assert.deepEqual(items.filter(t=>t.k===3),lights);
   assert.deepEqual(items.filter(t=>t.k===4),cars);
   const trunks=items.filter(t=>t.stretch);
-  assert.equal(trunks.length,119);
+  assert.equal(trunks.length,118);
   const others=[...items.filter(t=>t.k<=1&&!t.stretch),...bquTrees(),...cquTrees()]
     .filter(t=>t.x>588&&t.x<614);
   for(const t of trunks){

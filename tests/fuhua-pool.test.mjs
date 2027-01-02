@@ -9,8 +9,8 @@ W.setData(D);
 W.prepRoads();
 const boxes=[],cylinders=[],waters=[],quads=[],walls=[];
 const items=fuhuaPool({ground:W.ground,lin:W.lin,walls,
-  box:(...a)=>boxes.push(a),cyl:(...a)=>cylinders.push(a),
-  water:(...a)=>waters.push(a),buf:m=>({quad:(...a)=>quads.push([m,...a])})});
+  solid(){},box:(...a)=>boxes.push(a),cyl:(...a)=>cylinders.push(a),
+  water:(...a)=>waters.push(a),buf:m=>({nv:0,v(){},tri(){},quad:(...a)=>quads.push([m,...a])})});
 const loops=waters.map(([g,x,,z])=>{
   const p=g.attributes.position;
   return Array.from({length:p.count},(_,i)=>[x+p.getX(i),z+p.getZ(i)]);
@@ -55,12 +55,13 @@ test('each gold cap meets its support and every palm pier has planting',()=>{
     assert.ok(stem[2]+stem[5]>y);
   }
   const palms=items.filter(t=>t.k===1);
-  assert.equal(palms.length,8);
+  // Five in the basin, one fan palm on the island and the dates behind.
+  assert.deepEqual([0,1,2].map(k=>palms.filter(t=>(t.species??0)===k).length),[0,16,1]);
   const piers=palms.filter(({x,z})=>W.inside(loops[0],x,z));
   assert.equal(piers.length,5);
   for(const {x,z} of piers)assert.ok(items.some(t=>t.k===2&&t.y>waters[1][2]&&Math.hypot(t.x-x,t.z-z)<1));
   const wedge=walls.slice(-8).map(w=>w.slice(0,2));
-  assert.equal(palms.filter(({x,z})=>W.inside(wedge,x,z)).length,3);
+  assert.equal(palms.filter(({x,z})=>W.inside(wedge,x,z)).length,1);
 });
 
 test('the slip lane runs level from one road to the other between the island and the pool',()=>{

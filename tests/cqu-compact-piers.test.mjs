@@ -18,7 +18,7 @@ test('compact blue plaques match the full stair piers and the back faces close t
       const p=[a,b,c,d].map(([x,y,z])=>[x-s.x,y,s.side*(z-s.z-s.slope*(x-s.x))]);
       if(m==='cquPlate')full.push(...p);
       if(col==='#174977')compact.push(...p);
-      if(m!=='plain'||col!=='#e2e1d9'&&col!=='#ccc9bd')return;
+      if(col!=='#e0e3e4'&&col!=='#c8c9c5')return;
       if(p.every(([u,,t])=>close(t,v-.48))&&n[2]*s.side<-.99)backs.push(...p);
       if(n[1]>.99&&p.some(([,,t])=>close(t,v-.48)))tops.push(...p);
     }});
