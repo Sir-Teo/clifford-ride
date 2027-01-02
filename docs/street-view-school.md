@@ -12,6 +12,11 @@ the repository. Stop IDs below leave out the leading `09004800`.
 | Bus yard, z −274 to −215 | `…930398889B`, `…930432379B`, `…930487139B` |
 | Main gate, z −180 to −144 | `…930535759B`, `…930566149B`, `…931005239B` |
 | Teaching block and pergola, z −106 to 8 | `…931077029B`, `…931122019B`, `…931152589B`, `…931183819B`, `…931212389B`, `…931242369B` |
+| Junction with 绿怡南路, z 35 to 99 | `…931278539B`, `…931325309B`, `…931432499B`, `…953347529B`, `…953392579B` |
+| 绿怡南路, x 208 to 390 | `…953313709B`, `…953428229B`, `…953460759B`, `…953487719B`, `…953518489B`, `…953544729B`, `…953575149B` |
+
+The four stops of the joint are built together with the corner, see
+[鸿福路 from the street view](street-view-hongfu.md). The rest of this page starts at z −528.
 
 ## What was seen
 
@@ -24,8 +29,14 @@ the repository. Stop IDs below leave out the leading `09004800`.
   the wire. The ends of each bush in `xueyuan-edges.js` were read from the circles. The hedge from
   −381 to −345 is closed and about two metres high.
 - **Garages and yards.** Garages with terracotta roofs stand in the side yards north of 八街.
-  South of it a rendered ground floor with a coping fills the yard (`villa-garages.js`). The one
+  Beside most garages stands a flat-roofed room with a coping and one or two small windows. South of
+  八街 such a ground floor fills the whole yard (`villa-garages.js`). The one
   at z 1.5 has a teal canopy, then a low wall with smoked glass up to a white pier.
+- **End walls of the villas.** White render with a stained band at each floor and, on most houses, one
+  small light on each level. The seven broad houses south of 八街 add tall dark casements,
+  outdoor units and, at z 29.6, a loggia with straw blinds. `villa-gables.js` lists the openings of all 22
+  walls. They had shown rows of garden windows. Rows 4, 12 and 18 are inferred: a green net or the
+  trees hid them.
 - **Signs.** Two boards 学校路段 车辆慢行, at −533 and −318. The second
   stands on a green post. A pipe
   frame 2.05 m high stands at the zebra of Gate 5, with a small green plate beside it. The smaller
@@ -54,8 +65,8 @@ the repository. Stop IDs below leave out the leading `09004800`.
   between the street and the fence. A closed hedge turns round the great fig at the north drive, with
   red and dark leaves inside. Five cars stand north of it, up to the hedge.
 - **Chain on the axis.** Posts and cones carry a red and white chain from −243 to −134.
-- **Kerb bushes.** Columns 1 to 2.5 m wide with narrow feet and level tops, dark olive with pale
-  shoots, and a gap of wire between most of them. In front, one loose bed of broad glossy leaves.
+- **Kerb bushes.** Columns 1 to 2.5 m wide with narrow feet and level tops, olive with pale
+  shoots, loose enough to show the stems, and a gap of wire between most of them. In front, one loose bed of broad glossy leaves.
 - **Camera masts at −273 and 8.** 3.7 m tall, with two cameras between bent cable pipes and a wide
   cabinet at the back (`…930398889B`, `…931242369B`).
 - **Pergola.** Three stops fix its round posts at x 254 to 262, z −49 to −38.
@@ -63,7 +74,22 @@ the repository. Stop IDs below leave out the leading `09004800`.
 - **Fence bars at a distance.** The circles show them well past 14 m, where the game used to drop
   them. They now blend instead. This applies to every iron fence of the estate.
 
+- **Kerbs of 绿怡南路.** The slabs run past the mapped edges on both sides: to z 97.7 in the south and 80
+  in the north. The corners of 学院路 follow the curved kerbs of the circles (`college-front-plan.js`).
+- **South side.** West of 学院路 a path of slabs runs behind a clipped hedge, in front of a tiled garden wall with lanterns and
+  paired doors under red hoods. East of it lie a strip of grass, boulders, a stepped stone terrace with
+  trees and a white wall with bars. Cars stand at 34° with their noses to the grass.
+- **North side.** There is no footway. Tall clipped blocks stand behind a low row, then the railing of the school.
+  Nine cars lean along the kerb. The steel gate is at x 319 to 331.
+- **Oval bed, island and shared tip** at the corner, with the pebbles set in cement, the booth island and the fan palm.
+- **Covers and grates.** 34 round covers lie on 绿怡南路 (`frontCovers`). Generated grates on the old kerb are
+  gone there.
+
 ## Inferred
+
+- The row of boulders east of x 300 and the bananas at 375 to 386: seen from two sides only, sizes rounded.
+- The backs of the stone terrace and of the passages between the walk-ups.
+- Plates and notices that cannot be read are drawn as lines.
 
 - The repeat of the yard walls at −110.7, 29.6 and 57.7, and the back of every extension.
 - The heights of beds and bushes, from the camera height of 2.05 m, to about 15 cm.
@@ -77,8 +103,11 @@ the repository. Stop IDs below leave out the leading `09004800`.
   The chain also leaves both drive mouths and the zebra open.
 - The young palms by the gate follow the film of 2018 and the press photograph of 2026. In May 2017 tall
   ones, 12 to 19 m, stood in the same places.
-- The red congratulation banner of May 2017 was up for an occasion and is left out.
-
+- The red banner on the gate names a student. The one here congratulates "a student" and leaves the
+  name out.
+- The crossing at Gate 5 is centred on z −298.8 and the one at the main gate on −121.8. The circles put them at about
+  −295.4 and −119.4. The bus stop and the walks of the school depend on both.
+- Studs for the blind: the zebra of 绿怡南路 shows none in 2017 and has none here.
 - The visitor board and the cones at the north gate stand 4 m east and 6 m north of their real place. There
   they would block the path of the bus.
 - The school garage, the guard hut and the folding gate of Gate 5, and the notices by the main gate
@@ -87,6 +116,4 @@ the repository. Stop IDs below leave out the leading `09004800`.
 
 ## Still open
 
-- **The slip lane at the north end**, from −545 to −536.5, with its banyan in a white tiled
-  planter. The garage mouth there is 7 to 11 m too near. Both join the corner of 鸿福路.
-- Crowns and species of the street trees, and the facades behind them.
+- A trench with concrete lids crosses 绿怡南路 at x 406. It belongs to the junction with 福荫路.

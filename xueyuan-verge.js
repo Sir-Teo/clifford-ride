@@ -11,7 +11,7 @@ const match=c=>Object.assign(c,{matched:true});
 // The body of a bush is the dark inside. Lit leaves stand off it.
 const leaf=[.26,.35,.09],bush=match([.34,.42,.11]),lime=match([.42,.5,.12]),tall=match([.36,.43,.12]),up=[0,1,0];
 // The bed in front is a brighter yellow green than the bushes.
-const bed=[.5,.66,.14],sunny=[.62,.7,.17],shady=[.4,.5,.12],leafage=[.5,.57,.14];
+const bed=[.5,.66,.14],sunny=[.68,.72,.19],shady=[.5,.57,.14],leafage=[.5,.57,.14];
 const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n)};
 
 function kerb(W){
@@ -34,9 +34,14 @@ function kerb(W){
   }
 }
 
-// A separate bush: narrow at the foot, widest near the top and cut level.
-function roundBush({buf,ground,compact},axis,a,b,width,height,colour){
-  const m=(a+b)/2,x=axis(m),B=buf('hedge',x,m),y=ground(x,m),n=compact?6:8,l=(b-a)/2+.06,w=width/2+.06;
+// The shaded inside of a separate bush: narrow at the foot and well within
+// the sprays, which carry the outline. A few bare stems show between them.
+function roundBush({buf,ground,compact,lin},axis,a,b,width,height,colour){
+  const m=(a+b)/2,x=axis(m),B=buf('hedge',x,m),y=ground(x,m),n=compact?5:7,l=(b-a)*.35,w=width*.3;height*=.84;
+  if(!compact)for(let i=0;i<4;i++){
+    const u=m+l*(.9*Math.sin(m*5.1+i*2.3)),v=u+.34*Math.sin(m*3.7+i*4.1),X=x+w+.1+.07*Math.sin(m+i*3),h=height*(.62+.2*Math.sin(m*2+i));
+    buf('plain',x,m).quad([X-.05,y-.1,u+.018],[X-.05,y-.1,u-.018],[X+.05,y+h,v-.011],[X+.05,y+h,v+.011],[.8,.6,0],[[0,0],[.1,0],[.1,1],[0,1]],lin('#9a937c'));
+  }
   const rows=compact?[[.02,.3],[.5,.9],[.95,.8]]:[[.02,.28],[.3,.66],[.62,.98],[.9,.9],[1,.5]];
   const p=(k,i)=>{
     const t=(i%n+.5)*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t),q=(c**4+s**4)**-.25,j=i%n;
@@ -77,9 +82,9 @@ function planting(W){
     const clipped=b-a>4.2;
     (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);
     // Overlapping layers that rise and dip, so no straight dark band shows.
-    const rows=clipped&&h>1.9?[[0,.32],[.17,.32],[.34,.32],[.52,.32],[.72,.34]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.14,.4],[.38,.4],[.64,.42]];
-    for(const [i,[y,t]] of (W.compact?rows.slice(-1):rows).entries())
-      looseStrip(W,wavy(o-w*(clipped||y>.3?.34:.16),H*y,clipped?.05*h:.05,i*2.3)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
+    const rows=clipped&&h>1.9?[[0,.32],[.17,.32],[.34,.32],[.52,.32],[.72,.34]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.1,.42],[.36,.42],[.64,.44]];
+    for(const [i,[y,t]] of (W.compact?rows.slice(clipped?-1:-2):rows).entries())
+      looseStrip(W,wavy(o-w*(clipped||y>.3?.34:.16),H*y,clipped?.05*h:.05,i*2.3)(a),b-a,[1,0],{h:H*t,w:.32,tone,gaps:clipped?0:.12,seed:Math.round(Math.abs(a)*10)+i*5});
   }
 }
 
