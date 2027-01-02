@@ -50,8 +50,8 @@ export function canopyProfile({tips,W},radius,height,cluster,type,leafMat,rng){
           // Dark body, broken silhouette and sunlit terminal leaves.
           for(let k=0;k<46;k++){
             const a=rng1()*Math.PI*2,d=k?Math.sqrt(rng1())*s:0;
-            const h=type===2&&k>12&&rng1()<.48?324:79+rng1()*19;
-            const l=k?light*(14+rng1()*20):13*light;
+            const h=type===2&&k>12&&rng1()<.48?324:(type<2?69:79)+rng1()*19;
+            const l=light*(type<2?k?9+rng1()*17:9:k?14+rng1()*20:13);
             g.fillStyle='hsl('+h+','+(h>200?44:32+rng1()*20)+'%,'+(h>200?l+24:l)+'%)';
             g.beginPath();g.ellipse(x+d*Math.cos(a),y+d*Math.sin(a)*spread,
               k?.176*s:.75*s,k?.124*s:.69*s*spread,tier?a*.04:a,0,Math.PI*2);g.fill();
