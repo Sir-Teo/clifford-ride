@@ -28,7 +28,7 @@ export function streetFinish(r){
 // warm tint of the source photos particularly on the little footways.
 export const streetTints={
   express:'#e6e2dd',avenue:'#ece7e1',concrete:'#cbc3ba',service:'#cec7bf',
-  school:'#b6aea6',hongfu:'#fbeedd',fuyi:'#a39c96',corner:'#d9d6d0',
+  school:'#b6aea6',hongfu:'#e9e1d8',fuyi:'#a39c96',corner:'#d9d6d0',
   cycle:'#a6b9c4',foot:'#b4cddd',path:'#b0c0cc',steps:'#aec6da',track:'#b6b5a6'
 };
 

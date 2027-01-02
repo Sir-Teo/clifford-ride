@@ -281,6 +281,7 @@ import {isCliffordHotel} from './hotel.js';
 import {stationSite} from './metro.js';
 import {gardenGates,collegeApron,schoolParking,schoolVerge,dormFront,dormApron} from './college-road.js';
 import {zebraCrossings} from './tactile.js';
+import {cornerLaneCut} from './hongfu-corner-plan.js';
 import {planHongfu,ownEdge,funnels} from './hongfu-plan.js';
 import {paintLanes,yihuMarks,eastYihuMarks,riseMarks} from './road-markings.js';
 import {paveShanBay} from './shan-pavers.js';
@@ -1336,7 +1337,7 @@ export function kerbCuts(bays){
   if(gates)on(192,(x,z)=>collegeApron(x,z));
   if(shade)on(4,(x,z)=>shadeApron(x,z));
   if(dorm)on(4,(x,z)=>dormApron(x,z));
-  if(front)on(192,(x,z)=>schoolParking(x,z));
+  if(front)on(192,(x,z)=>schoolParking(x,z)||cornerLaneCut(x,z));
   if(D?.yue)on(20,(x,z)=>yueParking(x,z,.16)||yueThroat(x,z));
   if(D?.yihuBend)on([5,19,622],(x,z,r)=>bendCut(x,z,r.i));
   if(D?.yihuEast)on([19,623],(x,z,r)=>eastCut(x,z,r.i));

@@ -9,7 +9,7 @@ export const north=-603.4,south=-584.2;
 export const reach=[-90,228];
 
 // Pale warm concrete, the linear value of streetTints.hongfu.
-export const slab=[.965,.855,.723];
+export const slab=[.815,.753,.687];
 
 const key=p=>p?.join();
 export function planHongfu(roads){
@@ -57,7 +57,7 @@ export function ownEdge(r,x,side){
   if(r.finish!=='hongfu')return false;
   if(r.i===569)return x>reach[0];
   if(r.i===267)return x<380;
-  if(r.i===11)return side<0?x<347:x<reach[1]||x>262&&x<390;
+  if(r.i===11)return side<0?x<347:x<reach[1]||x>244.5&&x<390;
   return r.i===568&&x<(side>0?214:380);
 }
 

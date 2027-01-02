@@ -467,7 +467,7 @@ export function wonderlandSouth({top},env){
     const restaurant=a>=515&&a<551,dining=a>=384.1&&a<434.5;
     const g=door(a+.21,b-.21,restaurant?j%4:rooms[j-1],j%2?'#fff4dd':'#e9f0ef',span>6?6:4);
     const head=g+3.92,over=a===350,cap=over?31.08:a>=499?33.27:32.14;
-    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':dining?ink:restaurant?'#332a23':bands[j%5],'metal');
+    block(a+.21,b-.21,head,cap-head,.41,.89,a===317?'#2f3f2c':a===337?'#49251a':dining?ink:restaurant?'#332a23':bands[j%5],'metal');
     block(a+.21,b-.21,head,.075,.878,.124,bronze,'metal');
     for(const l of [a,b-.21]){
       block(l,l+.21,g+.53,cap-g-.53,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');

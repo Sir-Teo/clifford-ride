@@ -5,21 +5,21 @@ import {streetEdge,streetHedge,ironFence} from './street-edge.js';
 import {streetBarriers} from './street-barriers.js';
 import {paint,strip,arrow} from './street-marks.js';
 import {denseTree} from './street-planting.js';
-import {slab} from './hongfu-plan.js';
+import {turnLift} from './hongfu-corner-plan.js';
+import {hongfuCorner} from './hongfu-corner.js';
 import {underpassFrame,routeSigns} from './hongfu-signs.js';
 
 const level=.165,up=[0,1,0],square=[[0,0],[0,1],[1,1],[1,0]];
-const black='#24272a',cream='#dcd8ce',grey=[.62,.68,.74];
+const black='#24272a',cream='#dcd8ce',grey=[.7,.8,.92];
 const lerp=(line,x)=>{
   for(let i=1;i<line.length;i++){
     const [a,b]=line[i-1],[c,d]=line[i];
     if(x<=c||i===line.length-1)return b+(d-b)*(x-a)/(c-a);
   }
 };
-// Face of the south kerb, from the rounded corner of 学院路.
-const corner=[[246.2,-578.2],[246.9,-580.9],[248.6,-583.2],[251.6,-584.9],[256,-585.8],[262,-586.15]];
-const southLine=[[262,-586.15],[302.4,-586.5],[389.6,-590.35]];
-const southZ=x=>lerp(x<262?corner:southLine,x);
+// Face of the south kerb. hongfu-corner.js draws the part west of 270.
+const southLine=[[270,-586.25],[302.4,-586.5],[389.6,-590.35]];
+const southZ=x=>lerp(southLine,x);
 const wall=-580.5;
 // Centre railing, and the railing between the underpass lanes and the
 // eastbound carriageway.
@@ -28,15 +28,13 @@ const inner=[[332.5,-596.5],[347,-597.3],[363.4,-598]];
 const northIsland=[[351.8,-604.85],[379.4,-605.55]],southIsland=[[365.8,-597.95],[379.4,-598.5]];
 
 const edges=[
-  {line:corner,kerb:'plain',walk:[]},
   {line:southLine,kerb:'plain',walk:[]},
   {line:northIsland,out:-1,kerb:'plain',rise:.34,stone:.62,solid:true},
   {line:southIsland,out:1,kerb:'plain',rise:.34,stone:.5,solid:true}
 ];
 const clip=[.5,.66,.3];
 const hedges=[
-  {a:249.6,b:254,z:x=>-580.9-(x-249.6)*.68,width:1.35,height:.66,colour:clip},
-  {a:253.6,b:298.6,z:-583.95,width:1.05,height:.68,colour:clip},
+  {a:266.4,b:298.6,z:-583.95,width:1.05,height:.68,colour:clip},
   {a:346.4,b:351.6,z:-582.2,width:1.3,height:.42,colour:clip},
   {a:371,b:389.5,z:x=>southZ(x)+3.1,width:.95,height:.62,colour:clip},
   {a:357.6,b:361.5,z:-582.4,width:.9,height:.75,colour:[.3,.42,.2]}
@@ -44,7 +42,7 @@ const hedges=[
 const steel=[.42,.42,.39];
 // The railing round the path that descends along the school wall.
 const fences=[
-  {line:[[248.5,-572.6],[248.7,-578.3],[250.9,-581],[254.4,-583.1],[298.8,-583.25]],base:0,iron:1.08,pier:null,tint:steel}
+  {line:[[266,-583.25],[298.8,-583.25]],base:0,iron:1.08,pier:null,tint:steel}
 ];
 const barriers=[
   {type:'rail',line:centre},
@@ -60,39 +58,24 @@ const barriers=[
 ];
 // Lids and gullies seen in the lanes.
 const lids=[[281.3,-592.6],[304.6,-593.4],[307.8,-590.4],[327.6,-592.3],[321.6,-608.1],[343,-610.3],[356.3,-600.9]];
-const grates=[[250.6,-586.9],[279.6,-588.3]];
+const grates=[[279.6,-588.3]];
 
 // The forecourt of slabs between the kerb and the school wall.
-const back=x=>x<254?-580.9-(x-249.6)*.68+.5:x<299?-583.4:wall;
+const back=x=>x<299?-583.4:wall;
 export function mallLift(x,z){
-  return x>246.6&&x<389.6&&z<-578.2&&z>southZ(x)&&z<back(x)?level+.11:0;
+  return x<=270?turnLift(x,z):x<389.6&&z<-578.2&&z>southZ(x)&&z<back(x)?level+.11:0;
 }
 function forecourt({buf,ground}){
   const P=(x,z)=>[x,ground(x,z)+level+.11,z];
-  for(let x=249.6;x<389.6;){
-    const X=Math.min(389.6,x+2.5,x<254?254:x<299?299:1e3);
-    const mid=(x+X)/2,a=southZ(x)+.16,b=southZ(X)+.16,A=back(mid<254?x:mid),B=back(mid<254?X:mid);
+  for(let x=270;x<389.6;){
+    const X=Math.min(389.6,x+2.5,x<299?299:1e3);
+    const mid=(x+X)/2,a=southZ(x)+.16,b=southZ(X)+.16,A=back(mid),B=A;
     const n=Math.ceil((A-a)/2.4);
     for(let i=0;i<n;i++){
       const p=[P(x,a+(A-a)*i/n),P(x,a+(A-a)*(i+1)/n),P(X,b+(B-b)*(i+1)/n),P(X,b+(B-b)*i/n)];
-      buf('pave',x,a).quad(...p,up,p.map(([x,,z])=>[x*.45,z*.45]),grey);
+      buf('pave',x,a).quad(...p,up,p.map(([x,,z])=>[x*.24,z*.24]),grey);
     }
     x=X;
-  }
-  // Rounded corner, as a fan from its back edge.
-  const B=buf('pave',248,-581),hub=[249.6,-577.4],ring=[[246.35,-577.4],...corner.slice(0,4).map(([x,z])=>[x+.1,z+.1]),[249.6,southZ(249.6)+.16]];
-  for(let i=1;i<ring.length;i++){
-    const o=B.nv;
-    for(const [x,z] of [hub,ring[i],ring[i-1]])B.v(...P(x,z),0,1,0,x*.45,z*.45,...grey);
-    B.tri(o,o+1,o+2);
-  }
-  // Carriageway in front of the curve.
-  const C=buf('lane',248,-584),apex=[245.7,-586.4];
-  const rim=[[245.7,-577.6],...corner,[262.3,-586.4]];
-  for(let i=1;i<rim.length;i++){
-    const o=C.nv;
-    for(const [x,z] of [apex,rim[i-1],rim[i]])C.v(x,ground(x,z)+level-.004,z,0,1,0,x*.21,z*.21,...slab);
-    C.tri(o,o+2,o+1);
   }
 }
 
@@ -154,7 +137,7 @@ export function portalLamp({box,ground,canopyLamps,solid},x,z,dir){
 
 function furniture(env){
   const {box,cyl,ground,solid,walls}=env;
-  for(const [x,z] of [[266.4,-583.2],[284.6,-583.2],[303,-583.9],[324.5,-584.9],[346,-585.4],[367,-585.6],[388,-586.8]])portalLamp(env,x,z,-1);
+  for(const [x,z] of [[284.6,-583.2],[303,-583.9],[324.5,-584.9],[346,-585.4],[367,-585.6],[388,-586.8]])portalLamp(env,x,z,-1);
   for(const [x,z] of [[258.3,-608.6],[284.6,-606],[321.2,-613.4],[339.4,-616.2]])portalLamp(env,x,z,1);
   const top=(x,z)=>ground(x,z)+.27;
   // Thin camera poles and the braced pole with its box behind the railing.
@@ -211,11 +194,11 @@ function furniture(env){
 }
 
 function trees(){
-  const items=[],green=[.5,.64,.4],bright=[.9,1.12,.48];
+  const items=[],green=[.5,.64,.4],bright=[1.35,1.6,.6];
   const dense=(...a)=>items.push(...denseTree(...a));
   // Small round crowns in the hedge, then along the wall.
-  for(const [i,x] of [261.5,269.4,277,285,293.8].entries())dense(x,-583.5,.64,green,{azimuth:i*2.2,n:3,stretch:1.05});
-  for(const [i,x] of [307.7,314.2,320.3,327.6,335.6].entries())dense(x,-582.2,.46+.03*(i%3),[.95,.88,.4],{azimuth:i*1.7,n:3,stretch:1.45});
+  for(const [i,x] of [269.4,277,285,293.8].entries())dense(x,-583.5,.64,green,{azimuth:i*2.2,n:3,stretch:1.05});
+  for(const [i,x] of [307.7,314.2,320.3,327.6,335.6].entries())dense(x,-582.2,.37+.03*(i%3),[.95,.88,.4],{azimuth:i*1.7,n:3,stretch:1.45});
   for(const [i,x] of [371.8,378,384.6].entries())dense(x,-584.6,.6,green,{azimuth:i*2.9,n:3});
   // Forecourt: a dark round tree, a yellowing one, a terminalia in tiers
   // and a bright round crown beside it.
@@ -245,5 +228,5 @@ export function hongfuMall(env){
   forecourt(env);surface(env);
   streetBarriers(env,barriers);
   underpassFrame(E);routeSigns(E);furniture(E);
-  return [...items,...trees()];
+  return [...items,...trees(),...hongfuCorner(env)];
 }

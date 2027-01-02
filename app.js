@@ -1571,7 +1571,7 @@ const surf=(x,z)=>{
     if(z<0){
       if(x>160&&x<240&&z> -560&&z< -300)bump(luyiVergeLift(x,z));
       if(x>200&&x<600&&z> -920&&z< -580)bump(foodApronLift(x,z));
-      if(mall&&x>246&&x<390&&z> -592)bump(mallLift(x,z));
+      if(mall&&x>245&&x<390&&z> -592)bump(mallLift(x,z));
       if(x>500&&x<1200&&z> -1000)bump(fuhuaLift(x,z));
       if(x>880&&x<1000&&z> -1050&&z< -940)bump(wenxingLift(x,z,ground,wenxing));
       if(x>1140&&x<1320&&z> -860&&z< -720)bump(showroomLift(x,z,showCourts));

@@ -2,11 +2,13 @@
 // the street views of 28 December 2022. Stop IDs, and what is inferred,
 // are in docs/street-view-hongfu.md. Coordinates are game metres.
 import {directionBoard} from './xueyuan-crossing.js';
+import {turnClear} from './hongfu-corner-plan.js';
 import {north as N,south as S,slab} from './hongfu-plan.js';
-import {streetEdge,streetHedge,ironFence,goldHedge} from './street-edge.js';
+import {streetEdge,streetHedge,ironFence} from './street-edge.js';
 import {streetBarriers} from './street-barriers.js';
 import {paint,strip,arrow,disc} from './street-marks.js';
 import {denseTree,bareTree,travellersPalm,limb} from './street-planting.js';
+import {looseStrip} from './loose-planting.js';
 import {streetMouth} from './hongfu-mouth.js';
 import {huoli2Podium} from './huoli2-podium.js';
 import {hongfuMall} from './hongfu-mall.js';
@@ -28,8 +30,9 @@ const edges=[
   // Traffic island between the slip road and the stripes.
   {line:[[212.9,-603.9],[213.6,N],[222.3,N],[223.3,-604.2],[223.5,-612.6]],out:-1,kerb:'plain',walk:[]},
   {line:[[212.9,-603.9],[222.6,-612.8],[223.5,-612.6]],kerb:'plain',walk:[]},
-  {line:[[-88,S],[94.3,S]],kerb:'worn',walk:[[1.9,'lane',cement]]},
-  {line:[[105.6,S],[196,S],[226,-585.3]],kerb:'worn',walk:[[1.9,'lane',cement]]}
+  {line:[[-88,S],[50,S]],kerb:'worn',walk:[[1.9,'lane',cement]]},
+  {line:[[50,S],[94.3,S]],kerb:'plain',walk:[[1.9,'lane',cement]]},
+  {line:[[105.6,S],[196,S],[226,-585.3]],kerb:'plain',walk:[[1.9,'lane',[.5,.41,.32]]]}
 ];
 
 const hedges=[
@@ -48,8 +51,8 @@ const hedges=[
   {a:204.5,b:226,z:x=>southZ(x)+1.75,width:.7,height:.72,colour:dark},
   // Tall hedge grown through the railings of the villas, open at the
   // kindergarten gate.
-  {a:107.3,b:113.6,z:S+2.75,width:1,height:1.95,bottom:.3,colour:leaf},
-  {a:120.4,b:198.4,z:x=>southZ(x)+2.95,width:1.05,height:1.95,bottom:.3,colour:leaf},
+  {a:107.3,b:113.6,z:S+2.75,width:.7,height:1.72,bottom:.34,colour:[.62,.78,.36]},
+  {a:120.4,b:198.4,z:x=>southZ(x)+2.95,width:.7,height:1.72,bottom:.34,colour:[.62,.78,.36]},
   {a:121,b:204,z:x=>southZ(x)+2.15,width:.5,height:.34,colour:dark}
 ];
 const fences=[
@@ -59,8 +62,8 @@ const fences=[
   {line:[[92,N-3.1],[135.4,N-3.1]],base:.5,iron:1.6,pitch:7.23,emblem:true},
   // The walk-ups of 绿怡居 and their white tiled piers.
   {line:[[31.5,S+2.7],[91,S+2.7]],base:.6,iron:1.45,pitch:7.4,wall:'#d9d7d0',stone:'#e2e0d9'},
-  {line:[[106.9,S+2.75],[120.1,S+2.95]],base:.35,iron:1.55,pitch:6.6,pier:[.5,.5,2.6],stone:'#d9cfb6'},
-  {line:[[120.1,S+2.95],[196,S+2.95],[226,-582.4]],base:.35,iron:1.55,pitch:9,pier:[.5,.5,2.6],stone:'#d9cfb6'}
+  {line:[[106.9,S+2.75],[120.1,S+2.95]],base:.35,iron:1.55,pitch:6.6,pier:[.5,.5,2.6],stone:'#cabd9f',courses:'#8f8468'},
+  {line:[[120.1,S+2.95],[196,S+2.95],[226,-582.4]],base:.35,iron:1.55,pitch:9,pier:[.5,.5,2.6],stone:'#cabd9f',courses:'#8f8468'}
 ];
 
 const blocks=(a,b,z,pitch,o)=>({type:'blocks',line:[[a,z],[b,z]],pitch,...o});
@@ -70,8 +73,10 @@ const barriers=[
     link:'tape',height:.09},
   {type:'bars',line:[[86,N-.95],[90.3,N-.95]],base:.285},
   blocks(113.5,142.7,N+.7,3.5),
-  blocks(-70,92,S-.55,6.4),
-  {type:'blocks',line:[[107,S-.55],[193,S-.55]],pitch:6.1},
+  blocks(-70,48,S-.55,6.4),
+  blocks(54.4,92,S-.55,6.3,{link:'bar'}),
+  blocks(107,160,S-.55,6.1,{link:'bar'}),
+  blocks(166.1,193,S-.55,6.1),
   {type:'blocks',line:[[199.5,S-.68],[224,-585.75]],pitch:6.1,link:'bar'},
   // Centre of the approach to 学院路, on the double yellow line.
   {type:'blocks',line:[[180.4,-595.85],[211.6,-595.85]],pitch:6.5,link:'bar'},
@@ -87,7 +92,7 @@ const lids=[[61.7,-586.3],[69.9,-592.1],[74.5,-597.3],[77.3,-597.6],[79.5,-596.3
   [96.2,-597.9],[99.3,-595.8],[93.2,-594.3],[92.3,-592.8],[98.7,-593],[118.3,-595.3],[126.7,-596.6],
   [106.5,-599.8],[136.3,-598.7],[138,-595.1],[132.6,-593.3],[134,-587.8],[157.8,-599.3],[161.5,-592.3],
   [165.7,-593.3],[171,-597.3],[216,-601.3],[218,-585.9],[250.6,-588.1]];
-const trenches=[[83.9,87.8,-602.4,-599.7],[151.6,155.5,-601.1,-598.9],[163.8,167,-588.9,-586.6]];
+const trenches=[[83.9,87.8,-602.4,-599.7],[151.6,155.5,-601.1,-598.9],[163.8,167,-588.9,-586.6],[257.4,260.4,-588.9,-586.9]];
 // Cut and filled slabs: x, z, x, z, shade.
 const repairs=[[81,-601.4,117,-599.9,.56],[60.8,-587.2,62.7,-585.3,.8],[73.4,-598.5,80.6,-595.3,.86],
   [93,-598.9,97.4,-596.5,.74],[117.3,-596.3,119.3,-594.3,.82],[125.8,-597.5,127.7,-595.7,.72],
@@ -109,17 +114,15 @@ export function hongfuTrees(){
   // Rubber trees and shrubs inside the last bays of railings.
   for(const [x,z,s] of [[211.5,-580.6,1.3],[201.5,-578.6,1.25],[216.5,-577.6,1.2]])dense(x,z,s,green);
   for(let i=0;i<14;i++)items.push({k:2,x:197+i*1.95,z:-579.9+.8*Math.sin(i*2),s:1.5+.35*(i%3),c:i%3?[.5,.68,.38]:[.8,.95,.45],azimuth:i*2.6,stretch:1.3});
-  for(let i=0;i<30;i++){
-    const x=107.8+i*3.05;
-    items.push({k:2,x,z:southZ(x)+2.7+.25*Math.sin(i*2.7),s:x>114&&x<120?1.3:1.15+.3*((i*7)%5)/4,lift:x>114&&x<120?0:1.15,c:i%4?[.5,.66,.3]:[.72,.85,.36],azimuth:i*2.1,stretch:1.05+.12*((i*3)%4)/3});
-  }
-  for(const [i,x] of [33,41.5,49.5,57,69.2,77.5,86.5].entries())
-    dense(x,S+1.5+(i%3)*.4,(x===69.2?1.75:1.5)+.1*Math.sin(i*2),green,{crown:i%3?1:0,azimuth:i*1.9,n:x===69.2?6:4});
+  for(const x of [114.3,116.4,118.5])items.push({k:2,x,z:S+2.8,s:1.3,c:[.72,.85,.36],azimuth:x*2.1,stretch:1.1});
+  for(const [i,x] of [33,41.5,49.5,61.6,69.2,77.5,86.5].entries())
+    dense(x,S+1.5+(i%3)*.4,(x===61.6?1.75:1.5)+.1*Math.sin(i*2),green,{crown:i%3?1:0,azimuth:i*1.9,n:x===61.6?6:4});
   for(let i=0;i<14;i++)items.push({k:2,x:34+i*4.1,z:S+2.2+(i%3)*.15,s:.9+.35*((i*5)%3)/2,c:i%3?[.55,.72,.36]:[1.1,1.1,.45],azimuth:i*2});
   for(let i=0;i<10;i++)dense(-84+i*11.4,S+1.6,1.2+.08*Math.sin(i*2.7),green,{azimuth:i*2.6});
   // Terminalia in flat tiers along the planter, turning in December,
   // with clipped globes between them.
-  for(let i=0;i<7;i++)items.push(tree(165.6+i*5.9,N-1.3,1.16+.07*(i%3),3,[1.6,1.3,.46],{azimuth:i*1.3,stretch:.76+.05*(i%2)}));
+  for(let i=0;i<7;i++)items.push(tree(165.6+i*5.9,N-1.3,1.02+.06*(i%3),3,[1.4,1.16,.46],{azimuth:i*1.3,stretch:.98+.06*(i%2)}));
+  for(let i=0;i<13;i++)items.push({k:2,x:165.2+i*2.75,z:N-.95,s:1.02+.1*(i%3),lift:.52,c:i%3===1?[1,1.15,.5]:[3.1,2.1,.35],azimuth:i*2.1,stretch:.92});
   // One wide fig closes over the island.
   dense(214.6,-605.6,2.0,[.42,.56,.34],{azimuth:1.1,stretch:.92,n:6,spread:4.3});
   dense(232.2,-576.6,1.9,green,{azimuth:.5,n:6});dense(226.6,-575.4,1.5,green,{azimuth:2.5});
@@ -137,7 +140,7 @@ export function hongfuTrees(){
   for(let i=0;i<8;i++)items.push({k:2,x:51.5+i*2.9,z:N-4.5-(i%2)*.7,s:1.15+.3*(i%3),c:i%4?[.8,1,.5]:[1.3,1.2,.4],azimuth:i*2});
   for(let i=0;i<17;i++)items.push({k:2,x:94.8+i*2.45,z:N-4.3-(i%3)*.6,s:1.9+.45*((i*5)%4),c:i%5?[.6,.82,.4]:[1.05,1.1,.4],azimuth:i*2.3,stretch:1.25});
   // Two silver fan palms by the gate, two dark ones before the shop.
-  for(const [x,z,s,c,stretch=1] of [[49.3,N-4.6,1.42,[2.5,2.1,2.5]],[52.6,N-4.8,1.24,[2.5,2.1,2.5]],[132.6,N-3.6,1.3,[2.2,1.9,2.2],1.4],[136.8,N-3.6,1.22,[2.2,1.9,2.2],1.45]])
+  for(const [x,z,s,c,stretch=1] of [[49.3,N-4.6,1.42,[1.75,1.95,2.3]],[52.6,N-4.8,1.24,[1.75,1.95,2.3]],[132.6,N-3.6,1.3,[1.6,1.75,2.1],1.4],[136.8,N-3.6,1.22,[1.6,1.75,2.1],1.45]])
     items.push({k:1,fanBed:true,x,z,s,c,azimuth:x,stretch});
   // Young trees and shrubs between the clipped hedge and the railings.
   for(let i=0;i<10;i++)items.push({k:2,x:112.6+i*1.85,z:N-2.75+.2*Math.sin(i*2.2),s:1.5+.4*((i*3)%4)/3,lift:.15,c:i%3?[.62,.82,.36]:[1,1.1,.4],azimuth:i*2.3,stretch:1.3});
@@ -148,7 +151,7 @@ export function hongfuTrees(){
   return items;
 }
 // Generic roadside planting and lamps that the pictures do not show.
-export const hongfuClear=t=>t.k<4&&t.x>-92&&t.z<-580.6&&
+export const hongfuClear=t=>t.k<4&&turnClear(t.x,t.z)||t.k<4&&t.x>-92&&t.z<-580.6&&
   (t.x<230&&t.z>-609.5||t.x>130&&t.x<209&&t.z>-624||t.x>246&&t.x<392&&t.z>-621.5);
 
 function surface(env){
@@ -407,21 +410,22 @@ function furniture(env){
   cameraPole(env,106.3,N-.5,1);cameraPole(env,182.8,S+.42,-1,4.3);
   box('plain',107.9,ground(107.9,N-.48)+.25,N-.48,.42,.86,.42,'#26282a');
   parkFront(env);
-  const gold=goldHedge(env);
-  for(let i=0;i<13;i++){
-    const x=165.2+i*2.75,z=N-.95,g=ground(x,z)+.5,r=.56+.06*(i%3),leaf=i%3===1?'hedge':gold,c=i%3===1?'#8fa858':'#ffffff';
-    for(const [h,a,b] of [[0,.72,1],[.55,1,.93],[1.1,.93,.45]])cyl(leaf,x,g+h*r,z,r*a,r*.56,c,9,r*b);
-  }
   for(const x of [167.4,193.2])slimLamp(env,x,N-1.6,1);
   // The direction board faces both ways at the head of the chain.
   for(const s of [1,-1])sign('',213+s*.03,ground(213,-595.9)+.92,-595.9,s*half,.5,.62,
     {bg:'#1e3052',draw:directionBoard,streetPlate:true,glow:.05});
-  for(let i=0;i<5;i++)box('plain',231.9,ground(231.9,-583.6)+.1,-582.4-i*.72,.34,3.7,.42,i%2?'#e3ded4':'#a8474b');
+  // Four upright red boards in the hedge at the corner. Their lettering is
+  // left as plain strokes.
+  for(const [x,z] of [[227.3,-580.9],[226.4,-581.3],[225.4,-581.6],[224.4,-582]]){
+    const y=ground(x,z);
+    box('plain',x,y+.1,z,.58,3.1,.12,'#9c4a42',-.5);
+    for(let i=0;i<5;i++)box('plain',x-.032,y+.95+i*.38,z-.06,.26,.2,.03,'#d9cfc6',-.5);
+  }
   for(const [x,z,h,a] of [[98.6,N-4.6,7.6,.2],[102.6,N-4.6,8,-.3],[118.6,N-4.5,7.6,.1],[126.9,N-3.9,7.4,.35],[129.2,N-3.7,8.2,-.2],[130.5,N-3.6,9,.12]])
     travellersPalm(env,x,z,h,a);
   bareTree(env,67.9,N-2.6,5.6);
   // Twisted trunk beside the stripes and the spreading fig across the road.
-  for(const [x,z,k,t] of [[110.4,N-2.6,1,[.33,.27,.2]],[69.2,S+1.5,1.7,[.2,.16,.12]]]){
+  for(const [x,z,k,t] of [[110.4,N-2.6,1,[.33,.27,.2]],[61.6,S+2.2,1.7,[.2,.16,.12]]]){
     const y=ground(x,z),p=(u,v,w)=>[x+u*k,y+v*k,z+w*k];
     for(const [a,b,r,q] of [[[0,-.1,0],[.1,1.5,.05],.3,.26],[[.1,1.5,.05],[-1.1,3.3,.2],.22,.15],[[.1,1.5,.05],[.9,3.4,-.2],.2,.13],[[-.55,2.4,.1],[-.5,4.4,-.3],.13,.08],[[0,-.1,.1],[-.35,1.6,.15],.2,.14]])
       limb(env,p(...a),p(...b),r*k,q*k,t,7);
@@ -440,6 +444,20 @@ function streetPlate(g,w,h){
   g.restore();
 }
 
+// The tall hedge of the villas leans out through its railings: loose new
+// growth on top, leaves down the face, weeds and ground cover at the foot.
+function looseHedges(env){
+  const line=(off,rise)=>(from,to)=>t=>{
+    const x=from+t;
+    return [x,env.ground(x,southZ(x)+off)+rise,southZ(x)+off];
+  };
+  const lime=[.34,.44,.085],mid=[.15,.255,.06];
+  let n=0;
+  for(const [a,b] of [[107.3,113.6],[120.4,146],[146,172],[172,198.4]])
+    for(const [off,rise,h,w,tone,gaps] of [[2.78,1.5,.6,.42,lime,.1],[2.62,.75,.95,.3,mid,.06],[2.3,.06,.5,.55,mid,.2]])
+      looseStrip(env,line(off,rise)(a,b),b-a,[0,-1],{h,w,tone,gaps,seed:++n});
+}
+
 export function hongfuStreet(env){
   if(env.roads[569]?.finish!=='hongfu')return [];
   for(const e of edges)streetEdge(env,{...e,walls:env.walls});
@@ -447,7 +465,7 @@ export function hongfuStreet(env){
   for(const f of fences)ironFence(env,f);
   surface(env);paving(env);
   streetBarriers(env,barriers);
-  furniture(env);
+  furniture(env);looseHedges(env);
   const items=[];
   streetMouth({...env,items});huoli2Podium({...env,items});
   // Three parked scooters under the tree east of the slip road.

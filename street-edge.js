@@ -81,7 +81,7 @@ export function streetHedge(env,{a,b,z,width=.8,height=.9,colour=[.62,.72,.34],b
 // Ironwork between piers on a low wall. pitch is the pier spacing. The
 // uprights share the estate's railing material.
 export function ironFence({ground,buf,box,walls},{line,base=.55,wall='#dcd8cd',iron=1.5,
-  tint=[.03,.035,.032],pitch=8,pier=[.42,.42,2.3],stone='#dedacf',cap=true,emblem}){
+  tint=[.03,.035,.032],pitch=8,pier=[.42,.42,2.3],stone='#dedacf',cap=true,emblem,courses}){
   for(const [j,e] of line.entries())if(j){
     const [a,b]=line[j-1],[c,d]=e,L=Math.hypot(c-a,d-b),n=Math.max(1,Math.round(L/pitch));
     const yaw=Math.atan2(b-d,c-a),nx=-(d-b)/L,nz=(c-a)/L;
@@ -90,7 +90,12 @@ export function ironFence({ground,buf,box,walls},{line,base=.55,wall='#dcd8cd',i
       const t=i/n,x=a+(c-a)*t,z=b+(d-b)*t,y=ground(x,z);
       if(pier&&(i||j===1)){
         box('plain',x,y-.2,z,pier[0],pier[2]+.2,pier[1],stone,yaw);
-        if(cap){
+        if(courses){
+          // Small square tiles: joints every few courses, and a cap that
+          // flares out in two steps.
+          for(let h=.4;h<pier[2]-.1;h+=.36)box('plain',x,y+h,z,pier[0]+.012,.022,pier[1]+.012,courses,yaw);
+          for(const [h,o,t] of [[0,.1,.1],[.1,.22,.17]])box('plain',x,y+pier[2]+h,z,pier[0]+o,t,pier[1]+o,stone,yaw);
+        }else if(cap){
           box('plain',x,y+pier[2],z,pier[0]+.12,.09,pier[1]+.12,stone,yaw);
           box('plain',x,y+pier[2]+.09,z,pier[0]-.1,.12,pier[1]-.1,stone,yaw);
         }

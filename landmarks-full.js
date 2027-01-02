@@ -249,7 +249,8 @@ function cliffordSchool(site,sports){
     fence([[250.5,68],[250.5,56]]);
     fence([[250.5,-43],[250.5,-50]]);
   }else fence([[250.5,south+depth/2],[250.5,68]]);
-  let northEnd=-592;
+  // The rounded corner at 鸿福路 stands open to the pavement.
+  let northEnd=-547.5;
   for(const [a,b] of garageOpenings){
     fence([[250.5,northEnd],[250.5,a]],2.4);
     northEnd=b;

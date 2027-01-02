@@ -2,6 +2,7 @@
 // Both the pitch decal and the street frontage share this absolute datum.
 import {gateSigns} from './school-gate-signs.js';
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
+import {cornerDeck,cornerLine,cornerEnd,cornerSouth} from './school-corner.js';
 import {schoolEastHedge} from './school-east-hedge.js';
 import {schoolEastFront} from './school-east-front.js';
 import {eastLaneLift,eastPlantBlocked} from './school-east-plan.js';
@@ -26,7 +27,7 @@ export function fieldApproachY(x,z,g){
 // Approximate centre spacing from the two public Baidu access markers.
 // North to south. The northern opening serves outbound traffic only.
 export const garageOpenings=[[-541,-529],[-442,-420]];
-const bays=[[-580,-541,6],[-529,-442,13],[-420,-404,2]];
+const bays=[[cornerSouth,-541,1],[-529,-442,13],[-420,-404,2]];
 export const blocksSchoolGarage=({x,z,k})=>k<3&&(
   schoolEntryPlant(x,z)||eastPlantBlocked({x,z,k})||
   x>=250.9&&x<=356.2&&z>=-580.5&&z<=-403.5||
@@ -70,7 +71,7 @@ export function schoolGarageLift(x,z,ground){
 function schoolRails({ground,box,walls}){
   const pale='#d4d6d1',silver='#abb2b4',post='#e4e5df';
   const curb=z=>240.4-.4*(z+590.3)/194.5+5.95;
-  for(const [a,b,n] of [[-570.25,-541.88,12],[-528.05,-518.6,4]]){
+  for(const [a,b,n] of [[-548.3,-541.88,3],[-528.05,-518.6,4]]){
     walls.push([curb(a),a,curb(b),b]);
     const pitch=(b-a)/n;
     for(let i=0;i<=n;i++){
@@ -126,11 +127,15 @@ export function schoolGarage(env){
   const low=deck-6,ceiling=deck-.47;
   // Solid retaining walls support the pitch. The recessed driveway stops
   // at the back of the visible ramp and never opens into the terrain mesh.
-  block(258.5,355.8,-580,-404,low,deck-.35,slate);
+  block(cornerEnd,355.8,-580,-404,low,deck-.35,slate);
+  block(258.5,cornerEnd,cornerSouth,-404,low,deck-.35,slate);
   for(const [a,b] of bays)block(251.3,258.5,a,b,low,ceiling,slate);
-  block(251.05,356,-580.15,-403.85,ceiling,deck-.28,white,'white');
-  block(251.2,355.9,-580,-404,deck-.28,deck-.035,'#a49d91','pave');
-  wall(251.3,-580,355.8,-580);wall(355.8,-580,355.8,-404);
+  block(cornerEnd,356,-580.15,-403.85,ceiling,deck-.28,white,'white');
+  block(251.05,cornerEnd,cornerSouth,-403.85,ceiling,deck-.28,white,'white');
+  block(cornerEnd,355.9,-580,-404,deck-.28,deck-.035,'#a49d91','pave');
+  block(251.2,cornerEnd,cornerSouth,-404,deck-.28,deck-.035,'#a49d91','pave');
+  cornerDeck(env,deck,ceiling,lin(white),lin('#a49d91'));
+  wall(cornerEnd,-580,355.8,-580);wall(355.8,-580,355.8,-404);
   wall(355.8,-404,fieldGate.r,-404);
   wall(fieldGate.l,-404,251.3,-404);
   for(const [a,b] of bays)wall(251.3,b,251.3,a);
@@ -272,17 +277,22 @@ export function schoolGarage(env){
   }
 
   // The east rail doubles as a divider except at the shared approach.
-  for(const [x,n,s] of [[251.57,-579.6,-404.4],[355.57,-579.6,deckPassage.n],[355.57,deckPassage.s,-404.4]]){
+  for(const [x,n,s] of [[251.57,cornerSouth,-404.4],[355.57,-579.6,deckPassage.n],[355.57,deckPassage.s,-404.4]]){
     const count=Math.ceil((s-n)/2.74);
     for(let j=0;j<=count;j++)box('metal',x,deck-.05,n+(s-n)*j/count,.064,1.31,.064,dark);
     for(const y of [.24,.72,1.24])box('metal',x,deck+y,(n+s)/2,.071,.067,s-n,slate);
   }
   // The solid bays at the north bend already carry their own handrail.
-  for(const [z,l,r] of [[-579.6,251.57,northWall.left],[-579.6,northWall.right,355.57],
+  for(const [z,l,r] of [[-579.6,cornerEnd+.3,northWall.left],[-579.6,northWall.right,355.57],
     [-404.4,251.57,fieldGate.l],[-404.4,fieldGate.r,355.57]]){
     const n=Math.ceil((r-l)/2.61);
     for(let j=1;j<n;j++)box('metal',l+(r-l)*j/n,deck-.05,z,.064,1.31,.064,dark);
     for(const y of [.24,.72,1.24])box('metal',(l+r)/2,deck+y,z,r-l,.067,.071,slate);
+  }
+  for(let i=1;i<cornerLine.length;i++){
+    const [a,b]=cornerLine[i-1],[c,d]=cornerLine[i],L=Math.hypot(c-a,d-b),yaw=Math.atan2(b-d,c-a),x=(d-b)/L*-.3,z=(c-a)/L*.3;
+    for(const y of [.24,.72,1.24])box('metal',(a+c)/2+x,deck+y,(b+d)/2+z,L,.067,.071,slate,yaw);
+    for(const t of [0,.5])box('metal',a+(c-a)*t+x,deck-.05,b+(d-b)*t+z,.064,1.31,.064,dark,yaw);
   }
   block(fieldGate.l,fieldGate.r,-405,fieldGate.z,deck-.052,deck,'#c9bdab');
   for(const x of [fieldGate.l,fieldGate.r])

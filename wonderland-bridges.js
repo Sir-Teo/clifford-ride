@@ -53,7 +53,7 @@ const schoolEnd={
   front:-3.34, back:2.28, first:-.76, second:1.24, width:1.83,
 };
 
-const white='#f3efe5',stone='#c5b69d',steel='#869494',dark='#32454a';
+const white='#cfc3b4',stone='#c5b69d',steel='#869494',dark='#32454a';
 
 export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,buf,lin}){
   for(const bridge of bridgePlans(tops,ground)){
@@ -92,8 +92,8 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
       // Strings of small lamps hang in rows below the slab.
       if(buf)for(const d of [-1.9,-1.1,-.3,.5,1.3,2])for(const k of [0,1])
         buf('rail',...point(L/2,d)).quad(...(k?[[0,0],[0,1],[1,1],[1,0]]:[[1,0],[1,1],[0,1],[0,0]])
-          .map(([u,v])=>[point(3+u*(L-9),d)[0],y-.44-(1-v)*.34,point(3+u*(L-9),d)[1]]),
-          [k?1:-1,0,0],[[0,0],[0,1],[L/2,1],[L/2,0]],lin('#8f8676'));
+          .map(([u,v])=>[point(3+u*(L-9),d)[0],y-.44-(1-v)*.22,point(3+u*(L-9),d)[1]]),
+          [k?1:-1,0,0],[[0,0],[0,1],[L/2,1],[L/2,0]],lin('#a39480'));
       for(const s of [9,17])block(s,y-.4,.2,1.1,.05,.5,'#3d3a34');
     }
     for(const s of east?piers:[]){
@@ -117,10 +117,10 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
       const n=Math.round(b/1.53);
       block(b/2,y-.34,edge,b,.78,.28,east?'#a88b74':'#aa9f8b');
       for(let i=0;i<n;i++)
-        block(b*(i+.5)/n,y-.315,side*(rim+.14),b/n-.03,.71,.082,east?'#dbc09f':'#d2c1a8','plain');
+        block(b*(i+.5)/n,y-.315,side*(rim+.14),b/n-.03,.71,.082,east?'#dbc09f':'#bdab96','plain');
       block(b/2,y-.33,side*(rim+.18),b,.085,.048,'#ad977a');
-      block(b/2,y+.39,edge,b,.08,.46,east?'#c6af94':'#d8c8ad');
-      block(L/2,roof-.34,edge,L,.42,.46,east?'#bf6c62':'#e7d8bc');
+      block(b/2,y+.39,edge,b,.08,.46,east?'#c6af94':'#c0af9a');
+      block(L/2,roof-.34,edge,L,.42,.46,east?'#bf6c62':'#c8b8a4');
       block(L/2,roof+.06,edge,L,.115,.54,white);
       block(L/2,roof-.38,edge,L,.05,.49,east?'#a33c4a':'#ac9b83');
 
@@ -147,8 +147,8 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
     if(east){
       eastLights(bridge,block,sign);
     }else{
-      block(L/2,roof+.13,0,L,.205,1.53,'#c5af91');
-      block(L/2,roof+.335,0,L,.125,1.79,'#f4e1bd');
+      block(L/2,roof+.13,0,L,.205,1.53,'#b7a68f');
+      block(L/2,roof+.335,0,L,.125,1.79,'#cbbaa3');
       for(const d of [-1.65,-.96,.96,1.65])
         block(L/2,roof+.13,d,L,.044,.067,'#d6c6af');
       if(buf)bridgePaving(buf,lin,ground);
@@ -361,7 +361,7 @@ function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam
   const rod=(u,h,t,v,H,T,w,c)=>beam('metal',pt(L+t,h,-u),pt(L+T,H,-v),w,w,c);
   const [X,Z]=point(L+axis,-mid);
   solid(X,Z,back-front,east-west,angle);
-  place(mid,roof-.013,axis,east-west+.37,.19,back-front+.38,'#efe1c7');
+  place(mid,roof-.013,axis,east-west+.37,.19,back-front+.38,'#cdbeaa');
   place(.06,roof-.022,back/2,4.72,.19,back,white);
   place(-.5,roof,back+.59,3.42,.18,1.21,'#e0ceaf');
   for(const u of [-2.02,.99]){
@@ -424,7 +424,7 @@ function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam
   }
   place(east-.06,top-.75,axis,.12,lid-top+.75,deep,'#dfddd7');
   for(let i=0;i<20;i++)place(east+.02,top-.75,front+deep*(i+.5)/20,.05,lid-top+.75,.06,'#c9c8c2');
-  place(shaft,lid,axis,wide+.49,.22,deep+.46,'#dfd7c2');
+  place(shaft,lid,axis,wide+.49,.22,deep+.46,'#cfc4b2');
   place(shaft,base,axis,wide-.3,.66,deep-.5,'#6f8c46','hedge');
 }
 
