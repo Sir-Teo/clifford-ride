@@ -67,9 +67,9 @@ function planting(W){
     const clipped=b-a>4.2;
     (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);
     // Overlapping layers that rise and dip, so no straight dark band shows.
-    const rows=clipped&&h>1.9?[[0,.34],[.2,.34],[.42,.34],[.7,.36]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.08,.5],[.5,.48]];
+    const rows=clipped&&h>1.9?[[0,.32],[.17,.32],[.34,.32],[.52,.32],[.72,.34]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.08,.5],[.5,.48]];
     for(const [i,[y,t]] of (W.compact?rows.slice(-1):rows).entries())
-      looseStrip(W,wavy(o-w*.34,H*y,clipped?.085*h:.05,i*2.3)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
+      looseStrip(W,wavy(o-w*.34,H*y,clipped?.05*h:.05,i*2.3)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
   }
 }
 
@@ -102,8 +102,20 @@ function fittings(W){
   const foot=(z,o)=>{const x=centre(z)-o;return [x,ground(x,z),z]};
   const pole=(z,o,h,c,r=.05)=>{const [x,y]=foot(z,o);cyl('metal',x,y-.1,z,r,h+.1,c,7);solid(x,z,.1,.1);return [x,y,z]};
   // Camera masts: a grey box at head height and a bullet camera on an arm.
-  for(const [z,o,h,at] of [[-544.5,8.9,4.6,2.1],[-507.1,9,3.5,0],[-273.2,8.8,4.7,2.5],[7.7,8.8,4.7,2.5]]){
+  for(const [z,o,h,at] of [[-544.5,8.9,4.6,2.1],[-507.1,9,3.5,0],[-273.2,8.8,3.65,2.45],[7.7,8.8,3.65,2.45]]){
     const [x,y]=pole(z,o,h,white);
+    if(at>2.4){
+      // Two cameras one above the other between bent cable pipes, and a
+      // wide cabinet on the back of the mast.
+      box('metal',x-.14,y+at,z,.2,.54,.42,'#c3c6c2');
+      box('metal',x,y+h,z,.12,.24,.14,white);
+      box('metal',x+.04,y+h+.26,z,.26,.12,.16,white);box('metal',x+.08,y+h+.46,z,.36,.1,.18,white,.3);
+      if(!W.compact)for(const s of [-1,1]){
+        const a=V(x,y+h-.04,z+s*.1),b=V(x,y+h+.36,z+s*.25);
+        beam('metal',a,b,.045,.045,white);beam('metal',b,V(x+.04,y+h+.56,z+s*.16),.045,.045,white);
+      }
+      continue;
+    }
     if(at)box('metal',x+.12,y+at,z,.18,.42,.3,'#b9bdb9');
     beam('metal',V(x,y+h-.35,z),V(x+.42,y+h-.3,z+.1),.03,.03,grey);
     box('metal',x+.5,y+h-.36,z+.12,.34,.11,.12,white,-.2);

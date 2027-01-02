@@ -44,7 +44,7 @@ function extensions(W){
     }
     beam('metal',V(yardFront+.05,y+2.1,z-1),V(yardFront+.05,y+2.1,z+4),.03,.03,'#8a8b88');
     cyl('metal',yardFront+.3,y,z+2.2,.03,2.7,'#55595a',5);ball('white',yardFront+.3,y+2.82,z+2.2,.17,'#e6dcc2');
-    box('metal',yardFront-.35,y+(kind==='teal'?3.72:3.96),z+6.4,.34,.62,.86,'#dcdcd6');
+    box('metal',yardFront-.35,y+(open?3.01:kind==='teal'?3.72:3.96),z+6.4,.34,.62,.86,'#dcdcd6');
     for(const [s,t] of [[-.3,.5],[.3,.5]])box('white',yardFront+.02,y+.1,z+4.6*s*2,.012,2.5,t,'#c2c1ba');
   }
   // Three units one above the other on the house between 六街 and 七街.
