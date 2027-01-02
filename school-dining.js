@@ -629,6 +629,7 @@ function poolView(g,w,h){
 
 export function makeDining(W){
   W.art('daylight',W.compact?640:1280,W.compact?128:256,poolView,true);
+  W.mats.daylight.userData.water=true;
   finishes(W);
   shell(W);
   tables(W);
