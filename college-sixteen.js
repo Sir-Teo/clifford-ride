@@ -9,7 +9,7 @@ export function sixteenApproach(W){
   for(const u of [4.55,3.79])diagonalCone(W,x-tz*u,z+tx*u,'#192a47',.20);
 
   // Lower grey parasol behind the hedge, just north of the rose desk.
-  const a=228.13,b=-403.44,y=W.ground(a,b);
+  const a=229.58,b=-403.44,y=W.ground(a,b);
   W.cyl('metal',a,y-.045,b,.027,2.23,'#626465',5);
   W.solid(a,b,.073,.073);
   // The lighter folds hang below the ribs in the May 2017 view.
@@ -28,8 +28,8 @@ export function sixteenApproach(W){
   }
   // Append to the existing fleet so other instance variants stay fixed.
   return [
-    {k:5,x:228.69,z:b,s:.08,c:[.024,.035,.046]},
-    {k:4,x:213.45,z:-393.50,s:-Math.PI/2,parkModel:2,c:[.58,.58,.57],silverCover:'orange'},
-    {k:4,x:206.6,z:-393.5,s:Math.PI/2,parkModel:0,c:[.91,.89,.84]}
+    {k:5,x:230.14,z:b,s:.08,c:[.024,.035,.046]},
+    {k:4,x:219.95,z:-393.5,s:-Math.PI/2,parkModel:2,c:[.58,.58,.57],silverCover:'orange'},
+    {k:4,x:212.9,z:-393.5,s:Math.PI/2,parkModel:0,c:[.91,.89,.84]}
   ];
 }

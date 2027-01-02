@@ -3,6 +3,7 @@ import {Buf,at,buf,rng} from './world.js';
 import {luyiStripe} from './luyi-crossings.js';
 import {zhongyunRed} from './zhongyun-verge.js';
 import {staticRange} from './static-range.js';
+import {streetFinish} from './road-wear.js';
 
 const width=.45,pitch=.95;
 
@@ -58,7 +59,7 @@ export function paintCrossing(batch,road,d,bed){
   const yellow=localLength&&road.i===8;
   const [x,z,tx,tz]=at(road,d),half=road.w/2,radius=half+length/2;
   // world.ribbon stores each whole road in the batch of its first point.
-  const material=road.c<5||/大道/.test(road.n)?'road':'lane';
+  const material=streetFinish(road)[0];
   const {P,I,ni}=buf(material,...road.p[0]);
   const local=i=>[(P[i]-x)*tx+(P[i+2]-z)*tz,(P[i+2]-z)*tx-(P[i]-x)*tz,P[i+1]];
   const random=rng(road.i*701+Math.round(d*100)),age=.87+.13*random();

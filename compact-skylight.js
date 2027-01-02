@@ -17,11 +17,16 @@ const dry=[
   [[.247,.2,.162],[.269,.216,.172],[.318,.255,.246],[.114,.1,.08],[.243,.196,.159],[.258,.206,.165]],
   [[.027,.03,.035],[.028,.03,.035],[.039,.04,.049],[.01,.012,.007],[.026,.028,.034],[.028,.03,.035]]
 ],strength=[.76,.7,1];
+// The share of colour the haze takes out of the skylight at each hour.
+export const skyHaze=[.5,0,0];
 const faces={value:Array.from({length:6},()=>new Vector3())},probe=new Vector3();
 
 export function setSkylight(time,rain,intensity){
   const k=intensity/(strength[time]*(1+.22*rain));
-  faces.value.forEach((v,i)=>v.fromArray(dry[time][i]).lerp(probe.fromArray(wet[time][i]),rain).multiplyScalar(k));
+  faces.value.forEach((v,i)=>{
+    v.fromArray(dry[time][i]).lerp(probe.fromArray(wet[time][i]),rain);
+    v.lerp(probe.setScalar(v.x*.2126+v.y*.7152+v.z*.0722),skyHaze[time]).multiplyScalar(k);
+  });
 }
 
 export function skylit(material){

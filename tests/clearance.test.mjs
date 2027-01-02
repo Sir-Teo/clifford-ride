@@ -52,7 +52,8 @@ test('angled parking near sharp bends is screened for both cars and paint',()=>{
     for(const [a,b] of [[-12158,1092],[-12295,1090],[-12349,1089]])
       assert.ok(list.some(([x,z])=>x===a&&z===b));
   }
-  assert.equal(cars.length,19);
+  // Three more stood on the surveyed width of 鸿福路. See hongfu-plan.js.
+  assert.equal(cars.length,22);
   assert(!cars.some(([x,z])=>x> -1680&&x< -1340&&z> -2782&&z<410));
   assert.equal(bays.length,7);
   // Identify by position, independent of earlier planting and parking changes.

@@ -277,15 +277,15 @@ function elevation(F,a,b,top,kind,n){
   // brick return is blind and the turquoise sign fills a long opening.
   const cuts=a===330?[330,334.92,338.06,342.98,346]:a===415?[415,418.7,427]:
     a===427?[431.3,436.65,442]:null;
-  const span=(b-a)/n,colour=framed?'#9c5344':cream;
+  const span=(b-a)/n,colour=framed?'#c08872':a<346?'#c6a985':cream;
   const sill=a===330||a===427?35.19:framed?34.38:fins?32.35:34.1;
   const lintel=pier?41.55:fins?41.66:39.76;
   const inset=fins?.14:pier?.34:framed?.51:.81;
   const width=framed?1.28:pier?1.39:1.04;
-  const surface=framed?'redCourse':'plain';
+  const surface=framed||a<346?'redCourse':'plain';
   block(a,b,31.94,sill-31.94,width/2,width,colour,surface);
   block(a,b,lintel,top-lintel,width/2,width,colour,surface);
-  block(a,b,top-.127,.16,width/2,width+.17,framed?'#864134':'#e8d6bd');
+  block(a,b,top-.127,.16,width/2,width+.17,framed?'#a8604c':'#e8d6bd');
   if(framed||fins||pier){
     block(a-.086,b+.086,top-.34,.18,.86,1.98,red,'redCourse');
     block(a,b,32.07,.28,1.08,2.24,brick,'redCourse');
@@ -298,7 +298,7 @@ function elevation(F,a,b,top,kind,n){
     block(left,l,sill,lintel-sill,width/2,width,colour,surface);
     block(r,right,sill,lintel-sill,width/2,width,colour,surface);
     block(l,r,sill,.15,.69,.91,framed?copper:bronze,'metal');
-    panel(l,r,sill+.15,lintel-sill-.15,.316,fins?'#347182':framed?'#537079':'#43575a');
+    panel(l,r,sill+.15,lintel-sill-.15,.316,fins?'#56656d':a===317||a===330?'#2a2e2c':framed?'#537079':'#43575a');
     // The two bays over the bus stop are recessed and flower-lined in
     // 2019, 2021 and 2022. Their lower ledges project beyond the stone.
     if(a===374){
@@ -323,7 +323,7 @@ function elevation(F,a,b,top,kind,n){
     for(let j=0;j<=divs;j++){
       const x=l+(r-l)*j/divs;
       F.rail(x-.047,x+.047,sill+.15,lintel-sill-.15,fins?.67:.424,fins?.59:.15,
-        fins?'#65959b':steel);
+        fins?'#8d979b':steel);
     }
     for(const y of [sill+1.23,lintel-1.36])F.rail(l,r,y,.097,.465,.22,ink);
   }
@@ -403,7 +403,7 @@ function promenade({ground,buf,lin,cyl,solid,plants,box}){
 // Unresolved lettering is represented by shop categories. Only named
 // tenants go into SHOPS. The evergreen panel fits inside a single reveal.
 const banners={
-  317:['娱 乐',ivory],356:['时  装','#e4d6bd'],
+  317:['蒙自源',ivory],356:['时  装','#e4d6bd'],
   434.5:['轻 食   ·   咖 啡',ivory],442:['时  装',ivory],
   455:['COFFEE',ivory]
 };
@@ -467,7 +467,7 @@ export function wonderlandSouth({top},env){
     const restaurant=a>=515&&a<551,dining=a>=384.1&&a<434.5;
     const g=door(a+.21,b-.21,restaurant?j%4:rooms[j-1],j%2?'#fff4dd':'#e9f0ef',span>6?6:4);
     const head=g+3.92,over=a===350,cap=over?31.08:a>=499?33.27:32.14;
-    block(a+.21,b-.21,head,cap-head,.41,.89,a===337?'#49251a':dining?ink:restaurant?'#332a23':bands[j%5],'metal');
+    block(a+.21,b-.21,head,cap-head,.41,.89,a===317?'#2f3f2c':a===337?'#49251a':dining?ink:restaurant?'#332a23':bands[j%5],'metal');
     block(a+.21,b-.21,head,.075,.878,.124,bronze,'metal');
     for(const l of [a,b-.21]){
       block(l,l+.21,g+.53,cap-g-.53,.508,1.11,j%3?brick:cream,j%3?'redCourse':'plain');

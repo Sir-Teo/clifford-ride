@@ -1,4 +1,6 @@
 import test from 'node:test';
+import {turnLift} from '../hongfu-corner-plan.js';
+import {hongfuClear} from '../hongfu-street.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
@@ -65,18 +67,18 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
     cross.push([x,z,r.w/2]);
   }
   // Match the mapped objects before procedurally placed scooters.
-  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
+  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>!hongfuClear(t)).filter(t=>
     t.k!==4||!cross.some(([x,z,h])=>Math.hypot(t.x-x,t.z-z)<h+4.6)&&!blocksTravelLane(t.x,t.z,roadH,t.s));
   clearSchoolRoofs(items);
   clearMedianLamps(items);
   const found=crossingSites(W.roads,blocked,things(items),roadH);
-  assert.equal(cross.length,277);
+  assert.equal(cross.length,276);
   for(const [i,d] of [[224,210.702],[8,144.5],[580,36.85],[580,103.15],[580,254.56],[580,329.58],[580,502.14],[580,613.79]]){
     assert.ok(painted.get(W.roads[i]).includes(d));
     assert.ok(!found.get(W.roads[i])?.includes(d));
   }
   assert(!found.has(W.roads[761]));
-  assert.equal([...found.values()].flat().length,147);
+  assert.equal([...found.values()].flat().length,146);
   assert.ok(found.get(W.roads[20]).includes(503.7));
   assert.ok(found.get(W.roads[20]).includes(724.5));
   assert.ok(found.get(W.roads[20]).includes(923.78));
@@ -101,7 +103,8 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
       for(const side of [-1,1]){
         const X=x-tz*side*h,Z=z+tx*side*h;
         assert(!blocked(X,Z));
-        assert(!cut(X,Z,r,.35));
+        // The corner of 鸿福路 has its own paved island with no generic kerb.
+        if(cut(X,Z,r,.35))assert.ok(r.i===192&&d===10.5&&turnLift(X,Z)>.2);
         assert(nearRoad(X,Z,q=>q.c<=8).e>.35);
       }
     }

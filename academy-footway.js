@@ -9,13 +9,17 @@ function widen(d,a,b,line){
 }
 export function academyWalk(d,side){
   if(side<0){
-    if(d<92)return widen(d,12,84,north);
-    if(d<188)return widen(d,141,147,outer);
+    if(d<81)return widen(d,12,77,north);
+    // Bays run straight off the lane beside the garage.
+    if(d<193)return widen(d,85,187,lane(4.95));
     if(d<310)return widen(d,271,289,outer);
     if(d<620)return widen(d,397,403,outer);
     if(d<664)return widen(d,653,659,outer);
     return widen(d,674,722,crossing);
   }
+  // No side walk on the villa side: people keep to the edge of the lane,
+  // just clear of the parked cars.
+  if(d<674)return widen(d,20,668,lane(4.95));
   if(d<185)return widen(d,46,178,outer);
   if(d<270)return widen(d,238,242,outer);
   if(d<321)return widen(d,302,306,outer);

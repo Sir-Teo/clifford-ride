@@ -100,7 +100,7 @@ test('the pickup and delivery hoops share vertices within the original close-tri
       loops++;
     }
   }
-  assert.equal(loops,560);
+  assert.equal(loops,590);
 });
 
 test('the shop apron has openings in the avenue canopy, leaving lights and distant trees intact',()=>{
@@ -169,11 +169,11 @@ test('food street gate 5, parking and Wonder Park have distinct shaded openings'
 
 test('the white rail follows the bend and keeps the queue clear of the bridge and palms',()=>{
   const rail=solids.filter(([x,z,w,d])=>d===.116&&x<470);
-  assert.equal(rail.length,43);
+  assert.equal(rail.length,46);
   for(const [i,[x,z,w,d,yaw]] of rail.entries()){
     if(!i)continue;
     const [a,b,length,,angle]=rail[i-1];
-    if(i===17){
+    if(i===20){
       assert.ok(Math.abs(x-w/2-389.17)<.01&&Math.abs(a+length/2-376.3)<.01);
       continue;
     }

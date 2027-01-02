@@ -12,7 +12,6 @@ import {MeshStandardMaterial,DataTexture,DoubleSide,SRGBColorSpace,RepeatWrappin
   LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
 import {gardenPlateImage} from './garden-no2-finish.js';
 import {gardenGate} from './garden-gate.js';
-import {gardenNorthScreen} from './garden-north-screen.js';
 import {gardenPlants,streetPlants,streetCrowns,banyanPots,banyanRoots,porticoTree,porticoBedEnd} from './garden-plants.js';
 import {gardenFrontage,gardenBorder,pierGlobe} from './garden-frontages.js';
 import {gardenRowPlan,gardenQuarters} from './garden-rows.js';
@@ -129,10 +128,22 @@ export const gardenCuts=[[214.6,-517.95],[208.8,-517.95],[218,-516.23],[218,-513
 const fittedNodes=new Map([
   ['137.9,-575',[137.9,-581.3]],['220.4,-575.3',[220.4,-581.6]],
   ['138.1,-515.2',[138.1,-520.4]],['220.6,-515.5',[221.22,-520.7]],
-  ['138.3,-455.3',[138.3,-460.1]],['220.9,-455.6',[220.9,-460.4]],
+  ['138.3,-455.3',[138.3,-460.1]],['220.9,-455.6',[227.53,-460.4]],
+  // The lane behind the wire of 学院路. The map puts it 5 to 7 m too far
+  // west: the 2017 circles show its paving directly behind the wire, and
+  // the no-entry disc on its far verge triangulates to x 224.2.
+  ['222.7,43.6',[226.4,43.6]],['222.6,15.5',[226.47,15.5]],['222.5,-12.5',[226.53,-12.5]],
+  ['222.4,-40.6',[226.6,-40.6]],['222.3,-68.6',[226.66,-68.6]],['222.2,-96.7',[226.73,-96.7]],
+  ['222.1,-124.7',[226.79,-124.7]],['221.9,-169.9',[226.88,-169.9]],['221.7,-215.1',[226.98,-215.1]],
+  ['221.6,-260.2',[227.09,-260.2]],['221.4,-305.4',[227.2,-305.4]],['221.2,-350.6',[227.3,-350.6]],
+  ['221.1,-395.8',[227.4,-395.8]]
 ]);
 export function gardenRoad(points){
-  return points.map(q=>fittedNodes.get(q.join(','))?.slice()??q);
+  const line=points.map(q=>fittedNodes.get(q.join(','))?.slice()??q);
+  // North of the gate the lane keeps its surveyed bays beside the fence.
+  const i=line.findIndex((q,k)=>q[0]===227.53&&q[1]===-460.4&&line[k+1]?.[1]===-520.7);
+  if(i>=0)line.splice(i+1,0,[227.6,-499],[221.6,-513]);
+  return line;
 }
 // The source has 49 generic terrace lots here. Keep the raw records for
 // review but replace this group as a whole, including its old gate positions.
@@ -677,7 +688,6 @@ export function gardenLane(env){
   const {ground,buf,box,rng,lin,walls,tops}=env;
   const {x,z,width,depth}=COURT;
   env.mats.gardenTile=gardenPaving(rng);
-  gardenNorthScreen(env);
   function wall(a,b,c,d,h,w=.16,colour='#e2dfd2'){
     const len=Math.hypot(c-a,d-b),count=Math.ceil(len/2);
     for(let i=0;i<count;i++){
@@ -801,12 +811,13 @@ export function gardenLane(env){
   for(const h of [1.282,1.563])
     box('metal',212.882,postH+h,postZ+.342,2.375,.028,.034,'#343137');
   // Perimeter wall is separate from the oblique villa gate.
-  for(let i=0;i<32;i++){
+  for(let i=0;i<=16;i++){
     const a=-583+4*i,b=a+4,X=gardenFenceX(a),U=gardenFenceX(b),H=ground(X,a);
     if(a===-523)walls.push([X,a,U,b]);
-    else wall(X,a,U,b,.6,.27);
+    else if(i<16)wall(X,a,U,b,.6,.27);
     box('plain',X,H-.21,a,.38,2.41,.38,'#e3e0d3');
     box('plain',X,H+2.2,a,.49,.112,.49,'#dbd6c9');
+    if(i===16)break; // plain wire takes over here, xueyuan-verge.js
     if(a<=-527)boundaryCoil(env,a,b,X,U);
     if(a===-523){canopyMesh(env,a,b,X,U);continue}
     const A=H+.62,B=ground(U,b)+.62;

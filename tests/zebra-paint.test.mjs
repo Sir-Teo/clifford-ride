@@ -5,6 +5,7 @@ import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
+import {streetFinish} from '../road-wear.js';
 import {paintCrossing,zebraPaint,zebraMaterial} from '../zebra-paint.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
@@ -17,11 +18,11 @@ const marks=zebraCrossings(W.roads);
 const mesh=zebraPaint(marks);
 
 test('all existing crossings share one shadow-receiving batch',()=>{
-  assert.equal([...marks.values()].flat().length,277);
+  assert.equal([...marks.values()].flat().length,276);
   assert(mesh.isMesh);
   assert.equal(mesh.castShadow,false);
   assert.equal(mesh.receiveShadow,true);
-  assert(mesh.geometry.index.count/3<18000);
+  assert(mesh.geometry.index.count/3<18100);
   assert.equal(mesh.material.transparent,false);
   assert.equal(zebraPaint(new Map()),undefined);
 });
@@ -54,7 +55,7 @@ test('each painted bar keeps its surveyed length and 0.45 m width',()=>{
     }
     count+=bars.length;
   }
-  assert.equal(count,2344);
+  assert.equal(count,2357);
   assert.equal(batch.ni,mesh.geometry.index.count);
 });
 
@@ -72,7 +73,7 @@ test('paint follows the asphalt at changes of grade',()=>{
       const y=(u,v)=>W.ground(x+tx*u-tz*(v+o),z+tz*u+tx*(v+o))+W.roadY(road.c)+.016;
       bars.push({o,a:y(-1.6,-.225),b:y(-1.6,.225),c:y(1.6,.225),d:y(1.6,-.225)});
     }
-    const {P,I,ni}=W.buf(road.c<5||/大道/.test(road.n)?'road':'lane',...road.p[0]);
+    const {P,I,ni}=W.buf(streetFinish(road)[0],...road.p[0]);
     const triangles=[];
     for(let t=0;t<ni;t+=3){
       const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3;

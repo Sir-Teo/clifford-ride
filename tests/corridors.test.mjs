@@ -28,7 +28,7 @@ test('unavailable or disconnected street disables the trip', () => {
 
 test('the morning route uses real shared nodes and can be rebuilt after reordering',()=>{
   const trip=schoolRoute([...world.roads].reverse());
-  assert(Math.abs(trip.length-866.21)<.01);
+  assert(Math.abs(trip.length-866.07)<.01);
   assert.deepEqual(trip.course.at(-1),lakeRoute(world.roads).course[0]);
   const roads=new Set();
   let progress=0;

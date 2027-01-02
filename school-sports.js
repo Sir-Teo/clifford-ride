@@ -1,5 +1,6 @@
 // Clifford School, 学院路. Source and placement constraints in docs/school-sports.md.
 import {mouth} from './school-east-plan.js';
+import {offDeck} from './school-corner.js';
 import {westBanks,display,lip,stairFront,depth as rowDepth,tiers,rise as rowRise,base as rowBase} from './school-track-stand.js';
 import {DoubleSide, MeshStandardMaterial, RepeatWrapping, Vector3} from './lib/three.module.min.js';
 import {lightCourt} from './court-lighting.js';
@@ -29,8 +30,9 @@ export function schoolSportsPlan(data){
     goals.push({x:305.5,z:-491.5+side*52.5,dx:0,dz:side,half:3.66,h:2.44,d:2.18,r:.058});
     for(const z of [-520,-463])goals.push({x:305.5+side*32,z,dx:side,dz:0,half:2.4,h:2,d:1.56,r:.045});
     // East masts sit in the planting strip, clear of the jump runways.
-    const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
-    for(const z of stations)masts.push([side<0?253.1:357.25,z,-side]);
+    const stations=side<0?[-567.6,-510.5,-455.5]:[-560,-499,-420];
+    // The northern one stands inside the rounded corner, still on the line of the film view #schoolfield.
+    for(const z of stations)masts.push([side>0?357.25:z===-567.6?259.6:253.1,z,-side]);
   }
   return {old,courts,goals,masts,eastLights,terraces,jumps,serviceBlocks,backstops,westBanks};
 }
@@ -1211,7 +1213,14 @@ export function makeSchoolSports(env,data){
     if(raised){
       const geo=surface.geometry,pos=geo.attributes.position;
       for(let i=0;i<pos.count;i++)pos.setY(i,y);
-      pos.needsUpdate=true;geo.computeBoundingSphere();
+      pos.needsUpdate=true;
+      // The painted ground stops at the rounded corner of the deck.
+      if(geo.index){
+        const a=Array.from(geo.index.array),keep=[];
+        for(let i=0;i<a.length;i+=3)if(![0,1,2].some(k=>offDeck(pos.getX(a[i+k]),pos.getZ(a[i+k]))))keep.push(a[i],a[i+1],a[i+2]);
+        if(keep.length<a.length)geo.setIndex(keep);
+      }
+      geo.computeBoundingSphere();
     }
     return surface;
   }

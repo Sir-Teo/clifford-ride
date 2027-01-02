@@ -13,9 +13,11 @@ schoolHongfu({ground:W.ground,lin:W.lin,mats:{gardenCoil:true},box:(...a)=>boxes
   cv:(w,h)=>[{width:w,height:h},{fillRect(){},strokeRect(){},fillText:s=>letters.push(s)}]},deck);
 
 test('the tiled screen runs continuously across the school deck and raised courts',()=>{
-  const tiles=quads.filter(([m,a,b])=>m==='schoolTile'&&a[0]-b[0]>6&&Math.abs(a[1]-deck+.133)<1e-6);
-  assert.equal(tiles.length,22);
-  let left=251.25;
+  const tiles=quads.filter(([m,a,b])=>m==='schoolTile'&&a[0]-b[0]>6&&
+    Math.abs(a[1]-deck+(a[0]>355.91?.133:-.717))<1e-6);
+  // The rounded corner takes the first two of its bays, in school-corner.js.
+  assert.equal(tiles.length,17);
+  let left=267.35;
   for(const [,a,b,c,d,n] of tiles){
     assert.ok(Math.abs(b[0]-left)<1e-6);
     assert.deepEqual(n,[0,0,-1]);
@@ -55,7 +57,7 @@ test('the private driveway follows the angled road edge, with a level pedestrian
 });
 
 test('two striped barrier arms block the private lanes behind the parking sign',()=>{
-  const arms=boxes.filter(([m,,,,w,h])=>m==='white'&&w>3&&h<.11);
+  const arms=boxes.filter(([m,,,,w,h])=>m==='white'&&w>3&&h<.11&&h>.08);
   assert.equal(arms.length,2);
   assert.ok(letters.includes('P'));
   const [,a,b,,,normal]=quads.find(([m])=>m==='schoolEntry');
@@ -68,23 +70,27 @@ test('two striped barrier arms block the private lanes behind the parking sign',
 });
 
 test('the paired ribs carry square tile courses around all four faces and share the court post',()=>{
-  const ribs=quads.filter(([m,,,,d])=>m==='schoolTile'&&d[1]>deck+1.7);
-  assert.equal(ribs.length,19*2*4);
+  const ribs=quads.filter(([m,a,,,d])=>m==='schoolTile'&&a[0]>268&&d[1]>deck+1.7&&a[1]<deck-.5);
+  assert.equal(ribs.length,(9+3)*2*4);
   for(const [,a,b,c,,n,uv] of ribs){
     const dx=b[0]-a[0],dz=b[2]-a[2],w=Math.hypot(dx,dz);
     assert.ok(Math.abs(dx*n[2]-dz*n[0]-w)<1e-8);
     assert.ok(Math.abs(Math.abs(uv[1][0]-uv[0][0])-w*2)<1e-8);
-    assert.ok(Math.abs(uv[2][1]-(c[1]-deck+.133)*2)<1e-8);
+    const lip=[deck-.133,deck+.717].map(y=>Math.abs(uv[2][1]-(c[1]-y)*2));
+    assert.ok(Math.min(...lip)<1e-8);
   }
   const posts=boxes.filter(([m,,,z,w])=>m==='metal'&&z===-580.095&&w===.042);
-  assert.equal(posts.length,67);
+  assert.equal(posts.length,52);
   assert.deepEqual(posts.filter(([,x])=>x===355.9).map(b=>b[5]),[1.82]);
 });
 
 test('the merged sill and reveal leave the first three court bays solid',()=>{
-  for(const colour of ['#212525','#97968a']){
-    const spans=boxes.filter(b=>b[7]===colour).map(([,x,,,w])=>
-      [x-w/2,x+w/2].map(v=>Math.round(v*100)));
-    assert.deepEqual(spans,[[25125,35590],[37615,39640]]);
-  }
+  const spans=colour=>boxes.filter(b=>b[7]===colour).map(([,x,,,w])=>
+    [x-w/2,x+w/2].map(v=>Math.round(v*100)));
+  assert.deepEqual(spans('#97968a'),[[37615,39640]]);
+  assert.ok(spans('#212525').some(s=>s[0]===37615&&s[1]===39640));
+  // Red hoarding fills two bays of the street level, clear of the path.
+  const red=boxes.filter(b=>b[7]==='#641b2d');
+  assert.equal(red.length,2);
+  for(const [,x,y,z,w,h] of red)assert.ok(x-w/2>323&&x+w/2<340&&z<-580.16&&y+h<deck+.72);
 });

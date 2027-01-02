@@ -91,10 +91,10 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
   if(school)figureLight.stripBox.value.set(strip.x,strip.z,strip.w,strip.d);
   // These static batches use map coordinates directly. Modulate diffuse
   // irradiance to preserve the asphalt texture, markings and surface colour.
-  // Lawns and clipped hedges take the pool too, or a garden under its own
-  // lamp goes black at the kerb.
-  for(const name of ['road','lane','pave','kerb','paint','iron','crack','tactile','zebra','flatpaint','terrain','hedge','vergeSprays']){
-    const green=name==='terrain'||name==='hedge'||name==='vergeSprays';
+  // Clipped hedges take the pool too, or a garden under its own lamp goes
+  // black at the kerb. Lawns follow below.
+  for(const name of ['road','lane','pave','kerb','paint','iron','crack','tactile','zebra','flatpaint','hedge','vergeSprays']){
+    const green=name==='hedge'||name==='vergeSprays';
     if((green||name==='tactile'||name==='zebra'||name==='flatpaint') && !mats[name])continue;
     const mat=mats[name],prepare=mat.onBeforeCompile,key=mat.customProgramCacheKey();
     mat.onBeforeCompile=(shader,renderer)=>{

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {offDeck} from '../school-corner.js';
 import {trimPanel} from '../detail.js';
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import {gardenLook,gardenView,portraitBalcony} from '../garden-lane.js';
@@ -385,8 +386,9 @@ test('every basketball board is on its mapped court and all anchors clear nearby
 test('west lights rise behind the risers and frame the two views across the pitch',()=>{
   const west=poles.filter(([,x,,,,height])=>height>17&&x<305.5).sort((a,b)=>a[3]-b[3]);
   assert.equal(west.length,3);
-  for(const [,x,,z,r,h] of west){
-    assert.ok(x-r>251.2&&x+r<253.47);
+  for(const [i,[,x,,z,r,h]] of west.entries()){
+    // The northern mast stands inside the rounded corner of the deck.
+    assert.ok(i?x-r>251.2&&x+r<253.47:x===259.6&&!offDeck(x,z));
     assert.ok(z>-580&&z< -404&&h>24&&h<27);
   }
   for(const [hash,index,u,v] of [['#schoolfield',0,416,639],['#schoolside',2,251,552]]){
@@ -398,7 +400,7 @@ test('west lights rise behind the risers and frame the two views across the pitc
     const lights=mastLenses(X,Z);
     const height=lights.reduce((sum,[,a,,c])=>sum+(a[1]+c[1])/2,0)/lights.length;
     const q=new Vector3(X,height,Z).project(camera);
-    assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<24);
+    assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<24,[(1+q.x)*640-u,(1-q.y)*480-v].join());
   }
 });
 

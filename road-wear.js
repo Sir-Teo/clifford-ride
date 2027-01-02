@@ -15,6 +15,7 @@ export function roadProfile(r,d,apron=false,metres=r.w){
 // Preserve the material boundaries of the survey. The forecourt and
 // slab geometry at No. 2 bypass the normal concrete programme below.
 export function streetFinish(r){
+  if(r.finish)return ['lane',r.finish];
   if(r.c>=8)return ['pave',['cycle','foot','path','steps','track'][r.c-8]];
   if(r.c<5||/大道/.test(r.n))return ['road',r.c<3?'express':'avenue'];
   if(r.i===628&&r.n==='绿怡花园十八街')return ['lane','corner'];
@@ -27,7 +28,7 @@ export function streetFinish(r){
 // warm tint of the source photos particularly on the little footways.
 export const streetTints={
   express:'#e6e2dd',avenue:'#ece7e1',concrete:'#cbc3ba',service:'#cec7bf',
-  school:'#b6aea6',fuyi:'#a39c96',corner:'#d9d6d0',
+  school:'#d6cfc4',hongfu:'#e9e1d8',fuyi:'#a39c96',corner:'#d9d6d0',
   cycle:'#a6b9c4',foot:'#b4cddd',path:'#b0c0cc',steps:'#aec6da',track:'#b6b5a6'
 };
 
@@ -126,7 +127,7 @@ function finish(concrete){
     float x=vRoad.x+.5*width,d=vRoad.y;
     vec2 foot=max(fwidth(vRoad.xy),vec2(.0001));
     // Use the same nominal lane pitch and wheel spacing as zebra-paint.
-    float pitch=width/max(1.,floor(width/3.4+.5));
+    float pitch=width/max(1.,floor(width/${concrete?'(width>15.?4.7:3.4)':'3.4'}+.5));
     float streak=wn(vec2(x*8.,d*.32));
     float wandering=.19*(wn(vP.xz*.12)-.5);
     float tyrePitch=width<6.?width:pitch;

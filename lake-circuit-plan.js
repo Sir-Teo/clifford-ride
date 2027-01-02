@@ -37,7 +37,8 @@ function westVerge(t){
   if(t.k===1&&t.x>230&&t.x<232){
     t.x=Math.round((226.9+.35*Math.sin(t.z*1.7))*100)/100;
     if(bowlBeds.some(([,b])=>t.z>b-9.2&&t.z<b+2))t.x=224.5;
-    t.fanBed=true;t.s=.52+.07*Math.sin(t.z*2.9);
+    // 6.5 m tall with 2.4 m of bare stem. The rest of the model is buried.
+    t.fanBed=true;t.s=.95+.09*Math.sin(t.z*2.9);t.lift=-1;
   }else if(t.k===1&&t.x>244&&t.x<246){t.k=0;t.x+=2.6;t.s=1.05+.12*Math.sin(t.z)}
   // The loose kerb shrubs become the sparse foot of the hedge.
   else if(t.k===2&&t.x>228.5&&t.x<231&&!t.y){t.x=224.35;t.s*=.8;t.c=[.5,.66,.44]}

@@ -53,7 +53,7 @@ const schoolEnd={
   front:-3.34, back:2.28, first:-.76, second:1.24, width:1.83,
 };
 
-const white='#f3efe5',stone='#c5b69d',steel='#869494',dark='#32454a';
+const white='#cfc3b4',stone='#cdb49c',steel='#869494',dark='#32454a';
 
 export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,buf,lin}){
   for(const bridge of bridgePlans(tops,ground)){
@@ -87,7 +87,16 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
       }
       block(s+inward*.27,roof-.19,0,.68,.36,4.72,white,'plain');
     }
-    for(const s of piers){
+    if(!east){
+      pierPairs(bridge,block,solid,ground,angle);
+      // Strings of small lamps hang in rows below the slab.
+      if(buf)for(const d of [-1.9,-1.1,-.3,.5,1.3,2])for(const k of [0,1])
+        buf('rail',...point(L/2,d)).quad(...(k?[[0,0],[0,1],[1,1],[1,0]]:[[1,0],[1,1],[0,1],[0,0]])
+          .map(([u,v])=>[point(3+u*(L-9),d)[0],y-.44-(1-v)*.22,point(3+u*(L-9),d)[1]]),
+          [k?1:-1,0,0],[[0,0],[0,1],[L/2,1],[L/2,0]],lin('#5d5042'));
+      for(const s of [9,17])block(s,y-.4,.2,1.1,.05,.5,'#3d3a34');
+    }
+    for(const s of east?piers:[]){
       const [x,z]=point(s,0),base=ground(x,z)-.3;
       block(s,base,0,1.08,y-.42-base,1.32,stone,'plain');
       block(s,y-.99,0,1.34,.64,3.94,white,'plain');
@@ -108,10 +117,10 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
       const n=Math.round(b/1.53);
       block(b/2,y-.34,edge,b,.78,.28,east?'#a88b74':'#aa9f8b');
       for(let i=0;i<n;i++)
-        block(b*(i+.5)/n,y-.315,side*(rim+.14),b/n-.03,.71,.082,east?'#dbc09f':'#d2c1a8','plain');
+        block(b*(i+.5)/n,y-.315,side*(rim+.14),b/n-.03,.71,.082,east?'#dbc09f':'#bdab96','plain');
       block(b/2,y-.33,side*(rim+.18),b,.085,.048,'#ad977a');
-      block(b/2,y+.39,edge,b,.08,.46,east?'#c6af94':'#d8c8ad');
-      block(L/2,roof-.34,edge,L,.42,.46,east?'#bf6c62':'#e7d8bc');
+      block(b/2,y+.39,edge,b,.08,.46,east?'#c6af94':'#c0af9a');
+      block(L/2,roof-.34,edge,L,.42,.46,east?'#bf6c62':'#c8b8a4');
       block(L/2,roof+.06,edge,L,.115,.54,white);
       block(L/2,roof-.38,edge,L,.05,.49,east?'#a33c4a':'#ac9b83');
 
@@ -138,8 +147,8 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
     if(east){
       eastLights(bridge,block,sign);
     }else{
-      block(L/2,roof+.13,0,L,.205,1.53,'#c5af91');
-      block(L/2,roof+.335,0,L,.125,1.79,'#f4e1bd');
+      block(L/2,roof+.13,0,L,.205,1.53,'#b7a68f');
+      block(L/2,roof+.335,0,L,.125,1.79,'#cbbaa3');
       for(const d of [-1.65,-.96,.96,1.65])
         block(L/2,roof+.13,d,L,.044,.067,'#d6c6af');
       if(buf)bridgePaving(buf,lin,ground);
@@ -352,7 +361,7 @@ function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam
   const rod=(u,h,t,v,H,T,w,c)=>beam('metal',pt(L+t,h,-u),pt(L+T,H,-v),w,w,c);
   const [X,Z]=point(L+axis,-mid);
   solid(X,Z,back-front,east-west,angle);
-  place(mid,roof-.013,axis,east-west+.37,.19,back-front+.38,'#efe1c7');
+  place(mid,roof-.013,axis,east-west+.37,.19,back-front+.38,'#cdbeaa');
   place(.06,roof-.022,back/2,4.72,.19,back,white);
   place(-.5,roof,back+.59,3.42,.18,1.21,'#e0ceaf');
   for(const u of [-2.02,.99]){
@@ -401,27 +410,38 @@ function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam
   for(const h of [.41,.83,1.19])place(0,top+h,0,4.25,.07,.07,steel);
   for(const u of [-2.02,.99,2.12])place(u,top,0,.16,roof-top,.16,white);
 
+  // In December 2022 the east end is an open white frame: square columns
+  // to the ground, ribbed cladding round the upper level, and planting
+  // below. The floor plan keeps the earlier solid outline.
   const shaft=(landing+east)/2,base=ground(...point(L+axis,-shaft))-.22;
-  place(shaft,base,axis,east-landing,roof-base+.68,back-front,'#afebdc','foyer');
-  for(const t of [front-.04,back+.04]){
-    for(const u of [landing,shaft,east])
-      place(u,base,t,.13,roof-base+.77,.14,dark);
-    for(let h=base;h<roof+.46;h+=1.37)
-      place(shaft,h,t,east-landing,.072,.1,dark);
+  const wide=east-landing,deep=back-front,lid=roof+.68;
+  for(const u of [landing+.1,east-.25])for(const t of [front+.25,back-.25])
+    place(u,base,t,.5,lid-base,.5,'#e9e7e1','plain');
+  for(const t of [front+.06,back-.06]){
+    place(shaft,top-.75,t,wide,1.9,.12,'#dfddd7');place(shaft,roof-.5,t,wide,1.1,.12,'#dfddd7');
+    for(let i=0;i<12;i++)place(landing+wide*(i+.5)/12,top-.75,t+(t<axis?-.07:.07),.05,1.9,.04,'#c9c8c2');
+    for(const u of [landing+wide*.33,landing+wide*.67])place(u,top+1.1,t,.07,roof-top-1.6,.08,steel);
   }
-  for(const u of [east+.025,landing-.025]){
-    for(let i=0;i<=4;i++)place(u,base,front+(back-front)*i/4,.12,roof-base+.69,.096,dark);
-    for(let h=base;h<roof+.46;h+=1.37)
-      place(u,h,axis,.085,.072,back-front,dark);
+  place(east-.06,top-.75,axis,.12,lid-top+.75,deep,'#dfddd7');
+  for(let i=0;i<20;i++)place(east+.02,top-.75,front+deep*(i+.5)/20,.05,lid-top+.75,.06,'#c9c8c2');
+  place(shaft,lid,axis,wide+.49,.22,deep+.46,'#cfc4b2');
+  place(shaft,base,axis,wide-.3,.66,deep-.5,'#6f8c46','hedge');
+}
+
+// Square tiled piers stand in pairs under the school crossing.
+function pierPairs({point,y,piers},block,solid,ground,angle){
+  for(const [i,s] of piers.entries()){
+    const pair=i?[.2,-4.3]:[1.95,-2.15];
+    for(const d of pair){
+      const [x,z]=point(s,d),base=ground(x,z)-.3,h=y-.42-base;
+      block(s,base,d,.98,h,.98,'#e0d3bf','plain');
+      for(let k=1.55;k<h;k+=1.5)block(s,base+k,d,.996,.025,.996,'#a98f78','plain');
+      for(const e of [-.497,.497])block(s,base,d+e,.02,h,.012,'#b9a48e','plain');
+      solid(x,z,1,1,angle);
+    }
+    const mid=(pair[0]+pair[1])/2;
+    block(s,y-.62,mid,1.1,.27,pair[0]-pair[1]+1.1,'#efe9dc','plain');
   }
-  place(shaft,roof+.68,axis,east-landing+.49,.22,back-front+.46,'#dfd7c2');
-  place(shaft,base,axis,east-landing+.22,.41,back-front+.23,'#687273','plain');
-  for(const half of [-1,1])place(shaft+half*.419,base+.18,front-.14,.812,2.44,.09,'#91a4a3');
-  place(shaft,base+.18,front-.18,.031,2.44,.016,dark);
-  for(const half of [-1,1])place(shaft+half*.889,base+.18,front-.14,.094,2.44,.22,dark);
-  place(shaft,base+2.62,front-.14,1.92,.26,.24,dark);
-  place(shaft+1.08,base+1.21,front-.14,.135,.34,.056,steel);
-  place(shaft+1.08,base+1.29,front-.175,.062,.069,.016,white);
 }
 
 function bridgeConflict({east,origin,length,piers},{x,z,k}){

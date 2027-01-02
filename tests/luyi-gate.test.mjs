@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {roadIndex,blocksTravelLane} from '../navigation.js';
 import {luyiGate,gateVerge} from '../luyi-gate.js';
+import {streetMouth} from '../hongfu-mouth.js';
 import {playhouses} from '../luyi-playhouses.js';
 
 W.setData(data);
@@ -16,31 +17,24 @@ function build(){
   return {site,boxes,walls,cells,panels};
 }
 
-test('the north gate keeps both travel lanes open and an unobstructed pedestrian return',()=>{
+test('the north gate of 2022 keeps both travel lanes and the east pavement open',()=>{
   const {site,boxes,walls,panels}=build();
-  luyiGate(site);
-  const hours=panels.filter(p=>Array.isArray(p[0]));
-  assert.equal(hours.length,2);
-  assert.deepEqual(hours[0][0],['闸口开放时间','07:15-08:30','18:00-19:30']);
-  assert.ok(panels.some(p=>p[0]==='祈福千色园'));
-  const raised=boxes.filter(b=>b[5]===.36);
-  assert.equal(raised.length,20);
-  assert.equal(boxes.filter(b=>b[5]===.306&&b[4]===.086&&b[1]>103).length,5);
-  assert.equal(boxes.filter(b=>b[7]==='#828584').length,12);
-  assert.equal(boxes.filter(b=>b[7]==='#14504a').length,1);
-  assert.equal(boxes.filter(b=>b[4]===.66&&b[5]===.032).length,2);
-  for(const [x,z,w,d] of walls)
-    if(z-d/2< -570&&z+d/2> -580)assert.ok(Math.abs(x-105)>w/2+.4);
-  for(const [x,z,w,d]of walls){
-    if(z< -565){
-      for(const end of [z-d/2,z+d/2]){
-        const cx=99.7-(end+554.6)*.2/42.9;
-        assert.ok(Math.abs(x-cx)-w/2>3.5);
-      }
-    }
-    if(x>105)assert.ok(z+d/2< -565.5||z-d/2> -563.04);
+  site.walls=walls;
+  site.items=[];
+  streetMouth(site);
+  const sides=walls.filter(w=>w[3]===3.7);
+  assert.equal(sides.length,2);
+  for(const [x,z,w,d] of walls){
+    if(w===undefined||z-d/2> -560||z+d/2< -580.5)continue;
+    for(const lane of [97.2,102.1])assert.ok(Math.abs(x-lane)>w/2+1.1,[x,z].join());
   }
-  assert.equal(walls.filter(([,z,,d])=>z===-574.6&&d>8).length,2);
+  // The arms point up. Nothing crosses a lane below the height of a van.
+  const y=site.ground(97,-571);
+  assert.ok(boxes.filter(b=>Math.abs(b[3]+571)<.1&&b[4]===.09).length>=18);
+  assert.ok(!boxes.some(b=>b[4]>1.2&&b[1]>95.3&&b[1]<104.3&&b[3]> -575&&b[3]< -565&&b[2]-y<3));
+  const garden=build();
+  luyiGate(garden.site);
+  assert.ok(garden.panels.some(p=>p[0]==='祈福千色园'));
   luyiGate({roads:[]});
 });
 

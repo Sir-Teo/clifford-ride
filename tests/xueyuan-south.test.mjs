@@ -131,6 +131,6 @@ for(const compact of [true,false])test('road triangles cover lake and school app
       X.push(x+v*a);Z.push(z-u*a);
     }
   }
-  const Y=parkingHeights(X,Z,scene,{lane:W.mats.lane},W.ground);
+  const Y=parkingHeights(X,Z,scene,{lane:W.mats.lane,pave:W.mats.pave},W.ground);
   assert.ok(Y.every((y,i)=>y-W.ground(X[i],Z[i])>.015));
 });
