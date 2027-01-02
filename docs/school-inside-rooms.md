@@ -62,7 +62,7 @@ from them is used.
 The pool beyond the dining hall is a picture of the game's own pool, taken
 from its west side by day, at dusk and at night. It stands nine metres behind
 the glass, so it slides past the frames as you walk. The hall loads one of the
-three, about 80 KB, or under 30 KB on a phone. In the game the pool lies on
+three, at most 90 KB, or 31 KB on a phone. In the game the pool lies on
 the other side of the building, so the view itself is inferred.
 
 ## Close to the walls
