@@ -76,7 +76,16 @@ Exact heights, the lean of each tree and the gaps are inferred.
 
 ## Cost
 
-Measured at the twelve stops against the commit before, four views each. In full mode draw calls change by less than 2 percent at any stop, triangles by 2.9 percent at most, and textures settle at the same number. In compact mode triangles change by 0.3 percent at most and the texture count is equal. Let the page load all its streets before you measure. The first stop reads low until then.
+Measured at the twelve stops against the commit before, four views each.
+
+| Change | Full: triangles at the worst stop | Full: draw calls | Compact: triangles at the worst stop | Textures |
+| --- | --- | --- | --- | --- |
+| First pass over all roadside trees | +2.9% | within 2% | +0.3% | the same |
+| School rows, great figs, fan palms, bark | +0.5% | within 0.6% | +0.3% | 1 to 3 more |
+
+Let the page load all its streets before you measure. The first stop reads low until then. These are counts. The frame time on a real phone was not measured.
+
+Walking 8 m down 学院路 in steps of 10 cm, no step changes the picture much more than its neighbours, in full or compact mode. So the change between detail levels does not show there.
 
 ## Check
 
