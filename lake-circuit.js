@@ -466,6 +466,40 @@ function margins(site,lake,level){
   }
 }
 
+// The coping round the lake, in uneven blocks with a dark waterline, moss and
+// the red earth of the 2020 pictures showing where the bank has slipped.
+export function lakeLip({buf,compact},ring,level){
+  const pale=lin('#a79f8c'),warm=lin('#a98e74'),moss=lin('#6f7350'),wet=lin('#3d3b2b'),half=.35;
+  const area=ring.reduce((s,a,i)=>{const b=ring[(i+1)%ring.length];return s+a[0]*b[1]-b[0]*a[1]},0),side=area>0?1:-1;
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),wave=(x,z,k)=>.5+.5*Math.sin(x*k+z*k*.73+2*Math.sin(z*k*.41));
+  for(let i=0;i<ring.length;i++){
+    const a=ring[i],b=ring[(i+1)%ring.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+    if(L<1)continue;
+    const u=(b[0]-a[0])/L,v=(b[1]-a[1])/L,ix=-v*side,iz=u*side,n=Math.max(1,Math.round(L/(compact?3.7:1.9))),mesh=buf('plain',a[0],a[1]);
+    for(let j=0;j<n;j++){
+      const d=j*L/n-(j?0:.2),e=(j+1)*L/n+(j<n-1?0:.2),x=a[0]+u*(d+e)/2,z=a[1]+v*(d+e)/2;
+      const q=(t,o,h)=>[a[0]+u*t+ix*o,level+h,a[1]+v*t+iz*o];
+      const tone=.88+.2*wave(x*3.1,z*2.7,1.9),top=.47-.05*wave(x,z,2.3),red=wave(x,z,.17)>.82;
+      const body=mix(red?warm:pale,moss,.55*wave(x+40,z,.31)**2).map(c=>c*tone);
+      const face=(A,B,C,D,N,low,high)=>{
+        const k=mesh.nv;
+        [A,B,C,D].forEach((p,m)=>mesh.v(...p,...N,m===0||m===3?d:e,m<2?0:.5,...(m<2?low:high)));
+        mesh.tri(k,k+1,k+2);mesh.tri(k,k+2,k+3);
+      };
+      const g=.018,D=d+g,E=e-g,dark=body.map(c=>c*.55);
+      face(q(D,-half,top-.02),q(E,-half,top-.02),q(E,half-.04,top),q(D,half-.04,top),[0,1,0],mix(body,moss,.5),body);
+      face(q(D,half-.04,top),q(E,half-.04,top),q(E,half,top-.05),q(D,half,top-.05),[ix*.6,.8,iz*.6],body,body);
+      face(q(D,half,.15),q(E,half,.15),q(E,half,top-.05),q(D,half,top-.05),[ix,0,iz],mix(body,wet,.5),body);
+      face(q(D,half,-.23),q(E,half,-.23),q(E,half,.15),q(D,half,.15),[ix,0,iz],wet,mix(body,wet,.72));
+      face(q(D,-half,-.23),q(E,-half,-.23),q(E,-half,top-.02),q(D,-half,top-.02),[-ix,0,-iz],dark,body);
+      if(compact)continue;
+      // Joint seen between two blocks.
+      face(q(e-g,half-.03,-.2),q(e+g,half-.03,-.2),q(e+g,half-.05,top-.03),q(e-g,half-.05,top-.03),[ix,.2,iz],wet,dark);
+      face(q(e-g,-half,top-.04),q(e+g,-half,top-.04),q(e+g,half-.05,top-.03),q(e-g,half-.05,top-.03),[0,1,0],dark,dark);
+    }
+  }
+}
+
 // Two loose courses of dark rock below the sand, grass between, and the
 // standing birds of the January 2022 photograph.
 function beachEdge(site,level){
