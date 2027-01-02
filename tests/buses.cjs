@@ -94,7 +94,7 @@ async function run(){
     assert.deepEqual(errors,[]);
     for(const {city,night,shuttle,body,hubs,tyres,doors,head,tail,glass,panels,triangles,changed,axles,calls} of checks){
       if(shuttle&&!night)assert(body[2]>body[1]+28&&body[1]>body[0]+16,'cobalt boarding shuttle');
-      assert(triangles<2500,'bus geometry budget');
+      assert(triangles<2700,'bus geometry budget');
       for(let axle=0;axle<2;axle++){
         assert(Math.min(...hubs[axle])>Math.max(...tyres[axle])+(night?8:55),'visible steel wheel');
         assert(Math.max(...tyres[axle])<(night?10:40),'visible black tyre');

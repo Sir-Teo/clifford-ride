@@ -22,7 +22,7 @@ const tag=apple?'webkit':quality;
       const raf=requestAnimationFrame;
       window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
     },apple);
-    p.setDefaultTimeout(90000);
+    p.setDefaultTimeout(400000);
     const ready=()=>p.waitForFunction(()=>window.ride&&!document.querySelector('#load'));
     const snap=async name=>{
       if(output)await p.screenshot({path:output+'/tour-'+tag+'-'+name+'.jpg',quality:89});

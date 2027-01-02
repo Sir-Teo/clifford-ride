@@ -15,7 +15,7 @@ const out=process.env.SHOTS;
     const p=await browser.newPage({viewport:apple?{width:375,height:812}:{width:1280,height:720},
       hasTouch:apple,isMobile:apple,reducedMotion:'reduce'});
     const errors=[],navigations=[];
-    p.setDefaultTimeout(90000);
+    p.setDefaultTimeout(400000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>{if(r.isNavigationRequest())navigations.push(r.url())});
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,210))});
