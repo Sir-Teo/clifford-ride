@@ -190,6 +190,8 @@ function row(j,z,front,street,wide=false){
       [[-w,-d],[-w,F],[K,F],[K,d],[w,d],[w,-d]]
         .map(([u,v])=>[X+front*(design?.mirror??1)*u,Z+front*v]);
     const v={x:X,z:Z,width,depth,seed:9100+j*6+i,feature,front,p,edge,row:j,style,plan,rowPlan};
+    // The ends over 学院路 carry their own openings, see villa-gables.js.
+    if(j>2&&i===xs.length-1)v.road=true;
     villas.push(v);
     if(wide){
       v.quarters=gardenQuarters(v,streets[j-9]+4.15);

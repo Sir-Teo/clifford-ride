@@ -50,10 +50,16 @@ export function streetBarriers(env,rows){
     stack(x,z,tx,tz,y,[[.19,.19,-.03,black],[.19,.19,.12,black],[.15,.15,.21,yellow],
       [.13,.13,.21,yellow],[.13,.13,.36,black],[.135,.135,.49,yellow]]);
   }
-  function link([x,z],[X,Z],base,height,kind){
+  // Steel tube in black and yellow bands on a square rubber foot.
+  function post(x,z,base){
+    const y=level(x,z,base);
+    stack(x,z,1,0,y,[[.17,.17,-.03,black],[.17,.17,.07,yellow],[.13,.13,.14,black]]);
+    for(let i=0;i<5;i++)stack(x,z,1,0,y+.12+i*.18,[[.035,.035,0,i%2?black:yellow],[.035,.035,.18,i%2?black:yellow]]);
+  }
+  function link([x,z],[X,Z],base,height,kind,slack=1,chain){
     const n=kind==='tape'?20:7,y=level(x,z,base)+height,Y=level(X,Z,base)+height;
-    const L=Math.hypot(X-x,Z-z),sag=(kind==='tape'?.13:.1)*Math.min(1,L/6);
-    const w=kind==='tape'?.022:.03,B=buf('plain',x,z),nx=-(Z-z)/L,nz=(X-x)/L;
+    const L=Math.hypot(X-x,Z-z),sag=(kind==='tape'?.13:.1)*Math.min(1,L/6)*slack;
+    const w=chain?.012:kind==='tape'?.022:.03,B=buf('plain',x,z),nx=-(Z-z)/L,nz=(X-x)/L;
     const p=(t,s,h)=>[x+(X-x)*t+nx*s,y+(Y-y)*t-4*sag*t*(1-t)+h,z+(Z-z)*t+nz*s];
     for(let i=0;i<n;i++){
       const a=i/n,b=(i+1)/n,c=kind==='tape'?(i%2?white:red):(i%2?black:yellow);
@@ -122,16 +128,16 @@ export function streetBarriers(env,rows){
             [[0,0],[0,1],[hoops,1],[hoops,0]],white);
         }
       }
-    }else if(type==='blocks'){
+    }else if(type==='blocks'||type==='post'){
       let prev,k=0;
       for(const p of places?places.map(([x,z])=>({x,z,tx:1,tz:0})):walkLine(line,pitch)){
         const q=[p.x,p.z];
         if(!skip?.includes(k)){
-          block(...q,p.tx,p.tz,base);
+          if(type==='post')post(...q,base);else block(...q,p.tx,p.tz,base);
           walls.push([q[0]-.16,q[1],q[0]+.16,q[1]],[q[0],q[1]-.16,q[0],q[1]+.16]);
           if(prev&&kind){
-            link(prev,q,base,height,kind);
-            walls.push([...prev,...q]);
+            link(prev,q,base,type==='post'?.84:height,kind,type==='post'?2.2:1,type==='post');
+            if(type!=='post')walls.push([...prev,...q]);
           }
           prev=q;
         }else prev=null;

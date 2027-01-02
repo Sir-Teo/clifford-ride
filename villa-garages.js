@@ -3,22 +3,23 @@
 // Each row is [north, south, kind]. Sources: docs/street-view-school.md.
 const X={back:214.95,front:218.35};
 export const villaGarages=[
-  [-486.4,-471.2,'tile'],[-426,-416,'flat'],[-416,-408.5,'blind'],[-390.5,-376,'tile'],[-370.5,-357,'tile'],
-  [-346,-338,'tile'],[-338,-330,'flat'],[-325,-321,'flat'],[-321,-310,'tile'],[-301.8,-296,'tile'],[-296,-286.7,'wall'],
-  [-280.5,-266.5,'lattice'],[-256.6,-241,'wall'],[-237,-226,'tile'],[-226,-219.5,'tile'],[-211,-207,'tile'],
-  [-207,-194.5,'wall'],[-193,-177.5,'tile'],[-166,-153,'tile'],[-147,-128.5,'lattice']];
+  [-487.6,-478.8,'wall'],[-478.8,-471,'tile'],[-426,-416,'flat'],[-416,-408.5,'blind'],[-390.8,-382.2,'tile'],[-382.2,-375,'wall'],
+  [-367.5,-357.8,'tile'],[-346,-339.5,'tile'],[-339.5,-330.5,'flat'],[-326,-320.5,'flat'],[-320.5,-313,'tile'],
+  [-302,-294.6,'tile'],[-294.6,-286.4,'wall'],[-281,-274.5,'flat'],[-274.5,-266.8,'lattice'],[-256.6,-249.6,'tile'],[-249.6,-240.8,'wall'],
+  [-237,-226,'tile'],[-226,-219.5,'tile'],[-210.7,-203.4,'tile'],[-203.4,-195,'wall'],[-187,-179,'tile'],
+  [-165.5,-158.5,'tile'],[-158.5,-152,'wall'],[-145.5,-138.9,'glass'],[-138.9,-130.5,'tile']];
 
 // South of 八街 a full ground-floor extension takes the whole yard. Read
 // off the circles at z −83, −61 and −36. The rest repeat the same plan.
 // [middle, upper part, its offset and length, glazed stretch at the north end].
 // 'teal' is a tiled canopy, 'wall' a terrace parapet.
-export const yardWalls=[[-110.7,'wall'],[-83.6,'wall'],[-56.5,'teal'],[-28.9,'glass'],[1.5,'teal',2.8,7.7,1.9],[29.6,'teal'],[57.7,'wall']];
+export const yardWalls=[[-110.7,'wall'],[-83.6,'wall'],[-56.5,'teal'],[-28.9,'glass'],[1.5,'teal',2.8,7.7,1.9],[29.6,'teal'],[57.7,'pebble',-1.6,11.2,0,4.2]];
 export const yardFront=222.5,yardHalf=7.6;
 function extensions(W){
   const {box,cyl,ball,beam,V,ground,solid,compact}=W,back=217.6,w=yardFront-back,mid=(yardFront+back)/2;
   const wall='#d6d5cf',cap='#bcb9b0';
-  for(const [Z,kind,at=-1.6,run=11.2,open=0] of yardWalls){
-    const z=Z+open/2,a=Z-yardHalf+open,b=Z+yardHalf,y=Math.max(ground(yardFront,a),ground(yardFront,b))-.1,l=b-a;
+  for(const [Z,kind,at=-1.6,run=11.2,open=0,trim=0] of yardWalls){
+    const z=Z+(open-trim)/2,a=Z-yardHalf+open,b=Z+yardHalf-trim,y=Math.max(ground(yardFront,a),ground(yardFront,b))-.1,l=b-a;
     const low=Math.min(ground(back,z),ground(back,a),ground(back,b))-.3;
     box('plain',mid,low,z,w,y+2.75-low,l,wall);
     box('plain',mid+.12,y+2.75,z,w+.3,.1,l+.3,'#cfcdc5');box('plain',mid+.2,y+2.85,z,w+.46,.16,l+.46,cap);
@@ -26,7 +27,11 @@ function extensions(W){
     if(kind==='teal'){
       box('plain',mid-.3,y+3.01,Z+at,w-.4,.42,run,'#1f7f78');box('plain',mid-.2,y+3.43,Z+at,w-.1,.12,run+.3,'#8db3ab');
       box('plain',yardFront-.5,y+3.01,at<0?Z+5.6:Z+at-run/2-1.9,.16,.72,3.6,wall);
-    }else box('plain',yardFront-.3,y+3.01,z+(kind==='glass'?-2.3:0),.18,kind==='glass'?.55:.95,kind==='glass'?l-5:l-.4,'#c9c7bf');
+    }else box('plain',yardFront-.3,y+3.01,z+(kind==='glass'?-2.3:0),.18,kind==='glass'?.55:.95,kind==='glass'?l-5:l-.4,kind==='pebble'?'#97907f':'#c9c7bf');
+    if(kind==='pebble'){
+      // Frosted panes on a pebble-dash parapet, a slot window below.
+      box('metal',yardFront-.3,y+3.96,z,.05,.95,l-.5,'#8f9b98');box('metal',yardFront+.01,y+2.02,z+2.6,.03,.3,.95,'#1e2221');
+    }
     if(kind==='glass')for(let i=0;i<3;i++)box('metal',yardFront-.6,y+3.01,z+3.2+1.7*i,.9,.5,1.6,'#a9bfc0');
     // A low wall with sheets of smoked glass runs on to the gate pier.
     if(open){
@@ -38,7 +43,7 @@ function extensions(W){
     }
     if(compact)continue;
     // Meters with their cable loops, a globe lamp, an outdoor unit.
-    for(const [u,c] of [[-5.1,'#a8adac'],[-5.9,'#a9bcae']]){
+    for(const [u,c] of kind==='pebble'?[]:[[-5.1,'#a8adac'],[-5.9,'#a9bcae']]){
       box('metal',yardFront+.08,y+1.55,z+u,.16,.44,.6,c);
       for(let i=0;i<6;i++){const p=t=>V(yardFront+.05,y+1.38+.22*Math.sin(t),z+u+.22*Math.cos(t));beam('metal',p(i*1.05),p(i*1.05+1.05),.03,.03,'#3a3c3c')}
     }
@@ -58,7 +63,7 @@ export function villaYards(W,rows=villaGarages){
   const wall=lin('#e9e7df'),clay=lin('#a85b49'),uv=[[0,0],[1,0],[1,1],[0,1]];
   for(const [a,b,kind] of rows){
     const l=b-a,z=(a+b)/2,y=Math.max(...[a,z,b].map(v=>ground(front,v)))+.08,low=Math.min(...[a,z,b].map(v=>ground(mid,v)))-.3;
-    const tiled=kind!=='flat',closed=kind==='wall'||kind==='lattice'||kind==='blind',eave=2.45,top=tiled?3.35:2.95;
+    const tiled=kind!=='flat'&&kind!=='wall'&&kind!=='glass',grid=kind==='lattice'||kind==='glass',closed=grid||kind==='wall'||kind==='blind',eave=2.45,top=tiled?3.35:2.95;
     // Floor slab, side walls and the shaded rear wall.
     box('plain',mid,low,z,w,y-low,l,wall);
     for(const v of [a+.09,b-.09])box('plain',mid,y,v,w,eave,.18,wall);
@@ -70,12 +75,12 @@ export function villaYards(W,rows=villaGarages){
       // A plain wall towards the lane, with small dark windows or wide
       // ones behind a white grille.
       box('plain',front-.12,y,z,.24,eave-.2,l,wall);
-      const n=Math.max(2,Math.round(l/(kind==='wall'?4.2:3.1))),wide=kind==='lattice'?2.5:.8,h=kind==='lattice'?1.15:.75;
+      const n=Math.max(2,Math.round(l/(kind==='wall'?4.2:3.1))),wide=grid?2.5:.8,h=grid?1.15:.75;
       for(let i=0;i<n&&kind!=='blind';i++){
         const v=a+l*(i+.5)/n;
         box('metal',front+.01,y+1.05,v,.03,h,wide,'#333b3d');
-        for(let j=0;j<=(kind==='lattice'?W.compact?3:6:1);j++)box('white',front+.03,y+1.05,v-wide/2+j*wide/(kind==='lattice'?W.compact?3:6:1),.03,h,.05,'#ecebe5');
-        for(const t of kind==='lattice'&&!W.compact?[0,.5,1]:[0,1])box('white',front+.03,y+1.05+t*h-.02,v,.03,.05,wide,'#ecebe5');
+        for(let j=0;j<=(grid?W.compact?3:6:1);j++)box('white',front+.03,y+1.05,v-wide/2+j*wide/(grid?W.compact?3:6:1),.03,h,.05,'#ecebe5');
+        for(const t of grid&&!W.compact?[0,.5,1]:[0,1])box('white',front+.03,y+1.05+t*h-.02,v,.03,.05,wide,'#ecebe5');
       }
     }else for(let i=0;i<=bays;i++)box('plain',front-.15,y,a+.15+i*step,.3,eave-.25,.3,wall);
     box('plain',front-.15,y+eave-.25,z,.3,.27,l,wall);

@@ -379,6 +379,7 @@ export function compactBlocks(tops,env){
     }
     for(const p of rings??[t.p])for(let i=0;i<p.length;i++){
       if(setback&&i!==0)continue;
+      const blank=row?.kind==='garden'&&site.road&&i===2;
       if(hidden.get(t)?.has(i)||t.north17?.has(i))continue;
       if(st===3&&zhongfuWall(D,p,i))continue;
       // The terminal's glazed south facade takes the place of this wall.
@@ -457,7 +458,7 @@ export function compactBlocks(tops,env){
         continue;
       }
       const count=entry&&t.terrace?2:Math.max(1,Math.round(L/(t.terrace?2.4:3.36)));
-      if(!stack&&(L<1.7||st===4&&i%2===1)){
+      if(blank||!stack&&(L<1.7||st===4&&i%2===1)){
         R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,wall,undefined,[.59,.59,1,1]);
         continue;
       }

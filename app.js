@@ -89,6 +89,7 @@ import {garageBays,garageFront} from './garage-front.js';
 import {onSlab,garageBay,gatePlaza} from './xueyuan-edges.js';
 import {westVerge,vergeItems} from './xueyuan-verge.js';
 import {villaYards} from './villa-garages.js';
+import {villaGables} from './villa-gables.js';
 import {villaLane,laneItems} from './villa-lane.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {schoolNotices,noticeApron} from './school-notices.js';
@@ -99,7 +100,9 @@ import {dormGate,dormPlant} from './dorm-gate.js';
 import {schoolBack} from './academy-back.js';
 import {backLift,backPlant} from './academy-back-plan.js';
 import {schoolParking,schoolSlab,schoolVerge,collegeApron,dormFront,dormGateLift} from './college-road.js';
-import {collegeCorner,collegeVerge,collegePad} from './college-corner.js';
+import {collegeCorner,collegePad} from './college-corner.js';
+import {collegeFront,frontItems} from './college-front.js';
+import {frontLift,frontSwept} from './college-front-plan.js';
 import {springStreet} from './spring-street.js';
 import {springLift,springClear} from './spring-lane.js';
 import {funingMart} from './funing-mart.js';
@@ -1239,7 +1242,7 @@ const eastGarden=D.yihuEast?yihuEast(compactSite(S),compact):[];
 if(D.yihuLink)eastGarden.push(...yihuLink(compactSite(S),compact));
 if(D.yihuNorth)eastGarden.push(...yihuNorth(compactSite(S),compact));
 if(D.yihuUtility)eastGarden.push(...yihuUtility(compactSite(S),compact));
-const college=collegeCorner(compactSite(S));
+const college=collegeCorner(compactSite(S)),frontGarden=collegeFront({...compactSite(S),compact});
 const gardenEntry=collegeGates(compactSite(S));
 const sixteenItems=gardenEntry?sixteenApproach(compactSite(S)):[];
 const atSchoolVerge=schoolVerge(W.roads);
@@ -1249,7 +1252,7 @@ if(atSchoolVerge){
   gateIsland(site);
   eastGarden.push(...academyFront(site),...schoolNotices(site));
   westVerge(site);
-  villaYards(site);
+  villaYards(site);villaGables(site);
   villaLane(site);
   eastGarden.push(...garageBays(site));
 }
@@ -1437,7 +1440,8 @@ const surf=(x,z)=>{
     if(atSchoolVerge&&(schoolParking(x,z)||schoolSlab(x,z)))return ground(x,z)+.143;
     if(atSchoolVerge&&D.academy&&noticeApron(x,z))return ground(x,z)+W.roadY(5)+.11;
     if(gardenEntry&&collegeApron(x,z))return ground(x,z)+.148;
-    if(college&&collegePad(x,z))return ground(x,z)+.103;
+    if(frontGarden.length){const h=frontLift(x,z);if(h)return ground(x,z)+h}
+    if(college&&collegePad(x,z))return ground(x,z)+.14;
   }
   if(x< -460&&z>60){
     if(D.springLane){const h=springLift(x,z);if(h)return ground(x,z)+h}
@@ -1772,7 +1776,6 @@ for(let i=0;i<D.items.length;i++){
     if(x===5792&&z===-6063){t.x=575.6;t.z=-605.9}
   }
   clearTableParking(t);
-  if(college)collegeVerge(t);
   if(gardenEntry&&gatePlant(t))continue;
   if(atShade&&shadeVerge(t))continue;
   if(atCuihu&&cuihuVerge(t))continue;
@@ -1911,6 +1914,7 @@ if(D.avenueApproach)items.push(avenueMoped());
 performance.mark('I-stand');
 vergeItems(items,W.roads);
 laneItems(items,W.roads);
+if(frontGarden.length){frontItems(items,W.roads);items.push(...frontGarden)}
 plantRows(items,W.roads);
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
@@ -2000,7 +2004,7 @@ for(const {p} of villas)indexFootprint(p);
 growStreetCrowns(by[0],(x,z)=>roadH.get(x,z),
   (x,z)=>new Set([[0,0],[-8,-8],[8,-8],[-8,8],[8,8]].flatMap(([u,v])=>bldH.get(x+u,z+v,[]))));
 const lakeTurfWet=(x,z)=>x>263&&x<581&&z>391&&z<826&&W.inWater(x,z);
-const noLitter=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z);
+const noLitter=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z)||frontGarden.length&&frontSwept(x,z);
 const gEuler=new T.Euler(),gProbe={x:0,z:0,k:2},gProbeS={x:0,z:0,k:2,s:.1},gEmpty=[];
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;
   const near=coverRoads(roadH,i*4+2,j*4+2);

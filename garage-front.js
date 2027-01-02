@@ -81,8 +81,7 @@ const mature=[[-481.4,246.9,1.28],[-479.8,249.6,.86],[-475.5,249.7,.84],[-471.9,
   [-411.3,247,1.24],[-410.2,249.7,.84],[-402.3,247.2,1.2],[-508.3,249.4,1],[-495,249.3,1.05],[-487.8,249.5,.95]];
 const scooters=[[-490.9,249,1.9,slate],[-486.6,248.4,2.4,[.05,.16,.24]],[-485.5,248.7,1.2,ink],[-484.6,248.2,1.5,[.3,.32,.3]],[-483.6,248.9,1.7,[.05,.2,.33]]];
 // Motorbikes in a row behind the bars of the bus yard, read at z −273.6.
-// The yard itself stood about a metre higher than the road. See
-// docs/street-view-school.md.
+// They stand on the paved strip of the yard, a metre above the road.
 const yardBikes=[[-283.2,ink],[-281.7,wine],[-280.4,slate],[-279.3,ink],[-278.3,wine],[-277.1,silver],[-276.1,ink],[-274.8,[.05,.16,.24]],[-273.9,silver],[-271.1,ink],[-270,wine]];
 
 export function garageBays(W){
@@ -163,7 +162,7 @@ export function garageBays(W){
   items.push({x:247.95,z:-397.4,k:4,parkModel:1,c:[.03,.033,.04],s:Math.PI/2});
   for(const [z,parkModel,c,turn=0] of stalls)items.push({x:247.95,z,k:4,parkModel,c,s:Math.PI/2+turn});
   for(const [z,x,s,c] of scooters)items.push({x,z,k:5,s,c});
-  yardBikes.forEach(([z,c],i)=>items.push({x:254.35+.12*Math.sin(i*2.3),z,k:5,s:-1.57+.16*Math.sin(i*1.7),c}));
+  yardBikes.forEach(([z,c],i)=>items.push({x:255.25+.12*Math.sin(i*2.3),z,k:5,s:-1.57+.16*Math.sin(i*1.7),c}));
   return items;
 }
 export const matureTrees=mature;

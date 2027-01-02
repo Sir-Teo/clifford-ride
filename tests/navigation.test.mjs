@@ -1,3 +1,4 @@
+import {gateLoop} from '../academy-entrance-plan.js';
 import {westernLane} from '../kangyi-ends.js';
 import {courtPath} from '../diewu-court.js';
 // Road-network regressions run directly against the same data and landing
@@ -57,6 +58,8 @@ test('fifteen shared garden junctions and the avenue approach match the fitted n
   const moved=new Map([
     ['137.9,-575',[137.9,-581.3]],['220.4,-575.3',[220.4,-581.6]],
     ['138.1,-515.2',[138.1,-520.4]],['220.6,-515.5',[221.22,-520.7]],
+    // Both mouths of the drop-off loop at the main school gate.
+    ['239.5,-180.4',[239.5,-175.3]],['239.4,-128.1',[239.4,-130.7]],
     // The lane behind the wire of 学院路, beside that wire.
     ['222.7,43.6',[226.4,43.6]],['222.6,15.5',[226.47,15.5]],['222.5,-12.5',[226.53,-12.5]],
   ['222.4,-40.6',[226.6,-40.6]],['222.3,-68.6',[226.66,-68.6]],['222.2,-96.7',[226.73,-96.7]],
@@ -92,7 +95,7 @@ test('fifteen shared garden junctions and the avenue approach match the fitted n
     if(i===647)expected.splice(3,0,[-451.9,849.8]);
     // A through street gains a vertex where the side arm meets it.
     const school=[278.014859437751,-152.3],fountain=[-300.6914691943128,478.9];
-    if(i===409)expected.splice(4,0,school);
+    if(i===409)expected.splice(0,Infinity,...gateLoop.slice(0,4),school,...gateLoop.slice(4));
     // 鸿福路 as measured against the street view. See hongfu-plan.js.
     if(i===569)expected.splice(1,Infinity,[-97,-594.3],[99.9,-594],[181,-593.5]);
     if(i===568)expected.splice(-2,2,[191.7,-599.3],[181,-593.5]);

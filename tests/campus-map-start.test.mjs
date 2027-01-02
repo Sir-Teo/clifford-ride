@@ -121,7 +121,7 @@ test('the school and Fuyin Road stripes match the road heading and 3D stencil',a
   const {roads}=restoreMap(data);
   const paint=data.D.sitePlans.filter(([k,p])=>k==='zebra'&&p[0][0]>230);
   assert.equal(paint.length,6); // Gate 5 is painted separately.
-  for(const [i,d,n] of [[192,10.5,11],[192,468.5,11],[4,340.1,10],[9,9.5,9],[9,roads[9].len-9.5,9]]){
+  for(const [i,d,n] of [[192,10.5,11],[192,468.5,11],[4,343.6,10],[9,9.5,9],[9,roads[9].len-9.5,9]]){
     const [x,z,u,v]=at(roads[i],d);
     const [,bars]=paint.find(([,p])=>Math.hypot(p[0][0]-x,p[0][1]-z)<6);
     assert.equal(bars.length,n*2);
@@ -208,7 +208,7 @@ test('Gate 2 reaches the Fuyin mat through the hedge without entering a parking 
   const {roadIndex}=await import('../navigation.js');
   const {mapBike}=await import('../map-bike.js');
   const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
-  const route=[[325,82.96],[398.68,82.96],[398.68,77.2],[405,77.2],[405,73],
+  const route=[[325,82.96],[331,84.05],[391,84.05],[398.68,82.96],[398.68,77.2],[405,77.2],[405,73],
     [405,62.25],[405.56,61.08],[405.56,59.72],[405.46,59.31],[405.46,55.4],[404.86,54.38]];
   const walker=mapBike(world,nearRoad,{x:325,z:82.96,h:Math.PI/2});
   for(const [x,z] of [...route.slice(1),...route.slice(0,-1).reverse()]){

@@ -245,7 +245,10 @@ export function westRail(W,lo,hi){
   // The row of bays north of −265 was seen from three stops.
   const split=-265;
   const more=lo<split;
-  schoolRail(W,split,hi,false,{caps:true,ends:more?[hi]:[lo,hi],first:more?1:0});
+  schoolRail(W,split,hi,false,{caps:true,ends:more?[]:[lo],first:more?1:0,count:19});
+  // A last short panel joins the gatehouse.
+  span(W,X,hi,2.85,0);
+  W.solid(X+1.42,hi,2.85,.344);
   if(more)schoolRail(W,lo,split,false,{caps:true,ends:[lo],count:Math.round((split-lo)/4.25)});
   bicycle(W);
   treeBeds(W);

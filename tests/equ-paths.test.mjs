@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {pathEnd} from '../college-front-plan.js';
 import {seg} from '../navigation.js';
 import {equPaths,drawEquPaths} from '../equ-paths.js';
 import {rowBoundary,equPoint} from '../equ-site.js';
@@ -20,7 +21,9 @@ test('every door reaches a street or a shared walk through the blocks',()=>{
     if(w.road){
       const r=W.roads[w.road];
       const d=Math.min(...r.p.slice(1).map((q,i)=>seg(...w.b,r.p[i],q)[0]));
-      assert.ok(Math.abs(d-r.w/2-(r.s?2.1:.12))<.01,w.road+' gap '+d);
+      const end=w.road===4&&pathEnd(w.b[0]);
+      if(end)assert.ok(Math.abs(w.b[1]-end)<.01);
+      else assert.ok(Math.abs(d-r.w/2-(r.s?2.1:.12))<.01,w.road+' gap '+d);
     }else if(w.n){
       assert.ok(corridors.some(c=>seg(...w.b,c.a,c.b)[0]<c.half+.001),w.site+' detached path');
     }

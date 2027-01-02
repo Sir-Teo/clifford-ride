@@ -12,24 +12,24 @@ import {schoolStreet} from './college-road.js';
 // turns and the pedestrian crossing open. The table on either side of
 // the crossing has a pair of posts just beyond the yellow triangles.
 const rows=[
-  [347.18,'BPPPPPPPPPPPPPPPP',401.42],
-  [417.72,'CPPPCCC',431.75],
-  [435.24,'PPCPPPCCC',458.47],
+  [347.18,'BPPPPPPPPPPPPPPPPPC',411.2],
+  [418.9,'CPPCCCP',432.1],
+  [435.3,'PPCPPPCC',456.5],
   [471.56,'WPP',479.77],
   [483.32,'PPPPPPPB',505.91]
 ];
 const posts=rows.map(([start,types,end])=>Array.from(types,(type,i)=>
   [start+(end-start)*i/(types.length-1),type]));
-posts.push([[61.81,'B']]);
+posts.push([[61.81,'B']],[[463.3,'C']]);
 
 // Map starts near a divider should land in the correct lane. The camera
 // heading is retained. The drive centre lines and zebra stay selectable.
 export function dividerLaneX(x,z,h){
   const d=z+590.3;
   if(d<346||d>507)return x;
-  const axis=z<=-180.4?239.5-(z+180.4)*.3/125.1:z<=-128.1?
-    239.4-(z+128.1)*.1/52.3:239.4-(z+128.1)*.5/217.2;
-  if(Math.abs(x-axis)>.93||!rows.some(([a,,b])=>d>a-1.09&&d<b+1.09))return x;
+  const axis=z<=-175.3?239.5-(z+175.3)*.3/130.2:z<=-130.7?
+    239.4-(z+130.7)*.1/44.6:239.4-(z+130.7)*.5/219.8;
+  if(Math.abs(x-axis)>.93||!posts.some(row=>d>row[0][0]-1.09&&d<row.at(-1)[0]+1.09))return x;
   return axis+(Math.cos(h)<0?-2.2:2.2);
 }
 
@@ -90,7 +90,7 @@ export function schoolDivider({buf,lin,walls,mats},r,surface,compact){
       close(cone?.052:.044,cone?black:white,h);
       // Red/white chain on the cones. Thin cord continues between the
       // posts. Leave the entrance walk, side drives and both zebras clear.
-      const stripe=k===0&&j<5||k===1||k===2&&j>5;
+      const stripe=k===0&&(j<5||j>15)||k===1||k===2&&j>4;
       const joined=k===0||k===1||k===2&&j>1||k===3||k===4;
       const height=cone?.546:.579;
       if(joined&&prev){

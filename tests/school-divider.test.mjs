@@ -69,7 +69,7 @@ function build(compact){
 for(const compact of [true,false])test('the school divider, both drive turns and the zebra, compact='+compact,()=>{
   const {walls,mesh}=build(compact);
   const markers=walls.filter(([x,z,X,Z])=>z> -250&&Math.hypot(x-X,z-Z)<.17);
-  assert.equal(markers.length,44);
+  assert.equal(markers.length,46);
   for(const [x,z] of walls){
     assert.ok(W.inside(estate,x,z));
     if(z< -500)continue;

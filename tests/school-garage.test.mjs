@@ -121,7 +121,7 @@ test('only vegetation on the slab or in the driveway is filtered',()=>{
   assert.ok(!blocksSchoolGarage({x:248,z:-525,k:0}));
 });
 
-test('the school-side railing follows the kerb and leave the garage open',()=>{
+test('the school-side railing follows the kerb and leaves the garage and the turning lane open',()=>{
   const rails=walls.filter(([x,z])=>x<247);
   const [a,b]=garageOpenings[0];
   // One run by the steel door. South of it the garage front is open.

@@ -105,7 +105,8 @@ test('end service doors occupy the side returns, arches keep headroom above the 
     const entry=boxes.find(b=>near(b.H,2.18)&&b.u< -4.68);
     assert.ok(entry&&entry.v< -4);
     const light=verts('dquPane').filter(([u,,d])=>u< -4.5&&d<.4);
-    assert.equal(light.length,4);
+    // villa-gables.js lights the ends over 学院路 instead.
+    assert.equal(light.length,v.road?0:4);
     assert.ok(light.every(([,h])=>h>4.5&&h<5.5));
     for(const [u,,d] of verts('white').filter(([u])=>u< -4.68)){
       assert.ok(u> -5.31&&W.roadGap(v.x-u,v.z+d*v.front)>2);

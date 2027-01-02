@@ -75,7 +75,7 @@ export function plantRows(items,roads){
   front.forEach((t,i)=>{
     const p=spots[i];
     if(!p)return;
-    t.x=p.fig?figX+.15*Math.sin(p.z*5):fenceX+.1*Math.sin(p.z*3);
+    t.x=p.fig?p.z===-181.2?249.6:figX+.15*Math.sin(p.z*5):fenceX+.1*Math.sin(p.z*3);
     t.z=p.z;t.lift=0;delete t.crownPose;
     if(p.fig){
       t.crown=Math.abs(p.z-greatFig.z)<1.5?5:4;

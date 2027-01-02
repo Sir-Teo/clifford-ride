@@ -232,13 +232,12 @@ function gymFront(){
 function cliffordSchool(site,sports){
   site={...site,canopyLamps};
   academyEntrance(site,schoolGatehouses);
-  const {north,south,depth}=schoolGatehouses;
+  const {x,north,south,width,depth}=schoolGatehouses;
   // The concertina gate and two short returns join these runs.
   if(gardenGates(W.roads)){
     if(schoolVerge(W.roads)){
       fence([[250.5,-402],[250.5,-393]]);
       fence([[250.5,-325],[250.5,-321]]);
-      fence([[250.5,north-depth/2],[250.5,-197]]);
       fence([[250.5,-295.4],[250.5,-296]]);
     }else{
       fence([[250.5,-402],[250.5,-321]]);
@@ -246,7 +245,7 @@ function cliffordSchool(site,sports){
     }
   }else fence([[250.5,-402],[250.5,north-depth/2]]);
   if(schoolVerge(W.roads)){
-    fence([[250.5,south+depth/2],[250.5,-113.6]]);
+    fence([[x-width/2+.2,south+depth/2-.3],[253.25,south+depth/2-.3],[253.25,-113.6]]);
     fence([[250.5,68],[250.5,56]]);
     fence(pergolaFence);
   }else fence([[250.5,south+depth/2],[250.5,68]]);
@@ -315,7 +314,6 @@ function cliffordSchool(site,sports){
   if(!academy){
     slab(358,-402.5,400,-388.6,'#2c3834');{const y=ground(379,-395.5);for(let i=0;i<=6;i++)for(const z of[-402,-389]){cyl('metal',358.5+i*6.8,y-.2,z,.11,6.4,'#8f9a9c',8);solid(358.5+i*6.8,z,.3,.3)}box('white',379,y+6.1,-395.5,43,.16,14.6,'#3b4743');box('white',379,y+6,-402.7,43.4,.4,.2,WH);box('white',379,y+6,-388.3,43.4,.4,.2,WH)}
   }
-  {const y=ground(256.6,-157),z=-157.5;for(const o of[-16,-8,0,8,16]){if(Math.abs(z+o+157)<8.5)continue;cyl('white',258.4,y-.2,z+o,.14,2.95,WH,10);solid(258.4,z+o,.3,.3)}for(const s of[-1,1])box('white',257.6,y+2.7,z+s*13.2,4.6,.16,9.4,[.95,.95,.92])}
   {const h=top(285,-45);pyr('white',307.5,h+1.2,-43,31,6.5,[.97,.97,.97],0,27);for(const a of[-1,1])for(const b of[-1,1])cyl('white',307.5+a*14,h-.4,-43+b*12,.2,2,WH,8)}
   if(!academy){const h=top(352,-60);box('white',352.5,h-.6,-44.5,21,.7,25,'#243f9a');for(let i=0;i<7;i++)box('white',345+i*2.4,h+.1,-47+(i%3)*2.6,1.4,.5+i%3*.5,1.4,['#e07a24','#e9c02f','#d8432b'][i%3])}
   if(!academy){

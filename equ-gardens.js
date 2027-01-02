@@ -84,7 +84,8 @@ export function terraceFences(s,doors){
     }
     edge=u+gap;
   }
-  return spans;
+  // The east end of the row has its own wall in college-front.js.
+  return s.road===4?spans.filter(t=>s.x+(t.l+t.r)/2<183.5):spans;
 }
 
 // Glazed infill on the walk-up type with the full-height stair window.

@@ -1,46 +1,57 @@
 // Two open vehicle gates either side of the main portico on 学院路.
-// The first and last straights on drive 409 have different bearings.
+// The first and last straights on drive 409 run between them.
 // See docs/academy-drive-gates.md for the views and inferred openings.
-const X=251.5,iron='#22292b',edge='#43484a',ivory='#efeee7',cap='#cecac0';
+import {drivePier,schoolGatehouses as lodge,gate,piers} from './academy-entrance-plan.js';
+const X=drivePier.x,reach=drivePier.side,iron='#22292b',edge='#43484a',ivory='#efeee7',cap='#cecac0';
 const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
+// `booth` is the wall of the gatehouse, `end` the last column of the portico.
 const arms=[
-  {dir:-1,x:239.5,z:-180.4,m:.4/17.8,booth:-184.5,end:-174.57},
-  {dir:1,x:239.4,z:-128.1,m:-2.1/26.2,booth:-124.5,end:-134.33}
+  {dir:-1,x:239.5,z:-175.3,m:-.3/17.8,booth:lodge.north+lodge.depth/2,end:gate.z-piers.at(-1)},
+  {dir:1,x:239.4,z:-130.7,m:-.3/26.2,booth:lodge.south-lodge.depth/2,end:gate.z+piers.at(-1)}
 ];
 const line=(arm,x,side,r)=>arm.z+arm.m*(x-arm.x)+side*r;
-const start=({dir},side)=>side===dir?249.32:dir===1?251.322:249.84;
-const stop=255.06;
+const start=({dir},side)=>side===dir?X-2.2:X-.25;
+const stop=X+3.6;
 const outer=(arm,side)=>side===arm.dir?arm.booth:arm.end;
 const kerb=(arm,x,side)=>line(arm,x,side,2.76);
 
 export function driveWalk(x,z){
-  if(x<249.32||x>stop)return false;
+  if(x<X-2.2||x>stop)return false;
   const arm=arms[z< -155?0:1],side=z>line(arm,x,0,0)?1:-1;
   return x>=start(arm,side)&&side*(z-kerb(arm,x,side))>=0&&side*(z-outer(arm,side))<=0;
+}
+
+// Cut a convex piece of paving along the creases of the 12 m terrain
+// grid, so every part lies flat on one triangle of the ground.
+function creased(poly,emit){
+  for(const f of [p=>p[0]-254,p=>p[1]+184,p=>p[0]+p[1]-82]){
+    const v=poly.map(p=>f(p)/12),lo=Math.min(...v),hi=Math.max(...v);
+    for(let k=Math.ceil(lo+1e-6);k<hi-1e-6;k++){
+      const half=s=>poly.flatMap((p,i)=>{
+        const q=poly[(i+1)%poly.length],a=s*(v[i]-k),b=s*(v[(i+1)%poly.length]-k),t=a/(a-b);
+        return [...a>=0?[p]:[],...a*b<0?[[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t]]:[]];
+      });
+      creased(half(1),emit);creased(half(-1),emit);
+      return;
+    }
+  }
+  for(let i=1;i<poly.length-1;i+=2)emit([poly[0],poly[i],poly[i+1],poly[i+2]??poly[i+1]]);
 }
 
 // A thin tile border against the kerb and the short square-tiled walk
 // past the booth. The southern apron already reaches the umbrella.
 function paving(W,arm,side,lift){
-  // Align the sections with the ground grid crease at x=254. The
-  // north booth also crosses z=-184. Its diagonal crease x+z=70
-  // meets the inner edge of the border near x=254.41 and the outside at 254.5.
-  const a=start(arm,side),north=arm.dir===-1&&side===-1;
-  const xs=north?[a,254,254.41,254.5,stop]:[a,254,stop],n=xs.length-1,out=W.buf('pave',X,arm.z);
-  const point=(j,t,h=lift)=>{
-    const x=xs[j],z=t===.52&&north?-184:
-      kerb(arm,x,side)*(1-t)+outer(arm,side)*t;
-    return [x,W.ground(x,z)+h,z];
-  };
+  const a=start(arm,side),out=W.buf('pave',X,arm.z);
+  const at=(x,t)=>[x,kerb(arm,x,side)*(1-t)+outer(arm,side)*t],high=([x,z],h=lift)=>[x,W.ground(x,z)+h,z];
   const tile=(q,c,N=up)=>out.quad(...q,N,q.map(([u,y,v])=>[u*.59,(v-y)*.59]),W.lin(c));
-  for(let j=0;j<n;j++){
-    for(const [l,r] of [[0,.076],[.076,.52],[.52,.94],[.94,1]])
-      tile([point(j,l),point(j+1,l),point(j+1,r),point(j,r)],r-l<.1?'#aca79e':'#dbd7c9');
-    for(const t of [0,1])tile([point(j,t),point(j+1,t),point(j+1,t,-.03),point(j,t,-.03)],
-      '#948e81',[0,0,t?side:-side]);
+  for(const [l,r] of [[0,.076],[.076,.94],[.94,1]])
+    creased([at(a,l),at(stop,l),at(stop,r),at(a,r)],q=>tile(q.map(p=>high(p)),r-l<.1?'#aca79e':'#dbd7c9'));
+  for(const t of [0,1])for(let i=0;i<2;i++){
+    const [p,q]=[0,1].map(j=>at(a+(stop-a)*(i+j)/2,t));
+    tile([high(p),high(q),high(q,-.06),high(p,-.06)],'#948e81',[0,0,t?side:-side]);
   }
-  for(const j of [0,n])tile([point(j,0),point(j,1),point(j,1,-.03),point(j,0,-.03)],
-    '#948e81',[j?1:-1,0,0]);
+  for(const x of [a,stop])tile([high(at(x,0)),high(at(x,1)),high(at(x,1),-.06),high(at(x,0),-.06)],
+    '#948e81',[x===a?-1:1,0,0]);
 }
 
 // Face-on fitting on the pier and a thinner iron hub in each castor.
@@ -60,8 +71,8 @@ function wheel(W,x,y,z,r,pier=false){
 }
 
 function leaf(W,arm,side,lift){
-  const z=x=>line(arm,x,side,3.09);
-  const u=X+.232,v=u+2.91,span=v-u,slope=arm.m,yaw=-Math.atan(slope);
+  const z=x=>line(arm,x,side,reach);
+  const u=X+.232,v=u+3.2,span=v-u,slope=arm.m,yaw=-Math.atan(slope);
   const y=x=>W.ground(x,z(x))+lift;
   const H=y(u),L=y(v),rail=(h,rise,w)=>{
     const run=span*Math.hypot(1,slope),dy=L-H+rise;
@@ -71,8 +82,8 @@ function leaf(W,arm,side,lift){
   // The upper rail climbs towards the latch above a row of square openings.
   for(const h of [.179,1.742,1.994])rail(h,0,.051);
   rail(1.994,.423,.058);
-  for(let i=0;i<=16;i++){
-    const t=i/16,x=u+t*span,w=i===0||i===16?.064:.027;
+  for(let i=0;i<=18;i++){
+    const t=i/18,x=u+t*span,w=i===0||i===18?.064:.027;
     W.box('metal',x,H+(L-H)*t+.165,z(x),w,1.846+.423*t,w,iron,yaw);
   }
   for(const h of [.32,1.83]){
@@ -81,7 +92,7 @@ function leaf(W,arm,side,lift){
   }
   // In the north view each wheel sits one picket back from the meeting
   // stile. A short crosspiece closes the bolt pocket above the wheel.
-  const axle=v-span/16;
+  const axle=v-span/18;
   W.box('metal',axle,y(axle)+.115,z(axle),.096,.117,.063,edge,yaw);
   wheel(W,axle,y(axle)+.083,z(axle),.083);
   W.box('metal',(axle+v)/2,L+.414,z((axle+v)/2),.198,.035,.081,edge,yaw);
@@ -96,7 +107,7 @@ function leaf(W,arm,side,lift){
 export function driveGates(W){
   const lift=W.roadY(5)+.11;
   for(const arm of arms)for(const s of [-1,1]){
-    const z=line(arm,X,s,3.09),y=W.ground(X,z)+lift;
+    const z=line(arm,X,s,reach),y=W.ground(X,z)+lift;
     paving(W,arm,s,lift);
     W.box('white',X,y-.39,z,.367,2.776,.361,ivory);
     // Both north views show a flared shoulder under the thin cap.
@@ -111,18 +122,12 @@ export function driveGates(W){
     W.solid(X,z,.367,.361);
     wheel(W,X-.202,y+2.002,z,.119,true);
     leaf(W,arm,s,lift);
-    if(s!==arm.dir){
-      const a=z+.18*s,b=arm.end-.282*s,d=Math.abs(b-a);
-      for(const h of [.191,1.729,1.977])W.box('metal',X,y+h,(a+b)/2,.06,.05,d,iron);
-      const n=Math.ceil(d/.188);
-      for(let i=0;i<=n;i++)W.box('metal',X,y+.174,a+(b-a)*i/n,.031,1.853,.031,iron);
-      W.solid(X,(a+b)/2,.08,d);
-    }else{
+    if(s===arm.dir){
       // Only the south pier shows a blue plate below the fitting.
       if(s>0)W.box('metal',X-.19,y+1.56,z,.022,.267,.186,'#245082');
-      const q=arm.booth+s*.229,H=W.ground(250.2,q);
-      W.box('metal',249.986,H+1.335,q,.046,.332,.248,'#88734c');
-      const plaque=W.buf('metal',249.954,q),p=(h,d)=>[249.954,H+h,q+d];
+      const q=arm.booth+s*.93,x=lodge.x-lodge.width/2+.21,H=W.ground(x,q);
+      W.box('metal',x+.032,H+1.335,q,.046,.332,.248,'#88734c');
+      const plaque=W.buf('metal',x,q),p=(h,d)=>[x,H+h,q+d];
       for(const h of [1.412,1.487,1.562])
         plaque.quad(p(h,-.073),p(h,.073),p(h+.017,.073),p(h+.017,-.073),[-1,0,0],uv,W.lin('#393224'));
     }

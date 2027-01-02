@@ -201,7 +201,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   if(fitted)assert.ok(carsHere.some(t=>t.x===547.5&&t.z===510.6));
   // Six cars of the villa lane beside 学院路 give way where it was moved.
   // One more stands on the surveyed 鸿福路.
-  assert.equal(carsHere.length,fitted?7872:7493);
+  assert.equal(carsHere.length,fitted?7871:7492);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);
@@ -286,18 +286,20 @@ test('both LODs of the school cars rest on grass blocks with space for walkers o
   const pavers=new W.Buf(),other=new W.Buf(),noop=()=>{};
   const items=academyFront({...W,V:(...p)=>new T.Vector3(...p),at:noop,solid:noop,fence:noop,sign:noop,
     put:noop,box:noop,cyl:noop,ball:noop,beam:noop,buf:m=>m==='westPaver'?pavers:other});
-  assert.equal(items.length,53);
+  assert.equal(items.length,55);
   checkPads(items,pavers,'westPaver',b=>b.min.x>246.45&&b.max.x<251.8);
 });
 
-test('angled dorm parking keeps both LODs clear of the plants and the pedestrian strip',async()=>{
-  const {dormGate}=await import('../dorm-gate.js');
+test('cars along both kerbs of 绿怡南路 stand on its slabs in both LODs',async()=>{
+  const {surfaces}=await import('../college-front.js'),{frontCars}=await import('../college-front-plan.js');
   W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
   W.prepRoads();
-  const lane=new W.Buf(),other=new W.Buf(),noop=()=>{};
-  const items=dormGate({...W,at:noop,solid:noop,sign:noop,put:noop,box:noop,buf:m=>m==='lane'?lane:other});
+  const lane=new W.Buf(),other=new W.Buf();
+  surfaces({...W,buf:m=>m==='lane'?lane:other});
+  // The slabs meet the mapped road at z 84.1, where the painted bays end.
+  const items=frontCars().filter(t=>t.x>252&&t.z<84);
   assert.equal(items.length,9);
-  checkPads(items,lane,'lane',b=>b.min.z>76.88&&b.max.z<82.48);
+  checkPads(items,lane,'lane',b=>b.min.z>80&&b.max.z<84.2);
 });
 
 function checkPads(items,pavers,mat,inside){

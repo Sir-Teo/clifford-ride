@@ -5,6 +5,7 @@ import compactTops from '../data/compact.json' with {type:'json'};
 import {campusLayout} from '../campus-layout.js';
 import {academyBlocked,academyLift,academyModel,upperWestY,lowerWestY} from '../academy-site.js';
 import {academyWest} from '../academy-west.js';
+import {steps,classWalkY} from '../school-yard-plan.js';
 import * as W from '../world.js';
 
 W.setData(data);W.prepRoads();
@@ -160,9 +161,13 @@ test('every painted surface matches the rider level over the approach bank',()=>
       pixels+=(X-x)*(Z-z)*res**2;
       for(let u=x;u<=X;u+=.5)for(let v=z;v<=Z;v+=.5){
         assert.ok(y>W.ground(u,v)&&y-W.ground(u,v)<3);
-        assert.equal(level(u,v),y);
+        if(i||u<steps.foot-.14)assert.equal(level(u,v),y);
       }
-      for(let v=z;v<Z;v++)assert.ok(Math.abs(level(X,v)-level(X+.05,v))<.1);
+      // The bus yard ends at a retaining wall, apart from the two flights.
+      for(let v=z;v<Z;v++){
+        const step=Math.abs(level(X,v)-level(X+.05,v));
+        assert.ok(i||steps.at.some(c=>Math.abs(v-c)<=1)?step<.1:Math.abs(step-classWalkY+upperWestY)<.01);
+      }
     }
     assert.ok(pixels<12**2*(14*67+15*84));
   }

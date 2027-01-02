@@ -1,5 +1,6 @@
 // On a sloping site, entrances either open straight onto a street or
 // into one of the shared paths running between the four-flat blocks.
+import {pathEnd} from './college-front-plan.js';
 import {equGateLift} from './equ-twenty-two.js';
 import {eastCourtLift} from './equ-east-court.js';
 import {cuihuDoors} from './equ-wings.js';
@@ -14,7 +15,8 @@ function kerb(road,x,z){
     const [d,X,Z]=seg(x,z,road.p[j-1],road.p[j]);
     if(d>=best)continue;
     best=d;
-    const f=(road.w*.5+(road.s?2.1:.12))/d;
+    // The kerb of 绿怡南路 stands three metres farther out here.
+    const end4=road.i===4&&pathEnd(x),f=end4?(end4-Z)/(z-Z):(road.w*.5+(road.s?2.1:.12))/d;
     end=[X+(x-X)*f,Z+(z-Z)*f];
   }
   return end;

@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {seg} from '../navigation.js';
 import {dormGate,dormPlant} from '../dorm-gate.js';
-import {dormFront,dormGateLift} from '../college-road.js';
+import {dormFront,dormGateLift,dormShoulder} from '../college-road.js';
 import {dormCourtLift} from '../dorm-court.js';
 import {gateReturn} from '../dorm-plan.js';
 
@@ -81,18 +81,11 @@ test('all three notices meet the bars and stay inside the closed gate footprint'
   }
 });
 
-test('diagonal stalls stay on the school shoulder and keep the pedestrian strip and both lamps',()=>{
+test('the slabs run from the hedge to the lane, and the parked cars are left to the street module',()=>{
   const items=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!dormPlant(t));
   const lamps=items.filter(({x,z,k})=>k===3&&x>250&&x<410&&z>79&&z<84);
   assert.deepEqual(lamps.map(t=>t.x),[308.3,372.3]);
-  assert.equal(cars.length,9);
-  for(const t of cars){
-    inside(t.x,t.z);
-    assert.ok(t.z===79.74&&Math.abs(t.x-325)>8.3&&t.s>3.78&&t.s<3.91);
-    assert.ok(cut(t.x,83.92,r)&&!cut(t.x,94.18,r));
-    assert.ok(items.every(q=>Math.abs(q.x-t.x)>2.93||Math.abs(q.z-t.z)>2.79));
-    assert.ok(cars.every(q=>q===t||Math.abs(t.x-q.x)>3.46));
-  }
+  assert.equal(cars.length,0);
   assert.ok(items.every(t=>t.k>2||t.x<251.6||t.x>410||t.z<76.7||t.z>83.9));
   for(let i=0;i<B.lane.nv;i++){
     const [x,y,z]=B.lane.P.slice(i*3,i*3+3);
@@ -124,13 +117,13 @@ test('gate paving follows both masonry bends and the graded shoulder stops at th
     }
     if(z>72.4)assert.ok(Math.abs(y-ground(x,z)-.143)<.014);
   }
-  assert.ok(Math.abs(area-((411.4-251.6)*7.54-(411.4-394.9)*1.55))<.01);
+  assert.ok(Math.abs(area-dormShoulder.reduce((n,[a,b,k])=>n+(b-a)*(84.18-[76.64,78.19,80][k]),0))<.01);
 });
 
 test('square shoulders flare above the gate fittings and keep the original pier footprints',()=>{
   const shoulders=fixtures.filter(f=>f.m==='plain');
   const fittings=fixtures.filter(({g})=>g.type==='SphereGeometry');
-  assert.equal(shoulders.length,35);
+  assert.equal(shoulders.length,34);
   assert.equal(fittings.length,shoulders.length);
   assert.equal(new Set(fittings.map(f=>f.g)).size,1);
   for(const {g,p:[x,y,z]} of shoulders){

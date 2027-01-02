@@ -1,37 +1,12 @@
-// The west yard is level with the classrooms. The two shaded approaches
-// descend to the Gate 5 apron and the outer edge of the drop-off loop.
+// The bus yard lies about 1.2 m above 学院路, two metres below the walk
+// beside the classrooms. Both lanes at its ends and the two flights of
+// steps between the beds are described in docs/bus-yard-surface.md.
 import {clippedHedge} from './street-hedge.js';
 import {vergeSprays} from './xueyuan-planting.js';
 import {yardShade} from './school-bus-shade.js';
+import {lanes,foot,loop,pathY,ramp,yardBox,classWalkY,steps} from './school-yard-plan.js';
 
-const left=263,right=267;
-const clamp=t=>Math.max(0,Math.min(1,t));
-// Overlap the kerb by a centimetre or two so there is no strip of
-// exposed grass at the turn. The inner corner follows a 2.75 m radius.
-const foot=x=>x<=265?-181.85+.165*(x-left):
-  x<=265.5?-181.52+.21*(x-265):x<=266?-181.415+.41*(x-265.5):-181.21+.67*(x-266);
-// Northern arm of road 409, along the diagonal kerb by Upper Elementary.
-const loop=x=>-174.995+(x-274)*5.3/5.1;
-function pathY(x,z,g){
-  const start=.045+.103*(281-x)/14;
-  const t=z< -286?clamp((-286-z)/20.45):clamp((z+202)/(loop(x)+202));
-  return g(x,z)+.083+((z< -286?start:.13)-.083)*t;
-}
-function ramp(x,z,g,y,north){
-  const base=g(x,z),t=clamp(north?(z+302.5)/16.5:(foot(x)-z)/(foot(x)+202));
-  // The crossfall diminishes towards the level apron. At the west
-  // boundary a low kerb retains the exposed edge of the concrete.
-  const start=north?.148:.13;
-  return base+start+(y-base-start)*t;
-}
-export function busWalkY(x,z,g,y){
-  if(x>=left&&x<=right){
-    if(z>=-302.5&&z< -286)return ramp(x,z,g,y,true);
-    if(z> -202&&z<=foot(x))return ramp(x,z,g,y,false);
-  }
-  if(x>272.5&&x<=277.13&&z>=-286&&z<=-202)return y;
-  if(x>=274&&x<=276.6&&z>=-306.45&&z<=loop(x))return pathY(x,z,g);
-}
+const {left,right}=lanes;
 
 const stone='#c6bfb2',rim='#e4e1d6',up=[0,1,0];
 function approach(W,y,north){
@@ -86,24 +61,71 @@ function pavement({buf,ground,lin},north){
   }
 }
 
+// Concrete runs on from the lanes to a kerb right behind the school fence.
+// Motorbikes and the turquoise canopy stand on this strip.
+function apron({buf,ground,lin},y){
+  const {x,z,Z}=yardBox,floor=buf('pave',x+1.7,(z+Z)/2),face=buf('plain',x,(z+Z)/2);
+  for(let v=z;v<Z;v+=6){
+    const q=[[x,v],[x,v+6],[257.5,v+6],[257.5,v]];
+    floor.quad(...q.map(([a,b])=>[a,y,b]),up,q.map(([a,b])=>[a*.3,b*.3]),lin(v%12?'#a9a69b':'#b0ac9f'));
+    face.quad([x,ground(x,v)-.1,v],[x,ground(x,v+6)-.1,v+6],[x,y,v+6],[x,y,v],[-1,0,0],[[0,0],[2,0],[2,.3],[0,.3]],lin(stone));
+  }
+}
+
+const plate=(B,q,n,c)=>B.quad(...q,n,[[0,0],[1,0],[1,.2],[0,.2]],c);
+// The wall under the classroom walk. It runs on a little at both ends
+// until the grass banks have climbed to the walk.
+function terrace({box,buf,lin,solid},y){
+  const x=272.5,walk=classWalkY,ends=[-290.6,-197],wall=buf('plain',x,-244),rail='#465655';
+  const runs=[ends[0],...steps.at.flatMap(c=>[c-steps.half,c+steps.half]),ends[1]];
+  box('pave',(steps.top+277.13)/2,walk-.196,-244,277.13-steps.top,.196,84,'#ded8ca');
+  for(let i=0;i<runs.length;i+=2){
+    const a=runs[i],b=runs[i+1],l=Math.max(a,-286),r=Math.min(b,-202),L=b-a;
+    box('pave',(x+steps.top)/2,walk-.196,(l+r)/2,steps.top-x,.196,r-l,'#ded8ca');
+    wall.quad([x,y-.3,a],[x,y-.3,b],[x,walk-.1,b],[x,walk-.1,a],[-1,0,0],[[0,0],[L/3,0],[L/3,.7],[0,.7]],lin('#c9c5ba'),undefined,[.6,.6,1,1]);
+    box('white',x,walk-.1,(a+b)/2,.24,.19,L,rim);
+    for(const h of [.5,.93])box('metal',x,walk+h,(a+b)/2,.045,.045,L,rail);
+    const n=Math.round(L/2.4);
+    for(let k=0;k<=n;k++)box('metal',x,walk+.09,a+.05+(L-.1)*k/n,.05,.86,.05,rail);
+    solid(x,(a+b)/2,.24,L);
+  }
+  const {foot,top,count,half}=steps,rise=(walk-y)/count,run=(top-foot)/(count-1);
+  for(const z of steps.at){
+    for(let k=0;k<count-1;k++)box('pave',foot+run*(k+.5),y-.05+rise*k,z,run+.012,rise+.05,2*half,k%2?'#cbc5b8':'#d2ccbf');
+    for(const s of [-1,1]){
+      // A sloping cheek on both sides.
+      const v=z+s*(half+.09),line=(h,o)=>[foot,top].map(u=>[u,y+h+(walk-y)*(u-foot)/(top-foot),v+o]);
+      for(const o of [-.09,.09]){
+        const [a,b]=line(-.3,o),[d,c]=line(.24,o);
+        plate(wall,o<0?[b,a,d,c]:[a,b,c,d],[0,0,Math.sign(o)],lin(stone));
+      }
+      const [a,b]=line(.24,-.09),[d,c]=line(.24,.09),[e,f]=[line(-.3,-.09)[0],line(-.3,.09)[0]];
+      plate(wall,[a,d,c,b],up,lin(rim));
+      plate(wall,[e,f,d,a],[-1,0,0],lin(stone));
+      solid((foot+x)/2,v,x-foot,.18);
+    }
+  }
+}
+
 // The 02:28 flyover shows two rows of low beds with pale cross paths
 // between them. Leave a through walk past the projecting classroom bays.
 export function busWalk(W,y,cap){
-  const {box,solid}=W;
-  yardShade(W);
+  const {box,solid}=W,walk=classWalkY,{x:west}=yardBox;
+  yardShade(W,y);
+  apron(W,y);
+  terrace(W,y);
   for(const z of [-286,-202]){
-    cap((257.5+left)/2,z,left-257.5,.23);
+    cap((west+left)/2,z,left-west,.23);
     cap((right+272.5)/2,z,272.5-right,.23);
     approach(W,y,z===-286);
     pavement(W,z===-286);
   }
-  box('pave',274.815,y-.196,-244,4.63,.196,84,'#ded8ca');
-  const site={...W,ground:()=>y};
+  const site={...W,ground:()=>walk};
   const beds=W.buf('plain',275,-244),tint=W.lin(stone);
   // The coping covers the top, and the base stays below the walkway
   // even at the southern turn. Shade the reveal under the pale lip.
   function face(x,z,X,Z,n){
-    const low=y-.242,high=y+.179,u=Math.hypot(X-x,Z-z)/3;
+    const low=walk-.242,high=walk+.179,u=Math.hypot(X-x,Z-z)/3;
     beds.quad([x,low,z],[X,low,Z],[X,high,Z],[x,high,z],n,
       [[0,0],[u,0],[u,.14],[0,.14]],tint,undefined,[.91,.91,.56,.56]);
   }
@@ -114,7 +136,7 @@ export function busWalk(W,y,cap){
       const l=x-w/2,r=x+w/2,a=z-d/2,b=z+d/2;
       face(l,a,l,b,[-1,0,0]);face(r,b,r,a,[1,0,0]);
       face(r,a,l,a,[0,0,-1]);face(l,b,r,b,[0,0,1]);
-      box('plain',x,y+.179,z,w+.047,.061,d+.048,rim);
+      box('plain',x,walk+.179,z,w+.047,.061,d+.048,rim);
       clippedHedge(site,()=>x,z-d/2+.065,z+d/2-.065,w-.127,h+.025,
         i%3?[.49,.71,.31]:[.55,.77,.36],.23);
       solid(x,z,w,d);
