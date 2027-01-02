@@ -75,8 +75,8 @@ export function habit(o,w,sky,moving){
   if(moving){
     if(!adult)return null;
     if(r<habits.pram&&w.age>24)return 'pram';
-    if(r<habits.pram+habits.carry*(sky.morning?1:.5))return w.age>48&&hash((o.i??0)+4.4)<.45?'trolley':'carry';
-    if(r<habits.pram+habits.carry*(sky.morning?1:.5)+habits.dog)return 'dog';
+    if(r<habits.pram+habits.carry*(sky.morning?1:.7))return w.age>48&&hash((o.i??0)+4.4)<.45?'trolley':'carry';
+    if(r<habits.pram+habits.carry*(sky.morning?1:.7)+habits.dog)return 'dog';
     if(r>1-habits.phone*.55)return 'phone';
     return r>.84&&r<.87?'call':null;
   }

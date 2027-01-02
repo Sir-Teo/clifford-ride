@@ -4070,6 +4070,7 @@ function followBody(){
 function renderWorld(){
   followBody();
   const {x,z}=cam.position;
+  life.notice.shut=false;
   if(fleet)fleet(cam.position,stopHash,graduationWalk);
   if(mode!=='ride'||fly||!door)return PO.render(S,sdir);
   if(cam.position.y<38&&kindergartenLift(x,z)){
@@ -4096,6 +4097,7 @@ function renderWorld(){
   hemi.intensity+=((time===2?1.41:2.09)-power)*warm;
   if(!teaching&&time===2)PO.out.campusIndoors.value.set(k,entranceZ);
   const enclosed=(teaching?section:door.wing).enclosed(cam);
+  life.notice.shut=enclosed&&section===door.lower;
   if(enclosed)cam.layers.set(teaching?section.layer:teachingLayer);
   else if(teaching){
     if(section===door.lower)cam.layers.enable(passageLayer);

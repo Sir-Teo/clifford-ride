@@ -52,7 +52,7 @@ async function loadPerson(who,small){
 
 // One draw for the canvas sling: a soft pouch, a webbing strap laid over the
 // shirt it was fitted to, and piping round the outer pocket.
-function satchel(){
+function satchel(cloth){
   const list=[],navy='#172b34',teal='#236061',zip='#101c22',trim='#829591',orange='#fe8829',V=T.Vector3;
   function panel(x,y,z,w,h,d,c,r=0,soft=0){
     const m=new T.Matrix4().makeRotationZ(r).setPosition(x,y,z),g=soft?new T.BoxGeometry(w,h,d,8,8,4):new T.BoxGeometry(w,h,d);
@@ -74,13 +74,16 @@ function satchel(){
     list.push([new T.TubeGeometry(curve,24,r,6),null,c]);
   }
   // Webbing lies flat: its broad side faces away from the spine.
+  function facing(curve,u,p,t,o,s){
+    curve.getPointAt(u,p);curve.getTangentAt(u,t);
+    o.set(p.x*(p.y>1.45?.35:1),Math.max(0,p.y-1.44)*2.2,p.z+.01);o.addScaledVector(t,-o.dot(t)).normalize();s.crossVectors(t,o);
+  }
   function web(curve,width,thick,c,shift=0,lift=0){
     const n=52,P=[],N=[],I=[],p=new V(),t=new V(),o=new V(),s=new V();
     for(let i=0;i<=n;i++){
-      curve.getPointAt(i/n,p);curve.getTangentAt(i/n,t);
-      o.set(p.x*(p.y>1.45?.35:1),Math.max(0,p.y-1.44)*2.2,p.z+.01);o.addScaledVector(t,-o.dot(t)).normalize();s.crossVectors(t,o);
+      facing(curve,i/n,p,t,o,s);
       for(const [a,b] of [[-1,0],[-.8,1],[.8,1],[1,0]]){
-        const q=p.clone().addScaledVector(s,shift+a*width/2).addScaledVector(o,lift+b*thick);P.push(q.x,q.y,q.z);
+        const q=p.clone().addScaledVector(s,shift+a*width/2).addScaledVector(o,lie[i]+lift+b*thick);P.push(q.x,q.y,q.z);
         q.copy(o).multiplyScalar(.5+b).addScaledVector(s,a*(1.2-b)).normalize();N.push(q.x,q.y,q.z);
       }
       if(i<n)for(let k=0;k<3;k++){const a=i*4+k;I.push(a,a+1,a+4,a+1,a+5,a+4)}
@@ -90,9 +93,27 @@ function satchel(){
     g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.setIndex(I);
     list.push([g,null,c]);
   }
+  // Lay the strap on the shirt below it, so no fold cuts through its edge.
+  function rest(curve){
+    const n=52,p=new V(),t=new V(),o=new V(),s=new V(),q=new V(),high=new Float32Array(n+1);
+    if(!cloth)return high;
+    for(let i=0;i<=n;i++){
+      facing(curve,i/n,p,t,o,s);let top=-.02;
+      for(let k=0;k<cloth.count;k++){
+        q.fromBufferAttribute(cloth,k).sub(p);
+        if(Math.abs(q.x)>.06||Math.abs(q.y)>.06||Math.abs(q.z)>.06)continue;
+        const h=q.dot(o);
+        if(h>top&&h<.035&&Math.abs(q.dot(s))<.028&&Math.abs(q.dot(t))<.016)top=h;
+      }
+      high[i]=top+.0035;
+    }
+    const near=(a,i,d)=>a[Math.min(n,Math.max(0,i+d))],wide=high.map((v,i)=>Math.max(v,near(high,i,-1),near(high,i,1)));
+    return wide.map((v,i)=>(near(wide,i,-2)+near(wide,i,-1)+v+near(wide,i,1)+near(wide,i,2))/5);
+  }
   const strap=new T.CatmullRomCurve3([[-.118,1.27,-.166],[-.14,1.394,-.142],[-.15,1.478,-.12],[-.14,1.531,-.066],
     [-.13,1.53,-.004],[-.118,1.478,.066],[-.092,1.428,.098],[-.043,1.361,.12],[.017,1.254,.128],[.075,1.19,.125],
     [.152,1.124,.1],[.205,1.113,.037],[.197,1.1,-.036],[.178,1.1,-.098],[.127,1.098,-.151]].map(p=>new V(...p)));
+  const lie=rest(strap);
   web(strap,.042,.005,navy);
   for(const k of [-1,1])web(strap,.0028,.0012,trim,k*.0155,.0045);
   panel(-.06,1.378,.124,.056,.036,.013,zip,.9,.005);
@@ -158,10 +179,10 @@ export function createWalker(W,ready=()=>true,small=false,dressed=()=>{},id=save
     if(model)for(const f of model.files)dropPicture(f);
   }
   // The bag was cut for one body. Nobody else wears it.
-  function dress(person){
-    if(person.satchel===!!bag)return;
-    if(bag){bag.removeFromParent();free(bag.geometry,bag.material);bag=null;return}
-    bag=satchel();bag.matrixAutoUpdate=false;bag.frustumCulled=false;bag.receiveShadow=true;
+  function dress(person,cloth){
+    if(person.satchel===!!bag&&(!bag||bag.userData.fitted||!cloth))return;
+    if(bag){bag.removeFromParent();free(bag.geometry,bag.material);bag=null;if(!person.satchel)return}
+    bag=satchel(cloth);bag.userData.fitted=!!cloth;bag.matrixAutoUpdate=false;bag.frustumCulled=false;bag.receiveShadow=true;
     rig.add(bag);
   }
   async function load(){
@@ -180,7 +201,7 @@ export function createWalker(W,ready=()=>true,small=false,dressed=()=>{},id=save
       model=next;motion=next.motion;shown=person;solid=true;
       body.geometry=next.mesh;body.material=next.mat;
       input.scale=person.scale;rig.scale.setScalar(person.scale);
-      dress(person);
+      dress(person,next.mesh.attributes.position);
       shownAt=0;
       draw(0);
       model.undress=dressed(next);
