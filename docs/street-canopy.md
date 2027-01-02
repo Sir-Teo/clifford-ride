@@ -23,9 +23,15 @@ Species are judged from the outline, the bark and the leaf size in those picture
 
 ## Shape
 
-[`street-trees.js`](../street-trees.js) spaces the last twigs evenly over an outline for each kind. A drooping skirt closes the crown below and a few missing side shoots leave gaps. The branches still start from the same forks, so every detail level has one skeleton.
+[`street-trees.js`](../street-trees.js) places the last twigs on an outline for each kind. One side of the outline is heavier, and the skirt rises and falls by about a metre. A cluster or two is missing, so a bare limb and the sky show inside. Each kind has a full form and a more open one. The branches still start from the same forks, so every detail level has one skeleton.
 
-[`models.js`](../models.js) lays most leaf sprays over that outline like tiles. They cover more than flat cards, so the close tree needs fewer. A spray seen along its own plane fades out, because it only smears there. The sheets have dark hearts and light tips in tufts of different tone, which still show at the width of a street.
+Young trees on the verges always take the open form. A tree counts as young when its scale is under 0.75 and no site file has stretched it.
+
+[`models.js`](../models.js) points the shoots outward and up, and only their ends droop. Two sprays in three lie like tiles on that slope. The third follows its own shoot and breaks the edge. A spray seen along its own plane fades out, because it only smears there. The sheets have dark hearts and light tips in tufts of different tone, which still show at the width of a street. [`distance-canopy.js`](../distance-canopy.js) keeps the clusters apart in the far outline too.
+
+## Colour
+
+The circles were taken under an overcast sky, so compare the leaves with the white walls in the same picture. Foliage there has a hue of 73 to 84 degrees and is dark and slightly olive. In the game it measures 84 to 92 degrees by day, where it was 99 to 109 before, at about the same brightness. The blue sky in the game probably explains part of the rest.
 
 ## Lean and spread
 
@@ -46,4 +52,4 @@ Compare the stops above in both modes, by day, at sunset and at night. Walk alon
 node --test tests/street-canopy.test.mjs tests/street-trees.test.mjs tests/distance-canopy.test.mjs tests/cqu-canopy.test.mjs
 ```
 
-The tests check that the foot stays in place, that the lean points at the road, that a crown stays within 0.3 m of a gable line, and that no side of the skirt is bare.
+The tests check that the foot stays in place, that the lean points at the road, that a crown stays within 0.3 m of a gable line, and that the skirt goes round the whole tree. [`garden-plates`](../tests/garden-plates.test.mjs), [`luyi-laneway`](../tests/luyi-laneway.test.mjs) and [`hujing-north-plants`](../tests/hujing-north-plants.test.mjs) hold trees turned by hand to clear a wall or a gate plate. Turn those again whenever the forks change.
