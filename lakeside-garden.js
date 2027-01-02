@@ -1,10 +1,10 @@
 // Garden on the south side of 祈福倚湖湾幼儿园, from the school's 2018 play
-// photographs. Equipment as photographed, position inferred: a level strip
-// with parked cars beyond the west hedge. See docs/lakeside-garden.md.
+// photographs. The view down the covered pitch shows the sandpit past its
+// south end, with the timber frames to the right. See docs/lakeside-garden.md.
 const timber='#a4582b',dark='#7d3f1f',pale='#d3a264',turf='#3f8d37';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 export const mound={x:722.9,z:748.9,a:3.1,b:2.75,h:1.3};
-export const sand={x:735.6,z:748.8,r:3.3};
+export const sand={x:749.4,z:748.8,r:3.3};
 
 export function lakesideGarden(W){
   const {box,cyl,lin,buf}=W,Y=(x,z)=>W.ground(x,z);
@@ -100,7 +100,7 @@ export function lakesideGarden(W){
     const grain=lin('#dcc69d'),h=(a,t)=>y+.07+(t>.05&&t<1?.03*Math.sin(a*3+t*9)+.02*Math.cos(a*4-t*5):0);
     const P=(i,t)=>{const a=i*2*Math.PI/n;return [x+r*t*Math.cos(a),h(i%n*2*Math.PI/n,t),z+r*t*Math.sin(a)]};
     for(let i=0;i<n;i++){
-      const tone=(i,t)=>.9+.06*Math.sin(i*1.18+t*8)+.04*Math.cos(i*2.36-t*13);
+      const tone=(i,t)=>.9+.06*Math.sin(i*.3927+t*8)+.04*Math.cos(i*.589-t*13);
       for(let j=0;j<4;j++)B.quad(P(i,ring[j]),P(i+1,ring[j]),P(i+1,ring[j+1]),P(i,ring[j+1]),[0,1,0],uv,grain,undefined,
         [tone(i,ring[j]),tone(i+1,ring[j]),tone(i+1,ring[j+1]),tone(i,ring[j+1])].map(v=>Math.min(1,v)));
       const e=(k,R,H)=>{const a=k*2*Math.PI/n;return [x+R*Math.cos(a),y+H,z+R*Math.sin(a)]},c=Math.cos((i+.5)*2*Math.PI/n),s=Math.sin((i+.5)*2*Math.PI/n);
@@ -115,13 +115,13 @@ export function lakesideGarden(W){
       W.solid(x+(r+.15)*Math.cos(a),z+(r+.15)*Math.sin(a),.34,(r+.3)*.4,-a);
     }
     // Balance beam with water notches on a crossed foot.
-    box('plain',x+.6,y+.52,z-.9,2.1,.13,.15,pale,.12);
-    for(let i=0;i<3;i++)box('plain',x+.6,y+.08+i*.02,z-.9,1,.09,.13,i?pale:timber,i*1.05);
-    box('plain',x+.6,y+.1,z-.9,.12,.44,.12,timber);
+    box('plain',x-.6,y+.52,z-.9,2.1,.13,.15,pale,-.12);
+    for(let i=0;i<3;i++)box('plain',x-.6,y+.08+i*.02,z-.9,1,.09,.13,i?pale:timber,i*1.05);
+    box('plain',x-.6,y+.1,z-.9,.12,.44,.12,timber);
     // Sand table at the edge, toys left out in the sand.
-    for(const s of [-1,1])for(const t of [-1,1])box('plain',x+2.55+s*.36,y+.05,z-1.35+t*.2,.06,.5,.06,pale);
-    box('plain',x+2.55,y+.52,z-1.35,.86,.2,.52,'#c98f52');
-    box('plain',x+2.55,y+.7,z-1.35,.76,.025,.42,'#d9c39b');
+    for(const s of [-1,1])for(const t of [-1,1])box('plain',x-2.5+s*.36,y+.05,z-1.35+t*.2,.06,.5,.06,pale);
+    box('plain',x-2.5,y+.52,z-1.35,.86,.2,.52,'#c98f52');
+    box('plain',x-2.5,y+.7,z-1.35,.76,.025,.42,'#d9c39b');
     const toy=(u,v,w,h,d,c,a)=>box('plain',x+u,y+.11,z+v,w,h,d,c,a);
     for(const [u,v,c] of [[-1.9,-1.6,'#8cc63f'],[-1.5,-1.55,'#2f86c9'],[1.5,1.2,'#f2d21b'],[1.9,1.5,'#63c132']]){
       toy(u,v,.24,.1,.15,c,u);toy(u+.05,v,.1,.19,.13,c,u);
@@ -132,25 +132,26 @@ export function lakesideGarden(W){
     }
   }
 
-  // ---- further east: bouldering board, swing frame, barrel and logs
+  // ---- between the two: bouldering board, swing frame, barrel and logs
   {
-    const x=744.3,z=748.2,y=Y(x,z);
-    const L=(u,t,d)=>[x+.62*t-d*.9,y+1.5*t+.05+d*.4,z+u];
-    face(L(-.8,0,0),L(.8,0,0),L(.8,1,0),L(-.8,1,0),[-1,.5,0],'#cbb691');
-    face(L(-.8,0,-.05),L(.8,0,-.05),L(.8,1,-.05),L(-.8,1,-.05),[1,-.5,0],'#9d8763');
+    const x=741.9,z=748.2,y=Y(x,z);
+    // The board leans away from the sandpit.
+    const L=(u,t,d)=>[x-.62*t+d*.9,y+1.5*t+.05+d*.4,z-u];
+    face(L(-.8,0,0),L(.8,0,0),L(.8,1,0),L(-.8,1,0),[1,.5,0],'#cbb691');
+    face(L(-.8,0,-.05),L(.8,0,-.05),L(.8,1,-.05),L(-.8,1,-.05),[-1,-.5,0],'#9d8763');
     for(let i=0;i<15;i++){
       const p=L((i%4-1.5)*.38+.06*Math.sin(i*5),.12+.2*(i>>2),.03);
-      box('plain',p[0],p[1]-.04,p[2],.07,.08,.11,['#4a3b31','#7a5a41','#5d4938'][i%3],0,0,.39);
+      box('plain',p[0],p[1]-.04,p[2],.07,.08,.11,['#4a3b31','#7a5a41','#5d4938'][i%3],0,0,-.39);
     }
     for(const s of [-1,1])for(const u of [0,1.05]){
-      box('plain',x+.72+u,y-.05,z+s*.86,.13,2.7,.13,dark);
+      box('plain',x-.72-u,y-.05,z+s*.86,.13,2.7,.13,dark);
     }
-    for(const s of [-1,1])box('plain',x+1.24,y+2.45,z+s*.86,1.25,.1,.1,timber);
-    box('plain',x+.72,y+1.5,z,.1,.1,1.7,timber);box('plain',x+1.24,y+1.48,z,1.1,.07,1.66,timber);
-    W.solid(x+.85,z,2,1.95);
+    for(const s of [-1,1])box('plain',x-1.24,y+2.45,z+s*.86,1.25,.1,.1,timber);
+    box('plain',x-.72,y+1.5,z,.1,.1,1.7,timber);box('plain',x-1.24,y+1.48,z,1.1,.07,1.66,timber);
+    W.solid(x-.85,z,2,1.95);
   }
   {
-    const x=749.8,z=748.3,y=Y(x,z);
+    const x=735.2,z=748.3,y=Y(x,z);
     for(const s of [-1,1])for(const t of [-1,1])bar([x+t*.75,y-.05,z+s*1.75],[x,y+2.35,z+s*1.6],.12,timber);
     box('plain',x,y+2.3,z,.14,.14,3.7,dark);
     for(const u of [-.75,.75]){
@@ -161,7 +162,7 @@ export function lakesideGarden(W){
   }
   {
     // Slatted barrel, lying on two bearers.
-    const x=746.3,z=751.6,y=Y(x,z),n=12;
+    const x=739.4,z=751.5,y=Y(x,z),n=12;
     for(let i=0;i<n;i++){
       const a=i*2*Math.PI/n;
       box('plain',x,y+.62+.5*Math.cos(a)-.02,z+.5*Math.sin(a),1.1,.045,.25,i%3?timber:'#b66a3b',0,a);
@@ -173,14 +174,14 @@ export function lakesideGarden(W){
   function i2(u){return u<-3?'#8a5a35':'#9b6a41'}
   {
     // Bench clad in small blue mosaic, by the south hedge.
-    const x=732.2,z=752.75,y=Y(x,z);
+    const x=744.4,z=752.75,y=Y(x,z);
     box('plain',x,y-.05,z,1.7,.47,.5,'#7fa3d6');box('plain',x,y+.42,z+.02,1.76,.05,.56,'#9dbbe4');
     box('plain',x,y+.47,z+.22,1.7,.5,.12,'#6d93cb');
     for(const s of [-1,1])box('plain',x+s*.82,y+.47,z,.1,.2,.46,'#7fa3d6');
     W.solid(x,z,1.76,.56);
   }
   // Hedges hide the cars on the west and the slope to the south.
-  for(const [x,z,w,d] of [[718,748.6,.7,6.6],[737.5,753,7.4,.6],[748.9,753,8.4,.6]]){
+  for(const [x,z,w,d] of [[718,748.6,.7,6.6],[736.6,753,12.4,.6],[750.3,753,9,.6]]){
     box('hedge',x,Y(x,z)-.05,z,w,.92,d,[.72,.86,.55]);W.solid(x,z,w,d);
   }
 }

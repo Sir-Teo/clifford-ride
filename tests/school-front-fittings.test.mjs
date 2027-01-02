@@ -65,7 +65,7 @@ test('court games lie flat on the red margin of the south courts',()=>{
 test('the lakeside garden keeps a walk from the court past the mound and sandpit',()=>{
   const {solids,triangles}=build(lakesideGarden,false);
   assert.ok(triangles<4200,triangles+' triangles');
-  const path=[[724.5,741.5],[727.2,745],[729.6,744.4],[739.6,744.2],[741.6,747.6],[741.6,751.6],[744,751.9]];
+  const path=[[724.5,741.5],[727.2,745],[729.6,744.4],[744.4,744.3],[744.4,751.9],[742,751.9]];
   for(let i=1;i<path.length;i++)for(let t=0;t<=1;t+=.02){
     const x=path[i-1][0]+(path[i][0]-path[i-1][0])*t,z=path[i-1][1]+(path[i][1]-path[i-1][1])*t;
     assert.ok(clear(x,z,solids,.35),String([x,z]));
