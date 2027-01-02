@@ -9,12 +9,13 @@ import {walkingJoints} from './academy-paving.js';
 import {topiary,vergeSprays} from './xueyuan-planting.js';
 import {crest} from './international-wing.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
+import {barYard,yard,courtTop} from './school-bar-yard.js';
 import {poolClassrooms} from './academy-court.js';
 import {westClassrooms} from './academy-west-facade.js';
 // Repeated teal spandrels, narrow grilles and overhanging pale roofs on
 // the recreation building. See the track and corner photos in docs/academy.md.
 const white='#f6f4eb',stone='#e2dfd0',plinth='#b6b5aa',sash='#aeb8b8',
-  vent='#566468',teal='#368384',grey='#87979b',ink='#3b4b51';
+  slateWash='#7a858d',vent='#566468',teal='#368384',grey='#87979b',ink='#3b4b51';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const defaultGlass=[uv,[.78,.94,1]];
 function facade(W,x,y,z,angle,glass){
@@ -164,11 +165,11 @@ function hallFace(W,t,x,z,ry,north){
     const jamb=1.09;
     for(const s of [-1,1])block(u+s*(w+jamb)/2,base,.32,jamb,h-3.36-base,.72,white);
     block(u,h-3.56,.31,w,.77,.73,white);
-    block(u,h-3.72,.28,w,.16,.63,plinth);
+    block(u,h-3.72,.28,w,.16,.63,slateWash);
     for(let k=0;k<5;k++){
       const y=base+k*floor,H=floor*.556;
       if(k>0){
-        block(u,y+H-floor,.19,w,floor-H,.34,'#337f7d');
+        block(u,y+H-floor,.19,w,floor-H,.34,'#1f8c8d');
         block(u,y-.13,.35,w,.12,.15,'#426463');
       }
       window(u,y,w-.09,H,8,.174);
@@ -216,14 +217,14 @@ function hallFace(W,t,x,z,ry,north){
     const pitch=(h-1.75-base)/4.53;
     for(let k=0;k<5;k++){
       const y=base+pitch*k,H=pitch*.53;
-      if(k>0)block(a,y+H-pitch,1.05,width,pitch-H,.14,teal);
+      if(k>0)block(a,y+H-pitch,1.05,width,pitch-H,.14,'#1f8c8d');
       if(s===1){
         block(a,y,1.008,width,H,.08,vent,'metal');
         for(let l=0;l<10;l++)block(a,y+H*(l+.5)/10,1.09,width,.056,.083,sash,'metal');
         block(a,y,1.10,.06,H,.085,sash,'metal');
       }else window(a,y,width,H,6,1.063);
     }
-    block(a,h-1.43,.934,5.91,3.57,.13,'#d6dbd4');
+    block(a,h-1.43,.934,5.91,3.57,.13,slateWash);
     block(a,h+1.93,1,6.03,.22,.26,plinth);
     for(const sign of [-1,1]){
       block(a+sign*3.12,h-6.21,1.05,.39,8.65,.71,white);
@@ -234,6 +235,28 @@ function hallFace(W,t,x,z,ry,north){
       window(u,y,1.07,1.09,2,.09);
       block(u,y-.127,.15,1.23,.12,.35,stone);
     }
+  }
+  if(north){
+    // By April 2023 the recesses behind the white frames are painted a
+    // pale blue-grey, and so are the cheeks and heads of both towers.
+    const paint=W.buf('white',x,z),c=W.lin(slateWash);
+    const sheet=(l,r,b,t,d)=>{
+      const w=r-l,H=t-b;
+      paint.quad(p(l,b,d),p(r,b,d),p(r,t,d),p(l,t,d),[Math.sin(ry),0,Math.cos(ry)],
+        [[l/3,0],[l/3+w/3,0],[l/3+w/3,H/3],[l/3,H/3]],c,undefined,[.94,.94,1,1]);
+    };
+    const inner=step/2-3,top=h-1.03,ledge=h-4.9,jambs=2.995+1.09;
+    for(const s of [-1,1]){
+      const strip=(a,b,l,t,d=.036)=>s>0?sheet(a,b,l,t,d):sheet(-b,-a,l,t,d);
+      strip(jambs,step-jambs,base,top);
+      strip(step+jambs,19.3,base,ledge);
+      strip(step+jambs,20.75,ledge,top);
+      const a=half-3.86,f=.926;
+      strip(a-3.88,a-2.86,base,h+2.42,f);strip(a+2.86,a+3.88,base,h+2.42,f);
+      strip(a-2.86,a+2.86,h-1.43+3.57,h+2.42,f);
+    }
+    // Above the frames the same paint surrounds the clerestory.
+    for(const j of [-1,0,1])sheet(j*step-jambs,j*step+jambs,h-2.8,top,.036);
   }
   if(north)reserve(0,half*2,.4);
 }
@@ -515,23 +538,10 @@ function trackApproach(W){
     for(let i=0;i<=4;i++)W.box('metal',X,y(z+i*1.5)+.266,z+i*1.5,.066,.78,.066,grey);
     W.solid(X,v,.312,6.056);
   }
-  // The dark strip and repeated fine marks are visible from above.
-  // Parking use, layout and bay count are a visual interpretation.
-  slab('pave',r,361,-398,-388,'#d3c4ae');
-  slab('lane',361,394,-398,-388,'#333940');
-  slab('plain',360.65,361,-398,-388,stone,.014);
-  for(let i=0;i<13;i++){
-    const x=361.48+2.65*i;
-    slab('white',x,x+.086,-397.46,-393.32,'#d6d0c1',.016);
-    if(i<12)slab('white',x+.26,x+1.78,-390.71,-390.62,'#c79844',.016);
-  }
-  slab('white',361.48,393.36,-397.54,-397.46,'#d6d0c1',.016);
-  for(const [a,b] of [[357,375],[377.6,394]]){
-    const x=(a+b)/2,Y=W.ground(x,-398.12);
-    W.box('plain',x,Y-.37,-398.12,b-a,.93,.3,stone);
-    W.box('white',x,Y+.56,-398.12,b-a+.07,.098,.34,white);
-    W.solid(x,-398.12,b-a+.07,.34);
-  }
+  // Beside the exercise yard the pavement meets the covered court walk.
+  slab('pave',r,yard.l,-398,courtTop,'#d3c4ae');
+  slab('pave',341,r,-388,courtTop,'#d3c4ae');
+  barYard(W);
 }
 
 function hall(W,t){

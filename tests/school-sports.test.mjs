@@ -112,7 +112,7 @@ test('the south return encloses ten steps and the booth fittings face along the 
     const A=new Vector3(...a),B=new Vector3(...b),D=new Vector3(...d);
     assert.ok(B.sub(A).cross(D.sub(A)).normalize().dot(new Vector3(...n))>.9999);
   }
-  const tops=stand.filter(([m,a,,,,n])=>m==='plain'&&n[1]===1&&a[2]>end-2.3);
+  const tops=stand.filter(([m,a,,,,n])=>m==='white'&&n[1]===1&&a[2]>end-2.3);
   assert.equal(tops.length,10);
   for(const [,a,,c] of tops){
     assert.ok(Math.abs(c[2]-(end-.2))<1e-6);
@@ -128,7 +128,7 @@ test('the south return encloses ten steps and the booth fittings face along the 
 test('each step above an adjoining seat has a closed end facing the row',()=>{
   for(const {stairs,outer,side} of schoolSportsPlan(W.D).westBanks){
     for(const z of [stairs,outer])for(const sign of [-1,1]){
-      const sides=stand.filter(([m,a,,,,n])=>m==='plain'&&n[2]===sign&&
+      const sides=stand.filter(([m,a,,,,n])=>m==='white'&&n[2]===sign&&
         Math.abs(a[2]-z-sign)<1e-6&&a[0]>253.72&&a[0]<257.6);
       assert.equal(sides.length,z===outer&&sign===side?1:5);
       for(const [i,[,a,,c]] of sides.entries()){
@@ -199,7 +199,8 @@ test('eight lanes on a 400 m oval surround six netted goal frames',()=>{
   assert.equal(pitch.paints.filter(([x,z,w,d])=>d>130&&w>8&&w<9).length,2);
   assert.ok(pitch.paints.some(([x,z,w,d])=>w===76&&z+d===86.5));
   assert.ok((pitch.X-pitch.x)*(pitch.Z-pitch.z)*pitch.res**2<580000);
-  const posts=poles.filter(([m])=>m==='white');
+  // Leave out the roof drains on the two booths.
+  const posts=poles.filter(([m,,y])=>m==='white'&&y<deck+2.5);
   assert.equal(posts.filter(([, , , , ,h])=>h===2.44).length,4);
   assert.equal(posts.filter(([, , , , ,h])=>h===2).length,8);
   for(const [,x,y,z] of posts){

@@ -22,7 +22,8 @@ export function clippedHedge({ground,buf},axis,a,b,width,height,colour,bottom=-.
   };
   const h=height-bottom-.083,v=[0,h,h+.12,h+width-.06,h+width+.06,2*h+width+.06];
   const tone=[.27,.80,.92,.92,.80,.27];
-  const normals=[[-1,0,0],[-.68,.733,0],[0,1,0],[.68,.733,0],[1,0,0]].map(normal);
+  const e=.68,f=Math.sqrt(1-e*e);
+  const normals=[[-1,0,0],[-e,f,0],[0,1,0],[e,f,0],[1,0,0]].map(normal);
   let p=section(a);
   cap(p,-1);
   for(let i=1;i<=count;i++){
