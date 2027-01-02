@@ -77,7 +77,7 @@ const blocks=(a,b,z,pitch,o)=>({type:'blocks',line:[[a,z],[b,z]],pitch,...o});
 const barriers=[
   {type:'blocks',at:[[65.6,-602.8],[71.8,-602.5]]},
   {type:'blocks',at:[[76.1,-602.1],[80.4,-600.1],[85.2,-602.1],[89.1,-602.6],[93.5,-602.7],[97.6,-602.7],[101.6,-602.7]],
-    link:'tape',height:.09},
+    link:'tape',height:.37},
   {type:'bars',line:[[86,N-.95],[90.3,N-.95]],base:.285},
   blocks(113.5,142.7,N+.7,3.5),
   blocks(-70,48,S-.55,6.4),
