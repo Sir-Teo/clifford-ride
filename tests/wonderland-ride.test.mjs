@@ -92,7 +92,9 @@ test('three street views sit outside the walls at the portal, crossing and food 
   for(const [hash,point] of [['#shopfront',[313,33,-621]],['#southbridge',[353,33,-607]],['#westdrive',[272.8,35.9,-747]]]){
     const c=camera(hash),{x,y,z}=c.position;
     assert.ok(!W.inside(p,x,z));
-    assert.ok(y-W.ground(x,z)>1.5&&y-W.ground(x,z)<5.5);
+    // 鸿福路 falls away east of the footbridge, below the crossing view.
+    const rise=y-W.ground(x,z);
+    assert.ok(rise>1.5&&rise<(hash==='#southbridge'?6.9:5.5),hash);
     const v=new Vector3(...point).project(c);
     assert.ok(Math.max(Math.abs(v.x),Math.abs(v.y))<.25&&v.z>0&&v.z<1);
   }

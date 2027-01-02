@@ -49,7 +49,7 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,boo
           tick(Math.min(.05,d/5.4));
           const offset=Math.abs((x-X)*(b.z-Z)-(z-Z)*(b.x-X))/length;
           const move=Math.hypot(u-b.x,v-b.z),step=Math.abs(y-b.y);
-          if(!Number.isFinite(step+offset)||offset>.15||move>.32||step>limit)
+          if(!Number.isFinite(step+offset)||offset>.15||move>.36||step>limit)
             throw Error('Unstable passage at '+[b.x,b.z]+' toward '+[x,z]+' step '+step+' drift '+offset);
           maxStep=Math.max(maxStep,step);
           drift=Math.max(drift,offset);

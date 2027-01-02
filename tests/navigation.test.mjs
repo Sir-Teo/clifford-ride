@@ -40,6 +40,9 @@ test('junctions preserve the original node order and endpoints before the garden
       if(i===632&&k===2){
         assert.deepEqual([x,z],[239.8,-305.5]);
         assert.deepEqual(W.roads[i].p.at(-1),[221.4,-305.4]);
+      }else if(i===695){
+        // 福华三街 ends at 福荫路, short of the school wall.
+        if(k)assert.deepEqual(W.roads[i].p[k-1],[x,z]);
       }else if(k)assert(W.roads[i].L[k]>W.roads[i].L[k-1]);
       if(x===before[j]/10 && z===before[j+1]/10)j+=2;
     }
@@ -75,6 +78,8 @@ test('fifteen shared garden junctions and the avenue approach match the fitted n
       [-1256,105.8],[-1278,104.15],[-1284,104.31],[-1302,106.28],[-1308.5,104.87]);
     // 十三街 ends behind the continuous fence beside 学院路.
     if(i===632)assert.deepEqual(expected.pop(),[239.8,-305.5]);
+    // 福华三街 ends at 福荫路 instead of under the school wall.
+    if(i===695)assert.deepEqual(expected.shift(),[406.7,-492.5]);
     // The approach leaves the old chord at the start of the angled
     // parking and meets the adjacent node on the same roundabout.
     if(i===67)expected.splice(6,0,[-315.8,-591.5]);
