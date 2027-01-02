@@ -87,6 +87,8 @@ test('compact kerbs meet the lowered driveways and stay inside the geometry budg
     }
   }
   assert.ok(low>20&&high>20&&school>20);
-  assert.ok(bytes<3*1024*1024);
+  // The slabs and verge stones of the C streets share this batch. They came
+  // out of the lane and paving batches, see compact-frontages for the sum.
+  assert.ok(bytes<3.6*1024*1024);
   console.log({bytes,meshes:meshes.length,low,high,school});
 });

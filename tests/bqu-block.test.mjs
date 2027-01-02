@@ -106,8 +106,9 @@ test('one mosaic serves the district and the same seed reproduces each house',()
     bquBlock(env,s);
     assert.deepEqual(inspect(s),inspect(s));
   }
-  assert.equal(count,1);
-  assert.ok(env.mats.bquTile.map);
+  // The wall is drawn by the shader, with no sheet of its own.
+  assert.equal(count,0);
+  assert.ok(env.mats.bquTile.customProgramCacheKey());
 });
 
 test('both districts retain the 18-part arch curve, face area, outward normals and mosaic alignment',()=>{

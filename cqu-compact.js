@@ -2,7 +2,10 @@
 // atlas sits behind a separate street-facing layer of tile, trim and foliage.
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
+import {plainFrom} from './cqu-gables.js';
 import {faded} from './facade-kit.js';
+// Front and underside of the portal round each stair entrance.
+export const porchFront=12.42,porchHead=2.42;
 export const photographedStreet=s=>s.road===261||s.road===686||s.road===4;
 
 // On the flat-roofed rows between 三街 and 十街 a long, barred
@@ -42,7 +45,7 @@ export function cquCompactEnds({s,quad}){
       quad(m,[[x,y,l],[x,y,r],[x,Y,r],[x,Y,l]],c,uv,undefined,id);
     };
     face('plain',9.85,9.95,s.foundation,s.base+s.floors*3.12,.047,'#b0b0a4');
-    for(let j=0;j<s.floors;j++){
+    for(let j=plainFrom(s,d);j<s.floors;j++){
       const y=s.base+j*3.12;
       face('compactHome',3.17,4.29,y+1.225,y+2.53,.024,'#d6d6d4',
         rect(.042,.046,.208,.147),wallSeed(s.seed,d+15,j));
@@ -79,20 +82,26 @@ export function compactBayGlass(s,B,n){
   return true;
 }
 
-const wall='#e2e1d9',ledge='#ccc9bd',stone='#bbb9ae',ink='#3f4444';
+const wall='#e0e3e4',ledge='#c8c9c5',stone='#bbb9ae',ink='#3f4444';
 const rect=(u,v,U,V)=>[[u,v],[U,v],[U,V],[u,V]];
 // The fascia runs continuously below four courses of clay tile on 十一街.
 // The back is inset slightly into the stair, leaving no coplanar faces.
 export function entryHood(s,panel,mosaic='bquTile'){
-  const back=11.326,lip=12;
-  const a=[-1.21,2.91,back],b=[-1.21,2.5,lip],c=[1.21,2.5,lip],d=[1.21,2.91,back];
-  const [A,B,C,D]=[a,b,c,d].map(([x,,v])=>[x,2.4,v]);
+  // The flats have a deep tiled portal with a steep roof behind its lintel,
+  // on every street from 五街 to 二十三街. The low homes keep a shallow hood.
+  const deep=!s.pitched,back=11.326,lip=deep?porchFront+.02:12,w=deep?1.34:1.21;
+  const low=deep?2.86:2.5,high=deep?3.72:2.91,foot=deep?porchHead:2.4;
+  const a=[-w,high,back],b=[-w,low,lip],c=[w,low,lip],d=[w,high,back];
+  const [A,B,C,D]=[a,b,c,d].map(([x,,v])=>[x,foot,v]);
   // Square clay tiles faded to pink on almost every door in May 2017.
   const k=s.seed%7;
-  panel(mosaic,[a,b,c,d],k===3?'#cfa79a':k===5?'#c47a68':faded,
-    [[0,.0615],[0,0],[.189,0],[.189,.0615]]);
-  for(const p of [[B,C,c,b],[A,B,b,a],[C,D,d,c],[D,A,a,d],[D,C,B,A]])
-    panel('plain',p,ledge);
+  const W=deep?.209:.189,H=deep?.109:.0615;
+  panel(mosaic,[a,b,c,d],deep?k===3?'#96594a':k===5?'#a9705f':'#a35f4f':k===3?'#cfa79a':k===5?'#c47a68':faded,
+    [[0,H],[0,0],[W,0],[W,H]]);
+  const t=1/2.56,skin=(p,f)=>panel(deep?mosaic:'plain',p,deep?'#e1e3e0':ledge,deep?p.map(f):undefined);
+  skin([B,C,c,b],([x,y])=>[x*t,y*t]);
+  for(const p of [[A,B,b,a],[C,D,d,c]])skin(p,([,y,v])=>[v*t,y*t]);
+  for(const p of [[D,A,a,d],[D,C,B,A]])panel('plain',p,deep?'#a9a89f':ledge);
 }
 
 export function compactLoggias({s,quad,at,gate,surface}){
@@ -112,8 +121,9 @@ export function compactLoggias({s,quad,at,gate,surface}){
   const centre=gate-.24;
   const pierTop=Math.max(1.85,(surface??at)(0,centre)-y+2.04);
   face(-1.04,1.04,shaft,foot,top,wall,[.58,.62,.91,.91]);
-  face(-.775,.775,shaft+.015,0,2.42,ink);
-  face(-.71,.71,shaft+.024,.12,2.3,stone,undefined,'rail',rect(0,0,2,1));
+  const hw=s.pitched?.775:.94;
+  face(-hw,hw,shaft+.015,0,2.42,ink);
+  face(.065-hw,hw-.065,shaft+.024,.12,2.3,stone,undefined,'rail',rect(0,0,2,1));
   if(slot)stairLight((l,r,v,h,H,c,m)=>face(l,r,v,h,H,c,undefined,m),shaft,face);
   else if(s.pitched){
     face(-.58,.58,shaft+.017,3.64,5.09,'#c2c3be',undefined,'compactHome',
@@ -128,7 +138,7 @@ export function compactLoggias({s,quad,at,gate,surface}){
     }
   }else{
     face(-.51,.51,shaft+.018,8.53,9.16,'#272f32');
-    for(const h of [3.16,6.26]){
+    for(const h of [3.9,7.02]){
       face(-.51,.51,shaft+.016,h,h+1.14,'#9a9b99',undefined,'compactHome',
         rect(.032,.044,.209,.148),wallSeed(s.seed,5,Math.floor(h)));
     }
@@ -222,17 +232,17 @@ export function compactLoggias({s,quad,at,gate,surface}){
     }
     if(s.pitched)continue;
     // Five chords carry a bowed tile fascia in front of the sliders.
-    const pt=(i,h,v=lip+.36*Math.sin(Math.PI*i/5)+.008)=>P(L+(R-L)*i/5,h,v);
+    const pt=(i,h,v=lip+1.02*Math.sin(Math.PI*i/5)**.8+.008)=>P(L+(R-L)*i/5,h,v);
     for(let i=0;i<5;i++){
       const j=i+1;
-      quad('plain',[pt(i,2.83),pt(j,2.83),pt(j,3.18),pt(i,3.18)],ledge,
-        undefined,[.66,.66,age(d,j),age(d,i)]);
+      quad('plain',[pt(i,2.72),pt(j,2.72),pt(j,3.17),pt(i,3.17)],ledge,
+        undefined,[.95,.95,age(d,j),age(d,i)]);
     }
     // Preserve the five curved edges with three quads on each flat face.
-    for(const h of [2.83,3.18]){
+    for(const h of [2.72,3.17]){
       const rim=[pt(0,h,lip),...Array.from({length:6},(_,i)=>pt(i,h)),pt(5,h,lip)];
-      if((h===2.83)===(s.side>0))rim.reverse();
-      for(let j=1;j<7;j+=2)quad('plain',[rim[0],rim[j],rim[j+1],rim[j+2]],stone);
+      if((h<3)===(s.side>0))rim.reverse();
+      for(let j=1;j<7;j+=2)quad('plain',[rim[0],rim[j],rim[j+1],rim[j+2]],h<3?stone:'#77766f');
     }
     // Match the full opening and rear return. Bring the tiled face
     // just clear of the flush compact fence at the street edge.

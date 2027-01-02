@@ -237,7 +237,7 @@ function play(W){
 export function cycad(W,x,z,h){
   const {ground,solid,cyl,buf,lin}=W;
   const y=ground(x,z),B=W.details?W.details.batch('plain',x,z,W.Buf):buf('plain',x,z);
-  cyl('plain',x,y-.06,z,.168,h+.06,'#66503b',9,.23);
+  cyl('plain',x,y-.06,z,.168,h+.06,'#4a4136',9,.21);
   solid(x,z,.32,.32);
   for(let i=0;i<27;i++){
     const a=i*2.4,c=Math.cos(a),s=Math.sin(a),l=.95+.13*Math.sin(i*2.1),v=(i%5)*.114;

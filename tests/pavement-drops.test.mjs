@@ -7,6 +7,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {roadIndex,roadLift} from '../navigation.js';
 import {dropPavement,dropAt,dropsWithin} from '../pavement-drops.js';
+import {cquLift} from '../cqu-gardens.js';
 import {warningStrip,zebraCrossings} from '../tactile.js';
 
 W.setData(data);W.prepRoads();
@@ -83,7 +84,9 @@ for(const compact of [false,true])test((compact?'compact':'full')+' · feet stay
   const wrong=[];
   for(let d=2;d<fuhua.len-2;d+=.37)for(const side of [-1,1])for(const o of [.5,1.1,1.9]){
     const [x,z,u,v]=W.at(fuhua,d),f=side*(fuhua.w/2+o),X=x-v*f,Z=z+u*f;
-    const drawn=top(X,Z),feet=lift(X,Z);
+    const drawn=top(X,Z);
+    // The compact streets include the lanes carried out to the C verges.
+    const feet=Math.max(lift(X,Z),compact?cquLift(X,Z,W.D.cqu.sites,W.ground):0);
     if(!roadH.get(X,Z).every(([a,b,r])=>streets.includes(r)||r.c>8))continue;
     count++;
     if(feet<.1)low++;

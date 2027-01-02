@@ -258,7 +258,9 @@ import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
 import {bquModel} from './bqu-site.js';
-import {cquModel} from './cqu-site.js';
+import {cquModel,vergeCut as bedCut,vergeReach} from './cqu-site.js';
+import {coverCut,slipCut} from './fuhua-fork.js';
+import {mouthCut,yardCut} from './cqu-mouths.js';
 import {hujingModel} from './hujing-site.js';
 import {springGrade} from './spring-grade.js';
 import {shanModel,shanBasin} from './shan-site.js';
@@ -684,7 +686,8 @@ function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s
     else{float cab=step(w.y,.68)*step(abs(z-.6),.2);c=mix(c*.85,vec3(.3,.2,.13),cab*step(.45,h2));}
     ${home?roomLayers:''}
     ${home?`{float tc=.2/max(-dot(d,n),.06);vec2 wc=f+g*tc;float h3=wh(id*.311+bs+7.1),h4=wh(id*.173+bs+1.9),cw=mix(.24,.44,h3),on=0.;if(h4<.72)on=step(.5-cw,abs(wc.x-.5));else if(h4<.9)on=step(mix(.35,.62,h3),wc.y);
-      if(tc<t&&on>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}}`:''}
+      // Nearly black glass marks a dim flat with few curtains.
+      float dim=smoothstep(.014,.026,vColor.g);if(tc<t&&on*step(h3,.3+dim)>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}c*=mix(.34,1.,dim);}`:''}
     c*=mix(1.,.28,z)*(.75+.5*h);totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*c*c*3.4+c*roomL*(.5+.5*(1.-smoothstep(0.,1.,z))),k);}}`)};
   const rk='rooms-'+(home?'h':'n')+(bay?'b':'')+(m.emissiveMap?.format===T.RedFormat?'r':'');
   const prev=m.customProgramCacheKey;
@@ -1585,6 +1588,12 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     const [x,z,tx,tz]=at(r,d),nx=tz*side,nz=-tx*side;
     if(!hillside&&!fork&&Math.hypot(x,z)>1200||onGateApron(x,z))continue;
     const apron=side>0?outerStep(r.i,d):0;
+    // 福华 streets are wider than mapped. The slots lie at the verge kerb.
+    const reach=D?.cqu&&!r.s?vergeReach(r.i,nz<0?-1:1):0;
+    if(reach){
+      emit(buf('kerb',x,z),(u,v)=>{const o=v-reach,a=x+tx*u+nx*o,b=z+tz*u+nz*o;return [a,ground(a,b)+.147,b]},d,side);
+      continue;
+    }
     const X=x-nx*(r.w/2+apron),Z=z-nz*(r.w/2+apron);
     if(qingyi&&D.qiVerge&&vergeInlet(ground,buf('kerb',x,z),emit,d,side))continue;
     // The kerb cut along 青怡路 opens the shoulder to the parking
@@ -1715,7 +1724,7 @@ function kerbs(bays,compact){
   const cuts=kerbCuts(bays);
   const shut=fuhuaJunction?(x,z,r,pad)=>inJunction(x,z,.65)||cuts(x,z,r,pad):cuts;
   const terminal=isTerminal(D.buildings?.[38]);
-  const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=lin('#bfd6ed');
+  const C=lin('#c9c6bd'),F=lin('#a9a69d'),pale=lin('#bfd6ed'),cementTone=lin('#a9adae'),wornTop=lin('#6d7072'),wornFace=lin('#565a5c');
   const walkCols=[-.965,.065,.965,1.255].map(o=>walkU(0)+o);
   for(const r of roads){
     if(r.drops)r.drops=undefined; // a rebuild starts from unbroken slabs
@@ -1740,7 +1749,7 @@ function kerbs(bays,compact){
     });
     // Road 7 is the unnamed southbound half of the main entrance.
     if(compact&&!entry&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
-    const n=Math.max(1,Math.round(r.len/1.5));
+    const n=Math.max(1,Math.round(r.len/1.5)),cement=!!D.cqu&&r.i===230;
     const base=compact&&!entry&&!garden?ribbonStations(r,0,r.len):null;
     const stations=base&&D.qiWest?turnStations(r,base):base;
     for(const s of[-1,1]){
@@ -1774,13 +1783,13 @@ function kerbs(bays,compact){
         // Only the outside shoulders of the two 月明轩 drives return
         // around the grass banks. Their last stones are in yue-entrance.
         const gateReturn=D.yue&&s===1&&(r.i===D.yue.start+2&&d<13.7||r.i===D.yue.start+7&&d>15.4);
-        const nx=tz*s,nz=-tx*s,K=gateReturn||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
-        const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour);
+        const nx=tz*s,nz=-tx*s,K=gateReturn||!compact&&D.cqu&&r.s&&slipCut(r.i,s,k[0],k[2])||cement&&(s<0?!compact&&mouthCut(q[1]):yardCut(q[1]))||D.cqu&&!r.s&&bedCut(r,k[0],k[2])||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour),top1=paint||(cement?wornTop:C),face1=paint||(cement?wornFace:F);
         if(compact&&!entry){
           // Keep the short red and white stones separate to avoid
           // interpolating their colours across shared compact vertices.
           if(paint&&p0)p0.index=undefined;
-          p0=compactKerb(B,K,d,nx,nz,p0,paint||C,paint||F);
+          p0=compactKerb(B,K,d,nx,nz,p0,top1,face1);
           if(paint&&p0)p0.index=undefined;
           continue;
         }
@@ -1789,7 +1798,7 @@ function kerbs(bays,compact){
           for(let j=0;j<(r.s?2:3);j++){
             const uv=[[d,h[j]],[previous,h[j]],[previous,h[j+1]],[d,h[j+1]]];
             const n=j===1?[0,1,0]:j?[-nx,0,-nz]:[nx,0,nz];
-            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,paint||(j===1?C:F),kerbstone);
+            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,j===1?top1:face1,kerbstone);
           }
         }
         // The paved median by 名望天下 meets its two roads at lane level.
@@ -1806,16 +1815,16 @@ function kerbs(bays,compact){
         if(r.s){
           const verge=r.i===649&&s>0&&villaMargins(r,q[1]);
           const edge=verge?(o,y)=>P(villaOffset(verge,o),y):P;
-          const a=edge(h+1.1,0),O=!K||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
+          const a=edge(h+1.1,0),O=!K||!compact&&D.cqu&&coverCut(r.i,s,k[0],k[2])||cement&&s<0&&mouthCut(q[1])||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
             [edge(h+.17,top-.01),edge(h+1.2,top-.01),edge(h+2.1,top-.01),edge(h+2.1,-.05)];
           if(O&&verge)O.push(edge(h+.17,-.05));
           if(O&&w0){
-            const V=buf('pave',q[0],q[1]);
+            const V=buf(cement&&s<0?'lane':'pave',q[0],q[1]),W1=cement&&s<0?cementTone:pale;
             const a=s>0?O:w0,b=s>0?w0:O,d0=s>0?d:previous,d1=s>0?previous:d;
             if(a[4]&&b[4])V.quad(a[4],b[4],b[0],a[0],[nx,0,nz],
               [[0,d0],[0,d1],[.3,d1],[.3,d0]],W1);
             for(let m=0;m<3;m++){
-              const u=walkCols[m],v=walkCols[m+1],uv=[[u,d0],[u,d1],[v,d1],[v,d0]];
+              const u=walkCols[m],v=walkCols[m+1],f=cement&&s<0?.31:1,uv=[[u*f,d0*f],[u*f,d1*f],[v*f,d1*f],[v*f,d0*f]];
               V.quad(a[m],b[m],b[m+1],a[m+1],m<2?[0,1,0]:[-nx,0,-nz],uv,W1);
             }
           }
@@ -1919,7 +1928,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(r.s&&compact){
       // Turn down both sides of the pavement. This meets walking height
       // at lamp posts and keeps a visible riser on streets with no 3D kerb.
-      for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
+      for(const s of island?[1]:[-1,1])ribbon(D.cqu&&r.i===230&&s<0?'lane':'pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
         [s*(h+2.1),W],[s*(h+2.13),stone,.32]],y+.11,.45,shut);
     }
     else if(r.s){for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
@@ -1927,7 +1936,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       // Sit below the 7 cm parking aprons at openings. The pale bevel
       // catches the light at a lane edge without obstructing the drives.
       if(compact&&r.i!==628)ribbon('pave',r,[[s*(h-.018),stone,.037],
-        [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
+        [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,D.cqu?(x,z,...q)=>bedCut(r,x,z)||shut(x,z,...q):shut);
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.haiqing&&r.i===457)westPlates(r,surface,buf,lin);

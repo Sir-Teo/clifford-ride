@@ -16,8 +16,8 @@ const mesh=crossingTiles(marks,data,inBld);
 
 test('paint retains street endpoints, skips the two tunnel ramps and adds both office approaches',()=>{
   for(const i of [267,291])assert.ok(!marks.has(W.roads[i]));
-  assert.equal(marks.size,140);
-  assert.equal([...marks.values()].flat().length,273);
+  assert.equal(marks.size,138);
+  assert.equal([...marks.values()].flat().length,271);
   const ring=W.roads[620];
   // No zebra crosses the ring at the roundabout. See docs/street-view-lake.md.
   assert.deepEqual(marks.get(ring),[9.5,169.4,186.4]);
@@ -37,8 +37,8 @@ test('one batch of tiled strips stays entirely on the pavement beside zebra cros
   // No studs at the villa side of the two zebras of 学院路 by Gate 5 and the
   // main gate: the circles of 2017, the newest there, show bare slabs up to
   // the kerb. The school side keeps its strips.
-  assert.equal(p.count/4,253);
-  assert.equal(mesh.geometry.index.count/3,506);
+  assert.equal(p.count/4,249);
+  assert.equal(mesh.geometry.index.count/3,498);
   const near=(x,z)=>{let n=0;for(let i=0;i<p.count;i+=4)if(Math.hypot(p.getX(i)-x,p.getZ(i)-z)<4)n++;return n};
   for(const z of [-298.8,-121.8])assert.equal(near(233,z),0);
   assert.equal(mesh.castShadow,false);

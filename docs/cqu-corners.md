@@ -29,6 +29,10 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Arrow, 20 limit and no entry at each mouth | Certain where a face was seen. The 20 below the arrow at 三街 and 二十一街 is not claimed |
 | Triangle with two children at 十三街 | Certain that it is a yellow warning triangle. The figures are likely |
 | 福荫路 plate at 九街 | Certain. Its English line is too small to read and is inferred |
+| Sign posts, plates and globe lamps stand in the [planted verge](cqu-verges.md), not on the lane edge | Certain on 五街 to 十四街 (for example 09004800121705021632217249B) |
+| Discs at the eastern ends of 二街, 五街, 六街 and 八街 | Certain as to type (09004800121705021545312359B, …545506489B, …545574959B, …546136809B). The exact corner is read from a wide view |
+| Discs across 福华路 at 八街, 九街 and 十街 | Certain as to type (…546136809B, …546226939B, …546304049B). Placed by the angle in one view |
+| Rows of bicycles on both sides of 一街 at 福华路 | Certain (09004800121705021545261839B). The count is illustrative |
 | Yellow diagonal bands across each mouth | Certain. Width, height and the exact distance from the corner are fitted |
 | Globe lamps | Certain on six streets. The spacing of about 40 m is regular in the game and uneven in the street |
 | Blue and dark grey bins at the gaps between blocks | Certain on six streets, inferred on the others |
@@ -64,7 +68,14 @@ These parts are shared, so the same pieces can dress other streets. [loose-plant
 | Side doors under wide dark canopies near z -384, -424 and -443 on 福华路, the first with two red lanterns | Certain (09004800121705021546032219B and 09004800121705021615182279B). Placed by their share of the gable. The bamboo fence in front of the first is left out, as the model has no garden between that gable and its hedge |
 | Gas risers at garden walls | Certain as a type, about one home in eight is illustrative |
 | Bicycles on the south corners of 五街 and 十四街 with 福荫路 | Certain on the day (09004800121705021610441989B, 09004800121705021609071799B). The count is rounded |
+| White mosaic in small squares with visible joints, soot, runs below the sills and a few lost pieces | Certain on every C block filmed. The surface is drawn in [abc-mosaic.js](../abc-mosaic.js), which fades the joints with distance. Where each stain runs is illustrative |
+| Spiked rails about 1.2 m high on a low tiled plinth, with shrubs grown over most of them | Certain (09004800121705021616127749B, 09004800121705021639199739B, 09004800121705021618542229B). Which gardens are overgrown is illustrative |
+| Clear roofs over the gardens | Certain as a type. About one garden in three has one |
+| Nose-in cars along the south kerb from 五街 to 十七街 | Certain as a habit. They stand at 30 to 45 degrees in the pictures. The game turns them less, so that the street stays open beside the mapped kerb |
+| Slotted grates at the kerb of the bed | Certain at the mouths of 八街 and 九街 (09004800121705021632217249B), inferred on the others |
 | Concrete collars round manholes | Certain on 七街 and 福华路, inferred on the others |
+
+No picture of these streets shows the card tables, tea stalls and other small scenes that the game hides along its kerbs. In C区 they now stand in the passages between the terraces, behind the hedge.
 
 The false three metre wall once drawn in front of the C gables on 福华路 is gone. The gable itself stands behind the hedge, as filmed, and only the alleys are walled.
 

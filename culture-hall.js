@@ -2,21 +2,43 @@
 // Keep the existing hall and north wing rings. Facing the street,
 // +x is towards the doors and +z follows the palm row south.
 import * as T from './lib/three.module.min.js';
+import {parkedCycles} from './school-scooter-bays.js';
 
 const offwhite='#eeeae2',cream='#dfd6c6',stone='#afa597',dark='#332f2c',frame='#514d46';
 const landing=30.69;
-export const hallCourt=[[606.25,-487,646.85,-470],[606.25,-470,613,-394]];
+// The upper floor ends eleven bays down. A restaurant of one tall storey
+// carries on past the mapped ring, to the yard at 福华七街. Stops
+// 09004800121705021545574959B and 09004800121705021546032219B.
+export const hallStep=-410.3,hallEnd=-384.3,annexTop=35.5;
+export const hallCourt=[[606.25,-487,646.85,-470],[606.25,-470,613,hallEnd]];
 export const hallPalms=[-464.6,-459.5,-454.6,-449.4,-444.3,-439.5,-434,-427.9,
-  -423.1,-417.9,-412.1,-406.8,-401.1,-396.2].map((z,i)=>({
-  x:608.91+.09*Math.sin(i*6.9),z,k:1,s:1.08+.09*Math.sin(i*2.81),lift:.498,
+  -423.1,-417.9,-412.1,-406.8,-401.1,-396.2,-391.4,-387.1].map((z,i)=>({
+  x:608.91+.09*Math.sin(i*6.9),z,k:1,species:1,s:1.08+.09*Math.sin(i*2.81),lift:.498,
   crownPose:{stretch:.82+.068*Math.cos(i*5.25),azimuth:i*2.52}
 }));
+
+// Parallel cars with two wheels up on the footway, and scooters in the gap
+// between them. The kinds and the gaps follow the stops, the cars do not.
+export const hallCars=[-449.5,-443.1,-413.2,-406.9,-399.6].map((z,i)=>({
+  x:604.93+(z+575.4)*.00395,z,k:4,s:-.004+(i%4===2?Math.PI:0),parkModel:[4,1,0,2,5][i],c:[[.02,.022,.026],[.6,.62,.63],[.3,.02,.03],[.02,.02,.024],[.82,.83,.82]][i]
+}));
+export function hallCycles(W){
+  const list=[[606.1,-433.3,1.35,'#c98a98',{case:'#efeee5'}],[605.7,-431.9,1.75,'#c5c8c8',{}],
+  [606,-430.7,1.5,'#2b3a55',{case:'#333135'}],[605.9,-429.4,1.66,'#3a3a40',{}],[606.6,-426.2,.2,'#5b6570',{bike:true}]];
+  // At the mouths of 八街, 九街 and 十二街 on 2 May 2017.
+  for(const [x,z,a,c,o] of [[577.3,-334,1.5,'#2b2e33',{}],[583.4,-293.3,1.4,'#8e2733',{bike:true}],[584.6,-293.2,1.7,'#303e4d',{}],
+    [582.3,-162.9,1.9,'#d9dadb',{case:'#b3352b'}],[584.9,-162.8,2.4,'#262a31',{}]]){
+    parkedCycles(W,[[x,z,a,c,{...o,lift:.125}]]);W.solid(x,z,.7,1);
+  }
+  parkedCycles(W,list.map(([x,z,a,c,o])=>[x,z,a,c,{...o,lift:.275}]));
+  for(const [x,z] of list)W.solid(x,z,.7,1);
+}
 
 // The gallery sits on a shallow plinth. Interpolate between the nosings
 // so the wheel can follow both perpendicular flights and the outer corner.
 export function hallLift(x,z,ground){
-  if(x<606.25||x>646.85||z< -487||z> -394||z> -470&&x>613)return 0;
-  const run=Math.min(x-609.38,z+473.22,635.32-x,-394-z);
+  if(x<606.25||x>646.85||z< -487||z>hallEnd||z> -470&&x>613)return 0;
+  const run=Math.min(x-609.38,z+473.22,635.32-x,hallEnd-z);
   return run<=0?.089:.089+(landing-ground(x,z)-.089)*Math.min(1,run/1.16);
 }
 
@@ -47,11 +69,32 @@ function finishes({mats,night}){
   night?.push([pane,.27]);
 }
 
-function forecourt({ground,patch,box,cyl,solid,speck}){
+// Split yellow and buff stones in pale joints on the street side and both
+// ends of a planter. The back is against the steps.
+const split=['#b99a5c','#a98a52','#c7ad74','#8f7a50','#bfa468','#9d8a62'];
+function stoneFace({buf,box,lin,compact},x,y,z,w,h,d,seed){
+  box('plain',x,y,z,w,h,d,compact?'#b39860':'#cdc3a6');
+  if(compact)return;
+  const B=buf('plain',x,z),uv=[[0,0],[.1,0],[.1,.1],[0,.1]];
+  for(const [l,at,n] of [[d,(u,v)=>[x-w/2-.012,y+v,z-d/2+u],[-1,0,0]],[w,(u,v)=>[x+w/2-u,y+v,z-d/2-.012],[0,0,-1]],[w,(u,v)=>[x-w/2+u,y+v,z+d/2+.012],[0,0,1]]]){
+    const m=Math.round(l/.42),j=(i,k)=>i%m?.13*Math.sin(i*4.7+k*3.1+seed):0,g=.012;
+    for(let k=0;k<2;k++)for(let i=0;i<m;i++){
+      const a=i*l/m,b=(i+1)*l/m,y0=k*h*.5+.05*Math.sin(i*2.9+seed)*k,Y=k?h:h*.5+.05*Math.sin(i*2.9+seed);
+      B.quad(at(a+j(i,k)+g,y0+g),at(b+j(i+1,k)-g,y0+g),at(b+j(i+1,k+1)-g,Y-g),at(a+j(i,k+1)+g,Y-g),n,uv,lin(split[(i*5+k*3+seed)%6]));
+    }
+  }
+}
+
+function forecourt(env){
+  const {ground,patch,box,cyl,solid,speck,buf,lin,compact}=env;
   for(const [l,b,r,f] of hallCourt)patch(l,b,r,f,8,(g,w,d)=>{
-    g.fillStyle='#b0a99f';g.fillRect(0,0,w,d);
-    g.strokeStyle='#9a958b';g.lineWidth=.044;
-    for(let i=0;i<w;i+=1.14)for(let j=0;j<d;j+=.73)g.strokeRect(i,j,1.14,.73);
+    // Granite under the canopy. Pale brick in front of the shops, worn and
+    // here and there broken.
+    const shops=f!==-470,[a,b,c]=shops?[.5,.25,.02]:[1.14,.73,.044];
+    g.fillStyle=shops?'#b9aa97':'#b0a99f';g.fillRect(0,0,w,d);
+    g.strokeStyle=shops?'#958776':'#9a958b';g.lineWidth=c;
+    for(let j=0,k=0;j<d;j+=b,k++)for(let i=shops&&k%2?-a/2:0;i<w;i+=a)g.strokeRect(i,j,a,b);
+    if(shops)for(let i=0;i<26;i++){g.fillStyle=i%3?'#a39483':'#7f776c';g.fillRect(i*3.7%w,i*7.9%d,.5+i%3*.25,.25+i%2*.25)}
     // Dark run of the covered carriage entrance through the granite.
     if(f===-470){
       g.fillStyle='#898787';g.fillRect(0,10.66,w,3.6);
@@ -62,13 +105,23 @@ function forecourt({ground,patch,box,cyl,solid,speck}){
   for(let i=0;i<4;i++){
     const step=i*.33,l=609.38+step,b=-473.22+step,r=635.32-step;
     const y=landing-(3-i)*.117;
-    box('pave',(l+613)/2,y-.48,(-470-394-step)/2,613-l,.48,76-step,'#d0c6b6');
+    box('pave',(l+613)/2,y-.48,(-470+hallEnd-step)/2,613-l,.48,hallEnd+470-step,'#d0c6b6');
     box('pave',(l+r)/2,y-.48,(b-470)/2,r-l,.48,-470-b,'#d0c6b6');
+  }
+  // Mixed brown and grey tiles on the terrace, as a loose checkerboard.
+  if(!compact){
+    const B=buf('pave',611.7,-430),uv=[[0,0],[0,.6],[.6,.6],[.6,0]],tint=['#8b7663','#a59c90','#77695c','#b3aa9c'].map(lin);
+    for(let i=0;i<4;i++)for(let j=0;j<88;j++){
+      const x=610.42+i*.64,z=-469.9+j*.97;
+      if(z>hallEnd-2)break;
+      B.quad([x,landing+.006,z],[x,landing+.006,z+.97],[x+.64,landing+.006,z+.97],[x+.64,landing+.006,z],[0,1,0],uv,tint[(i+j)%2+2*((i*7+j*3)%5>3)]);
+    }
   }
   for(const [i,{x,z}] of hallPalms.entries()){
     const y=ground(x,z)+.079,d=i%3===1?2.83:2.26;
-    box('plain',x,y,z,1.68,.439,d,stone);
-    box('plain',x,y+.385,z,1.764,.067,d+.09,'#c7c0ac');
+    // Knee-high walls in irregular yellow stone (09004800121705021545506489B).
+    stoneFace(env,x,y,z,1.68,.44,d,i);
+    box('plain',x,y+.42,z,1.764,.06,d+.09,'#b9a67c');
     box('pave',x,y+.452,z,1.58,.023,d-.09,'#675440');
     solid(x,z,1.764,d+.09);
   }
@@ -95,7 +148,7 @@ function frameOpening({panel,block},u,y,w,h,n,door=false){
 }
 
 function westFacade(wall){
-  const {L,block,panel}=wall,n=14,step=L/n;
+  const {block,panel}=wall,L=470+hallStep,n=11,step=L/n;
   block(L/2,29.86,.182,L,.83,.396,stone);
   block(L/2,38.08,-.125,L,.343,.25,offwhite);
   block(L/2,34.17,.166,L,.224,.754,dark,'metal');
@@ -119,6 +172,43 @@ function westFacade(wall){
       for(const d of [-1,1])panel(x+d*(step/2-.31),34.51,.79,.06,.904,dark,'metal');
     }
   }
+}
+
+// Brick piers and red boards under a pent roof of cream sheet, with a plain
+// white parapet above. The boards carry no names.
+function annex(env,wall){
+  const {box,buf,lin,solid,walls}=env,{block,panel,pos}=wall;
+  const a=470+hallStep,b=470+hallEnd,L=b-a,m=(a+b)/2,n=5,step=L/n,z=(hallStep+hallEnd)/2;
+  box('plain',623.5,29.51,z,21,annexTop-29.51,L,offwhite);
+  box('plain',623.5,annexTop,z,20.4,.05,L-.6,'#837e75');
+  for(const x of [613.15,633.85])box('plain',x,annexTop,z,.3,.32,L,offwhite);
+  for(const q of [hallStep+.15,hallEnd-.15])box('plain',623.5,annexTop,q,20.4,.32,.3,offwhite);
+  block(m,29.86,.182,L,.83,.396,stone);
+  const P=(u,y,v)=>pos(u,y,v),tone=lin('#e6e1cb'),under=lin('#8c897c');
+  for(let j=0;j<n;j++){
+    const u=a+j*step,w=u+step,B=buf('plain',613,z);
+    B.quad(P(u,34.08,2.1),P(w,34.08,2.1),P(w,34.66,.05),P(u,34.66,.05),[-.27,.96,0],[[0,0],[1,0],[1,1],[0,1]],tone);
+    B.quad(P(w,34.02,2.1),P(u,34.02,2.1),P(u,34.02,.05),P(w,34.02,.05),[0,-1,0],[[0,0],[1,0],[1,1],[0,1]],under);
+    for(let k=0;k<4;k++)block(u+(k+.5)*step/4,34.36,1.08,.035,.05,2.1,'#cfcab4');
+    block(w-(j===n-1?.45:0),landing,.401,1.05,3.34,.838,j%2?'#f7faf7':'#ecf1ef','cultureBrick');
+    frameOpening(wall,u+step/2,landing+.014,step-1.02,2.62,4,j===1);
+    panel(u+step/2,landing+2.68,.3,step-1.05,.62,'#7d2528','plain');
+  }
+  block(m,34,2.1,L,.11,.07,'#8f8b7c','metal');
+  // South side: dark glazing under the returning pent roof. The number of
+  // panes is inferred.
+  const S=buf('plain',623.5,hallEnd),e=hallEnd,dull=lin('#73756f');
+  S.quad([613-2.1,34.08,e+2.1],[634,34.08,e+2.1],[634,34.66,e+.05],[613,34.66,e+.05],[0,.96,.27],[[0,0],[1,0],[1,1],[0,1]],dull);
+  S.quad([634,34.02,e+2.1],[613-2.1,34.02,e+2.1],[613,34.02,e+.05],[634,34.02,e+.05],[0,-1,0],[[0,0],[1,0],[1,1],[0,1]],under);
+  box('plain',623.5,29.67,e+.03,21,1.03,.1,stone);
+  box('cultureBrick',613.4,landing,e+.2,1.05,3.34,.5,'#f7faf7');
+  for(let j=0;j<5;j++){
+    const x=614.1+(j+.5)*3.97;
+    box('foyer',x,landing+.03,e+.05,3.8,2.9,.08,'#5d5650');
+    box('metal',x+1.985,landing,e+.08,.09,3.3,.12,dark);
+  }
+  for(const h of [landing+2.05,landing+2.93])box('metal',624,h,e+.1,19.9,.06,.1,dark);
+  for(const s of [[613,-394,613,hallEnd],[613,hallEnd,634,hallEnd],[634,hallEnd,634,-394]])walls.push(s);
 }
 
 function northFacade(env,wall){
@@ -165,5 +255,6 @@ export function cultureHall(env,west,north){
   finishes(env);
   forecourt(env);
   westFacade(west);
+  annex(env,west);
   northFacade(env,north);
 }

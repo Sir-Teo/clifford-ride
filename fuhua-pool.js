@@ -1,6 +1,8 @@
 // The two-level pool facing 福华二街. The front bowl follows the bend
 // between the two roads. The five gilded caps are separate sculptures.
 import {CatmullRomCurve3,Vector3,Shape,ShapeGeometry} from './lib/three.module.min.js';
+import {terraceMosaic} from './abc-mosaic.js';
+import {fuhuaFork} from './fuhua-fork.js';
 
 const tau=Math.PI*2,up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const outline=[[608.55,-514],[610,-518.8],[613,-521.46],[616.58,-522.1],
@@ -10,15 +12,15 @@ const outline=[[608.55,-514],[610,-518.8],[613,-521.46],[616.58,-522.1],
 const basin=new CatmullRomCurve3(outline.map(([x,z])=>new Vector3(x,0,z)),true);
 const circle=(x,z,r,n=48)=>Array.from({length:n},(_,i)=>
   [x+r*Math.cos(tau*i/n),z+r*Math.sin(tau*i/n)]);
-const capSites=[[618.55,-509.2,1.5,1.63,.17],[625.62,-511.38,1.54,1.88,-.21],
-  [622.26,-508.02,2.1,2.46,.12],[626.72,-506.38,1.65,1.6,-.19],[619.2,-504.66,1.89,1.93,.19]];
+const capSites=[[618.55,-509.2,1.72,.72,.17],[624.9,-511.2,1.76,.9,-.21],
+  [622.1,-508.02,2.3,1.35,.12],[626.1,-506.6,1.85,.78,-.19],[619.4,-504.9,2,.95,.19]];
 
 function fill(water,loop,y){
   const shape=new Shape();
   loop.forEach(([x,z],i)=>i?shape.lineTo(x-622,-z-509):shape.moveTo(x-622,-z-509));
   const mesh=new ShapeGeometry(shape).rotateX(-Math.PI/2),uv=mesh.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/7,uv.getY(i)/7);
-  water(mesh,622,y,-509);
+  water(mesh,622,y,-509,'#2c5f6b');
 }
 
 // A shallow domed disc with twenty folded ribs, a central boss and
@@ -46,39 +48,18 @@ function gildedCap({cyl,lin,buf},y,[x,z,r,h,tilt]){
   cyl('metal',x,y+h+.17*r,z,.122*r,.197*r,'#c6872a',12);
 }
 
-function island({box,ground,walls,buf},items){
-  // Clipped wedge in the open end of the fork, north of the pool.
-  const points=[[608.11,-533.65],[614.88,-528.25],[608.21,-525.13]];
-  for(const [i,[x,z]] of points.entries()){
-    const [a,b]=points[(i+1)%3],l=Math.hypot(a-x,b-z);
-    walls.push([x,z,a,b]);
-    box('plain',(x+a)/2,ground(x,z)-.094,(z+b)/2,l+.06,.412,.17,'#ada692',Math.atan2(z-b,a-x));
-  }
-  const hedge=buf('hedge',610,-529),green=[1.22,1.06,.56],y=ground(610,-529)+.49;
-  const top=points.map(([x,z])=>[x,y,z]),mid=top.map(([x,,z],i)=>{
-    const [a,,b]=top[(i+1)%3];
-    return [(x+a)/2,y,(z+b)/2];
-  });
-  for(const [i,p] of top.entries()){
-    const [x,,z]=p,q=top[(i+1)%3],[a,,b]=q,l=Math.hypot(a-x,b-z);
-    const cover=[p,mid[(i+2)%3],[610.4,y,-529.01],mid[i]];
-    hedge.quad(...cover,up,cover.map(([u,,v])=>[u*.4,v*.4]),green);
-    hedge.quad([x,y-.55,z],p,q,[a,y-.55,b],[(b-z)/l,0,(x-a)/l],
-      [[0,0],[0,.24],[l*.4,.24],[l*.4,0]],green);
-  }
-  for(const [x,z,s] of [[609.47,-530.55,.82],[610.93,-528.4,1.03],[609.27,-526.93,.71]])
-    items.push({x,z,k:1,s,crown:1,azimuth:x*3,c:[.78,.95,.74]});
-}
-
 export function fuhuaPool(env){
   const {ground,buf,cyl,box,walls,water,lin}=env,items=[];
+  // The edge of the pool and the footway beside it carry the same small pale
+  // tiles as the walls, with a brown border.
+  const tile=env.mats?terraceMosaic(env):'pave';
   const level=ground(622,-508)+.19,high=level+.48;
   const outer=basin.getSpacedPoints(76).slice(0,-1).map(p=>[p.x,p.z]);
   const inner=circle(621.66,-507.43,9.28,64);
   // The two water sheets are level. Bed the masonry through the slight
   // difference in street heights, keeping the upper bowl fully enclosed.
   function rim(points,y,base,colour,walk){
-    const stone=buf('plain',620,-510),pave=buf('pave',620,-510);
+    const stone=buf('plain',620,-510),pave=buf(tile,620,-510);
     const at=(i,d,v)=>{
       const [x,z]=points[i],n=points[(i+1)%points.length],p=points[(i+points.length-1)%points.length];
       const dx=n[1]-p[1],dz=p[0]-n[0],l=Math.hypot(dx,dz);
@@ -97,8 +78,9 @@ export function fuhuaPool(env){
       if(!walk)continue;
       walls.push([x,z,X,Z]);
       const q=[at(i,.19,y+.053),at(j,.19,y+.053),at(j,.959,y+.053),at(i,.959,y+.053)];
-      pave.quad(...q,up,q.map(([u,,v])=>[u*.91,v*.91]),lin('#e3e3d9'));
+      pave.quad(...q,up,q.map(([u,,v])=>[u*.91,v*.91]),lin('#d6d3c6'));
       strip(.959,base,y+.053,'#b4a897');
+      stone.quad(at(i,.84,y+.058),at(j,.84,y+.058),at(j,.965,y+.058),at(i,.965,y+.058),up,uv,lin('#80604a'));
     }
   }
   fill(water,outer,level);
@@ -118,15 +100,43 @@ export function fuhuaPool(env){
       cyl('metal',x+.27*(621.66-x)/9.28,high-.021,z+.27*(-507.43-z)/9.28,.047,.271,'#d0d1c5',7);
     }
   }
+  // Cobbled footway along 福华路, over the plain slabs of the kerb.
+  {
+    const B=buf(tile,607,-507),E=buf('plain',607,-507),n=18,a=-519.6,b=-496.4,P=(d,z,h)=>{const x=600.7+(z+575.4)*.00395+d;return [x,ground(x,z)+h,z]};
+    for(let i=0;i<n;i++){
+      const z=a+(b-a)*i/n,Z=a+(b-a)*(i+1)/n;
+      for(const [m,l,r,h,c] of [[B,4.7,6.66,.276,'#d6d3c6'],[E,4.68,4.84,.28,'#80604a']])
+        m.quad(P(l,z,h),P(l,Z,h),P(r,Z,h),P(r,z,h),up,uv,lin(c));
+    }
+  }
+  // Street lamp with a round disc at the kerb, and a low path light.
+  {
+    const x=605.95,z=-513.3,y=ground(x,z)+.26;
+    cyl('metal',x,y,z,.075,5.4,'#8f9391',8,.05);box('metal',x+.22,y+5.3,z,.5,.09,.16,'#b4b7b5');
+    for(const [r,w,c] of [[.45,.05,'#e8eae6'],[.4,.056,'#2b6db0'],[.25,.062,'#5fa044'],[.13,.068,'#e0b53c']]){
+      const B=buf('plain',x,z),v=y+2.6,P=(i,s)=>{const a=i*tau/16;return [x+.5+r*Math.cos(a),v+r*Math.sin(a),z+s*w/2]};
+      for(const s of [-1,1])for(let i=0;i<8;i++)B.quad(P(s>0?i:16-i,s),P(s>0?i+1:15-i,s),P(s>0?15-i:i+1,s),P(s>0?16-i:i,s),[0,0,s],uv,lin(c));
+    }
+    box('metal',x+.06,y+2.58,z,.1,.05,.05,'#8f9391');
+    cyl('metal',607,ground(607,-507.5)+.2,-507.5,.09,.62,'#1d2022',8);cyl('white',607,ground(607,-507.5)+.55,-507.5,.094,.14,'#e6e2d2',8);
+    env.solid(x,z,.2,.2);
+  }
+  // Date palms close the view behind the fountain, with dark figs over them.
+  for(let i=0;i<11;i++){
+    const a=-.75+i*.25,r=15.4+1.5*(i%2),x=621.7+r*Math.cos(a),z=-508+r*.92*Math.sin(a);
+    if(z>-490.5)continue;
+    items.push({x,z,k:1,species:1,s:.8+.14*Math.sin(i*5),crown:1,azimuth:i*2.1,c:[.8,.94,.7]});
+  }
+  for(const [x,z,s] of [[643.5,-516,1.1],[645,-506,1.2],[643,-497.5,1.05]])items.push({x,z,k:0,s,crown:4,stretch:1,azimuth:x,c:[.58,.64,.52]});
   for(const [x,z,s] of [[612.64,-505.27,1.07],[616.36,-499.79,.93],
       [624.49,-498.65,1.14],[630.41,-505.25,.87],[627.31,-514.78,.92]]){
     box('plain',x,level-.22,z,1.84,1.51,1.84,'#bc966d',0);
     box('plain',x,level+1.29,z,1.98,.115,1.98,'#dcb894',0);
     box('plain',x,level+1.405,z,1.76,.071,1.76,'#674736',0);
-    items.push({x,z,k:1,s,crown:1,azimuth:x*4,c:[.86,.99,.78]});
+    items.push({x,z,k:1,species:1,s,crown:1,azimuth:x*4,c:[.86,.99,.78]});
     for(let i=0;i<8;i++)items.push({x:x+.633*Math.cos(i*tau/8),z:z+.633*Math.sin(i*tau/8),
       y:level+1.414,k:2,s:.55,c:i===1?[2.03,.57,.48]:[1.04,1.16,.73]});
   }
-  island(env,items);
+  fuhuaFork(env,items);
   return items;
 }

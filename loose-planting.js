@@ -4,6 +4,16 @@
 // what the street view shows: height, width, tone, standing or hanging.
 import {leafy} from './xueyuan-planting.js';
 
+const bark=[[.16,.118,.078],[.2,.155,.11],[.118,.088,.06]];
+// A round enough stem of three flat sides from one point to another.
+function stem(W,[x,y,z],[X,Y,Z],r,c,taper=.6){
+  const B=W.buf('plain',x,z),uv=[[0,0],[.1,0],[.1,.6],[0,.6]];
+  for(let i=0;i<3;i++){
+    const a=i*2.094,b=a+2.094,m=a+1.047,p=(t,k,x,y,z)=>[x+r*k*Math.cos(t),y,z+r*k*Math.sin(t)];
+    B.quad(p(b,1,x,y,z),p(a,1,x,y,z),p(a,taper,X,Y,Z),p(b,taper,X,Y,Z),[Math.cos(m),0,Math.sin(m)],uv,c);
+  }
+}
+
 export const tones={
   weed:[.17,.31,.075],dark:[.095,.19,.055],lime:[.22,.36,.085],moss:[.135,.25,.07],
   rust:[.30,.21,.07],bougainvillea:[.40,.085,.17],
@@ -12,10 +22,10 @@ const cells=[[.004,.506],[.504,.506]].map(([u,v])=>[[u,v],[u+.49,v],[u+.49,v+.49
 
 // at(t) gives [x,y,z] along the line, out is the horizontal unit vector
 // away from the wall. hang turns the sprays over an edge.
-export function looseStrip(W,at,length,out,{h=.5,w=.4,tone=tones.weed,hang=false,seed=1,both=false,gaps=0}={}){
+export function looseStrip(W,at,length,out,{h=.5,w=.4,tone=tones.weed,seed=1,both=false,gaps=0,step=W.compact?1.15:.56}={},hang=false){
   if(length<.3||!leafy(W))return;
   const [mx,,mz]=at(length/2),B=W.buf('vergeSprays',mx,mz);
-  const step=W.compact?1.15:.56,n=Math.max(1,Math.round(length/step)),[ox,oz]=out;
+  const n=Math.max(1,Math.round(length/step)),[ox,oz]=out;
   let s=seed*9301+49297;
   const r=()=>(s=(s*9301+49297)%233280)/233280;
   // Two corners at the root and two at the tip, as [along, out, up].
@@ -51,7 +61,8 @@ export function looseStrip(W,at,length,out,{h=.5,w=.4,tone=tones.weed,hang=false
 }
 
 // The airy crown of a small garden tree or tall shrub: tiers of sprays
-// leaning out from the stem. About thirty triangles.
+// leaning out from the stem. Standing alone it is a rounded shrub, so never
+// leave one in the air without a trunk.
 export function looseCrown(W,x,y,z,r,h,tone,seed=1){
   if(!leafy(W))return;
   const B=W.buf('vergeSprays',x,z),n=W.compact?4:6;
@@ -67,4 +78,34 @@ export function looseCrown(W,x,y,z,r,h,tone,seed=1){
     B.quad(...Q.slice().reverse(),[c*.5,.86,q*.5],cells[i&1].slice().reverse(),t,undefined,[1,1,.4,.4]);
     B.quad(...Q,[c*.6,.5,q*.6],cells[i&1],t,undefined,[.3,.3,.72,.72]);
   }
+}
+
+// A small tree rooted in soil at y. The trunk runs up through the crown,
+// forking low enough to show under the leaves. lean is a horizontal shift.
+export function smallTree(W,x,y,z,{h=2.2,r=.9,crown=1.7,girth=.06,lean=[0,0],tone=tones.moss,seed=1}={}){
+  const c=bark[seed%3],X=x+lean[0],Z=z+lean[1],fork=y+h*.55;
+  const mid=[x+lean[0]*.55,fork,z+lean[1]*.55];
+  stem(W,[x,y-.12,z],mid,girth,c,.8);
+  stem(W,mid,[X,y+h+crown*.55,Z],girth*.8,c,.4);
+  if(!W.compact)for(const d of [-1,1]){
+    const a=seed*1.7+d*1.3;
+    stem(W,mid,[X+r*.62*Math.cos(a),y+h+crown*.34,Z+r*.62*Math.sin(a)],girth*.55,c,.4);
+  }
+  looseCrown(W,X,y+h-.12*crown,Z,r,crown,tone,seed);
+}
+
+// A climber on a fence. rail(t) is the top of the rail, out the way to the
+// street and soil the height it grows from, behind the fence. Woody stems
+// rise to the rail, leaves fill the bars behind and spill over the front.
+export function climber(W,rail,length,out,{soil,h=.6,w=.3,tone=tones.weed,seed=1}={}){
+  if(length<.3)return;
+  const [ox,oz]=out,back=t=>{const [x,y,z]=rail(t);return [x-ox*.07,y,z-oz*.07]};
+  const n=Math.max(1,Math.round(length/(W.compact?1.7:1.2))),tall=rail(length/2)[1]-soil;
+  for(let i=0;i<n;i++){
+    const t=(i+.5)*length/n,a=back(t),b=back(Math.min(length-.05,t+.18*((seed>>i&1)?1:-1)));
+    stem(W,[a[0],soil-.1,a[2]],[b[0],b[1]-.02,b[2]],.017,bark[(seed+i)%3],.7);
+  }
+  // Foliage behind the bars, from half way up to just above the rail.
+  looseStrip(W,t=>{const [x,y,z]=back(t);return [x-ox*.05,y-tall*.55,z-oz*.05]},length,out,{h:tall*.6,w:.1,tone,seed:seed+5,step:W.compact?1.6:.9});
+  looseStrip(W,rail,length,out,{h,w,tone,seed},true);
 }

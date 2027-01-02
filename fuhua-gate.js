@@ -116,12 +116,15 @@ function wing({box,cyl,sign,solid},s,y){
   solid(X+s*13.983,Z,3.654,4.566);
 }
 
-function controls({box,solid,ground,sign},s){
+function controls({box,cyl,solid,ground,sign},s){
   const x=X+s*6.8;
   solid(x,Z,1.45,8.39);
   for(const r of sides){
     const z=Z+r*3.18,y=ground(x,z)+.49;
-    box('pave',x,y-.385,z,1.41,.385,2.08,'#c7c0a9');
+    box('pave',x,y-.385,z,1.41,.385,2.08,'#bccbd8');
+    // White camera posts at the ends of both islands in May 2017.
+    cyl('white',x-.45,y-.05,z+r*.86,.035,1.95,'#d9dbd8',6);
+    box('white',x-.45,y+1.9,z+r*.86,.15,.13,.4,'#e4e6e3',.35*r,0,.12);
     for(let i=-3;i<=3;i++)
       box('plain',x+i*.197,y-.171,z+r*1.047,.196,.162,.035,i%2?black:'#e4b237');
     box('metal',x,y,z,.498,1.238,.481,'#919996');
@@ -160,7 +163,7 @@ function footway({buf,ground,lin},s){
           [[l/3,0],[h/3,0],[h/3,.11],[l/3,.11]],lin('#938f87'));
       }
       b.quad(pt(a,l),pt(d,l),pt(d,h),pt(a,h),[0,1,0],
-        [[a/3,l/3],[d/3,l/3],[d/3,h/3],[a/3,h/3]],lin('#aba79e'),undefined,
+        [[a/3,l/3],[d/3,l/3],[d/3,h/3],[a/3,h/3]],lin('#9fb0bf'),undefined,
         i<0?[.89,.88,.7,.7]:[.69,.7,.92,.92]);
     }
   }

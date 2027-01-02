@@ -95,7 +95,7 @@ export function figScreen(W,x,a,b,seed=0){
   let i=0;
   for(let z=a+.25;z<b-1.1;i++){
     const w=Math.min(b-z,1.86+.24*wave(i,2.3)),top=2.52+.13*wave(i,1.7),light=.84+.14*wave(i,3.1);
-    figBlock(W,x,z,z+w,1.06+.09*wave(i,4.1),.92+.1*wave(i,5.3),top,[1.28*light,1.34*light,.66*light],i+seed*7);
+    figBlock(W,x,z,z+w,1.06+.09*wave(i,4.1),.92+.1*wave(i,5.3),top,[.82*light,.92*light,.42*light],i+seed*7);
     for(const s of [.28,.7])box('plain',x+.05*wave(i,7),ground(x,z)-.1,z+w*s,.065,1.25,.065,'#6a5b47');
     z+=w+.34+.16*(1+wave(i,2.9));
   }

@@ -12,7 +12,7 @@ In both the numbered view and the [Esri overhead](https://wayback.maptiles.arcgi
 
 ## Buildings and name
 
-The west hall keeps the mapped 21 × 76 m footprint. Aerial imagery suggests a dark roof with two pale strips and a wider cover at the south end. The pale roof north of the pool is represented by a second hall, 34 × 16.6 m, pulled back from the diagonal road to preserve the pavement. The model uses two storeys for each. The small roof equipment, the east and south sides of the west hall, and the use of the adjoining building remain estimates. The original 26 × 51 m pool stays in place.
+The west hall keeps the mapped 21 × 76 m footprint. Aerial imagery suggests a dark roof with two pale strips and a wider cover at the south end. The pale roof north of the pool is represented by a second hall, 34 × 16.6 m, pulled back from the diagonal road to preserve the pavement. The model uses two storeys for each, except south of z = −410.3, where the 2017 street view shows a single tall storey running on to z = −384 (see [福华路](fuhua-courts.md)). The small roof equipment, the east and south sides of the west hall, and the use of the adjoining building remain estimates. The original 26 × 51 m pool stays in place.
 
 ## The arcade on 福华路
 

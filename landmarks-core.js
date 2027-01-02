@@ -100,6 +100,7 @@ import {cquLawn} from './cqu-lawn.js';
 import {hedgeTops} from './xueyuan-ride.js';
 import {bikeRows,coverCollar,gutterSlabs} from './street-kit.js';
 import {cornerBikes} from './cqu-growth.js';
+import {hallCycles} from './culture-hall.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
 import {fuhuaFronts} from './fuhua-courts.js';
@@ -557,7 +558,7 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level,fitted){
 const lawn=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=1.-smoothstep(1.12,1.3,diffuseColor.g/max(diffuseColor.r,1e-3))*(1.-smoothstep(.36,.46,diffuseColor.b/max(diffuseColor.g,1e-3)));')};m.customProgramCacheKey=()=>'patch'};
 const speck=(g,w,d,n,a)=>{const r=rng(w*31+d);for(let i=0;i<n;i++){g.fillStyle=r()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;g.fillRect(r()*w,r()*d,.15+r()*.5,.15+r()*.5)}};
 const hedge=(x,z,R,a0,a1,h=.8,w=.9,c='#2f4a20')=>{const n=Math.ceil((a1-a0)*R/1.1),r=rng(R*7|0);for(let i=0;i<n;i++){const a=a0+(a1-a0)*(i+.5)/n,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R,k=C(c).map(v=>v*(.75+r()*.6));PLANTS.push([X,Z,ground(X,Z)-.06,w*.62,[k[0]*22+.35,k[1]*17+.3,k[2]*24+.25]])}};
-let WM;const water=(g,x,y,z)=>{WM??=new T.MeshStandardMaterial({color:0x2f9fc4,roughness:.06,metalness:.1,normalMap:W.waterMat.normalMap,normalScale:new T.Vector2(.25,.25),envMapIntensity:1.2});mats.poolWater??=WM;const pos=g.attributes.position,uv=g.attributes.uv,cx=x+(pos.count?pos.getX(0):0),cz=z+(pos.count?pos.getZ(0):0),b=buf('poolWater',cx,cz),base=b.nv;b.room(pos.count);for(let i=0;i<pos.count;i++)b.v(pos.getX(i)+x,pos.getY(i)+y,pos.getZ(i)+z,0,1,0,uv?uv.getX(i):0,uv?uv.getY(i):0,1,1,1);const idx=g.index?.array;if(idx)for(let i=0;i<idx.length;i+=3)b.tri(base+idx[i],base+idx[i+1],base+idx[i+2]);else for(let i=0;i<pos.count;i+=3)b.tri(base+i,base+i+1,base+i+2)};
+let WM;const water=(g,x,y,z,tint)=>{WM??=new T.MeshStandardMaterial({color:0x2f9fc4,roughness:.06,metalness:.1,normalMap:W.waterMat.normalMap,normalScale:new T.Vector2(.25,.25),envMapIntensity:1.2});mats.poolWater??=WM;if(tint)mats.dimWater??=Object.assign(WM.clone(),{color:new T.Color(tint),envMapIntensity:.5});const pos=g.attributes.position,uv=g.attributes.uv,cx=x+(pos.count?pos.getX(0):0),cz=z+(pos.count?pos.getZ(0):0),b=buf(tint?'dimWater':'poolWater',cx,cz),base=b.nv;b.room(pos.count);for(let i=0;i<pos.count;i++)b.v(pos.getX(i)+x,pos.getY(i)+y,pos.getZ(i)+z,0,1,0,uv?uv.getX(i):0,uv?uv.getY(i):0,1,1,1);const idx=g.index?.array;if(idx)for(let i=0;i<idx.length;i+=3)b.tri(base+idx[i],base+idx[i+1],base+idx[i+2]);else for(let i=0;i<pos.count;i+=3)b.tri(base+i,base+i+1,base+i+2)};
 function pool(x0,z0,x1,z1,lanes){const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2,y=ground(x,z)+.1;for(const[a,b,c,e]of[[x,z0-.9,w+3.6,1.8],[x,z1+.9,w+3.6,1.8],[x0-.9,z,1.8,d],[x1+.9,z,1.8,d]])box('pave',a,y-.5,b,c,.62,e,'#e6dcc6');const g=new T.PlaneGeometry(w,d).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w/7,u.getY(i)*d/7);water(g,x,y+.02,z);solid(x,z,w+1,d+1);if(lanes)for(let i=1;i<lanes;i++)box('white',x0+w*i/lanes,y+.03,z,.1,.05,d,i%2?'#d8432b':'#f3f3ee')}
 // a pool of any outline: smooth closed line through P, level water, stone rim that reaches down on the low side
 function pond(P,o={}){const c=o.sharp?null:new T.CatmullRomCurve3(P.map(p=>V(p[0],0,p[1])),true),R=c?c.getPoints(o.n||40).slice(0,-1).map(p=>[p.x,p.z]):P,ys=R.map(p=>ground(...p)),y=o.y??Math.max(...ys)+.12,lo=Math.min(...ys)-.5,g=new T.ShapeGeometry(new T.Shape(R.map(p=>new T.Vector2(p[0],-p[1])))).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/7,u.getY(i)/7);water(g,0,y,0);
@@ -828,6 +829,7 @@ function northernApproaches(site,items=lakeItems){
     items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
     if(!schoolVerge(W.roads))hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
     bikeRows(corner,cornerBikes);
+    if(W.D.cultureClub&&!corner.compact)hallCycles(corner);
   }
   if(W.D.cqu)items.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);
@@ -985,8 +987,10 @@ function streets(compact=false){
   if(W.D.fireStation&&RD[648]?.p[0]?.join()==='-495.9,849.8')fuyiIsland({...verges,walls});
   if(W.D.hujing)lakeviewVerge(verges);
   if(W.D.cqu)
-  // The only street of the block with an open kerb drain, both sides.
-  gutterSlabs({roads:RD,at:W.at,roadY:W.roadY,ground,buf,lin,compact},{road:696,name:'五街'});
+  // Loose covers over the drains at the verge kerbs of 三街 and 五街. Stops
+  // 09004800121705021612182049B and 09004800121705021616127749B.
+  for(const [road,name] of [[695,'三街'],[696,'五街']])
+    gutterSlabs({roads:RD,at:W.at,roadY:W.roadY,ground,buf,lin,compact},{road,name,inset:11.5,out:1.8});
   if(xueyuanSite(RD[192])){
     const corner={ground,buf,lin,box,walls,mats,cv,tx,rng,sign,at:W.at};
     xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);
@@ -1005,6 +1009,13 @@ function streets(compact=false){
     if(fork)for(const [d,t] of [[84.6,3.53],[93.1,1.76]]){
       const [x,z,u,v]=W.at(q,d);
       slab('iron',x-v*t,z+u*t,u,v,.88,.88,y+.012,UV,[.93,.93,.91]);
+    }
+    // Both mouths of every C区 street have two or three covers in pale rings,
+    // for example 09004800121705021615097049B.
+    if(W.D.cqu&&/^福华.+街$/.test(q.n))for(const [X,o] of [[420.8,.3],[428.2,-.5],[593.4,.55],[596.6,-.35],[600,-1]]){
+      const [x,z,u,v]=W.at(q,Math.abs(X-q.p[0][0])),b=x-v*o,c=z+u*o;
+      slab('iron',b,c,u,v,.78,.78,y+.012,UV,[.8,.8,.8]);
+      coverCollar({ground,buf,lin},b,c,y+.013,.39);
     }
     const bend=!!W.D.cuiyiEast&&eastRows(q);
     if(bend)for(const [d,o] of [[536.2,1.16],[543.38,1.92],
@@ -1119,6 +1130,8 @@ function streets(compact=false){
       if(W.D.avenuePalms&&q.i===7&&x< -156&&z>=-517&&z< -278.2)continue;
       if(W.D.avenueApproach&&q.i===17&&x< -126&&z>=149&&z<=837)continue;
       if(W.D.avenueApproach&&q.i===18&&x< -157&&Math.abs(z-707.707)<.1)continue;
+      // 福华路 has hooded bins at its corners and no benches: fuhua-edge.js.
+      if(W.D.cqu&&(q.i===230&&z<-235||q.i===698&&x<627))continue;
       // No bin stands by the villa kerb in any circle of 2017. The ones on
       // the school side were placed one by one.
       if(q.i===192&&schoolVerge(RD)&&z> -576&&z<84)continue;

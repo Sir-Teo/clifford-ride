@@ -6,6 +6,9 @@ import {bquGate} from './bqu-gardens.js';
 import {seventhBooth,seventhBikes,seventhCorner} from './fuhua-seventh.js';
 import {endScreens} from './cqu-end-screens.js';
 import {cquGate} from './cqu-gardens.js';
+import {hedgeTurn} from './cqu-mouths.js';
+import {gableEnds} from './cqu-gables.js';
+import {drainSlabs,footwayAtKerb,fuhuaEdge,gableEdge,hedgeLine,openGarden} from './fuhua-edge.js';
 
 const white='#fafbf9',coping='#e3e4df',rim='#babcb7';
 export function fuhuaCourts({D,roads}){
@@ -56,20 +59,31 @@ export function fuhuaWalk(W){
   };
 }
 
+// Behind the cement corners the hedge bends back into the side street and
+// meets the planted verge there.
+const cornerHedge=(a,b)=>({a:a-1.3,b:b+1.3,bend:z=>.75*Math.max(0,a-z,z-b)**2});
+
 function pavement(W,run){
   const {axis,side,n,a,b,taper}=run;
-  const centre=z=>axis(z)+side*5.06;
-  clippedHedge(W,centre,a+.2,b-.2,.7,.684+.033*Math.cos(n*2.43),W.lin('#d0e3c8'),.12);
-  W.walls.push([centre(a+.2),a+.2,centre(b-.2),b-.2]);
+  const line=hedgeLine(run),inside=footwayAtKerb(run),turn=side<0&&!W.compact?(inside?cornerHedge:hedgeTurn)(a+.2,b-.2):null;
+  const centre=z=>axis(z)+side*(line+(turn?turn.bend(z):0));
+  // The door of the first gable opens straight on to the footway.
+  const spans=n===2&&inside?[[turn?.a??a+.2,-522.85],[-521.55,turn?.b??b-.2]]:side>0&&n===3?[[-285.8,-284.5],[-281.6,b-.2]]:[turn?[turn.a,turn.b]:[a+.2,b-.2]];
+  for(const [u,v] of spans){
+    clippedHedge(W,centre,u,v,.7,.684+.033*Math.cos(n*2.43)+(inside?.1:0),W.lin(inside?'#6a7f64':'#8ba07e'),.12);
+    W.walls.push([centre(u),u,centre(v),v]);
+  }
+  if(inside)drainSlabs(W,run);
   // Narrow flagstones against the side wall, including a dark run of
   // drainage slabs. Cover the exposed edge where the footway steps down.
-  const B=W.buf('pave',centre(a),a),N=Math.ceil((b-a)/1.3);
+  // On the C side north of 七街 this is bare soil.
+  const ground=side<0?'lane':'pave',B=W.buf(ground,centre(a),a),N=Math.ceil((b-a)/1.3);
   const point=(z,d,h=.26)=>{
     const x=axis(z)+side*d;
     return [x,W.ground(x,z)+h,z];
   };
   const outer=setback(side);
-  for(const [l,r,tint,h] of [[6.59,outer-.28,'#acb3b7',.263],[outer-.28,outer,'#808584',.26]]){
+  for(const [l,r,tint,h] of side<0?[[inside?6.43:6.59,outer,inside?'#64584a':'#a9acab',.262]]:[[6.59,outer-.28,'#acb3b7',.263],[outer-.28,outer,'#808584',.26]]){
     const colour=W.lin(tint);
     for(let i=0;i<N;i++){
       const z=a+(b-a)*i/N,Z=a+(b-a)*(i+1)/N;
@@ -92,22 +106,26 @@ function pavement(W,run){
   }
 }
 
-// A pair of tiled shelves, condensers and their short external drains.
+// Tiled shelves, condensers and their short external drains.
 // Mount to the end plane, away from both the stair and the stack of
 // windows 3.73 m along the wall. The fan mesh is shared with the houses.
 function services({box,fits},s){
   const x=s.x+s.width/2,z=s.z+s.slope*s.width/2+s.side*6.08;
-  const pair=s.n===6||s.n===14,upper=s.n%3===1;
+  if(gableEnds(s,1)?.unit)return;
+  const pair=s.n===14,upper=s.n%3===1;
   const y=s.base+(upper?6.28:3.16);
-  for(const d of (pair?[-.53,.53]:[0])){
-    const Z=z+d;
-    box('plain',x+.248,y,Z,.53,.106,1.033,coping);
-    box('plain',x+.23,y+.884,Z,.51,.083,1.061,white);
-    fits.push([3,x+.01,y+.456,Z,Math.PI/2,1,1,[.78,.8,.78]]);
+  // Where there are two they stand one above the other, as at
+  // the fifteenth street corner.
+  for(const d of pair?[0,1.17]:[0]){
+    const Z=z;
+    box('plain',x+.248,y+d,Z,.53,.106,1.033,coping);
+    if(pair)box('plain',x+.2,y+d,Z+.49,.4,d?.1:1.17,.07,coping);
+    else box('plain',x+.23,y+.884,Z,.51,.083,1.061,white);
+    fits.push([3,x+.01,y+.456+d,Z,Math.PI/2,1,1,[.78,.8,.78]]);
     for(const off of [-.325,.325])
-      box('metal',x+.18,y-.117,Z+off,.41,.035,.038,'#727872',0,0,.48);
+      box('metal',x+.18,y+d-.117,Z+off,.41,.035,.038,'#727872',0,0,.48);
   }
-  const Z=z+(pair?1.142:.609);
+  const Z=z+.609;
   box('metal',x+.083,s.base+2.71,Z,.059,y-s.base-2.14,.056,rim);
   box('metal',x+.083,y+.514,Z-.117,.061,.064,.265,rim);
 }
@@ -158,6 +176,7 @@ function boundary(W,run){
     const top=green&&s===south?ground(edge(pos),pos)+1.28:limit;
     const foot=Math.min(ground(edge(start),start),ground(edge(end),end))-.24;
     const z=(start+end)/2,w=edge(z),len=end-start;
+    if(openGarden(run,s))continue;
     box(tile,w,foot,z,.176,top-foot,len,west?'#dcdcd4':white,angle);
     box('plain',w,top,z,.208,.064,len,coping,angle);
     if(green&&s===south){
@@ -173,13 +192,16 @@ function boundary(W,run){
     }
     walls.push([d,pos,house,pos]);
   }
+  if(footwayAtKerb(run))for(const s of [north,south])gableEdge(W,run,s);
   if(west&&n>=18&&n<=20)endScreens(W,run,edge);
   if(!west&&n===9)dryingBay(W,run);
   walls.push([edge(a),a,edge(b),b]);
 }
 
 export function fuhuaFronts(W){
-  for(const run of fuhuaCourts(W)){
+  const runs=fuhuaCourts(W);
+  fuhuaEdge(W,runs);
+  for(const run of runs){
     pavement(W,run);
     boundary(W,run);
     if(seventhCorner(run)){
@@ -211,15 +233,18 @@ export function fuhuaTrees(W,items){
     items[keep++]=t;
   }
   items.length=keep;
-  for(const {a,b,axis,n,side} of rows){
-    const count=(n*7+side)%5===0?5:4;
-    for(let i=0;i<count;i++){
+  for(const run of rows){
+    const {a,b,axis,n,side}=run,line=hedgeLine(run);
+    // Behind the footway north of 七街 the trunks stand further apart, and
+    // the railed gable of 二街 has none.
+    const few=footwayAtKerb(run),count=few?3:(n*7+side)%5===0?5:4;
+    for(let i=0;i<(few&&n===2?0:count);i++){
       let z=a+2.14+(b-a-4.28)*i/(count-1)+.53*Math.sin(i*6.91+n*11);
-      const x=axis(z)+side*5.06;
+      const x=axis(z)+side*line;
       const lamp=lamps.find(t=>Math.abs(t.x-x)<.76&&Math.abs(t.z-z)<1.55);
       if(lamp)z=lamp.z+(lamp.z<(b+a)/2?1.68:-1.68);
       const scale=.66+.072*Math.sin(z*12);
-      items.push({x:axis(z)+side*5.06,z,k:0,lift:.26,s:scale,
+      items.push({x:axis(z)+side*line,z,k:0,lift:.26,s:scale,
         crown:i===2&&n%4===0?0:1,stretch:(.99+.088*Math.cos(z*4))/scale,
         azimuth:z*3.41,c:[.82,.98,.74]});
     }

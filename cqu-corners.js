@@ -2,7 +2,7 @@
 // boards beside the stair doors. Every plate and disc below was read from
 // the street views of 2 May 2017. See docs/cqu-corners.md.
 import {DoubleSide,MeshStandardMaterial,SphereGeometry} from './lib/three.module.min.js';
-import {cquPoint,cquRoads} from './cqu-site.js';
+import {vergeKerb,cquPoint,cquRoads} from './cqu-site.js';
 import {cquCars,cquTrees} from './cqu-parking.js';
 import {cquGables} from './cqu-gables.js';
 import {gardenGrowth} from './cqu-growth.js';
@@ -19,7 +19,7 @@ const zh=n=>'第'+(n<10?'':n<20?'十':'二十')+(n%10?'一二三四五六七八�
 // up = blue arrow, 20 = the limit below it, no = no entry.
 export const west={2:'no',3:'N up',5:'no',7:'no',8:'up 20',9:'N no',10:'up 20',11:'no',
   12:'up 20',13:'no',15:'up 20',16:'N no',18:'no',20:'no',21:'up 20',22:'no',23:'up 20',25:'no'};
-export const east={1:'S up',3:'no',9:'up 20',10:'no',11:'up 20',12:'no',13:'up 20',15:'no',
+export const east={1:'S up',2:'N up 20',3:'no',5:'N up',6:'N no',8:'N no',9:'up 20',10:'no',11:'up 20',12:'no',13:'up 20',15:'no',
   17:'no',18:'up 20',20:'up 20',21:'no',22:'up 20',23:'no',25:'up 20'};
 const hydrants=[2,5,7,9,11,13,16],eastHydrants=[13,18];
 
@@ -28,7 +28,7 @@ const cell={up:[0,352,78,78],20:[78,352,78,78],no:[0,432,78,78],kids:[78,432,78,
   board:[158,352,116,102],board1:[276,352,116,102],board2:[394,352,116,102],
   bell:[158,458,34,52],pink:[196,458,40,52],red:[240,458,40,52],avenue:[256,290,128,58],avenue2:[384,290,128,58],
   back:[300,470,8,8],green:[330,470,8,8],c25:[350,458,70,52],
-  n25:[424,458,40,24],n26:[468,458,40,24],lawn:[424,484,40,26]};
+  n25:[424,458,40,24],n26:[468,458,40,24],lawn:[424,484,40,26],yield:[472,485,25,25]};
 const plate=n=>{const i=streets.indexOf(n);return [i%4*128,(i>>2)*58,128,58]};
 const uv=([x,y,w,h],e=1)=>[[x+e,y+h-e],[x+w-e,y+h-e],[x+w-e,y+e],[x+e,y+e]].map(([u,v])=>[u/512,1-v/512]);
 
@@ -121,6 +121,7 @@ function paint(cv,size){
     const [x,y,w,h]=c;
     g.fillStyle='#ece7d8';g.fillRect(x,y,w,h);g.fillStyle='#b5342c';g.font='800 21px sans-serif';g.fillText(t,x+w/2,y+h/2+1);
   }
+  {const [x,y]=cell.yield;g.fillStyle='#e9e7e0';g.fillRect(x,y,25,25);g.fillStyle='#232425';g.font='800 23px '+font;g.fillText('让',x+12.5,y+13.5)}
   {const [x,y]=cell.lawn;g.fillStyle='#2c7d6c';g.fillRect(x,y,40,26);g.fillStyle='#e3efe6';
     g.font='800 11px '+font;g.fillText('C区',x+20,y+9);g.fillRect(x+5,y+17,30,1.6);g.fillRect(x+9,y+21,22,1.4)}
   return canvas;
@@ -187,12 +188,23 @@ function post(W,x,z,nx,nz,faces,lift){
     disc(W,x+nx*.046,y+h,z+nz*.046,nx,nz,f==='no'?.31:.285,f);
     W.box('metal',x+nx*.018,y+h-.012,z+nz*.018,.05,.03,.05,'#6d756f');
   }
+  // Streets closed to cars from 福华路 give way to it, on the same post. Seen at
+  // 三街, 六街 and 十街 (1612367089B, 1615097049B, 1626267999B).
+  if(nx>0&&faces.includes('no'))giveWay(W,x-.05,y+top-.3,z);
   walls.push([x-.045,z,x+.045,z]);
+}
+function giveWay({buf},x,y,z){
+  const B=buf('cquBoards',x,z),t=(r,d,c)=>{
+    const g=[cell.back[0]+4,cell.back[1]+4].map((v,i)=>i?1-v/512:v/512),p=(u,v)=>[x-d,y+v*r,z-u*r];
+    B.quad(p(0,-1),p(-.87,.5),p(.87,.5),p(.87,.5),[-1,0,0],[g,g,g,g],c);
+  };
+  t(.42,0,[1.5,.16,.12]);t(.31,.004,[2.4,2.4,2.3]);
+  B.quad(...[[-.5,-.45],[.5,-.45],[.5,.55],[-.5,.55]].map(([u,v])=>[x-.008,y+v*.25,z+u*.25]),[-1,0,0],uv(cell.yield),[1,1,1]);
 }
 
 // Opal ball on a slim black pole, standing in the kerb hedge.
 let ball;
-function lamp(W,x,z,lift){
+export function lamp(W,x,z,lift){
   const {cyl,ground,put,at,canopyLamps,walls,mats,night}=W,y=ground(x,z)+lift;
   if(!mats.cquGlobe){
     mats.cquGlobe=new MeshStandardMaterial({vertexColors:true,roughness:.36,emissive:0xffd9a0,emissiveIntensity:0});
@@ -208,9 +220,10 @@ function lamp(W,x,z,lift){
   walls.push([x-.06,z,x+.06,z]);
 }
 
-// Dark grey and blue wheelie bins, lids towards the wall.
-function bins(W,x,z,side,both,lift){
-  for(const [i,c] of (both?['#2a5fae','#33373b']:['#2a5fae']).entries()){
+// Wheelie bins in a row, lids towards the wall.
+const blue='#2a5fae',dark='#33373b';
+export function bins(W,x,z,side,lift,colours=[blue]){
+  for(const [i,c] of colours.entries()){
     const X=x+i*.64+.02*Math.sin(x),y=W.ground(X,z)+lift,a=.04*Math.sin(X*3.1);
     W.box('white',X,y+.07,z,.49,.83,.5,c,a);
     W.box('white',X,y+.9,z-side*.01,.56,.055,.6,c,a);
@@ -241,18 +254,23 @@ export function cquCorners(W){
       const S=on(1)??on(-1),N=on(-1)??on(1);
       // The south row of 十二街 and the north row of 十三街 stop at the
       // garden, but the signs stand out on 福华路.
-      const garden=end>0&&(n===12||n===13),east=Math.max(S,N);
-      const at=(side,d)=>{const x=(garden?east:side>0?S:N)+end*d;return [x,z(x)+side*(r.w/2+.3)]};
+      const garden=end>0&&(n===12||n===13),far=Math.max(S,N);
+      // At 一街 and north of 二街 the rows end early, and the signs stand at
+      // the corner of the lawn by 福华路 (1545261839B, 1545312359B).
+      const lawn=side=>end>0&&(n===1&&side>0||n===2&&side<0);
+      // Posts stand at the end of the planted verge where there is one.
+      const beds=side=>!garden&&!lawn(side)&&row.some(s=>s.side===-side);
+      const at=(side,d,bed)=>{if(lawn(side)){const x=593.9-d;return [x,z(x)+side*(r.w/2+2.5)]}const x=(garden?far:side>0?S:N)+end*(bed?bed-.9:d);return [x,z(x)+side*(r.w/2+(bed?2.14:.3))]};
       const faces=((end<0?west:east)[n]??'').split(' ').filter(Boolean);
       let side=end<0?1:-1;
       if(faces[0]==='N'||faces[0]==='S')side=faces.shift()==='N'?-1:1;
       // Plates run into the street from the corner. Those of 25th stand
       // at its north side, where the C区 houses are.
       if(!(n===16&&end>0)){
-        const q=n===25?-1:1,[x,Z]=at(q,.12);
-        gooseneck(W,x,Z,-end,0,plate(n),.07);
+        const q=n===25?-1:1,bed=beds(q)&&.55,[x,Z]=at(q,.12,bed);
+        gooseneck(W,x,Z,-end,0,plate(n),bed?.2:.07);
       }
-      if(faces.length){const [x,Z]=at(side,.78);post(W,x,Z,end,0,faces,.07)}
+      if(faces.length){const bed=beds(side)&&.8,[x,Z]=at(side,.78,bed);post(W,x,Z,end,0,faces,bed?.2:.07)}
       if(n===25&&end<0){
         // A small plate of its own on a black post.
         const [x,Z]=at(1,1.5),y=ground(x,Z)+.07;
@@ -279,9 +297,9 @@ export function cquCorners(W){
     for(const side of [-1,1]){
       let last=side<0?402:424;
       for(const s of row)if(s.side===side){
-        const u=s.width/2-.28,[x,z]=cquPoint(s,u,s.kerb(u)-.17);
+        const u=s.width/2-.28,[x,z]=cquPoint(s,u,(vergeKerb(s)||s.kerb(u))-.3);
         if(x-last<38||!open(x,z,.95))continue;
-        lamp(W,x,z,.07);last=x;
+        lamp(W,x,z,vergeKerb(s)?.2:.07);last=x;
       }
     }
     // Service cable stapled along each free gable, slack between fixings.
@@ -295,10 +313,13 @@ export function cquCorners(W){
     // One dark and one blue bin by the gaps between the blocks.
     const north=row.filter(s=>s.side>0&&s.last);
     for(const s of north.slice(0,-1)){
-      const u=s.width/2+(s.group?.5:1.5),[x,z]=cquPoint(s,u,s.kerb(u)-.34);
-      if(open(x+.3,z,1.25))bins(W,x,z,1,(n*5+s.group)%4,.07);
+      const u=s.width/2+(s.group?.5:1.5),[x,z]=cquPoint(s,u,(vergeKerb(s)||s.kerb(u)-.68)+.34);
+      if(open(x+.3,z,1.25))bins(W,x,z,1,.12,(n*5+s.group)%4?[blue,dark]:[blue]);
     }
   }
+  // Discs across 福华路 at the mouths of 八街, 九街 and 十街, facing it. Stops
+  // 09004800121705021546136809B, ...546226939B and ...546304049B.
+  for(const [x,z,f] of [[608.8,-326.1,['up','20']],[608.9,-284.9,['no']],[610,-244.3,['up','20']]])post(W,x,z,-1,0,f,.1);
   cquGables(W);
   return gardenGrowth(W);
 }

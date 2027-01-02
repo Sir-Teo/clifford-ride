@@ -485,7 +485,7 @@ export function makeLandmarks(scene){
   hujingPlants=W.D.hujing?makeHujing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,roomLight:W.roomLight,
     fits:W.fits,roads:W.roads},W.D.hujing.sites):[];
   cquPlants=W.D.cqu?makeCqu({weather:W.weather,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
-    fits:W.fits,roads:W.roads},W.D.cqu.sites):[];
+    fits:W.fits,roads:W.roads,roadY:W.roadY},W.D.cqu.sites):[];
   bquPlants=W.D.bqu?makeBqu({weather:W.weather,canopyLamps,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     cyl,sign,fits:W.fits,roads:W.roads},W.D.bqu.sites):[];
   aquPlants=W.D.aqu?makeAqu({weather:W.weather,canopyLamps,ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,

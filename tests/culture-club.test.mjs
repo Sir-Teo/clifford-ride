@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import {courtBanks} from '../culture-lights.js';
 import data from '../data/world.json' with {type:'json'};
+import {hallEnd,hallStep} from '../culture-hall.js';
 import {atClubBay,clubEntries,clubParking} from '../culture-approach.js';
 import {cultureClubModel,makeCultureClub,cultureClubMap as plan,cultureClubBlocked,cultureClubLift} from '../culture-club.js';
 
@@ -23,11 +24,11 @@ const n=clubParking().length,plants=items.slice(0,-n),cars=items.slice(-n);
 test('2017 福华路 hall keeps its lettered blade, lower arcade and palms off the roadway',()=>{
   const blade=signs.find(([name])=>Array.isArray(name)&&name.join('')==='祈福农家菜馆');
   assert.ok(blade&&blade[4]===-Math.PI/2&&blade[6]>5.5&&blade[3]<-468);
-  assert.equal(boxes.filter(([m])=>m==='cultureBrick').length,14);
+  assert.equal(boxes.filter(([m])=>m==='cultureBrick').length,17);
   assert.ok(panels.cultureShop.nv>20&&mats.cultureBrick.map.image.width<=192);
   assert.ok(night.some(([m,k])=>m===mats.cultureShop&&k>0));
   const palms=plan.trees.filter(t=>t.k===1&&t.x<610);
-  assert.equal(palms.length,14);
+  assert.equal(palms.length,16);
   for(const {x,z} of palms){
     assert.ok(W.roadGap(x,z)>3);
     assert.ok(cultureClubBlocked({x,z,k:0}));
@@ -36,9 +37,18 @@ test('2017 福华路 hall keeps its lettered blade, lower arcade and palms off t
   assert.ok(!cultureClubBlocked({x:608,z:-499,k:0}));
 });
 
+test('the hall drops to one storey south of the eleventh bay, as far as the yard',()=>{
+  const mass=boxes.filter(([m,x,,,w])=>m==='plain'&&x===623.5&&w===21);
+  const two=mass.find(b=>b[2]+b[5]>37.9),one=mass.find(b=>b[2]+b[5]===35.5);
+  assert.ok(Math.abs(two[3]+two[6]/2-hallStep)<.01&&Math.abs(one[3]-one[6]/2-hallStep)<.01);
+  assert.ok(Math.abs(one[3]+one[6]/2-hallEnd)<.01);
+  assert.ok(boxes.every(([m,x,y,z,,h])=>z<hallStep+.6||z>hallEnd+2||x<612||x>634||y+h<36));
+  for(const s of [[613,-394,613,hallEnd],[634,hallEnd,634,-394]])assert.ok(walls.some(w=>w.join()===s.join()));
+});
+
 test('drop-off opening and two four-step approaches meet the same hall landing',()=>{
   const route=(x,z)=>W.ground(x,z)+cultureClubLift(x,z,W.ground);
-  for(const [x,z,dx,dz] of [[609.38,-452,1,0],[626,-473.22,0,1],[635.32,-470.4,-1,0],[612,-394,0,-1]]){
+  for(const [x,z,dx,dz] of [[609.38,-452,1,0],[626,-473.22,0,1],[635.32,-470.4,-1,0],[612,hallEnd,0,-1]]){
     let last=route(x,z);
     for(let i=1;i<=125;i++){
       const y=route(x+dx*i/100,z+dz*i/100);

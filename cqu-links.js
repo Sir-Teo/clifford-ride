@@ -85,7 +85,7 @@ export function cquLinks(W){
   const {ground,solid,put,at,cyl,canopyLamps}=W,plants=[];
   for(const [x,v] of landings)for(let j=0;j<4;j++){
     const z=v+j-1.5;
-    W.box('pave',x,ground(x,z)-.055,z,1.1,.2,1,'#c5c1b7');
+    W.box(x>590?'lane':'pave',x,ground(x,z)-.055,z,1.1,.2,1,x>590?'#a9adae':'#c5c1b7');
   }
   for(const [i,[x,a,b]] of links.entries()){
     walk(W,x,a,b);
