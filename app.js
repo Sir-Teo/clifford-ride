@@ -540,6 +540,7 @@ import {parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
 import {gardenMini} from './garden-mini.js';
+import {growStreetCrowns} from './street-canopy.js';
 import {spatialHash,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
@@ -1964,6 +1965,8 @@ for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 if(D.equ)indexFootprint(courtFootprint);
 for(const {p} of villas)indexFootprint(p);
+growStreetCrowns(by[0],(x,z)=>roadH.get(x,z),
+  (x,z)=>new Set([[0,0],[-8,-8],[8,-8],[-8,8],[8,8]].flatMap(([u,v])=>bldH.get(x+u,z+v,[]))));
 const lakeTurfWet=(x,z)=>x>263&&x<581&&z>391&&z<826&&W.inWater(x,z);
 const noLitter=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z);
 const gEuler=new T.Euler(),gProbe={x:0,z:0,k:2},gProbeS={x:0,z:0,k:2,s:.1},gEmpty=[];
