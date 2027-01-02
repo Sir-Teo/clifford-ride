@@ -72,8 +72,7 @@ test('both ramps clear the terrain and slope down beyond the barriers',()=>{
   const centres=signs.map(([,a,b])=>(a[2]+b[2])/2);
   assert.ok(Math.abs((centres[1]+centres[2])/2-centres[0]-104)<.01);
   assert.deepEqual(signs.map(q=>q[6][0][1]>.5),[true,true,false]);
-  assert.equal(night.length,1);
-  assert.equal(night[0][0],mats.schoolParking);
+  assert.deepEqual(night.map(n=>n[0]),[mats.schoolParking,mats.gateStrip]);
   for(const label of ['出口','EXIT','入口','ENTRY'])assert.ok(letters.includes(label));
   for(const [,a,b,c,d,n,uv] of signs){
     assert.deepEqual(n,[-1,0,0]);

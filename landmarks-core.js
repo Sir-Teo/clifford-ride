@@ -97,6 +97,9 @@ import {cquLinks} from './cqu-links.js';
 import {cquCorners} from './cqu-corners.js';
 import {fuhuaCourtGates} from './fuhua-25.js';
 import {cquLawn} from './cqu-lawn.js';
+import {hedgeTops} from './xueyuan-ride.js';
+import {bikeRows,coverCollar,gutterSlabs} from './street-kit.js';
+import {cornerBikes} from './cqu-growth.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
 import {fuhuaFronts} from './fuhua-courts.js';
@@ -813,8 +816,10 @@ function northernApproaches(site,items=lakeItems){
   if(W.D.aqu&&W.D.bqu)eastPortals(site);
   if(W.D.cqu)items.push(...cquAvenue(site),...cquLinks({...site,put,at,canopyLamps}));
   if(W.D.cqu){
-    const corner={...site,compact:!!site.compact,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid};
+    const corner={...site,compact:!!site.compact,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid,lin,rng,walls,fits:W.fits};
     items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
+    hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
+    bikeRows(corner,cornerBikes);
   }
   if(W.D.cqu)items.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);
@@ -971,6 +976,9 @@ function streets(compact=false){
   if(W.D.fireStation)stationVerge(verges);
   if(W.D.fireStation&&RD[648]?.p[0]?.join()==='-495.9,849.8')fuyiIsland({...verges,walls});
   if(W.D.hujing)lakeviewVerge(verges);
+  if(W.D.cqu)
+  // The only street of the block with an open kerb drain, both sides.
+  gutterSlabs({roads:RD,at:W.at,roadY:W.roadY,ground,buf,lin,compact},{road:696,name:'五街'});
   if(xueyuanSite(RD[192])){
     const corner={ground,buf,lin,box,walls,mats,cv,tx,rng,sign,at:W.at};
     xueyuanCrossing(corner,RD[192],W.roadY(RD[192].c),compact);
@@ -1010,7 +1018,9 @@ function streets(compact=false){
       if(q.i===4&&Math.abs(d-collegeStripe)<2&&collegeJunction(RD))continue;
       if(fork&&d>80&&d<100)continue;
       if(bend&&(d>525&&d<550||d>655&&d<670))continue;
-      slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
+      const X=a[0]-a[3]*o,Z=a[1]+a[2]*o;
+      slab('iron',X,Z,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
+      if(W.D.cqu&&X>392&&X<625&&Z>-470&&Z<325)coverCollar({ground,buf,lin},X,Z,y+.013,.39);
     }
     // cracks, sealed repairs, tar patches and oil spots
     for(let d=5+r()*9;d<q.len-5;d+=7+r()*(q.c===7?13:10)){

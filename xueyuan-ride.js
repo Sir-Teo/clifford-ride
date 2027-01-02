@@ -1,5 +1,6 @@
 // Looking south from the booth on 学院路. The parked rows are on the
 // public carriageway beyond the canopy, east of the villa fence.
+import {looseStrip,tones} from './loose-planting.js';
 import {bendTrip} from './lakeside-ride.js';
 import {xueyuanSite} from './school-approach.js';
 export {xueyuanSite};
@@ -42,13 +43,16 @@ export function xueyuanCars(){
 // spaced shrubs give the hedge a leaf fringe. Keep the gate sightline open.
 export function clippedHedges({ground,buf}){
   for(const [first,end] of [[-579,-541],[-514,-404]]){
-    const slices=Math.ceil((end-first)/1.6);
+    const slices=Math.ceil((end-first)/.85);
     const profile=i=>{
       const z=first+i*(end-first)/slices,x=centre(z)-9.1,y=ground(x,z);
       // Cut down the last two spans to meet the low bed at booth 28.
       const fall=Math.max(0,z+407.2)*.29;
-      const h=1.83-fall+.052*Math.sin(z*.7)+.042*Math.sin(i*4.6),r=.512+.028*Math.sin(i*7.9);
-      return [[-r,-.18],[-r,.28],[-r,h-.15],[-r+.1,h],[r-.11,h],[r,h-.145],[r,.28],[r,-.18]]
+      // Uncut shoots between trims, as in the 2022 view from the gate.
+      const h=1.8-fall+.06*Math.sin(z*.7)+.05*Math.sin(z*2.9)+.045*Math.sin(z*6.1);
+      const r=.47+.04*Math.sin(z*1.7)+.03*Math.sin(z*4.9),R=.47+.04*Math.sin(z*2.1+2)+.03*Math.sin(z*5.3+1);
+      const m=.07*Math.sin(z*3.3),n=.07*Math.sin(z*2.7+3);
+      return [[-r+.07,-.18],[-r-.02,.5+m],[-r,h-.19+m],[-r+.15,h-.02],[R-.15,h],[R,h-.19+n],[R+.02,.5+n],[R-.07,-.18]]
         .map(([u,v])=>[x+u,y+v,z]);
     };
     const normals=[[-1,0,0],[-1,0,0],[-.83,.56,0],[0,1,0],[.8,.6,0],[1,0,0],[1,0,0]];
@@ -64,13 +68,24 @@ export function clippedHedges({ground,buf}){
     let a=profile(0);cap(a,-1);
     for(let i=1;i<=slices;i++){
       const p=profile(i),b=buf('hedge',a[0][0],a[0][2]);
-      const u=a[0][2]*.59,U=p[0][2]*.59;
+      const warp=z=>z*.59+.2*Math.sin(z*.9)+.12*Math.sin(z*2.2),u=warp(a[0][2]),U=warp(p[0][2]);
+      const t=z=>.9+.13*Math.sin(z*.83)+.1*Math.sin(z*2.6),f=t(a[0][2]),F=t(p[0][2]);
       for(let j=0;j<7;j++){
-        const k=j+1,col=j===0||j===6?[.34,.35,.27]:j===3?[1.08,1.03,.82]:[.78,.74,.65];
-        b.quad(a[j],p[j],p[k],a[k],normals[j],[[u,v[j]],[U,v[j]],[U,v[k]],[u,v[k]]],col);
+        const k=j+1,col=j===0||j===6?[.34,.35,.27]:j===3?[.94,.95,.6]:[.71,.72,.5];
+        b.quad(a[j],p[j],p[k],a[k],normals[j],[[u,v[j]],[U,v[j]],[U,v[k]],[u,v[k]]],col,undefined,
+          [f*(1-.13*(j%3)),F*(1-.13*(j%3)),F,f]);
       }
       a=p;
     }
     cap(a,1);
+  }
+}
+
+// Loose sprays along both shoulders hide the straight edge of the cut.
+export function hedgeTops(W){
+  for(const [first,end] of [[-578.4,-541.6],[-513.4,-408]])for(let z=first;z<end;z+=18){
+    const l=Math.min(18,end-z),at=t=>{const x=centre(z+t)-9.1;return [x,W.ground(x,z+t)+1.5,z+t]};
+    for(const side of [-1,1])
+      looseStrip(W,at,l,[side,0],{h:.52,w:.48,tone:side>0?tones.lime:tones.weed,seed:Math.round(z)+side+900});
   }
 }
