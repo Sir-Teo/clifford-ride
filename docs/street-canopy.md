@@ -44,7 +44,7 @@ Young trees on the verges always take the open form. A tree counts as young when
 | 学院路, villa side | about 5 m | 8 to 9 m | 10 to 11 m | 2.5 to 3 m | about 3 m |
 | 福荫路, school side, two rows | about 5 m | 8 to 9 m | 9 to 11 m | 3 m | hidden by the hedge |
 
-The fig trunks are fixed by their bearings from one or two circles, to about a metre. The row breaks at the Recreation Center, at the gates and at the pergola. The places of most fence mangoes and of the second row on 福荫路 are inferred. The circles on the villa side of 学院路 show one row at the road. The trees further back stand in the gardens, so there is no second row here.
+The fig trunks are fixed by their bearings from one or two circles, to one or two metres. Each then stands in the nearest planted bed between the bays of [`academy-front.js`](../academy-front.js), so none stands in a parked car. On the bays this moves a fig by less than 5 m, mostly by less than 2 m. The row breaks at the Recreation Center, at the gates and at the pergola. The fence mangoes stand just inside the school. The places of most of them and of the second row on 福荫路 are inferred. The circles on the villa side of 学院路 show one row at the road. The trees further back stand in the gardens, so there is no second row here.
 
 - **The great fig** stands at (248.1, −381.7). It is 13 m high and 19 m wide, with a trunk about 0.9 m thick. Aerial roots do not show in the pictures, so it has none.
 - **The banyan** stands at (248, −571) in the planter of the corner. It is 16 m high and 22 m wide. Its stem is a bundle of fused hanging roots two to three metres through, with a second pillar to the north-west. The number of roots is inferred. The pictures date from 2022.
