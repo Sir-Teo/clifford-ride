@@ -45,6 +45,7 @@ import {walkProfile,walkFrame} from './walk.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
 import {scooterWheels} from './scooter-wheels.js';
+import {courierBoxes,courier} from './courier-box.js';
 import {passerBy} from './passer-by.js';
 import {merge} from './models.js';
 import {resident} from './residents.js';
@@ -173,6 +174,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     trim.geometry.setAttribute('scooterID',ids);
     fleet.push(trim);
   }
+  const boxes=courierBoxes(Math.ceil(NS/5)+1);
+  boxes.mesh.castShadow=boxes.mesh.receiveShadow=true;
+  boxes.mesh.frustumCulled=boxes.mesh.matrixAutoUpdate=false;
+  boxes.mesh.count=0;S.add(boxes.mesh);
   for(const mesh of fleet){
     mesh.castShadow=mesh.receiveShadow=true;
     mesh.frustumCulled=false;
@@ -390,6 +395,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     for(const k of kinds)k.m.visible=show&&!folk;
     if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=show;l.m.count=0}
     for(const mesh of fleet)mesh.visible=!!on;
+    boxes.draw(0);
     if(!on){
       // A paused route has no previous passing side on re-entry.
       for(const o of candidates){o.visible=false;o.side=0}
@@ -424,7 +430,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const radius=touch?60:115;
       queryGrid(GATE_GRID,x,z,radius,gs);
     }
-    cnt[0]=cnt[1]=0;let sc=0;
+    cnt[0]=cnt[1]=0;let sc=0,parcels=0;
     if(on)for(const o of all){
       if(o.rider?o.i-NP>=riding:o.i>=n&&!o.cross){
         if(!plan?.live)continue;
@@ -665,6 +671,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(!visible)continue;
         bikes.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(1)).elements,16*sc);
         bikes.setColorAt(sc,o.paint);
+        if(courier(o.i-NP))boxes.put(parcels++,o.i,mx);
         ids?.setX(sc,o.i-NP);
         setBrake(sc,o.braking>0);
         spin(sc,o.travel);
@@ -773,6 +780,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       }
     }
     if(ids)uploadPeople(ids,sc);
+    boxes.draw(parcels);
     first=!on;
   }}
 }

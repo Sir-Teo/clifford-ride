@@ -105,7 +105,7 @@ async function assets(page) {
       pen.drawImage(world.IM.road.image,0,0,64,64);
       return {
         cars: fleet.cars.length, scooter: fleet.scoot.length,
-        painted: !!fleet.still.map, detailed: !!fleet.scootM.map,
+        painted: !!fleet.near?.isMaterial, detailed: !!fleet.scootM.map,
         road: Array.from(pen.getImageData(50,50,1,1).data)
       };
     });

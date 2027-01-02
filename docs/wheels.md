@@ -1,19 +1,19 @@
 # Rolling traffic wheels
 
-The eight packed cars in `models/cars.json` use material kind 3 for tyres and rims. At startup `prepareRollingWheels` groups those vertices by the signs of local X and Z. Each wheel turns around the centre of its own bounding box. This matters on the sedan, where the front hubs differ by 17 mm along Z.
+The eight packed cars in `models/cars.json` use material kind 3 for tyres and rims. At startup `prepareRollingWheels` groups those vertices by the signs of local X and Z. Each wheel turns around the centre of its own bounding box. See [how the bodies are built](vehicles.md).
 
 The front and rear offsets below are distances in metres from the model origin, averaged across the left and right hubs. The rolling radius is the mean of the four half-heights. The code measures these values from the loaded meshes.
 
 | Car | Front (+Z) | Rear (−Z) | Radius |
 | --- | ---: | ---: | ---: |
-| sedan | 1.4388 | 1.4108 | 0.3317 |
-| suv | 1.4441 | 1.3094 | 0.3790 |
-| hatch | 1.2347 | 1.3172 | 0.3185 |
-| mpv | 1.5963 | 1.4539 | 0.3415 |
-| compact | 1.1187 | 1.2796 | 0.2796 |
-| wagon | 1.4322 | 1.3919 | 0.3265 |
-| offroad | 1.4113 | 1.2691 | 0.4130 |
-| coupe | 1.2495 | 1.2832 | 0.3153 |
+| sedan | 1.4390 | 1.4110 | 0.3320 |
+| suv | 1.4440 | 1.3090 | 0.3650 |
+| hatch | 1.2350 | 1.3170 | 0.3180 |
+| mpv | 1.5960 | 1.4540 | 0.3450 |
+| compact | 1.1190 | 1.2800 | 0.2850 |
+| wagon | 1.4320 | 1.3920 | 0.3380 |
+| offroad | 1.4110 | 1.2690 | 0.3850 |
+| coupe | 1.3350 | 1.3250 | 0.3520 |
 
 Each frame, the signed distance advanced along the car's heading divided by its radius gives the angle change in radians. Positive travel turns the bottom of the wheel towards −Z. Sideways motion and respawns are excluded. The four wheels share one spin angle, so this approximates travel on turns and slopes. The two bus models tag their own tyres, metal hubs and fasteners for the same rotation. Their measured front and rear offsets are 3.0 and 3.1 m, with 490 mm rolling radii. The arch linings, chassis and mirrors remain stationary relative to the body. Untagged fallback cars keep static wheels.
 

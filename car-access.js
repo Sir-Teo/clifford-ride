@@ -79,41 +79,40 @@ export function closestCar(p,things,traffic,own,reachable,hit){
   return result;
 }
 
-// The compact fleet drops the four plate triangles from its second
-// index buffer. The vertices still exist and use the same atlas.
-function compactIndex(full,low){
-  const kind=full.attributes.kind;
-  if(!kind||full===low)return low.index;
-  const src=full.index.array,plates=[];
-  for(let i=0;i<src.length;i+=3){
-    if(kind.getX(src[i])===4)plates.push(src[i],src[i+1],src[i+2]);
-  }
-  const base=low.index.array,indices=new base.constructor(base.length+plates.length);
-  indices.set(base);indices.set(plates,base.length);
-  return new T.BufferAttribute(indices,1);
-}
-
 // Only cars left behind after a switch need extra rows. Share body
 // attributes and paint across pages. Allocate no GPU objects on a walk.
 function returnedCars(S,CARS,compact,proxy,near){
   const groups=new Map(),pageSize=16,far={pages:[],count:0};
-  let paint;
+  const meshes=[];
+  let paint,pane;
   function page(k){
-    let m;
+    let m,glass;
     if(k==null)m=new T.InstancedMesh(...proxy,pageSize);
     else{
-      const g=new T.BufferGeometry(),src=CARS.cars[k][compact?1:0];
-      for(const name in src.attributes)g.setAttribute(name,src.attributes[name]);
-      g.setIndex(compact?(groups.get(k).index??=compactIndex(CARS.cars[k][0],src)):src.index);
+      // A car just left stands beside the player, so it keeps its cabin.
+      const levels=CARS.cars[k],shape=source=>{
+        const g=new T.BufferGeometry();
+        for(const name in source.attributes)g.setAttribute(name,source.attributes[name]);
+        return g.setIndex(source.index);
+      };
+      const g=shape(levels[0]);
       g.setAttribute('savedPlate',new T.InstancedBufferAttribute(new Float32Array(3*pageSize),3));
-      paint??=parkedPaint(CARS.still);
+      paint??=parkedPaint(CARS.near??CARS.still);
       m=new T.InstancedMesh(g,paint,pageSize);
       m.castShadow=true;
+      if(levels.glass){
+        const w=shape(levels.glass);
+        w.setAttribute('savedPlate',g.attributes.savedPlate);
+        pane??=parkedPaint(CARS.glass);
+        glass=new T.InstancedMesh(w,pane,pageSize);
+        glass.instanceMatrix=m.instanceMatrix;
+        m.add(glass);
+      }
     }
     m.receiveShadow=true;
     m.name='Returned cars';
-    S.add(m);
-    return {m,slots:[],dirty:false};
+    S.add(m);meshes.push(m);
+    return {m,glass,slots:[],dirty:false};
   }
   function insert(batch,t,k){
     const i=batch.count++,slot=i%pageSize;
@@ -129,7 +128,7 @@ function returnedCars(S,CARS,compact,proxy,near){
   }
   function finish({pages,count}){
     for(const row of pages){
-      const {m,slots,dirty}=row;
+      const {m,glass,slots,dirty}=row;
       const n=Math.min(pageSize,count);count-=n;
       if(!dirty&&n===slots.length)continue;
       slots.length=m.count=n;
@@ -141,6 +140,7 @@ function returnedCars(S,CARS,compact,proxy,near){
         row.dirty=false;
       }
       if(n)m.computeBoundingSphere();
+      if(glass){glass.count=n;glass.instanceColor=m.instanceColor;glass.boundingSphere=m.boundingSphere}
     }
   }
   function update(x,z,air){
@@ -164,7 +164,7 @@ function returnedCars(S,CARS,compact,proxy,near){
     if(!groups.has(k))groups.set(k,{rows:new Set(),pages:[]});
     groups.get(k).rows.add(t);
   }
-  return {add,remove:t=>groups.get(t.spec.k)?.rows.delete(t),update};
+  return {add,meshes,remove:t=>groups.get(t.spec.k)?.rows.delete(t),update};
 }
 
 export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,parked,locals,refresh,reachable,playerBody}){
@@ -278,5 +278,5 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     }
     if(cars.length){px=undefined;refresh()}
   }
-  return {available,nearby,take,leave,outing,starter,reachable,update:saved.update};
+  return {available,nearby,take,leave,outing,starter,reachable,returned:saved.meshes,update:saved.update};
 }

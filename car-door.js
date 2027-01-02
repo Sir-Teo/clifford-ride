@@ -6,7 +6,7 @@ import {merge} from './models.js';
 
 // Clip triangles to a box, keeping every attribute of the corners.
 // side is +1 for the car's left, which is +x in the model.
-export function cutPanel(geometry,side,{z0,z1,y0,y1,x}){
+export function cutPanel(geometry,side,{z0,z1,y0,y1,x},keep){
   const src=geometry.attributes,names=Object.keys(src).filter(n=>!src[n].isInstancedBufferAttribute);
   const list=names.map(n=>src[n]),width=list.reduce((n,a)=>n+a.itemSize,0);
   const at=names.indexOf('position'),start=list.slice(0,at).reduce((n,a)=>n+a.itemSize,0);
@@ -19,7 +19,7 @@ export function cutPanel(geometry,side,{z0,z1,y0,y1,x}){
   const out=[],n=index?index.count:P.count,inside=(i,[k,s,c])=>s*P.getComponent(i,k)+c>=0;
   for(let t=0;t<n;t+=3){
     const ids=[0,1,2].map(k=>index?index.getX(t+k):t+k);
-    if(planes.some(p=>!ids.some(i=>inside(i,p))))continue;
+    if(keep&&!ids.every(keep)||planes.some(p=>!ids.some(i=>inside(i,p))))continue;
     let poly=ids.map(corner);
     for(const [k,s,c] of planes){
       const next=[];
@@ -45,57 +45,48 @@ export function cutPanel(geometry,side,{z0,z1,y0,y1,x}){
   return g;
 }
 
-// The player's car paint leaves out the open door, and its glass shows
-// whoever sits behind it. Both are decided per pixel, so neither adds a
-// draw. The sitter is four ellipsoids met by the line of sight.
+// The player's car paint leaves out the open door and hides the driver
+// while the seat is empty. Both are decided in the shader, so neither
+// adds a draw. The outline of the door is the shut line in the drawings.
 // Front door of each of the eight bodies: rear and front seams and the
-// sill, read off side views in metres from the middle of the car.
-const fronts=[[-.3,.92,.3],[-.2,.9,.43],[-.25,.87,.3],[.27,1.17,.36],[-.35,.8,.3],[-.28,.94,.3],[-.45,.64,.5],[-.58,.9,.3]];
+// sill in metres from the middle of the car, as in tools/cars/bodies.py.
+const fronts=[[-.315,.955,.26],[-.315,.965,.36],[-.285,.88,.25],[-.115,1.13,.25],[-.18,.86,.24],[-.285,.955,.24],[-.29,.90,.42],[-.285,.91,.30]];
 export const frontDoor=k=>{const [z0,z1,y0]=fronts[k]??fronts[0];return {z0,z1,y0}};
-const lintel=.075;
-export function cabinView(material){
+const lintel=.03;
+// The door card moves with the door. The seats beside it stay.
+const card=.70/.55;
+export function cabinView(material,shared){
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  const state=material.userData.cabin={gap:{value:new T.Vector4(0,0,0,0)},seam:{value:new T.Vector2()},sitter:{value:new T.Vector4(0,0,0,0)},shirt:{value:new T.Color('#59646e')}};
+  const state=material.userData.cabin=shared??{gap:{value:new T.Vector4(0,0,0,0)},seam:{value:new T.Vector2()},sitter:{value:new T.Vector4(0,0,0,0)},shirt:{value:new T.Color('#59646e')}};
+  material.side=T.DoubleSide;material.shadowSide=T.BackSide;
   material.customProgramCacheKey=()=>key+'-cabin';
   material.onBeforeCompile=(s,renderer)=>{
     compile.call(material,s,renderer);
-    if(!s.fragmentShader.includes('bool gl='))return;
+    if(!s.fragmentShader.includes('/*door*/'))return;
     s.uniforms.doorGap=state.gap;s.uniforms.doorSeam=state.seam;s.uniforms.sitter=state.sitter;s.uniforms.shirt=state.shirt;
-    s.vertexShader='varying vec3 cabinAt,cabinEye;uniform vec4 sitter;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-      cabinAt=position;cabinEye=vec3(0.);
-      if(sitter.w>0.){
-        // The car is never scaled, so its turn undoes itself transposed.
-        mat4 car=modelMatrix;
-        cabinEye=transpose(mat3(car))*(cameraPosition-car[3].xyz);
-      }`);
-    s.fragmentShader=`varying vec3 cabinAt,cabinEye;uniform vec4 doorGap,sitter;uniform vec2 doorSeam;uniform vec3 shirt;
-      float meets(vec3 o,vec3 d,vec3 c,vec3 r){
-        o=(o-c)/r;d/=r;
-        float b=dot(o,d),a=dot(d,d),h=b*b-a*(dot(o,o)-1.);
-        return h>0.&&-b+sqrt(h)>0.?smoothstep(0.,.25,h/a):0.;
-      }
-`+s.fragmentShader.replace('#include <map_fragment>',`float sillAt=cabinAt.x>0.?doorGap.z:doorGap.w;
-      if(sillAt>0.&&abs(cabinAt.x)>doorGap.x&&cabinAt.y>sillAt&&cabinAt.y<doorGap.y&&cabinAt.z>doorSeam.x&&cabinAt.z<doorSeam.y&&abs(fract(vK)-.05)>.02)discard;
-      #include <map_fragment>`).replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
-      if(gl&&sitter.w>0.){
-        vec3 eye=normalize(cabinAt-cabinEye),o=cabinAt-vec3(sitter.x,sitter.y-.085,sitter.z);
-        float seat=max(meets(o,eye,vec3(0.,.3,-.27),vec3(.21,.34,.06)),meets(o,eye,vec3(0.,.66,-.3),vec3(.13,.09,.05)));
-        float other=max(meets(o,eye,vec3(-2.*sitter.x,.3,-.27),vec3(.21,.34,.06)),meets(o,eye,vec3(-2.*sitter.x,.66,-.3),vec3(.13,.09,.05)));
-        float body=meets(o,eye,vec3(0.,.32,-.04),vec3(.24,.22,.12)),head=meets(o,eye,vec3(0.,.73,-.01),vec3(.083,.118,.1));
-        float hair=meets(o,eye,vec3(0.,.775,-.04),vec3(.092,.095,.105));
-        bool behind=eye.z>0.;
-        vec3 c=diffuseColor.rgb;
-        c=mix(c,vec3(.021,.022,.024),.8*other);
-        if(!behind)c=mix(c,vec3(.021,.022,.024),.8*seat);
-        c=mix(c,shirt*.42,body*.85);c=mix(c,behind?vec3(.012,.01,.01):vec3(.17,.095,.062),head*.85);
-        c=mix(c,vec3(.012,.01,.01),hair*(behind?.95:step(.765,o.y+eye.y*(-o.z/min(eye.z,-.05)))));
-        if(behind)c=mix(c,vec3(.021,.022,.024),.8*seat);
-        diffuseColor.rgb=c;
+    s.vertexShader='uniform vec4 sitter;\n'+s.vertexShader.replace('#include <project_vertex>',`if(vK>7.5&&sitter.w<.5)transformed=vec3(0.,.4,0.);
+      #include <project_vertex>`);
+    s.fragmentShader='uniform vec4 doorGap;uniform vec2 doorSeam;uniform vec3 shirt;\n'+s.fragmentShader
+      .replace('/*shirt*/','shirt;//').replace('/*door*/',`{
+        float sillAt=vCar.x>0.?doorGap.z:doorGap.w;
+        bool inDoor=vCar.y>sillAt&&vCar.y<doorGap.y&&vCar.z>doorSeam.x&&vCar.z<doorSeam.y&&(vK<.5?doorAt>0.:vK<7.5&&vCar.y<doorGap.y*.85&&(vK<6.5||abs(normalize(cross(dFdx(vCar),dFdy(vCar))).x)>.6));
+        if(vLeaf>.5){if(vK<.5&&doorAt<0.)discard;}
+        else if(sillAt>0.&&inDoor&&abs(vCar.x)>doorGap.x*(cabin?${card.toFixed(3)}:1.))discard;
+        // Through an open door the back of the shell is plain dark lining.
+        if(!gl_FrontFacing&&vK<6.5&&clearness<.02){diffuseColor.rgb=vec3(.018);rough=.92;coat=0.;metal=0.;ao=.5;}
       }`);
   };
   return material;
 }
 
+function joined(a,b){
+  for(const [name,p] of Object.entries(a.attributes)){
+    const q=b.attributes[name],array=new Float32Array(p.array.length+q.array.length);
+    array.set(p.array);array.set(q.array,p.array.length);
+    a.setAttribute(name,new T.BufferAttribute(array,p.itemSize));
+  }
+  return a;
+}
 const box=(w,h,d,x,y,z,c,rx=0)=>[new T.BoxGeometry(w,h,d),new T.Matrix4().makeRotationX(rx).setPosition(x,y,z),c];
 // The dark inside, under the slope of the windscreen. Unit width and
 // height, wound to show only the walls beyond the opening.
@@ -121,7 +112,7 @@ function furniture(x){
   return merge(list,true);
 }
 export const seatHeight=roof=>.5+Math.min(.42,Math.max(0,roof-1.45)*.85);
-const sources=root=>root.count===0?root.children.flatMap(c=>c.isGroup?c.children:[]).filter(m=>m.isMesh):[root];
+const sources=root=>root.count===0?root.children.flatMap(c=>c.isGroup?c.children:[]).filter(m=>m.isMesh):root.userData.glass?[root,root.userData.glass]:[root];
 
 // root is the player's car: one instanced mesh, or a group for the few
 // cars with their own model. Everything hangs off it and follows it.
@@ -143,11 +134,17 @@ export function carDoors(){
       if(!both){cut.set(m.geometry,both={});}
       if(!(key in both)){
         const roof=roofOf(root);
-        both[key]=cutPanel(m.geometry,side,{...door,y1:roof-lintel,x:width*.55});
+        const kind=m.geometry.attributes.kind,x=width*.55;
+        // Neither the seats nor the people in them belong to the door.
+        // The roof rails and the carpet stay with the car too.
+        const y=m.geometry.attributes.position,low=roof*.85;
+        both[key]=cutPanel(m.geometry,side,{...door,y1:roof-lintel,x},i=>kind.getX(i)<1||kind.getX(i)<7&&y.getY(i)<low);
+        const lining=cutPanel(m.geometry,side,{...door,y1:low,x:x*card},i=>kind.getX(i)===7&&Math.abs(m.geometry.attributes.normal.getX(i))>.6);
+        if(lining)both[key]=both[key]?joined(both[key],lining):lining;
         if(both[key]){
           // Mark the cut door so the gap it leaves doesn't swallow it too.
-          const kind=both[key].attributes.kind;
-          if(kind)for(let i=0;i<kind.count;i++)kind.setX(i,kind.getX(i)+.05);
+          const marks=both[key].attributes.kind;
+          for(let i=0;i<marks.count;i++)marks.setX(i,marks.getX(i)+16);
           // Instance data such as lamps and plates is shared, not copied.
           for(const [n,a] of Object.entries(m.geometry.attributes))if(a.isInstancedBufferAttribute)both[key].setAttribute(n,a);
           kept.push(both[key]);
@@ -165,14 +162,16 @@ export function carDoors(){
     if(!cabin||!root.geometry.attributes.kind)return null;
     const leaf=new T.Group(),roof=roofOf(root);
     const hinge=side*width*.965,front=door.z1,group=new T.Group();
+    const bare=!root.userData.glass;
     for(const [m,g] of panels(root,side,width,door)){
-      const inner=new T.Mesh(g,lining);
+      const pane=m!==root&&m===root.userData.glass,inner=pane||!bare?null:new T.Mesh(g,lining);
       const outer=m.isInstancedMesh?new T.InstancedMesh(g,m.material,1):new T.Mesh(g,m.material);
       if(m.isInstancedMesh){outer.setMatrixAt(0,new T.Matrix4());outer.instanceColor=m.instanceColor}
-      outer.frustumCulled=inner.frustumCulled=false;
-      outer.position.set(-hinge,0,-front);inner.position.set(-hinge-side*.012,0,-front);
-      outer.castShadow=outer.receiveShadow=true;
-      leaf.add(outer,inner);
+      outer.frustumCulled=false;
+      outer.position.set(-hinge,0,-front);
+      outer.castShadow=!pane;outer.receiveShadow=true;
+      leaf.add(outer);
+      if(inner){inner.frustumCulled=false;inner.position.set(-hinge-side*.012,0,-front);leaf.add(inner)}
     }
     leaf.position.set(hinge,0,front);
     seats??=new T.Mesh(furniture(.388),fabric);
@@ -181,6 +180,7 @@ export function carDoors(){
     seats.position.set(0,seat,door.z0+.3);
     const deep=(door.z1-door.z0+.7)/1.95;
     shell.scale.set(width*.76,roof-.12,deep);shell.position.z=door.z1-.95*deep;
+    seats.visible=shell.visible=bare;
     group.add(leaf);tray.add(group,seats,shell);
     cabin.seam.value.set(door.z0,door.z1);
     root.add(tray);

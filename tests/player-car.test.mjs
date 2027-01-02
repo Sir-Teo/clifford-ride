@@ -1,21 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
+import {readCars} from '../car-pack.js';
 import {gardenCar} from '../garden-cars.js';
 import {makePlayerCar,parkedPaint} from '../player-car.js';
 import {prepareRollingWheels} from '../wheels.js';
 import {carLow,tintPaint} from '../models.js';
 import pack from '../models/cars.json' with {type:'json'};
 
+const packed=readCars(pack).map(c=>c.levels);
 function sedan(k=0){
-  const bytes=Buffer.from(pack.data,'base64'),{geo:g}=pack.head.cars[k];
-  const p=new T.BufferAttribute(new Float32Array(g.n*3),3);
-  const kind=new T.BufferAttribute(new Float32Array(g.n),1);
-  for(let i=0;i<g.n;i++){
-    for(let k=0;k<3;k++)p.array[i*3+k]=g.mn[k]+g.s[k]*bytes.readUInt16LE(g.p[0]+8*i+2*k)/65535;
-    kind.setX(i,bytes[g.nn[0]+4*i+3]);
-  }
-  return new T.BufferGeometry().setAttribute('position',p).setAttribute('kind',kind);
+  const {position,kind}=packed[k][0].attributes;
+  return new T.BufferGeometry().setAttribute('position',position).setAttribute('kind',kind);
 }
 
 const start={x:243,y:34,z:-211,h:Math.PI/2,pitch:.08,bank:-.018,dt:.05};
@@ -27,7 +23,7 @@ for(const low of [false,true])test('driver pose and lamps stay independent of '+
   const key=moving.customProgramCacheKey(),prepare=moving.onBeforeCompile;
   const {root,axles,lighting,update,halfWidth,halfLength}=makePlayerCar({S,CARS:{cars:[[g]],moving}});
   assert.ok(!root.visible&&S.children.includes(root));
-  assert.ok(Math.abs(halfWidth-(low?1.0296:.9699))<.001&&Math.abs(halfLength-(low?2.329:2.387))<.001);
+  assert.ok(Math.abs(halfWidth-(low?1.0296:.97))<.001&&Math.abs(halfLength-(low?2.329:2.3838))<.001);
   assert.equal(moving.onBeforeCompile,prepare);
   assert.equal(moving.customProgramCacheKey(),key);
   assert.equal(g.attributes.wheelHub,undefined);
@@ -57,7 +53,7 @@ for(const low of [false,true])test('driver pose and lamps stay independent of '+
   assert.equal(turn.getX(0),1);
   assert.ok(root.getWorldDirection(new T.Vector3()).z<-.99);
   assert.equal(brake.getX(0),0);
-  if(!low)assert.equal(shader.uniforms.reversing.value,1);
+  assert.equal(shader.uniforms.reversing.value,1);
   update(start);
   assert.equal(turn.getX(0),0);
   assert.equal(Math.abs(wheelRoll.getW(0)),0);
@@ -103,7 +99,8 @@ test('select shares all eight sources and switches body, lamp shape and wheel po
     const {min,max}=source.boundingBox;
     assert.equal(driver.halfWidth,Math.max(-min.x,max.x));
     assert.equal(driver.halfLength,Math.max(-min.z,max.z));
-    assert.equal(firstKey===root.material.customProgramCacheKey(),k===0);
+    // One program serves all eight, so a swap compiles nothing.
+    assert.equal(firstKey,root.material.customProgramCacheKey());
     assert.equal(compile(root.material).vertexShader.match(/vec3 wheelRotation\(/g).length,1);
     driver.update({...start,steer:.1,travel:1,brake:true});
     assert.equal(g.attributes.brake.getX(0),1);

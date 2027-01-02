@@ -10,7 +10,7 @@ Look for 粤A at either end of a parked car. On the packed cars, blue plates car
 
 ## What the game approximates
 
-[The plate painter](../fittings.js) generates 48 blue and 16 green designs once in a shared 1024 × 1024 canvas. The 4 × 16 arrangement matches [the vehicle material](../assets.js). The ratio is an art choice. Multiple cars can share a tile. No registration numbers were taken from photographs or vehicle records. The leaf on green plates is an invented separator.
+[The plate painter](../fittings.js) generates 48 blue and 16 green designs once in a shared 1024 × 1024 canvas. The 4 × 16 arrangement matches [the vehicle material](../car-paint.js). Electric bodies always take a green design, and one in sixteen of the others does. That puts [about a third of the fleet](vehicles.md) on green plates. Multiple cars can share a tile. No registration numbers were taken from photographs or vehicle records. The leaf on green plates is an invented separator.
 
 All sixteen packed panels are centred on the vehicles. The vertex shader leaves the blue panels at 440 × 140 mm and extends the green ones by 20 mm on each side to 480 × 140 mm. The simple fallback cars and buses use separate artwork.
 

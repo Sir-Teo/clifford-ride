@@ -1,7 +1,7 @@
 // Seventh and Eighth share the narrow southern parking verges. The
 // western block on Seventh is separated from the housing by mature trees.
 import {luyiService} from './luyi-service.js';
-import {carCover,courtServices} from './cuiyi-south-details.js';
+import {courtServices} from './cuiyi-south-details.js';
 
 const white=[.84,.846,.837],silver=[.44,.462,.493],ink=[.018,.019,.021];
 const maroon=[.243,.023,.028],grey=[.124,.137,.157],blue=[.018,.046,.135];
@@ -32,7 +32,7 @@ export function sevenDetails(W,s,arches){
   const seven=s.i===589,cars=parking(s);
   if(seven){
     luyiService(W);
-    carCover(W,cars.at(-1));
+    cars.at(-1).silverCover='plain';
   }
   for(const g of arches){
     if(g.right<93)continue;

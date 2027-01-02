@@ -24,8 +24,8 @@ export const classes={
 export const fleet=[
   {class:'saloon',en:'Saloon',zh:'轿车'},{class:'suv',en:'SUV',zh:'城市越野车'},
   {class:'hatch',en:'Hatchback',zh:'两厢车'},{class:'van',en:'People carrier',zh:'商务车'},
-  {class:'hatch',en:'City car',zh:'小车'},{class:'saloon',en:'Estate',zh:'旅行车'},
-  {class:'suv',en:'Off-roader',zh:'越野车'},{class:'sport',en:'Coupe',zh:'轿跑'}
+  {class:'hatch',en:'City car',zh:'小车'},{class:'saloon',en:'Electric saloon',zh:'电动轿车'},
+  {class:'suv',en:'Off-roader',zh:'越野车'},{class:'sport',en:'Electric crossover',zh:'电动跨界车'}
 ];
 
 export function settle(car){

@@ -135,7 +135,7 @@ export function courtDetails(W,s,cars){
   if(twelfth){
     bicycle(W);
   }else{
-    carCover(W,cars.at(-1));
+    cars.at(-1).silverCover='plain';
     const x=-119.53,z=-363.76,y=ground(x,z);
     for(const d of [-1,1])
       box('plain',x,y-.077,z+d*.732,.435,.483,.208,'#bdbaae');

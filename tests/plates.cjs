@@ -55,18 +55,19 @@ async function run(){
     const widths=await page.evaluate(async()=>{
       const T=await import('./lib/three.module.min.js');
       const {loadCars}=await import('./assets.js');
+      const {electric}=await import('./car-mix.js');
       const {cars,moving}=await loadCars();
       const prepare=moving.onBeforeCompile;
       moving.onBeforeCompile=(s,r)=>{
         prepare.call(moving,s,r);
         s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',
-          'gl_FragColor=vec4(vec3(step(3.5,vK)),1.);');
+          'gl_FragColor=vec4(vec3(float(vK==4.)),1.);');
       };
       const renderer=new T.WebGLRenderer({preserveDrawingBuffer:true});
       renderer.setSize(300,500);
       const scene=new T.Scene(),camera=new T.OrthographicCamera(-.3,.3,1,0,.1,10);
       const gl=renderer.getContext(),pixels=new Uint8Array(300*500*4),results=[];
-      for(const [geometry] of cars){
+      for(const [k,[geometry]] of cars.entries()){
         const mesh=new T.InstancedMesh(geometry,moving,1);
         const plate=new T.InstancedBufferAttribute(new Float32Array(1),1);
         geometry.setAttribute('plate',plate);
@@ -84,14 +85,15 @@ async function run(){
             left=Math.min(left,x);
             right=Math.max(right,x);
           }
-          results.push(right-left+1);
+          results.push({width:right-left+1,green:!!electric[k]||id===3});
         }
         scene.remove(mesh);
       }
       return results;
     });
     assert.equal(widths.length,32);
-    widths.forEach((width,i)=>assert.equal(width,i%2===0?220:240,'panel '+i));
+    // An electric body always carries the longer green plate.
+    widths.forEach(({width,green},i)=>assert.equal(width,green?240:220,'panel '+i));
     console.log('64 fictional plates and 32 measured front and rear plate widths passed');
   }finally{await browser.close()}
 }

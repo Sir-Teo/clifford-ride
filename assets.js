@@ -1,8 +1,10 @@
 import {fixedArtwork,loadPicture} from './texture-copies.js';
 // Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
-import {carLight,carLow,tintPaint,brakeLamps} from './models.js';
-import {fleetGlazing} from './street-probe.js';
+import {carLow,tintPaint} from './models.js';
+import {carLevels} from './car-pack.js';
+import {carMaterial} from './car-paint.js';
+import {electric} from './car-mix.js';
 import {scooterTrim} from './scooter-trim.js';
 import {fitRider} from './scooter-rider.js';
 import {scooterModel} from './life.js';
@@ -31,54 +33,22 @@ async function pack(f) {
 function geos({b},g){const q=new Uint16Array(b,g.p[0],g.p[1]),n8=new Int8Array(b,g.nn[0],g.nn[1]),p=new Float32Array(g.n*3),k=new Float32Array(g.n);for(let i=0;i<g.n;i++){k[i]=n8[i*4+3];for(let j=0;j<3;j++)p[i*3+j]=g.mn[j]+q[i*4+j]/65535*g.s[j]}
   const A={position:new T.BufferAttribute(p,3),normal:new T.BufferAttribute(n8,4,true),uv:new T.BufferAttribute(new Uint16Array(b,g.u[0],g.u[1]),2,true),kind:new T.BufferAttribute(k,1)};
   return g.lod.map(([o,l])=>{const e=new T.BufferGeometry();for(const n in A)e.setAttribute(n,A[n]);e.setIndex(new T.BufferAttribute(g.n<65536?new Uint16Array(b,o,l):new Uint32Array(b,o,l),1));return e})}
-// kinds: 0 body, 1 glass, 2 lamps, 3 wheels, 4 plates. the alpha of the picture says how much of the paint colour a spot takes
-// All sixteen packed plate panels are centred on X=0 and 440 mm wide.
-// Column four of the atlas needs 20 mm more at each side for green plates.
 let SHEET;
 export {SHEET as vehiclePlateSheet};
-function carPaint(map,moving,street){const m=new T.MeshStandardMaterial({map,roughness:.6,metalness:0,envMapIntensity:1.15});
-  m.onBeforeCompile=s=>{s.uniforms.carL=moving?carLight:{value:0};s.uniforms.sheet={value:SHEET};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kind;'+(moving?'attribute float plate;':'')+'varying float vK,vFr;flat varying float vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kind;vFr=position.z;\n#ifdef USE_INSTANCING\nvNo=floor(64.*fract('+(moving?'plate/64.+.004':'sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585')+'));\n#else\nvNo=0.;\n#endif\nif(kind>3.5 && mod(vNo,4.)>2.5)transformed.x*=480./440.;');
-    // The two-tone hatch at 天湖居 6座 keeps its livery when driven or
-    // left elsewhere. The instance tint travels with the vehicle.
-    s.vertexShader=s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
-#ifdef USE_INSTANCING_COLOR
-if(position.y>1.36 && all(equal(instanceColor,vec3(.92,.618,.012))))vColor.rgb=vec3(.018,.021,.026);
-#endif`);
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK,vFr;flat varying float vNo;uniform float carL;uniform sampler2D sheet;').replace('#include <color_fragment>',`float pt=vK<.5?clamp(sampledDiffuseColor.a*2.-1.,0.,1.):0.;bool gl=vK>.5&&vK<1.5,lp=vK>1.5&&vK<2.5;
-#ifdef USE_COLOR
-diffuseColor.rgb*=mix(vec3(1.),vColor,pt);
-#endif
-if(gl)diffuseColor.rgb=vec3(.010,.013,.016);
-// The small hatch has transparent covers in the glass group, in front
-// of the actual lamps. Give the exposed surface a silver reflector.
-if(vK>2.1&&vK<2.5)diffuseColor.rgb=vec3(.32,.37,.42);
-if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=210.;pq=clamp(pq/vec2(200.,60.),.01,.99);diffuseColor.rgb=texture2D(sheet,(pq+vec2(mod(vNo,4.),floor(vNo/4.)))/vec2(4.,16.)).rgb;}`).replace('#include <roughnessmap_fragment>','float roughnessFactor=gl?.06:lp?.14:mix(.62,.24,pt);')
-     .replace('#include <emissivemap_fragment>','if(lp){float red=smoothstep(.12,.35,diffuseColor.r-diffuseColor.g);totalEmissiveRadiance+=vFr>0.?vec3(1.,.93,.8)*diffuseColor.g*carL*2.6:vec3(1.,.03,.02)*red*(.06+carL*.8);}');
-    if(street)fleetGlazing(s,street);
-  };
-  m.customProgramCacheKey=()=>'car'+!!moving+!!street;
-  return moving?brakeLamps(m,'lp && vFr<0. ? smoothstep(.12,.35,diffuseColor.r-diffuseColor.g) : 0.',
-    'lp ? smoothstep(-.005,.005,vLamps.z) : 0.'):m}
 async function cars(compact,street) {
   try {
-    const [data,map,glass]=await Promise.all([pack('cars'),pic((compact?'compact-':'')+'cars.webp'),street]);
-    // The UVs and plate coordinates refer to the source atlas. Halving both
-    // axes preserves those coordinates and saves ~12 MiB with mipmaps, as
-    // well as the 13 MB needed to decode the full picture.
-    if(compact)map.anisotropy=2;
-    const cars=data.h.cars.map(c=>{
-      const levels=geos(data,c.geo);
-      if(c.name==='compact'){
-        const {position:p,kind}=levels[0].attributes;
-        for(let i=0;i<p.count;i++)if(kind.getX(i)===1&&p.getZ(i)>1.25&&p.getY(i)<.94)
-          kind.setX(i,2.25);
-      }
-      return levels;
-    });
-    if (cars.length!==8 || cars.some(c=>c.length<2)) throw new Error('Incomplete vehicle pack');
+    const [data,shade,trim,glass]=await Promise.all([pack('cars'),pic('cars.webp',false),pic((compact?'compact-':'')+'cars-trim.webp',false),street]);
+    // The outlines stay sharp when halved, which a phone takes up.
+    if(compact)shade.anisotropy=trim.anisotropy=2;
+    const cars=data.h.cars.map((c,k)=>carLevels(data.b,c.geo,electric[k]));
+    if (cars.length!==8 || cars.some(c=>c.length<3)) throw new Error('Incomplete vehicle pack');
     SHEET||=plateSheet(compact);
     if(compact)fixedArtwork(SHEET);
-    return {cars,still:carPaint(map,false,glass),moving:carPaint(map,true,glass)};
+    const paint=(part,moving)=>carMaterial({shade,trim,sheet:SHEET,street:glass,split:data.h.split,part,moving});
+    // near has clear windows over a cabin. still and moving are the same
+    // car with dark glass, for the rest of the street.
+    return {cars,still:paint('far'),moving:paint('far',true),
+      near:paint('near'),glass:paint('glass'),movingNear:paint('near',true),movingGlass:paint('glass',true)};
   } catch (error) {
     console.warn('Using the built-in cars',error);
     return plainCars();
