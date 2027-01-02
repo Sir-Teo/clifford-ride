@@ -28,7 +28,7 @@ import {movingRange} from './instance-view.js';
 import {lakeFootway} from './lake-footways.js';
 import {estateWalkers} from './estate-life.js';
 import {whereIs} from './living-places.js';
-import {placeOf} from './living-plan.js';
+import {placeOf,arrivalRank} from './living-plan.js';
 import {campusWalkers,positionOnPath} from './campus-life.js';
 import {eastWalk,shadeWalk,southRow} from './luyi-east-parking.js';
 import {eastArmLane} from './qingyi-east.js';
@@ -377,7 +377,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     if(wet)return false;
     if(plan?.live){
       const p=placeOf(path);
-      o.rank??=((o.chat?path.area.length*.37+path.area.charCodeAt(0)*.11:o.i*.618034)%1)*.9;
+      o.rank??=arrivalRank(o);
       return o.rank<plan.places[p];
     }
     const indoors=night&&(path.day||path.area==='track'||(path.area==='stop'?o.chat:o.i%3));
