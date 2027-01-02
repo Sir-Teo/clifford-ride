@@ -2,12 +2,27 @@
 // Filmed along 福荫路 and 福华路 on 2 May 2017. See docs/cqu-corners.md.
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
+import {looseStrip,tones} from './loose-planting.js';
 import {condenser,eyebrow,gasRiser,ledge,sideDoor,wallFrame,wear} from './facade-kit.js';
 
-// Side doors under wide canopies on 福华路: world z and a pair of lanterns.
-// Placed by their share of the gable, since the
-// panoramas are some metres off. Stops 09004800121705021546032219B and 09004800121705021615182279B.
-const doors=[[-383.6,true],[-423.8,false],[-442.6,false]];
+// Ground floor of the gables on 福华路 north of 七街, by strip and side.
+// World z of each opening: door [z, canopy width], meters, window [z, width,
+// frame], a post box and a pair of lanterns. Measured from the stops in
+// docs/fuhua-courts.md. The door of 3:1 is inferred from its neighbours.
+const ends={
+  '2:-1':{door:[-522.2,2.3],meters:-523.55,loose:-525.3},
+  '2:1':{door:[-506.2,2.35],meters:-504.95,win:[-509.6,1.95,'#e6e8e6'],loose:-503},
+  '3:-1':{unit:-484.4,vine:-483},
+  '3:1':{door:[-466.2,2.6],meters:-464.9},
+  '4:-1':{door:[-442.2,2.8],unit:-437.2},
+  '4:1':{door:[-424.9,3.1],meters:-423.6,post:-423.55,win:[-428.9,1.95,'#4a3a22']},
+  '5:-1':{win:[-400.6,1.9,'#4a3a22']},
+  '9:-1':{high:-242.3,loose:-239},
+  '5:1':{door:[-383.6,2.8],lanterns:true},
+};
+export const gableEnds=(s,d)=>d>0&&s.x+s.width/2>590&&ends[s.n+':'+s.side]||null;
+// The first storey with the usual gable casement.
+export const plainFrom=(s,d)=>{const e=gableEnds(s,d);return e?e.high?s.floors:1:0};
 
 export function cquGables(W){
   const {D,compact}=W,sites=D.cqu?.sites;
@@ -16,8 +31,8 @@ export function cquGables(W){
     if(!(d<0?s.first:s.last))continue;
     const k=wallSeed(s.seed,191+d),a=s.width/2,[x,z]=cquPoint(s,d*a,0),F=wallFrame(W,x,z,d,0);
     // Along the frame, v metres behind the back wall line.
-    const t=-d*s.side,street=x>590||x<424,busy=x>590;
-    for(let j=0;j<s.floors;j++){
+    const t=-d*s.side,street=x>590||x<424,busy=x>590,own=gableEnds(s,d);
+    for(let j=plainFrom(s,d);j<s.floors;j++){
       const y=s.base+j*3.12,q=wallSeed(k,j,3);
       // Concrete eyebrow over each casement and a deeper lip on its sill.
       eyebrow(F,t*3.73,y+2.6);
@@ -38,12 +53,35 @@ export function cquGables(W){
       F.block('metal',t*.95,.05,s.base+1.67,.05,2.2,.05,'#aaa99f');
     }
     if(k%4===2)gasRiser(F,t*9.1,W.ground(x+d*.2,z+s.side*9.1));
-    if(busy)for(const [q,lanterns] of doors){
-      let v=(q-z)*s.side;
-      if(v<.8||v>10.3)continue;
-      // Keep clear of the stack of casements and its eyebrows.
-      if(Math.abs(v-3.73)<2.1)v=5.95;
-      sideDoor(F,t*Math.min(9.4,v),W.ground(x+.1,q)+.1,{lanterns});
-    }
+    if(own)fittings(W,F,x,q=>z-q,own);
   }
+}
+
+// The frame runs north from the back wall line on this side.
+function fittings(W,F,x,u,{door,meters,win,unit,post,vine,loose,lanterns,high}){
+  const g=z=>W.ground(x+.1,z)+.12;
+  if(door)sideDoor(F,u(door[0]),g(door[0]),{width:door[1],lanterns,tint:'#54413a',bronze:true});
+  if(meters)for(const [i,c] of ['#b9bdb9','#8d9a92'].entries())
+    F.block('plain',u(meters)+(i-.5)*.42,.07,g(meters)+1.5+.05*i,.32,.4,.15,c);
+  if(post)F.block('plain',u(post),.1,g(post)+.72,.42,.26,.2,'#a68f5e');
+  if(win){
+    const [z,w,c]=win,y=g(z)+1.15,h=1.38,at=u(z);
+    F.block('metal',at,.01,y,w,h,.05,c);
+    for(const k of [-.25,.25]){
+      const l=at+k*w-w/4+.05,r=at+k*w+w/4-.03;
+      F.sheet(W.mats?.dquPane?'dquPane':'plain',l,r,y+.06,y+h-.06,.04,W.mats?.dquPane?[.09,.1,.11]:'#2f3436',[[.0015,.0015],[.248,.0015],[.248,.248],[.0015,.248]]);
+      if(c[1]!=='e')F.block('metal',(l+r)/2,.045,y+.06,.03,h-.12,.02,c);
+    }
+    eyebrow(F,at,y+h+.06,w+.5,.34);F.block('plain',at,.1,y-.07,w+.12,.07,.2,ledge);
+    wear(F,1,at,y-.08,w*.8,1.05,z&1);
+  }
+  if(unit)condenser(F,u(unit),g(unit)+2.35,{foot:g(unit)});
+  if(high){
+    const at=u(high),y=g(high)+2.55;
+    F.block('metal',at,.01,y,.72,.62,.05,'#3c3e3c');F.sheet('plain',at-.32,at+.32,y+.04,y+.58,.04,'#23282a');
+    for(let i=0;i<4;i++)F.block('metal',at-.27+i*.18,.14,y-.02,.016,.66,.016,'#4d4f4c');
+    eyebrow(F,at,y+.7,1.1,.34);F.block('plain',at,.1,y-.07,.85,.07,.2,ledge);wear(F,1,at,y-.08,.7,1.5,0);
+  }
+  if(loose)for(const k of [0,1.1])wear(F,2,u(loose)+k,g(loose)+3.5,2.6,3.2,k>0);
+  if(vine)for(let i=0;i<3;i++)looseStrip(W,t=>{const z=vine-1.5+t;return [x+.06,g(z)+.5+i*.9,z]},3.2-i*.7,[1,0],{h:1.2,w:.16,tone:tones.dark,seed:77+i});
 }

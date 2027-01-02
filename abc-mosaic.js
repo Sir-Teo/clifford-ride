@@ -15,14 +15,14 @@ export function terraceMosaic({mats,cv,tx,rng,weather}){
     for(const [x,y,w,h] of runs)
       stain+=falloff(Math.abs(i-x),w)*falloff(Math.abs(j-y),h);
     const u=i*8,v=j*8,age=Math.min(1,stain);
-    const mortar=Math.round(177+r()*10-22*age);
+    const mortar=Math.round(96+r()*18-18*age);
     g.fillStyle='rgb('+mortar+','+mortar+','+(mortar-6)+')';
     g.fillRect(u,v,8,8);
     const t=Math.round((r()<.002?165:241)+r()*13-age*9);
     g.fillStyle='rgb('+t+','+t+','+(t-2)+')';
-    g.fillRect(u,v,7.4+r()*.18,7.4+r()*.18);
+    g.fillRect(u,v,6.75+r()*.25,6.75+r()*.25);
     g.fillStyle='rgba(255,255,252,.36)';
-    g.fillRect(u,v,7,1);
+    g.fillRect(u,v,6.7,1);
   }
   const map=tx(canvas);
   map.wrapS=map.wrapT=RepeatWrapping;

@@ -98,9 +98,10 @@ export function tiledAwning(F,u,y,w,{drop=.38,reach=.62,tint=faded}={}){
 }
 // Barred street door under a wide canopy of dark tiles, as on the gables of
 // 福华路. lanterns hangs a red pair from its edge.
-export function sideDoor(F,u,y,{width=2.8,tint='#6b5a50',lanterns=false}={}){
-  F.block('metal',u,.02,y,1.02,2.14,.06,'#77776f');
-  F.block('metal',u,.045,y+.05,.9,2.02,.04,'#2b2523');
+export function sideDoor(F,u,y,{width=2.8,tint='#6b5a50',lanterns=false,bronze=false}={}){
+  F.block('metal',u,.02,y,1.02,2.14,.06,bronze?'#5e4a3a':'#77776f');
+  F.block('metal',u,.045,y+.05,.9,2.02,.04,bronze?'#3b2a22':'#2b2523');
+  if(bronze)for(const h of [.08,1.02,1.9])F.block('metal',u,.08,y+h,.84,.13,.03,'#6a5342');
   F.block('metal',u+.33,.075,y+1,.04,.13,.03,'#b9b8ae');
   for(let i=-3;i<=3;i++)F.block('metal',u+i*.12,.075,y+.12,.022,1.86,.022,'#a9a8a0');
   tiledAwning(F,u,y+2.42,width,{tint,drop:.42,reach:.85});

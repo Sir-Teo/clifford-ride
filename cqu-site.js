@@ -33,6 +33,8 @@ const axes=survey.map(([i,x,z,X,Z])=>{
   return {i,slope,z:u=>z+slope*(u-x),offset:width*.5*Math.hypot(1,slope)};
 });
 
+export const streetCentre=(i,x)=>axes[i].z(x);
+
 // West, central, east roof groups. Each triple gives the end coordinates
 // and the estimated repeat count on one face of the courtyard. A last
 // coordinate marks a small gap before the final tiled roof in the east.
@@ -59,6 +61,11 @@ const spans=[
   [423.9,473.2,4,478.0,528.3,4,532.9,595.9,5],
   [424.1,473.6,4,478.6,528.9,4,533.3,596.1,5],
 ];
+// Outer face of the kerb round the planted verge at the foot of the garden
+// walls, 1.3 m out from them on every street except 绿怡南路. The rest of the
+// width up to the through lane is road, where the cars stand. See
+// docs/cqu-verges.md for the street views.
+export const vergeKerb=s=>s.road===4?0:14.12;
 export const cquPoint=(s,u,v)=>[s.x+u,s.z+s.slope*u+s.side*v];
 
 function plan(){
@@ -89,6 +96,32 @@ function plan(){
 }
 export const cquSites=plan();
 
+// Openings along each row: the passages between blocks, and a short return
+// at either end where the road narrows to the mapped mouth. Distances run
+// from the row's own street axis.
+const flare=3.4;
+export const vergeGaps=[];
+const edges=new Map();
+for(const id of cquRoads)for(const side of [-1,1]){
+  const row=cquSites.filter(s=>s.road===id&&s.side===side).sort((a,b)=>a.x-b.x);
+  if(!vergeKerb({road:id})||!row.length)continue;
+  const a=row[0],b=row.at(-1),x0=a.x-a.width/2,x1=b.x+b.width/2;
+  edges.set(id+':'+side,[x0-flare,x1+flare]);
+  const add=(s,u,U,t,T)=>vergeGaps.push({s,u,U,t,T,end:t!==T});
+  add(a,-a.width/2-flare,-a.width/2,1,0);add(b,b.width/2,b.width/2+flare,0,1);
+  for(let i=1;i<row.length;i++){
+    const p=row[i-1],q=row[i],U=q.x-q.width/2-p.x;
+    if(U-p.width/2>.05)add(p,p.width/2,U,0,0);
+  }
+}
+// The mapped kerb gives way to the one round the verge.
+export function vergeCut(r,x,z){
+  const i=cquRoads.indexOf(r.i);
+  if(i<0)return false;
+  const e=edges.get(r.i+':'+(z<axes[i].z(x)?1:-1));
+  return !!e&&x>e[0]&&x<e[1];
+}
+
 export function fitCqu(sites,ground){
   const fitted=sites.map(s=>{
     const levels=[];
@@ -118,3 +151,6 @@ export function cquModel(data,ground){
   for(const s of sites)buildings.push([0,s.floors,1,'',s.p.flat().map(v=>10*v),s.pitched?2:0]);
   return {...data,cqu:{sites,removed,buildings}};
 }
+
+// Leaves gather where the lane meets the kerb round the planting.
+export const litterEdge=r=>r.i!==4&&cquRoads.includes(r.i)?4.55:r.w/2;

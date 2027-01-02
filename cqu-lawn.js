@@ -9,6 +9,10 @@ import {card,cquSheet} from './cqu-corners.js';
 const cream='#e9e3d2',edge='#d7cfba',frame='#eef0ec',uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // Stamped cream panels, white sliding sashes and a thin wavy roof.
+export function domedBin({cyl,solid},x,z,y){
+  cyl('plain',x,y-.05,z,.2,.72,'#23292b',10);cyl('plain',x,y+.2,z,.208,.26,'#d5d2c8',10);
+  cyl('plain',x,y+.74,z,.34,.2,'#2f3537',12,.1);cyl('plain',x,y+.66,z,.05,.1,'#23292b',6);solid(x,z,.44,.44);
+}
 export function guardBooth(W,x,z,lift,number,door){
   const {box,buf,lin,ground,mats,solid,cyl}=W,y=ground(x,z)+lift,glass=mats.foyer?'foyer':'plain';
   const B=(m,u,h,v,w,H,d,c)=>box(m,x+u,y+h,z+v,w,H,d,c);
@@ -150,8 +154,7 @@ export function cquLawn(W){
     items.push({x,z,k:0,s,crown:z%2>-1?1:0,azimuth:z,c:[.6,.78,.5]});
   // Litter bin with a domed lid, and a small green board.
   const gx=594.9,gz=-143.5,y=ground(gx,gz);
-  cyl('plain',gx,y-.05,gz,.2,.72,'#23292b',10);cyl('plain',gx,y+.2,gz,.208,.26,'#d5d2c8',10);
-  cyl('plain',gx,y+.74,gz,.34,.2,'#2f3537',12,.1);cyl('plain',gx,y+.66,gz,.05,.1,'#23292b',6);solid(gx,gz,.44,.44);
+  domedBin(W,gx,gz,y);
   const q=ground(594.5,-144.9);
   for(const d of [-.13,.13])box('metal',594.5,q-.1,-144.9+d,.022,.86,.022,'#98a09a');
   card(W,[594.53,q+.52,-144.9],0,-1,.46,.34,'lawn','green');

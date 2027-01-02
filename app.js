@@ -382,6 +382,7 @@ import {fulinPathLift} from './bqu-walk.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
 import {gateBlocked} from './fuhua-25.js';
 import {cquLift} from './cqu-gardens.js';
+import {litterEdge} from './cqu-site.js';
 import {setLuyiReflection} from './luyi-mirror.js';
 import {hujingNorthPlants} from './hujing-north-plants.js';
 import {firstStreetShift,hujingCars,hujingMedian,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
@@ -1767,7 +1768,7 @@ for(let i=0;i<D.items.length;i++){
 }
 if(D.ridgeCourt)ridgeVerge(items,ridgeClear);
 if(D.cqu&&D.bqu)fuhuaTrees(W,items);
-const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
+const rv=rng(21),mx=new T.Matrix4(),q0=new T.Quaternion(),q1=new T.Quaternion(),EAST=new T.Vector3(1,0,0),v0=new T.Vector3(),v1=new T.Vector3(),UP=new T.Vector3(0,1,0),mk=(a)=>{const n=a.length,m=new Float32Array(n*16),c=new Float32Array(n*3);return{a,m,c,n}};
 if(D.shoreCourt)shoreVerge(items);
 if(D.hujing)hujingMedian(items);
 gardenCanopy(items);
@@ -1931,7 +1932,10 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   // the seeded placements on the rest of the map unchanged.
   const ang=k<3?(t.azimuth??rv()*6.28):t.s;
   const stretch=t.stretch??(k<2?(.9+rv()*.25)*(t.growth??1):1);
-  mx.compose(v0.set(t.x,y,t.z),q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang),
+  q0.setFromAxisAngle(UP,t.crownPose?.azimuth??ang);
+  // Street trees in narrow beds lean north or south over the road.
+  if(t.lean)q0.premultiply(q1.setFromAxisAngle(EAST,t.lean));
+  mx.compose(v0.set(t.x,y,t.z),q0,
     v1.set(s,s*(t.crownPose?.stretch??stretch),s)).toArray(o.m,i*16);
   // One draw per car replaced. Kornville consolidates 19 successive
   // templates into one white saloon. The other flags are booleans.
@@ -1977,7 +1981,7 @@ function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;
     if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onMartLink(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth(gProbe)||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround(gProbe)||(D.huoli&&(blocksHuoliGate(gProbe)||huoliBlocked(gProbe)))||(D.yuxian&&(schoolGround(gProbe)||funingCut(x,z)))||(D.breeze&&(breezeBlocked(gProbe)||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked(gProbe)||lowBlocked(gProbe)))||(D.equ&&equBlocked(gProbe))||(D.aqu&&aquBlocked(gProbe))||(D.bqu&&bquBlocked(gProbe))||(D.cqu&&cquBlocked(gProbe))||(D.hujing&&hujingBlocked(gProbe))||(D.shan&&shanBlocked(gProbeS,D.shan.sites))||(D.yue&&yueBlocked(gProbeS,D.yue.sites))||(D.haiqing&&haiqingBlocked(gProbeS))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)&&!(atDormGate&&backLift(x,z))){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,ground(x,z)-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):ground(x,z))+.008,z),q0.setFromEuler(gEuler.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();if(t<.45)lc.push(.23,.13,.045);else if(t<.75)lc.push(.36,.23,.06);else if(t<.9)lc.push(.13,.075,.035);else lc.push(.13,.17,.04)}}
   // leaves gather along the kerb
-  for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of near)d=Math.min(d,Math.max(0,R0.w/2-segmentDistance(x,z,a,b))||99);if(d>.55||r()<d||noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(gEuler.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();if(t<.4)lc.push(.26,.15,.045);else if(t<.7)lc.push(.42,.27,.06);else if(t<.88)lc.push(.14,.08,.035);else lc.push(.15,.19,.05)}
+  for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of near)d=Math.min(d,Math.max(0,(D.cqu?litterEdge(R0):R0.w/2)-segmentDistance(x,z,a,b))||99);if(d>.55||r()<d||noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(gEuler.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();if(t<.4)lc.push(.26,.15,.045);else if(t<.7)lc.push(.42,.27,.06);else if(t<.88)lc.push(.14,.08,.035);else lc.push(.15,.19,.05)}
   // and drift into heaps against it here and there
   for(const[a,b,R0]of near){if(Math.abs(segmentDistance(i*4+2,j*4+2,a,b)-R0.w/2)>3.5)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,m=((i*4+2-a[0])*dx+(j*4+2-a[1])*dz)/L;for(const e of[-1,1])for(let n=0;n<(reduced?36:130);n++){const t=m+(r()-.5)*6,o=R0.w/2-.03-r()*r()*.55,x=a[0]+dx/L*t-dz/L*o*e,z=a[1]+dz/L*t+dx/L*o*e;if(noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z)||t<0||t>L||x<i*4||x>=i*4+4||z<j*4||z>=j*4+4||Math.sin(x*.21+z*.37)+Math.sin(z*.13-x*.29)<r()*1.1-.55)continue;let ok=true;for(const[p,q,R1]of near)if(R1!==R0&&segmentDistance(x,z,p,q)<R1.w/2+.1){ok=false;break}if(!ok)continue;
     mx.compose(v0.set(x,surf(x,z)+.012+r()*.02,z),q0.setFromEuler(gEuler.set((r()-.5)*.8,r()*6.28,(r()-.5)*.8)),v1.setScalar(1+r()*1.1)).toArray(l,l.length);const k=r();if(k<.4)lc.push(.3,.17,.045);else if(k<.75)lc.push(.5,.33,.06);else if(k<.9)lc.push(.16,.09,.035);else lc.push(.2,.24,.05)}}

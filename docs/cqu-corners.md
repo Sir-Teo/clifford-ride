@@ -29,6 +29,8 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Arrow, 20 limit and no entry at each mouth | Certain where a face was seen. The 20 below the arrow at 三街 and 二十一街 is not claimed |
 | Triangle with two children at 十三街 | Certain that it is a yellow warning triangle. The figures are likely |
 | 福荫路 plate at 九街 | Certain. Its English line is too small to read and is inferred |
+| Sign posts, plates and globe lamps stand in the [planted verge](cqu-verges.md), not on the lane edge | Certain on 五街 to 十四街 (for example 09004800121705021632217249B) |
+| Rows of bicycles on both sides of 一街 at 福华路 | Certain (09004800121705021545261839B). The count is illustrative |
 | Yellow diagonal bands across each mouth | Certain. Width, height and the exact distance from the corner are fitted |
 | Globe lamps | Certain on six streets. The spacing of about 40 m is regular in the game and uneven in the street |
 | Blue and dark grey bins at the gaps between blocks | Certain on six streets, inferred on the others |

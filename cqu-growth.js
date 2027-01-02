@@ -3,15 +3,15 @@
 // blank gables. Kinds and heights follow the street views of 2 May 2017.
 // Which home has which is illustrative. See docs/cqu-corners.md.
 import {wallSeed} from './architecture.js';
-import {cquPoint} from './cqu-site.js';
-import {cquApproaches,frontLine} from './cqu-gardens.js';
-import {cquCars} from './cqu-parking.js';
+import {cquPoint,vergeKerb} from './cqu-site.js';
+import {cquApproaches,frontLine,gasMeters} from './cqu-gardens.js';
 import {climber,looseStrip,smallTree,tones} from './loose-planting.js';
 import {gasRiser,wallFrame} from './facade-kit.js';
 
 // Rows of bicycles at the corners of 五街 and 十四街 with 福荫路, along the
-// south kerb. Stops 09004800121705021610441989B and 09004800121705021609071799B.
-export const cornerBikes=[[418.2,-448.75,-.02,9],[418.6,-81.3,-.02,13]];
+// south kerb, and under the trees either side of the north gate on 一街. Stops
+// 09004800121705021610441989B, 09004800121705021609071799B and 09004800121705021545261839B.
+export const cornerBikes=[[418.2,-448.75,-.02,9],[418.6,-81.3,-.02,13],[583.4,-577,0,9],[613.2,-577,0,8]];
 
 const leaf=[[.5,.72,.38],[.62,.86,.44],[.42,.62,.36],[.74,.94,.44],[.56,.7,.46]];
 const bloom=[[2.3,.55,.5],[2.1,.5,1.05],[2.2,1.25,.5]];
@@ -21,7 +21,6 @@ export const sheltered=(s,side)=>wallSeed(s.seed,59+side)%100<(s.n>=17?17:29);
 export function gardenGrowth(W){
   const {D,ground,compact}=W,items=[],sites=D.cqu?.sites;
   if(!sites)return items;
-  const cars=cquCars();
   for(const {s,gate} of cquApproaches(sites,ground).entries)for(const side of [-1,1]){
     const k=wallSeed(s.seed,131+side),r=i=>(wallSeed(k,i,7)%1000)/999,a=s.width/2;
     const put=(u,v,y,size,tall,c,i)=>{
@@ -54,17 +53,17 @@ export function gardenGrowth(W){
       put(2.1+span*r(1),gate-.66,s.base-.05,.6+.2*r(2),1.3+.5*r(3),green(1),1);
   }
   for(const {s,gate} of cquApproaches(sites,ground).entries)for(const side of [-1,1]){
-    // Weeds and creeping shrubs over the foot of the garden wall. A parked
-    // car holds them back to the wall.
-    const k=wallSeed(s.seed,151+side),a=s.width/2,u0=1.62,l=a-u0-.1,[cx,cz]=cquPoint(s,side*(u0+l/2),gate+1.2);
-    const car=cars.some(c=>Math.abs(c.x-cx)<l/2+2.3&&Math.abs(c.z-cz)<1.9);
+    // Loose shoots and creepers along the face of the kerb hedge, and weeds
+    // over the foot of the wall on 绿怡南路.
+    const k=wallSeed(s.seed,151+side),a=s.width/2,verge=vergeKerb(s),gas=gasMeters(s,side);
+    const u0=verge?gas?2.36:1.4:1.62,l=a-u0-.1,d=verge?.8:.12,up=verge?.2:.05;
     const n=[Math.sin(Math.atan(s.slope))*-s.side,s.side];
-    looseStrip(W,t=>{const [x,z]=cquPoint(s,side*(u0+t),gate+.12);return [x,ground(x,z)+.05,z]},l,n,
-      {h:(s.road===4?.78:.36)+.07*(k%5),w:car?.2:.36+.05*(k%4),tone:[tones.weed,tones.moss,tones.dark,tones.weed,tones.lime][k%5],gaps:k%3?.05:.2,seed:k});
+    looseStrip(W,t=>{const [x,z]=cquPoint(s,side*(u0+t),gate+d);return [x,ground(x,z)+up,z]},l,n,
+      {h:(s.road===4?.78:.34)+.07*(k%5),w:verge?.3+.04*(k%4):.36+.05*(k%4),tone:[tones.weed,tones.moss,tones.dark,tones.weed,tones.lime][k%5],gaps:k%3?.05:.2,seed:k});
     // Gas risers stand in the planting beside a gate pier.
-    if(side<0&&k%4===0){
-      const [x,z]=cquPoint(s,side*1.95,gate+.06);
-      gasRiser(wallFrame(W,x,z,0,s.side),0,ground(x,z)+.05,2+k%3);
+    if(gas){
+      const [x,z]=cquPoint(s,side*1.93,gate+.06);
+      gasRiser(wallFrame(W,x,z,0,s.side),0,ground(x,z)+(verge?.2:.05),2+k%3);
     }
   }
   // Against the free ends. Shrubs along the foot, and thin clumps such as

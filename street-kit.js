@@ -3,10 +3,10 @@
 
 // Loose concrete covers over an open drain between d=from and the far end.
 // The slab pitch is estimated at a third of a metre.
-export function gutterSlabs(W,{road,name,sides=[-1,1],inset=4.6}){
+export function gutterSlabs(W,{road,name,sides=[-1,1],inset=4.6,out=0}){
   const {roads,ground,buf,lin,at,roadY,compact}=W,q=roads[road];
   if(!q?.n?.endsWith(name))return;
-  const y=roadY(q.c),slot=lin('#24241f'),tones=['#7f868c','#70777d','#8a9197','#666d73','#788087'].map(lin);
+  const y=roadY(q.c),slot=lin('#4a4b47'),tones=['#868a8b','#7e8283','#8c9091','#787c7d','#828687'].map(lin);
   const pitch=compact?1.02:.34,gap=compact?.05:.042;
   for(const side of sides){
     const point=(d,o,h)=>{
@@ -17,7 +17,7 @@ export function gutterSlabs(W,{road,name,sides=[-1,1],inset=4.6}){
       const p=[point(a,i,h),point(b,i,h),point(b,o,h),point(a,o,h)];
       buf(m,p[0][0],p[0][2]).quad(...(side>0?p.reverse():p),[0,1,0],side>0?uv.slice().reverse():uv,c);
     };
-    const o=q.w/2-.015,i=o-.5,end=q.len-inset,base=[[0,0],[.01,0],[.01,.01],[0,.01]];
+    const o=q.w/2-.015+out,i=o-.5,end=q.len-inset,base=[[0,0],[.01,0],[.01,.01],[0,.01]];
     for(let d=inset;d<end;d+=6)strip('plain',d,Math.min(end,d+6),i-.03,o,.014,slot,base);
     let n=0;
     for(let d=inset;d<end-pitch;d+=pitch){

@@ -23,14 +23,14 @@ function inspect(s,mats={bquTile:{}}){
     assert.ok(near(Math.hypot(...n),1)&&c.every(Number.isFinite));
     const p=[A,B,C,D].map(local);
     for(const [u,y,v] of p){
-      assert.ok(Math.abs(u)<a+.16&&v>=-.12&&v<=12.001);
+      assert.ok(Math.abs(u)<a+.16&&v>=-.12&&v<=12.441);
       assert.ok(y>=s.foundation-s.base-.001&&y<=(s.pitched?7.98:11.33));
     }
-    if(m==='tile'||m==='bquTile'&&near(p[0][2]+p[2][2],23.326))tiles.push(p);
+    if(m==='tile'||m==='bquTile'&&(near(p[0][2]+p[2][2],23.326)||near(p[0][2]+p[2][2],23.766)))tiles.push(p);
     if(m==='metal'&&p.some(([,y])=>y>top+1.54)&&p.some(([,y])=>near(y,top)))sheets.push(p);
     if(m==='metal'&&p.every(([x,,v])=>near(Math.abs(x),.224)&&near(v,11.373)))slots.push(p);
-    if(m==='dquTrim')brows.push(p);
-    if(m==='foyer')door.push(p);
+    if(m==='dquTrim'||m==='bquTile'&&p.every(([,y,v])=>v>11.4&&y>2.7&&y<3.2)&&n[1]===0)brows.push(p);
+    if(m==='foyer'||m==='metal'&&p.every(v=>near(v[2],10.826)))door.push(p);
     if(m==='dquPane'){
       assert.ok(uv.flat().every(u=>u>0&&u<.25));
       assert.ok(Number.isInteger(id)&&id>=0&&id<65535);
@@ -109,7 +109,7 @@ test('C区 paired homes preserve all three stair variants, street glazing and se
     const south=s.n>=17,slot=!s.pitched&&s.n>=3&&s.n<=8,top=s.floors*3.12;
     assert.equal(slots.length,slot?15:0);
     variants.add([s.pitched,s.side,south].join());
-    assert.ok(door.some(p=>p.every(([u,,v])=>Math.abs(u)<.77&&near(v,10.817))));
+    assert.ok(door.some(p=>p.every(([u,,v])=>Math.abs(u)<.95&&(near(v,10.817)||near(v,10.826)))));
     assert.ok(tiles.some(p=>p.some(([,y,v])=>v>11.7&&y>2.4&&y<3)));
     assert.equal(tiles.some(p=>p.some(([,y])=>near(y,7.864))),s.pitched);
     assert.equal(boxes.some(b=>near(b.u,0)&&near(b.H,9.36)&&near(b.w,1.37)),!s.pitched);
@@ -124,7 +124,7 @@ test('C区 paired homes preserve all three stair variants, street glazing and se
         assert.ok(Math.max(...levels)-Math.min(...levels)>.8);
         assert.ok(levels.every(y=>Math.floor(y/3.12)===(south||s.pitched?1:2)));
       }
-      assert.equal(brows.some(p=>p.some(([u,y,v])=>u*d>1&&v>11.7&&y<3.2)),!s.pitched);
+      assert.equal(brows.some(p=>p.some(([u,y,v])=>u*d>1&&v>(slot?11.46:12.2)&&y<3.2)),!s.pitched);
       for(let j=0;j<s.floors;j++){
         const windows=lights.filter(p=>p.x*d>1&&Math.floor(p.y/3.12)===j);
         assert.ok(windows.some(p=>p.n>.99&&p.v>9&&p.v<11.4));

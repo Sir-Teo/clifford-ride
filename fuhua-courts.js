@@ -6,6 +6,8 @@ import {bquGate} from './bqu-gardens.js';
 import {seventhBooth,seventhBikes,seventhCorner} from './fuhua-seventh.js';
 import {endScreens} from './cqu-end-screens.js';
 import {cquGate} from './cqu-gardens.js';
+import {hedgeTurn} from './cqu-mouths.js';
+import {drainSlabs,footwayAtKerb,fuhuaEdge,gableEdge,hedgeLine,openGarden} from './fuhua-edge.js';
 
 const white='#fafbf9',coping='#e3e4df',rim='#babcb7';
 export function fuhuaCourts({D,roads}){
@@ -58,18 +60,25 @@ export function fuhuaWalk(W){
 
 function pavement(W,run){
   const {axis,side,n,a,b,taper}=run;
-  const centre=z=>axis(z)+side*5.06;
-  clippedHedge(W,centre,a+.2,b-.2,.7,.684+.033*Math.cos(n*2.43),W.lin('#d0e3c8'),.12);
-  W.walls.push([centre(a+.2),a+.2,centre(b-.2),b-.2]);
+  const line=hedgeLine(run),inside=footwayAtKerb(run),turn=side<0&&!inside&&!W.compact?hedgeTurn(a+.2,b-.2):null;
+  const centre=z=>axis(z)+side*(line+(turn?turn.bend(z):0));
+  // The door of the first gable opens straight on to the footway.
+  const spans=n===2&&inside?[[a+.2,-522.85],[-521.55,b-.2]]:side>0&&n===3?[[-285.8,-284.5],[-281.6,b-.2]]:[turn?[turn.a,turn.b]:[a+.2,b-.2]];
+  for(const [u,v] of spans){
+    clippedHedge(W,centre,u,v,.7,.684+.033*Math.cos(n*2.43)+(inside?.1:0),W.lin(inside?'#93a78d':'#d0e3c8'),.12);
+    W.walls.push([centre(u),u,centre(v),v]);
+  }
+  if(inside)drainSlabs(W,run);
   // Narrow flagstones against the side wall, including a dark run of
   // drainage slabs. Cover the exposed edge where the footway steps down.
-  const B=W.buf('pave',centre(a),a),N=Math.ceil((b-a)/1.3);
+  // On the C side this is bare soil and old cement, never a footway.
+  const ground=side<0?'lane':'pave',B=W.buf(ground,centre(a),a),N=Math.ceil((b-a)/1.3);
   const point=(z,d,h=.26)=>{
     const x=axis(z)+side*d;
     return [x,W.ground(x,z)+h,z];
   };
   const outer=setback(side);
-  for(const [l,r,tint,h] of [[6.59,outer-.28,'#acb3b7',.263],[outer-.28,outer,'#808584',.26]]){
+  for(const [l,r,tint,h] of side<0?[[inside?6.43:6.59,outer,inside?'#64584a':'#7d7767',.262]]:[[6.59,outer-.28,'#acb3b7',.263],[outer-.28,outer,'#808584',.26]]){
     const colour=W.lin(tint);
     for(let i=0;i<N;i++){
       const z=a+(b-a)*i/N,Z=a+(b-a)*(i+1)/N;
@@ -158,6 +167,7 @@ function boundary(W,run){
     const top=green&&s===south?ground(edge(pos),pos)+1.28:limit;
     const foot=Math.min(ground(edge(start),start),ground(edge(end),end))-.24;
     const z=(start+end)/2,w=edge(z),len=end-start;
+    if(openGarden(run,s))continue;
     box(tile,w,foot,z,.176,top-foot,len,west?'#dcdcd4':white,angle);
     box('plain',w,top,z,.208,.064,len,coping,angle);
     if(green&&s===south){
@@ -173,13 +183,16 @@ function boundary(W,run){
     }
     walls.push([d,pos,house,pos]);
   }
+  if(footwayAtKerb(run))for(const s of [north,south])gableEdge(W,run,s);
   if(west&&n>=18&&n<=20)endScreens(W,run,edge);
   if(!west&&n===9)dryingBay(W,run);
   walls.push([edge(a),a,edge(b),b]);
 }
 
 export function fuhuaFronts(W){
-  for(const run of fuhuaCourts(W)){
+  const runs=fuhuaCourts(W);
+  fuhuaEdge(W,runs);
+  for(const run of runs){
     pavement(W,run);
     boundary(W,run);
     if(seventhCorner(run)){
@@ -211,15 +224,18 @@ export function fuhuaTrees(W,items){
     items[keep++]=t;
   }
   items.length=keep;
-  for(const {a,b,axis,n,side} of rows){
-    const count=(n*7+side)%5===0?5:4;
-    for(let i=0;i<count;i++){
+  for(const run of rows){
+    const {a,b,axis,n,side}=run,line=hedgeLine(run);
+    // Behind the footway north of 七街 the trunks stand further apart, and
+    // the railed gable of 二街 has none.
+    const few=footwayAtKerb(run),count=few?3:(n*7+side)%5===0?5:4;
+    for(let i=0;i<(few&&n===2?1:count);i++){
       let z=a+2.14+(b-a-4.28)*i/(count-1)+.53*Math.sin(i*6.91+n*11);
-      const x=axis(z)+side*5.06;
+      const x=axis(z)+side*line;
       const lamp=lamps.find(t=>Math.abs(t.x-x)<.76&&Math.abs(t.z-z)<1.55);
       if(lamp)z=lamp.z+(lamp.z<(b+a)/2?1.68:-1.68);
       const scale=.66+.072*Math.sin(z*12);
-      items.push({x:axis(z)+side*5.06,z,k:0,lift:.26,s:scale,
+      items.push({x:axis(z)+side*line,z,k:0,lift:.26,s:scale,
         crown:i===2&&n%4===0?0:1,stretch:(.99+.088*Math.cos(z*4))/scale,
         azimuth:z*3.41,c:[.82,.98,.74]});
     }

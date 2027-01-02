@@ -256,7 +256,8 @@ import {shoreModel} from './shore-site.js';
 import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
 import {bquModel} from './bqu-site.js';
-import {cquModel} from './cqu-site.js';
+import {cquModel,vergeCut as bedCut} from './cqu-site.js';
+import {mouthCut} from './cqu-mouths.js';
 import {hujingModel} from './hujing-site.js';
 import {springGrade} from './spring-grade.js';
 import {shanModel,shanBasin} from './shan-site.js';
@@ -1669,7 +1670,7 @@ function kerbs(bays,compact){
   const cuts=kerbCuts(bays);
   const shut=fuhuaJunction?(x,z,r,pad)=>inJunction(x,z,.65)||cuts(x,z,r,pad):cuts;
   const terminal=isTerminal(D.buildings?.[38]);
-  const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=lin('#bfd6ed');
+  const C=lin('#c9c6bd'),F=lin('#a9a69d'),pale=lin('#bfd6ed'),cementTone=lin('#a9adae'),wornTop=lin('#6d7072'),wornFace=lin('#565a5c');
   const walkCols=[-.965,.065,.965,1.255].map(o=>walkU(0)+o);
   for(const r of roads){
     if(r.drops)r.drops=undefined; // a rebuild starts from unbroken slabs
@@ -1694,7 +1695,7 @@ function kerbs(bays,compact){
     });
     // Road 7 is the unnamed southbound half of the main entrance.
     if(compact&&!entry&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
-    const n=Math.max(1,Math.round(r.len/1.5));
+    const n=Math.max(1,Math.round(r.len/1.5)),cement=!!D.cqu&&r.i===230;
     const base=compact&&!entry&&!garden?ribbonStations(r,0,r.len):null;
     const stations=base&&D.qiWest?turnStations(r,base):base;
     for(const s of[-1,1]){
@@ -1726,13 +1727,13 @@ function kerbs(bays,compact){
         // Only the outside shoulders of the two 月明轩 drives return
         // around the grass banks. Their last stones are in yue-entrance.
         const gateReturn=D.yue&&s===1&&(r.i===D.yue.start+2&&d<13.7||r.i===D.yue.start+7&&d>15.4);
-        const nx=tz*s,nz=-tx*s,K=gateReturn||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
-        const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour);
+        const nx=tz*s,nz=-tx*s,K=gateReturn||cement&&s<0&&!compact&&mouthCut(q[1])||D.cqu&&!r.s&&bedCut(r,k[0],k[2])||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour),top1=paint||(cement?wornTop:C),face1=paint||(cement?wornFace:F);
         if(compact&&!entry){
           // Keep the short red and white stones separate to avoid
           // interpolating their colours across shared compact vertices.
           if(paint&&p0)p0.index=undefined;
-          p0=compactKerb(B,K,d,nx,nz,p0,paint||C,paint||F);
+          p0=compactKerb(B,K,d,nx,nz,p0,top1,face1);
           if(paint&&p0)p0.index=undefined;
           continue;
         }
@@ -1741,7 +1742,7 @@ function kerbs(bays,compact){
           for(let j=0;j<(r.s?2:3);j++){
             const uv=[[d,h[j]],[previous,h[j]],[previous,h[j+1]],[d,h[j+1]]];
             const n=j===1?[0,1,0]:j?[-nx,0,-nz]:[nx,0,nz];
-            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,paint||(j===1?C:F),kerbstone);
+            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,j===1?top1:face1,kerbstone);
           }
         }
         // The paved median by 名望天下 meets its two roads at lane level.
@@ -1758,16 +1759,16 @@ function kerbs(bays,compact){
         if(r.s){
           const verge=r.i===649&&s>0&&villaMargins(r,q[1]);
           const edge=verge?(o,y)=>P(villaOffset(verge,o),y):P;
-          const a=edge(h+1.1,0),O=!K||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
+          const a=edge(h+1.1,0),O=!K||cement&&s<0&&mouthCut(q[1])||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
             [edge(h+.17,top-.01),edge(h+1.2,top-.01),edge(h+2.1,top-.01),edge(h+2.1,-.05)];
           if(O&&verge)O.push(edge(h+.17,-.05));
           if(O&&w0){
-            const V=buf('pave',q[0],q[1]);
+            const V=buf(cement&&s<0?'lane':'pave',q[0],q[1]),W1=cement&&s<0?cementTone:pale;
             const a=s>0?O:w0,b=s>0?w0:O,d0=s>0?d:previous,d1=s>0?previous:d;
             if(a[4]&&b[4])V.quad(a[4],b[4],b[0],a[0],[nx,0,nz],
               [[0,d0],[0,d1],[.3,d1],[.3,d0]],W1);
             for(let m=0;m<3;m++){
-              const u=walkCols[m],v=walkCols[m+1],uv=[[u,d0],[u,d1],[v,d1],[v,d0]];
+              const u=walkCols[m],v=walkCols[m+1],f=cement&&s<0?.31:1,uv=[[u*f,d0*f],[u*f,d1*f],[v*f,d1*f],[v*f,d0*f]];
               V.quad(a[m],b[m],b[m+1],a[m+1],m<2?[0,1,0]:[-nx,0,-nz],uv,W1);
             }
           }
@@ -1868,7 +1869,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(r.s&&compact){
       // Turn down both sides of the pavement. This meets walking height
       // at lamp posts and keeps a visible riser on streets with no 3D kerb.
-      for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
+      for(const s of island?[1]:[-1,1])ribbon(D.cqu&&r.i===230&&s<0?'lane':'pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
         [s*(h+2.1),W],[s*(h+2.13),stone,.32]],y+.11,.45,shut);
     }
     else if(r.s){for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
@@ -1876,7 +1877,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
       // Sit below the 7 cm parking aprons at openings. The pale bevel
       // catches the light at a lane edge without obstructing the drives.
       if(compact&&r.i!==628)ribbon('pave',r,[[s*(h-.018),stone,.037],
-        [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,shut);
+        [s*(h+.15),G],[s*(h+.18),stone,.155]],y+.019,.45,D.cqu?(x,z,...q)=>bedCut(r,x,z)||shut(x,z,...q):shut);
       else ribbon('pave',r,[[s*(h-.2),stone],[s*(h+.2),stone]],.051,.45);
     }
     if(D.haiqing&&r.i===457)westPlates(r,surface,buf,lin);

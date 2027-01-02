@@ -36,6 +36,26 @@ Baidu's 2 May 2017 sequence gives the order. The [north approach](https://map.ba
 
 The [2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227768/427190) and [2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227768/427190) Esri releases show the paired roof lines. The [east-edge detail](../cqu-end-screens.js) follows the model's 3.2 m gap between these rows. Cover depth, spacing of the bars, mirrored pipe positions and panel colours are estimates. The aerials cannot confirm which fittings survived the frontage work. The same footway stays open past all three screens.
 
+## The west edge from 一街 to 十街, stop by stop
+
+Sixteen panoramas of 2 May 2017 were compared with the game at the same points, from 09004800121705021545196919B at the north gate to 09004800121705021546304049B near 十街. The results are in [`fuhua-edge.js`](../fuhua-edge.js) and the gable table of [`cqu-gables.js`](../cqu-gables.js).
+
+Seen in the pictures:
+
+- As far as the speed strip south of 七街 a plain cement footway runs at a dark kerb. Loose slabs over the drain come next, then the hedge with the street trees in it, then the wall or fence. South of the strip the hedge stands at the edge of the lane and there is no footway (…546076249B, …546136809B, …546188619B).
+- The gables of 二街 to 七街 each have their own side door, meters, windows and enclosure: black spear rails with gilt rings (…545402109B), a knee-high tiled wall (…545546639B, …545574959B), hoop rails round a paved corner (…545506489B) and split bamboo below two lanterns (…546032219B).
+- The kerb turns into every street on a radius of about a metre and a half, with the cement footway behind it as far as 七街 and the end of the hedge behind it from there on (…545441739B, …545506489B, …546136809B). [`cqu-mouths.js`](../cqu-mouths.js) fits the turn to each mouth.
+- A bed of dark red and green cover edges the lawns by 一街, with a thicket against the houses (…545261839B, …545312359B).
+- Domed bins stand with small green C区 boards at four corners (…545402109B, …546076249B, …546226939B, …546265919B).
+- Opposite 三街 there are three wheelie bins, six service banners, a low stone planter, a notice board and striped posts (…545441739B). The banners carry no wording here.
+- Bamboo over mesh closes one garden on the east side and a pair of low hedges another (…546265919B, …546304049B).
+- Single things: tiled lean-to roofs over two east court walls and a hedge at the end of the first (…546136809B, …546226939B), a glazed bay on the wall end at 八街 (…546136809B), a double iron gate before a villa (…546226939B), a pale patch in the lane (…546304049B), a brown direction board by the pool (…545312359B) and white parasols behind a planter at the last shop (…546032219B). Two of the four parasols are left out because the game has the shop's steps there.
+- No stripes cross 福华路 inside the north gate or 福临路 at its mouth (…545196919B, …545312359B), so the generated ones were removed.
+
+Still different: the planted island by the pool has a lane of its own behind it, which does not fit between the mapped kerb and the pool rim. The east side at 福临七街 is a lawn in the game and a parking yard in the pictures.
+
+Inferred: the door of the gable south of 三街 that no stop shows, distances along each wall to about half a metre, species, and the backs of all fittings. The works by the shops, goods on the rails and passing vehicles were left out. Generated benches and bins were removed from this stretch because no picture shows them.
+
 ## Scope and checks
 
 The [court model](../fuhua-courts.js) joins 19 pairs of C house ends and 11 pairs of B ends to the side streets. The first and eleventh C rows fall well short of the carriageway. The 126 tree positions, 31 condensers, stepped wall heights, planting, sign lettering, rail dimensions and table positions are estimates. The two graphics profiles use the same collision segments, gates and walk height. The [clipped hedge](../street-hedge.js) also follows the slopes on [福荫路](fuyin-road.md).

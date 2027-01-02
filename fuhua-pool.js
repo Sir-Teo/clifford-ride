@@ -18,7 +18,7 @@ function fill(water,loop,y){
   loop.forEach(([x,z],i)=>i?shape.lineTo(x-622,-z-509):shape.moveTo(x-622,-z-509));
   const mesh=new ShapeGeometry(shape).rotateX(-Math.PI/2),uv=mesh.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/7,uv.getY(i)/7);
-  water(mesh,622,y,-509);
+  water(mesh,622,y,-509,'#2c5f6b');
 }
 
 // A shallow domed disc with twenty folded ribs, a central boss and

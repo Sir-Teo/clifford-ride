@@ -4,6 +4,7 @@ import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
 import {entryHood,cquBay,photographedStreet,slotStair,stairLight} from './cqu-compact.js';
 import {cquPoint} from './cqu-site.js';
+import {plainFrom} from './cqu-gables.js';
 import {brown,wearSheet,wearUV} from './facade-kit.js';
 import {terraceColour,terraceHatch,terraceSurvey,tileRepair} from './cqu-roofs.js';
 
@@ -68,26 +69,34 @@ function entry(k,s,c){
   // Black lattice doors on nearly every street in May 2017. The bright
   // leaves were filmed on 十一街 and on some of the two storey homes.
   const dark=!s.pitched&&s.road!==261&&s.seed%11>0;
-  const sheet=dark?'#17191a':'#abb0ae',rod=dark?'#2e3132':silver,rim=dark?'#383c3d':white;
+  const sheet=dark?'#1b1613':'#abb0ae',rod=dark?'#2e3132':silver,rim=dark?'#383c3d':white;
   front(-shaft,shaft,e,y,0,shadow,'pave');
   front(-shaft,shaft,e,2.44,h,c,k.wall,undefined,undefined,[.69,.71,.95,.94]);
   // The approach paving reaches the door itself.
-  flat(-.77,.77,e,10.8,2.44,shadow);
-  front(-.77,.77,10.8,0,2.44,sheet,'metal');
+  const hw=s.pitched?.77:.94;
+  flat(-hw,hw,e,10.8,2.44,shadow);
+  front(-hw,hw,10.8,0,2.44,sheet,'metal');
   for(const d of [-1,1]){
-    const x=.77*d,X=d*shaft,mid=.383*d;
+    const x=hw*d,X=d*shaft,mid=hw/2*d,leaf=hw/2-.043;
     front(Math.min(x,X),Math.max(x,X),e,0,2.44,c);
     face(x,d<0?e:10.8,x,d<0?10.8:e,0,2.44,stone);
     face(X,d<0?recess:e,X,d<0?e:recess,y,h,c);
-    front(mid-.327,mid+.327,10.817,.16,2.08,'#464847','foyer',one);
-    for(let i=-3;i<=3;i++){
+    if(dark){
+      // Two panels of slanting louvres in each leaf, a plain one between.
+      for(const [b,t] of [[.14,.92],[1.4,2.2]])for(let i=0;i<7;i++){
+        const h=b+(t-b-.3)*i/6.6,l=mid-leaf,r=mid+leaf,L=d<0?0:.27;
+        panel('metal',[[l,h+L,10.826],[r,h+.27-L,10.826],[r,h+.315-L,10.826],[l,h+L+.045,10.826]],'#3d3229');
+      }
+      front(mid-leaf,mid+leaf,10.822,.96,1.36,'#262019','metal');
+    }else front(mid-.327,mid+.327,10.817,.16,2.08,'#464847','foyer',one);
+    if(!dark)for(let i=-3;i<=3;i++){
       const u=mid+i*.085;
       front(u-.009,u+.009,10.852,.16,2.08,rod,'metal');
     }
     // Inset grille and paired pull handles on the stainless
     // leaves in the entrance photograph. Keep the centre gap open.
-    for(const u of [mid-.24,mid+.24])front(u-.014,u+.014,10.865,.32,1.87,rim,'metal');
-    for(const h of [.32,1.85])front(mid-.253,mid+.253,10.867,h,h+.026,rim,'metal');
+    if(!dark)for(const u of [mid-.24,mid+.24])front(u-.014,u+.014,10.865,.32,1.87,rim,'metal');
+    if(!dark)for(const h of [.32,1.85])front(mid-.253,mid+.253,10.867,h,h+.026,rim,'metal');
     block(d*.045,1.125,10.839,.03,.263,.074,'#e0e0db','metal');
     if(s.pitched){
       // The doors along lower 五街 have short paired red papers.
@@ -99,8 +108,8 @@ function entry(k,s,c){
     for(const u of [l,r])face(u,e,u,e+.072,2.87,h,stone);
     flat(l,r,e,e+.072,h,stone);
   }
-  front(-.71,.71,10.817,2.16,2.39,'#aab5b1','foyer',one);
-  front(-.71,.71,10.873,1.01,1.057,rod,'metal');
+  if(!dark)front(-.71,.71,10.817,2.16,2.39,'#aab5b1','foyer',one);
+  front(.06-hw,hw-.06,10.873,1.01,1.057,rod,'metal');
   front(.38,.664,10.85,2.305,2.375,steel,'metal');
   entryHood(s,panel);
   if(s.pitched){
@@ -112,7 +121,7 @@ function entry(k,s,c){
   }
   if(slotStair(s))stairLight(front,e);
   else{
-    for(let j=0;j<2;j++)light(0,e,3.035+j*fh,.976,1.19,1,wallSeed(s.seed,1,j));
+    for(let j=0;j<2;j++)light(0,e,3.9+j*fh,.976,1.19,1,wallSeed(s.seed,1,j));
     front(-.475,.475,e+.009,8.365,9.019,'#292d2e','metal');
     for(let i=0;i<7;i++)front(-.475,.475,e+.024,8.39+i*.092,8.416+i*.092,steel,'metal');
   }
@@ -151,21 +160,26 @@ function arch(k,l,r,y,Y,c,seed){
   }
 }
 
-// Projecting, rounded concrete drip edge over the garden sliders.
-function brow(k,l,r,seed){
+// A half round slab faced with mosaic shelters each garden door from 九街 on,
+// about a metre deep and dark with age on top. The slot rows north of there
+// have only a straight drip edge. Stops: docs/cqu-verges.md.
+function brow(k,l,r,seed,slot){
   const {face,panel}=k;
   face(l,lip,l,lip+.01,fh-.29,fh+.048,stone);
   face(r,lip+.01,r,lip,fh-.29,fh+.048,stone);
-  const p=i=>[l+(r-l)*i/8,lip+.337*Math.sin(i*Math.PI/8)+.01];
+  const p=i=>[l+(r-l)*i/8,lip+(slot?.065:1.02*Math.sin(i*Math.PI/8)**.8)+.01];
   const age=(wallSeed(seed,6)%19)/18;
   const runoff=i=>.075+.34*age+wallSeed(seed,12,i)%40/100;
   for(let i=0;i<8;i++){
     const [u,v]=p(i),[U,V]=p(i+1);
-    face(u,v,U,V,fh-.29,fh+.048,'#d3d1c8','dquTrim',uv(.102,.23,i*.102,.01+.25*(seed%4)),
-      undefined,[.31+.56*age,.31+.56*age,runoff(i+1),runoff(i)]);
-    for(const y of [fh-.29,fh+.048]){
-      const q=[[u,y,lip],[u,y,v],[U,y,V],[U,y,lip]];
-      panel('white',y<fh?q.reverse():q,y<fh?shadow:stone);
+    if(slot&&i)continue;
+    if(slot)face(l,v,r,v,fh-.13,fh+.048,'#d3d1c8','dquTrim',uv(.9,.23,0,.01+.25*(seed%4)),
+      undefined,[.31+.56*age,.31+.56*age,runoff(1),runoff(0)]);
+    else face(u,v,U,V,fh-.4,fh+.048,'#b9b9b2',k.wall,undefined,
+      undefined,[.9,.9,.3+.5*runoff(i+1),.3+.5*runoff(i)]);
+    for(const y of [fh-(slot?.13:.4),fh+.048]){
+      const q=slot?[[l,y,lip],[l,y,v],[r,y,v],[r,y,lip]]:[[u,y,lip],[u,y,v],[U,y,V],[U,y,lip]];
+      panel('white',y<fh?q.reverse():q,y<fh?slot?shadow:'#b9b8b0':slot?stone:'#77766f');
     }
   }
 }
@@ -269,7 +283,7 @@ function loggia(k,s,l,r,c,id,rnd){
     }
   }
   if(open)front(l,r,back,0,top,'#878681');
-  if(!s.pitched)brow(k,a,b,id+s.seed);
+  if(!s.pitched)brow(k,a,b,id+s.seed,slotStair(s));
 }
 
 // Save whole uninterrupted panels wherever neighbouring homes meet.
@@ -320,7 +334,7 @@ function exterior(k,s,env,d,c,rnd){
     const edge=(u,w)=>d>0?[u,3.73+w,u,3.73-w]:[u,3.73-w,u,3.73+w];
     const rise=s.pitched?top:top+.52;
     block(side+.055*d,foot,9.9,.1,rise-foot,.099,'#b4b4a9','metal');
-    for(let j=0;j<s.floors;j++){
+    for(let j=plainFrom(s,d);j<s.floors;j++){
       const y=j*fh;
       face(...edge(side+.01*d,.558),y+1.225,y+2.53,steel,'metal');
       face(...edge(side+.026*d,.52),y+1.24,y+2.49,

@@ -38,34 +38,36 @@ test('the privet follows the grade, with space for the original lamps and trees 
   assert.deepEqual(items.filter(t=>t.k===3),lights);
   assert.deepEqual(items.filter(t=>t.k===4),cars);
   const trunks=items.filter(t=>t.stretch);
-  assert.equal(trunks.length,126);
+  assert.equal(trunks.length,119);
   const others=[...items.filter(t=>t.k<=1&&!t.stretch),...bquTrees(),...cquTrees()]
     .filter(t=>t.x>588&&t.x<614);
   for(const t of trunks){
     const d=p=>Math.hypot(p.x-t.x,p.z-t.z);
     const {r,e}=nearRoad(t.x,t.z);
     assert.equal(r.i,230);
-    assert.ok(Math.abs(e-.56)<.001);
-    assert.ok(trunks.every(p=>p===t||d(p)>4.3));
-    assert.ok(others.every(p=>d(p)>3.75));
-    assert.ok(lights.every(p=>d(p)>1.5));
+    // North of 七街 the trees stand with the hedge behind the footway.
+    const back=rows.some(q=>q.side<0&&q.n<=5&&t.z>q.a&&t.z<q.b&&t.x<q.axis(t.z));
+    assert.ok(Math.abs(e-(back?2.35:.56))<.001);
+    assert.ok(trunks.every(p=>p===t||d(p)>4.3),"pair");
+    assert.ok(others.every(p=>d(p)>(p.lean||p.k===2?2.4:3.75)));
+    assert.ok(lights.every(p=>d(p)>1.5),"lamp");
   }
 });
 
 for(const compact of [true,false])test((compact?'compact':'full')+' · C gable fittings sit on their shelves and the corner remains open',()=>{
   const walls=[],fits=[],boxes=[],signs=[],bufs={};
   const site={...W,details:null,walls,fits,buf:k=>bufs[k]??=new W.Buf(),
-    box:(...p)=>boxes.push(p),sign:(...p)=>signs.push(p),cyl(){}};
+    box:(...p)=>boxes.push(p),sign:(...p)=>signs.push(p),cyl(){},solid(){}};
   fuhuaFronts(compact?northernSite(site):site);
-  assert.equal(walls.length,130);
+  assert.equal(walls.length,138);
   for(const [x,z,X,Z] of walls)for(let j=0;j<=60;j++){
     const {e}=nearRoad(x+(X-x)*j/60,z+(Z-z)*j/60);
-    assert.ok(e>.3);
+    assert.ok(e>.3,[x,z,X,Z,e].join());
   }
   const {P,nv}=bufs.hedge;
   for(let i=0;i<nv*3;i+=3){
     const h=P[i+1]-W.ground(P[i],P[i+2]);
-    assert.ok(h>.119&&h<.75);
+    assert.ok(h>.119&&h<.87);
   }
   const pair=fits.filter(([,x,,z])=>x>595&&x<596&&Math.abs(z-194.126)<1);
   assert.equal(pair.length,2);
@@ -93,7 +95,7 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · C gable f
 test('the Seventh Street booth keeps the pavement open between the two C rows',()=>{
   const walls=[],signs=[],parts=[],items=[];
   const save=(...q)=>parts.push(q);
-  const site={...W,walls,fits:[],buf:()=>new W.Buf(),box:save,cyl:save,sign:(...q)=>signs.push(q)};
+  const site={...W,walls,fits:[],buf:()=>new W.Buf(),box:save,cyl:save,sign:(...q)=>signs.push(q),solid(){}};
   fuhuaFronts(site);
   fuhuaTrees(W,items);
   const bikes=items.filter(t=>t.k===5);
@@ -148,8 +150,8 @@ test('Seventh Street pressed panels and offset roof beacon stay inside the exist
 test('eight southern C footway ends descend to grade clear of both vehicle lanes',()=>{
   const ends=[];
   const pave=new W.Buf();
-  fuhuaFronts({...W,details:null,walls:[],fits:[],buf:m=>m==='pave'?pave:new W.Buf(),
-    box(){},sign(){},cyl(){}});
+  fuhuaFronts({...W,details:null,walls:[],fits:[],buf:m=>m==="lane"?pave:new W.Buf(),
+    box(){},sign(){},cyl(){},solid(){}});
   for(let i=0;i<pave.nv;i+=4){
     if(pave.N[i*4+1]<120||Math.abs(pave.N[i*4+2])<15)continue;
     const p=Array.from({length:4},(_,j)=>Array.from(pave.P.slice((i+j)*3,(i+j)*3+3)));

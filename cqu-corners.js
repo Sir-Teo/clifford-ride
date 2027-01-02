@@ -2,7 +2,7 @@
 // boards beside the stair doors. Every plate and disc below was read from
 // the street views of 2 May 2017. See docs/cqu-corners.md.
 import {DoubleSide,MeshStandardMaterial,SphereGeometry} from './lib/three.module.min.js';
-import {cquPoint,cquRoads} from './cqu-site.js';
+import {vergeKerb,cquPoint,cquRoads} from './cqu-site.js';
 import {cquCars,cquTrees} from './cqu-parking.js';
 import {cquGables} from './cqu-gables.js';
 import {gardenGrowth} from './cqu-growth.js';
@@ -242,17 +242,19 @@ export function cquCorners(W){
       // The south row of 十二街 and the north row of 十三街 stop at the
       // garden, but the signs stand out on 福华路.
       const garden=end>0&&(n===12||n===13),east=Math.max(S,N);
-      const at=(side,d)=>{const x=(garden?east:side>0?S:N)+end*d;return [x,z(x)+side*(r.w/2+.3)]};
+      // Posts stand at the end of the planted verge where there is one.
+      const beds=side=>!garden&&row.some(s=>s.side===-side);
+      const at=(side,d,bed)=>{const x=(garden?east:side>0?S:N)+end*(bed?bed-.9:d);return [x,z(x)+side*(r.w/2+(bed?2.14:.3))]};
       const faces=((end<0?west:east)[n]??'').split(' ').filter(Boolean);
       let side=end<0?1:-1;
       if(faces[0]==='N'||faces[0]==='S')side=faces.shift()==='N'?-1:1;
       // Plates run into the street from the corner. Those of 25th stand
       // at its north side, where the C区 houses are.
       if(!(n===16&&end>0)){
-        const q=n===25?-1:1,[x,Z]=at(q,.12);
-        gooseneck(W,x,Z,-end,0,plate(n),.07);
+        const q=n===25?-1:1,bed=beds(q)&&.55,[x,Z]=at(q,.12,bed);
+        gooseneck(W,x,Z,-end,0,plate(n),bed?.2:.07);
       }
-      if(faces.length){const [x,Z]=at(side,.78);post(W,x,Z,end,0,faces,.07)}
+      if(faces.length){const bed=beds(side)&&.8,[x,Z]=at(side,.78,bed);post(W,x,Z,end,0,faces,bed?.2:.07)}
       if(n===25&&end<0){
         // A small plate of its own on a black post.
         const [x,Z]=at(1,1.5),y=ground(x,Z)+.07;
@@ -279,9 +281,9 @@ export function cquCorners(W){
     for(const side of [-1,1]){
       let last=side<0?402:424;
       for(const s of row)if(s.side===side){
-        const u=s.width/2-.28,[x,z]=cquPoint(s,u,s.kerb(u)-.17);
+        const u=s.width/2-.28,[x,z]=cquPoint(s,u,(vergeKerb(s)||s.kerb(u))-.3);
         if(x-last<38||!open(x,z,.95))continue;
-        lamp(W,x,z,.07);last=x;
+        lamp(W,x,z,vergeKerb(s)?.2:.07);last=x;
       }
     }
     // Service cable stapled along each free gable, slack between fixings.
@@ -295,8 +297,8 @@ export function cquCorners(W){
     // One dark and one blue bin by the gaps between the blocks.
     const north=row.filter(s=>s.side>0&&s.last);
     for(const s of north.slice(0,-1)){
-      const u=s.width/2+(s.group?.5:1.5),[x,z]=cquPoint(s,u,s.kerb(u)-.34);
-      if(open(x+.3,z,1.25))bins(W,x,z,1,(n*5+s.group)%4,.07);
+      const u=s.width/2+(s.group?.5:1.5),[x,z]=cquPoint(s,u,(vergeKerb(s)||s.kerb(u)-.68)+.34);
+      if(open(x+.3,z,1.25))bins(W,x,z,1,(n*5+s.group)%4,.12);
     }
   }
   cquGables(W);
