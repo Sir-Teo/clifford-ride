@@ -61,9 +61,9 @@ export function looseStrip(W,at,length,out,{h=.5,w=.4,tone=tones.weed,seed=1,bot
 }
 
 // The airy crown of a small garden tree or tall shrub: tiers of sprays
-// leaning out from the stem. Only smallTree draws it, so a crown always
-// has a trunk under it.
-function looseCrown(W,x,y,z,r,h,tone,seed=1){
+// leaning out from the stem. Standing alone it is a rounded shrub, so never
+// leave one in the air without a trunk.
+export function looseCrown(W,x,y,z,r,h,tone,seed=1){
   if(!leafy(W))return;
   const B=W.buf('vergeSprays',x,z),n=W.compact?4:6;
   let s=seed*7919+13;

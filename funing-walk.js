@@ -28,6 +28,7 @@ export function gardenWalk(z,side){
 import {stopOffset} from './fuyin-stop.js';
 import {innerPoint} from './funing-inner-plan.js';
 import {insidePoint} from './tianhu-footway.js';
+import {terraceTurns} from './fuhua-turns.js';
 export const hillside=[[35,5.4],[40.85,5.4],[41.7,7.4],[42.8,10.65],[43.56,11.38],
   [46.4,11.38],[48.1,10.49],[90.8,10.49],[91.95,9.1],[92.7,6.05],[93.6,5.4],[99,5.4]];
 const route=hillside.map(([d,t])=>[0,...innerPoint(d,t)]);
@@ -73,6 +74,13 @@ const fuhua=lane(5.7);
 const westFuyin=[[74.8,77,lane(4.95)],[117,135,lane(stopOffset)],
   [291,311,lane(4.08)],[323,330,lane(4.05)]];
 const eastFuyin=[[875.4,879.4,lane(5.95)]];
+// South of 七街 the hedge of 福华路 stands at the kerb on both sides, so people
+// keep to the edge of the lane there and step up only at the paved corners.
+const mouths=[80,...terraceTurns.flatMap(t=>t[0]===230&&t[1]<748?[t[1]]:[])];
+const kerbside=(d,line)=>{
+  const near=d<80||d>746?0:Math.min(...mouths.map(c=>Math.abs(c-d)));
+  return lane(Math.min(line.offset,4.05+.45*Math.max(0,7-near)));
+};
 const westFuhua=[[376,380,lane(5.47)],[539,543,lane(4.98)]];
 const eastFuhua=[[376,380,lane(6.46)],[710,713,lane(6.11)],[744,748,lane(5.53)]];
 export function cquWalk(i,d,side){
@@ -86,15 +94,15 @@ export function cquWalk(i,d,side){
   if(d<(i===9?12:side<0?83:0)||d>(i===9?957:966))return;
   // First Street meets the avenue just before the northern parking row.
   if(i===230&&d>952)return d>=956?through:lane(5.7-(d-952)*.075);
-  const line=i===9?through:fuhua;
-  const spans=i===9?(side<0?westFuyin:eastFuyin):(side<0?westFuhua:eastFuhua);
+  const own=i===9,line=own?through:fuhua,mend=own?l=>l:l=>kerbside(d,l);
+  const spans=own?(side<0?westFuyin:eastFuyin):(side<0?westFuhua:eastFuhua);
   for(const [a,b,edge] of spans){
     if(d<a-3)break;
     if(d>b+3)continue;
     const t=Math.max(a-d,d-b)/3;
-    return t<=0?edge:lane(edge.offset+(line.offset-edge.offset)*t);
+    return mend(t<=0?edge:lane(edge.offset+(line.offset-edge.offset)*t));
   }
-  return line;
+  return mend(line);
 }
 
 // The parallel and angled rows change sides between the D区 courts.

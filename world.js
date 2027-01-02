@@ -676,7 +676,8 @@ function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s
     else{float cab=step(w.y,.68)*step(abs(z-.6),.2);c=mix(c*.85,vec3(.3,.2,.13),cab*step(.45,h2));}
     ${home?roomLayers:''}
     ${home?`{float tc=.2/max(-dot(d,n),.06);vec2 wc=f+g*tc;float h3=wh(id*.311+bs+7.1),h4=wh(id*.173+bs+1.9),cw=mix(.24,.44,h3),on=0.;if(h4<.72)on=step(.5-cw,abs(wc.x-.5));else if(h4<.9)on=step(mix(.35,.62,h3),wc.y);
-      if(tc<t&&on>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}}`:''}
+      // Nearly black glass marks a dim flat with few curtains.
+      float dim=smoothstep(.014,.026,vColor.g);if(tc<t&&on*step(h3,.3+dim)>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}c*=mix(.34,1.,dim);}`:''}
     c*=mix(1.,.28,z)*(.75+.5*h);totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*c*c*3.4+c*roomL*(.5+.5*(1.-smoothstep(0.,1.,z))),k);}}`)};
   const rk='rooms-'+(home?'h':'n')+(bay?'b':'')+(m.emissiveMap?.format===T.RedFormat?'r':'');
   const prev=m.customProgramCacheKey;

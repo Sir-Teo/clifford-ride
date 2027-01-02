@@ -105,22 +105,25 @@ function pavement(W,run){
   }
 }
 
-// A pair of tiled shelves, condensers and their short external drains.
+// Tiled shelves, condensers and their short external drains.
 // Mount to the end plane, away from both the stair and the stack of
 // windows 3.73 m along the wall. The fan mesh is shared with the houses.
 function services({box,fits},s){
   const x=s.x+s.width/2,z=s.z+s.slope*s.width/2+s.side*6.08;
   const pair=s.n===6||s.n===14,upper=s.n%3===1;
   const y=s.base+(upper?6.28:3.16);
-  for(const d of (pair?[-.53,.53]:[0])){
-    const Z=z+d;
-    box('plain',x+.248,y,Z,.53,.106,1.033,coping);
-    box('plain',x+.23,y+.884,Z,.51,.083,1.061,white);
-    fits.push([3,x+.01,y+.456,Z,Math.PI/2,1,1,[.78,.8,.78]]);
+  // Where there are two they stand one above the other, as at the seventh
+  // and the fifteenth street corners. Stop 09004800121705021546076249B.
+  for(const d of pair?[0,1.17]:[0]){
+    const Z=z;
+    box('plain',x+.248,y+d,Z,.53,.106,1.033,coping);
+    if(pair)box('plain',x+.2,y+d,Z+.49,.4,d?.1:1.17,.07,coping);
+    else box('plain',x+.23,y+.884,Z,.51,.083,1.061,white);
+    fits.push([3,x+.01,y+.456+d,Z,Math.PI/2,1,1,[.78,.8,.78]]);
     for(const off of [-.325,.325])
-      box('metal',x+.18,y-.117,Z+off,.41,.035,.038,'#727872',0,0,.48);
+      box('metal',x+.18,y+d-.117,Z+off,.41,.035,.038,'#727872',0,0,.48);
   }
-  const Z=z+(pair?1.142:.609);
+  const Z=z+.609;
   box('metal',x+.083,s.base+2.71,Z,.059,y-s.base-2.14,.056,rim);
   box('metal',x+.083,y+.514,Z-.117,.061,.064,.265,rim);
 }

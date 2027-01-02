@@ -10,14 +10,14 @@ import {condenser,eyebrow,gasRiser,ledge,sideDoor,wallFrame,wear} from './facade
 // frame], a post box and a pair of lanterns. Measured from the stops in
 // docs/fuhua-courts.md. The door of 3:1 is inferred from its neighbours.
 const ends={
-  '2:-1':{door:[-522.2,2.3],meters:-523.55,loose:-525.3},
-  '2:1':{door:[-506.2,2.35],meters:-504.95,win:[-509.6,1.95,'#e6e8e6'],loose:-503},
+  '2:-1':{door:[-522.2,2.3],meters:-523.55},
+  '2:1':{door:[-506.2,2.35],meters:-504.95,win:[-509.6,1.95,'#e6e8e6']},
   '3:-1':{unit:-484.4,vine:-483},
   '3:1':{door:[-466.2,2.6],meters:-464.9},
   '4:-1':{door:[-442.2,2.8],unit:-437.2},
   '4:1':{door:[-424.9,3.1],meters:-423.6,post:-423.55,win:[-428.9,1.95,'#4a3a22']},
   '5:-1':{win:[-400.6,1.9,'#4a3a22']},
-  '9:-1':{high:-242.3,loose:-239},
+  '9:-1':{high:-242.3},
   '5:1':{door:[-383.6,2.8],lanterns:true},
 };
 export const gableEnds=(s,d)=>d>0&&s.x+s.width/2>590&&ends[s.n+':'+s.side]||null;
@@ -41,13 +41,11 @@ export function cquGables(W){
       // Most gables along the avenues carry a unit on every other floor.
       if(!j||q%5>(street?2:0))continue;
       condenser(F,t*(busy?1.9:q%2?5.5:1.9),y+.82,{foot:Math.max(s.foundation,s.base-.2),
-        hood:q%3>0,tone:q%7<4?[.77,.78,.74]:[.62,.63,.58],flip:k&1});
+        hood:q%3>0,stack:q%4<2&&j<s.floors-1?1:0,tone:q%7<4?[.77,.78,.74]:[.62,.63,.58],flip:k&1});
     }
-    // Runs from the coping, and one or two fields of loose tile at head height.
+    // Runs from the coping.
     const top=s.base+s.floors*3.12;
     wear(F,0,t*(1.6+(k>>3)%3),top-.03,2.9,4.2,k&2);wear(F,0,t*(7.4+(k>>5)%3),top-.03,3,4.6,k&4);
-    wear(F,2+(k&1),t*(7.2+(k>>6)%2),s.base+2.3+.3*((k>>7)%3),4.2,3.3,k&8);
-    if(k%3)wear(F,3-(k&1),t*(2.1+(k>>8)%2),s.base+1.9+.4*((k>>9)%4),3.8,3,k&16);
     if(!compact&&k%4===1){
       F.block('plain',t*.95,.1,s.base+1.05,.44,.62,.2,'#a5a69c');
       F.block('metal',t*.95,.05,s.base+1.67,.05,2.2,.05,'#aaa99f');
@@ -58,7 +56,7 @@ export function cquGables(W){
 }
 
 // The frame runs north from the back wall line on this side.
-function fittings(W,F,x,u,{door,meters,win,unit,post,vine,loose,lanterns,high}){
+function fittings(W,F,x,u,{door,meters,win,unit,post,vine,lanterns,high}){
   const g=z=>W.ground(x+.1,z)+.12;
   if(door)sideDoor(F,u(door[0]),g(door[0]),{width:door[1],lanterns,tint:'#54413a',bronze:true});
   if(meters)for(const [i,c] of ['#b9bdb9','#8d9a92'].entries())
@@ -82,6 +80,5 @@ function fittings(W,F,x,u,{door,meters,win,unit,post,vine,loose,lanterns,high}){
     for(let i=0;i<4;i++)F.block('metal',at-.27+i*.18,.14,y-.02,.016,.66,.016,'#4d4f4c');
     eyebrow(F,at,y+.7,1.1,.34);F.block('plain',at,.1,y-.07,.85,.07,.2,ledge);wear(F,1,at,y-.08,.7,1.5,0);
   }
-  if(loose)for(const k of [0,1.1])wear(F,2,u(loose)+k,g(loose)+3.5,2.6,3.2,k>0);
   if(vine)for(let i=0;i<3;i++)looseStrip(W,t=>{const z=vine-1.5+t;return [x+.06,g(z)+.5+i*.9,z]},3.2-i*.7,[1,0],{h:1.2,w:.16,tone:tones.dark,seed:77+i});
 }

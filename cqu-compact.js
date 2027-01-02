@@ -82,7 +82,7 @@ export function compactBayGlass(s,B,n){
   return true;
 }
 
-const wall='#e2e1d9',ledge='#ccc9bd',stone='#bbb9ae',ink='#3f4444';
+const wall='#e0e3e4',ledge='#c8c9c5',stone='#bbb9ae',ink='#3f4444';
 const rect=(u,v,U,V)=>[[u,v],[U,v],[U,V],[u,V]];
 // The fascia runs continuously below four courses of clay tile on 十一街.
 // The back is inset slightly into the stair, leaving no coplanar faces.

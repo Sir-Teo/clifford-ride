@@ -9,7 +9,8 @@ import {brown,wearSheet,wearUV} from './facade-kit.js';
 import {terraceColour,terraceHatch,terraceSurvey,tileRepair} from './cqu-roofs.js';
 
 const white='#fafaf5',stone='#d3d1c7',shadow='#aca99f',silver='#a9acaa',steel='#414342';
-const glass=[[.035,.055,.061],[.034,.043,.047],[.048,.068,.064],[.042,.055,.062]];
+// Open or behind dark glass in nearly every view, so the rooms stay dim.
+const glass=[[.009,.013,.014],[.01,.012,.013],[.012,.016,.015],[.03,.042,.046]];
 const one3=[1,1,1];
 const lip=11.4,recess=10.86,shaft=1.04,fh=3.12,top=3*fh;
 const uv=(w=1,h=1,x=0,y=0)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
@@ -503,7 +504,7 @@ function roofCover(k,s,side,tint,opaque){
 
 export function cquBlock(env,s){
   const k=tools(env,s,terraceMosaic(env)),rnd=env.rng(s.seed);
-  const c=['#dbd8cf','#edece4','#c3c3ba','#d1cfc8'][rnd()*4|0];
+  const c=['#e2e4e4','#f1f2f1','#d2d5d5','#dcdfdf'][rnd()*4|0];
   entry(k,s,c);
   if(s.pitched&&env.fits&&s.seed%3)env.fits.push([3,...k.point(0,5.573,11.339),
     k.angle+(s.side<0?Math.PI:0),1,1,[.76,.77,.71]]);

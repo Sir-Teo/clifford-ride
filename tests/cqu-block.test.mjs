@@ -152,11 +152,12 @@ test('one shared mosaic per scene and repeatable balcony and terrace details',()
     cquBlock(env,s);
     assert.deepEqual(inspect(s),inspect(s));
   }
-  assert.equal(count,1);
-  assert.ok(env.mats.bquTile.map);
+  // The wall is drawn by the shader, with no sheet of its own.
+  assert.equal(count,0);
+  assert.ok(env.mats.bquTile.customProgramCacheKey());
 });
 
-test('A/B/C walls share one texture and batch key in either build order',()=>{
+test('A/B/C walls share one material and batch key in either build order',()=>{
   const draws=[[bquBlock,W.D.aqu.sites[0]],[bquBlock,W.D.bqu.sites[0]],[cquBlock,sites[0]]];
   for(const sequence of [draws,draws.slice().reverse()]){
     let canvases=0;
@@ -168,7 +169,8 @@ test('A/B/C walls share one texture and batch key in either build order',()=>{
       assert.ok(used.has('bquTile'));
       assert.ok(!used.has('cquTile'));
     }
-    assert.equal(canvases,1);
+    assert.equal(canvases,0);
+    assert.ok(env.mats.bquTile);
   }
 });
 
