@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import {streetVisibility,instanceView} from '../instance-view.js';
 import {roadIndex,roadLift,spatialHash,parkedAvoidance} from '../navigation.js';
+import {crowd} from './folk-kit.mjs';
 import {makeLife} from '../life.js';
 
 test('a stationary street reculls only after a band, camera or shadow change',()=>{
@@ -106,25 +107,28 @@ test('traffic queries follow the deflected lane and deduplicate parked cars per 
   }
 });
 
-test('gate figures keep their height across detail switches and resample on a new street',()=>{
+test('gate figures keep their height across detail switches and resample on a new street',async()=>{
   let samples=0;
   const geometry=new T.BufferGeometry(),material=new T.MeshBasicMaterial();
   const life=makeLife({S:new T.Scene(),W:{roads:[],at(){}},veh:[],
     surf:(x,z)=>{samples++;return z+2},blocked:()=>false,
     scoot:{scoot:[geometry],scootM:material},gates:[[0,4,.1,'talk',3],[0,174,1,'talk',4]]});
   life.people.length=0;
-  const lod=[0,1].map(()=>({m:new T.InstancedMesh(geometry,material,1),
-    iF:new T.InstancedBufferAttribute(new Float32Array(3),3)}));
-  life.dress({who:[{lod}],dur:{talk:3},clips:{talk:[0,24]}});
-  for(const [z,index,height] of [[0,0,6],[-18,1,6],[0,0,6],[170,0,176]]){
+  const {folk,restore}=await crowd();
+  life.dress(folk);
+  const drawn=()=>[0,1].map(k=>folk.who.map(w=>w.lod[k]).find(l=>l.m.count));
+  for(const [z,index,height] of [[-4,0,6],[-18,1,6],[-4,0,6],[163,0,176]]){
     life.update(.05,0,z,true,99);
-    assert.equal(lod[index].m.count,1);
+    // The nearest level is still on its way, so the middle one shows.
+    const lod=drawn();
+    assert.ok(lod[index]&&!lod[1-index]);
     assert.equal(lod[index].m.instanceMatrix.array[13],height);
   }
+  restore();
   assert.equal(samples,2);
 });
 
-test('a gate resident outside the view keeps a cached pose for turns and low sun',()=>{
+test('a gate resident outside the view keeps a cached pose for turns and low sun',async()=>{
   const geometry=new T.BufferGeometry(),material=new T.MeshBasicMaterial();
   const camera=new T.PerspectiveCamera(60,1,.1,200),sunDirection=new T.Vector3(0,1,0);
   const g=[0,21,.1,'talk',3];
@@ -133,22 +137,23 @@ test('a gate resident outside the view keeps a cached pose for turns and low sun
     surf:()=>{samples++;return 1},blocked:()=>false,
     scoot:{scoot:[geometry],scootM:material},gates:[g]});
   life.people.length=0;
-  const lod=[0,1].map(()=>({m:new T.InstancedMesh(geometry,material,1),
-    iF:new T.InstancedBufferAttribute(new Float32Array(3),3)}));
-  life.dress({who:[{lod}],dur:{talk:3},clips:{talk:[0,24]}});
+  const {folk,restore}=await crowd();
+  life.dress(folk);
+  const drawn=()=>[0,1].map(k=>folk.who.map(w=>w.lod[k]).find(l=>l.m.count));
   const step=()=>{
     life.update(.05,0,0,true,99);
-    return lod[1].m.count;
+    return +!!drawn()[1];
   };
   assert.equal(step(),0);
   camera.rotation.y=Math.PI;
   assert.equal(step(),1);
-  const pose=lod[1].m.instanceMatrix.array.slice(),phase=lod[1].iF.array.slice();
+  const lod=drawn(),pose=lod[1].m.instanceMatrix.array.slice(),phase=lod[1].iF.array.slice();
   camera.rotation.y=0;
   assert.equal(step(),0);
   sunDirection.set(0,.1,-.995);
   assert.equal(step(),1);
   assert.equal(samples,1);
+  restore();
   assert.deepEqual(lod[1].m.instanceMatrix.array,pose);
   assert.notDeepEqual(lod[1].iF.array,phase);
 });

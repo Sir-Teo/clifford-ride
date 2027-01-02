@@ -18,7 +18,7 @@ const walk=2.2,sprint=5.4;
     if(process.env.PACKED_MODELS){
       p.on('request',r=>{
         const file=new URL(r.url()).pathname.split('/').pop();
-        if(/^(cars|scooter|walker|people-base|people-extra|people-index)\.(bin|json)$/.test(file))models.push(file);
+        if(/^(cars|scooter|walker|people-base|people-extra|people-index|folk)\.(bin|json)$/.test(file))models.push(file);
       });
       p.on('console',m=>{
         if(/Using the built-in (cars|scooters|walker)|Using the plain figures|Using six avatars|Skipping avatar/.test(m.text()))errors.push(m.text());
@@ -81,12 +81,12 @@ const walk=2.2,sprint=5.4;
       const full=await p.evaluate(()=>ride.quality==='full');
       await p.waitForFunction(full=>{
         const walker=ride.S.getObjectByName('Walker').getObjectByProperty('isSkinnedMesh',true);
-        return !!walker.material.normalMap&&(!full||ride.S.children.filter(o=>o.geometry?.attributes?.sj).length===26);
+        return !!walker.material.normalMap&&(!full||ride.S.children.filter(o=>o.geometry?.attributes?.sj).length>=30);
       },full,{timeout:30000}).catch(cause=>{
         throw Error('Model loading failed '+JSON.stringify({models,errors,failed:failed.slice(0,5)}),{cause});
       });
       assert.deepEqual(models.sort(),full?
-        ['cars.bin','people-base.bin','people-extra.bin','scooter.bin']:['cars.bin','walker.bin']);
+        ['cars.bin','folk.bin','people-base.bin','scooter.bin']:['cars.bin','walker.bin']);
     }
     await snap('lawn');
     await p.keyboard.down('w');
