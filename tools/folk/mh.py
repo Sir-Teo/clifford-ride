@@ -105,7 +105,7 @@ def normals(P,T):
     n=np.zeros_like(P);c=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]])
     for i in range(3):np.add.at(n,T[:,i],c)
     return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
-THUMB=.30
+THUMB=.20
 def curl(V):
     # Loose hands: bend every finger about its own knuckle axis, more towards the tip and little finger.
     V=V.copy();O=V.copy()
@@ -116,11 +116,13 @@ def curl(V):
         across=j(5,1)-j(2,1);along=j(3,2)-joint(O,f'joint-{s}-hand');palm=np.cross(along,across)
         ref=j(1,2)-j(3,1);palm*=np.sign(palm@ref) or 1   # the thumb sits on the palm side
         acc=np.zeros_like(V);tot=np.zeros(NB)
-        for f,nm,amt in((2,'index',(.16,.28,.2)),(3,'middle',(.20,.32,.22)),(4,'ring',(.25,.36,.25)),(5,'pinky',(.28,.36,.26)),(1,'thumb',(.0,.10,.14))):
+        for f,nm,amt in((2,'index',(.10,.17,.10)),(3,'middle',(.13,.20,.12)),(4,'ring',(.16,.23,.14)),(5,'pinky',(.18,.25,.15)),(1,'thumb',(.0,.06,.08))):
             M=np.eye(4);ax=np.cross(along,palm)
             if f==1: # the thumb rests beside the hand
                 p=j(1,1);d=j(1,4)-p;d/=np.linalg.norm(d);al=along/np.linalg.norm(along);a=np.arccos(np.clip(d@al,-1,1));R=rot(np.cross(d,al),max(0,a-THUMB))
                 T=np.eye(4);T[:3,:3]=R;T[:3,3]=p-R@p;M=T@M
+            else: # fingers lie side by side
+                p=j(f,1);d=j(f,4)-p;pn=palm/np.linalg.norm(palm);d=d-pn*(d@pn);al=along-pn*(along@pn);a=np.arctan2(np.cross(d,al)@pn,d@al);R=rot(pn,a*.55);T=np.eye(4);T[:3,:3]=R;T[:3,3]=p-R@p;M=T@M
             for i in range(3):
                 p=j(f,i+1);a=amt[i];d=j(f,i+2)-p
                 R=rot(ax,a)

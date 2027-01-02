@@ -73,6 +73,13 @@ class Body:
         if head is not None:
             for j,q in((4,.5),(5,1)):D[:,j]=D[:,j]@rot((1,0,0),np.full(n,head*q))
         s.add(name,D,r,s.clips[base][2] or 1.2,False)
+    def calm(s,name,k,far=.34):
+        # talking hands stay near the body: part of the way back to hanging arms, and more when they reach out
+        a,n,_=s.clips[name];i,m,_=s.clips['stand'];D=np.concatenate(s.D);r=np.concatenate(s.R);rel=lambda A:np.einsum('fba,fjbc->fjac',A[:,3],A[:,6:14]);rest=rel(D[i:i+m+1]);rest=rest[(np.linspace(0,m,n+1)).astype(int)];W=D[a:a+n+1].copy();own=rel(W);_,P=fk(W,r[a:a+n+1],s.J);C=W[:,3]
+        for side,(u,h) in((0,(7,9)),(4,(11,13))):
+            v=np.einsum('fba,fb->fa',C,P[:,h]-P[:,u]);out=np.hypot(v[:,0],v[:,2]);q=np.clip((out-far)/.22,0,1);w=k+(.92-k)*q*q*(3-2*q);w=np.convolve(np.r_[w[-9:-1],w,w[1:9]],np.hanning(17)/np.hanning(17).sum(),'same')[8:-8]
+            for j in range(4):W[:,6+side+j]=np.einsum('fab,fbc->fac',C,slerpM(own[:,side+j],rest[:,side+j],(w*(.9 if j==3 else 1))[:,None]))
+        _,Q=fk(W,r[a:a+n+1],s.J);o=lambda P:[round(float(np.hypot(*(P[:,h]-P[:,u])[:,[0,2]].T).max()),2) for u,h in((7,9),(11,13))];print('calm',s.x,name,o(P),'->',o(Q));D[a:a+n+1]=W;s.D=[D];s.R=[r]
     def synth(s,name,sec,rows,fn):
         t=np.linspace(0,1,rows+1);g=fn(t,s);n=rows+1;k=s.J[9,0]/.6;sc=1 if s.x=='m' else .955
         D=np.repeat(np.eye(3)[None,None],n,0).repeat(22,1);r=np.stack([g['x'],s.J[0,1]-g['drop'],g.get('z',0*t)],-1)
@@ -137,6 +144,7 @@ def build(x):
         s.hold(b,p+'walkumbrella',R=(-.17,1.17,.27));s.arms(b,'bag',p+'walkbag',sway=.55,still=True);s.hold(b,p+'walkpram',L=(.17,1.0,.36),R=(-.17,1.0,.36),tl=-1.2,tr=1.2,follow=.25)
     s.arms('walk','phone','walktext',head=.7,sway=.04,still=True);s.arms('walk','call','walkcall',sides='R',sway=.05,still=True)
     for n,q,sec in(('old','Old_FW',None),('heavy','Heavyset_FW',None),('pockets','HandsInPockets_FW',None),('behind','ArmsBehindBack_FW',None),('pocketstand','HandsInPockets_ID',12),('behindstand','ArmsBehindBack_ID',12)):style.add(s,slerpM,n,q,sec,{'old':'slow','heavy':'walk'}.get(n))
+    for n,k in(('talk',.42),('talk2',.42),('listen',.45),('nod',.45)):s.calm(n,k)
     D=np.concatenate(s.D);r=np.concatenate(s.R);M,P=fk(D,r,s.J);return s,D,r,M,P
 def gait(s,M,name,names):
     # travel of the planted shoe for every step of the cycle, and the height of its sole

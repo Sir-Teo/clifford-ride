@@ -242,7 +242,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
       // Keep both stationary neighbours clear of the zebra landing.
-      // Their centres straddle d by 42 cm and other walkers sidestep
+      // Their centres straddle d by 52 cm and other walkers sidestep
       // within 70 cm. A pair here can pin the final step indefinitely.
       if(o.chat&&sites.get(road)?.some(mark=>Math.abs(mark-d)<1.5))continue;
       // One conversation to a spot, or two pairs stand inside one another.
@@ -284,7 +284,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       let L=o.s<.8&&A[2].length?A[2]:A[o.w];
       if(o.rider)L=ride[o.w].length?ride[o.w]:L;
       // An invented resident keeps the figure of their card.
-      const own=o.path?.person&&folk.who.find(w=>w.name===modelOf(o.path.person));
+      const own=o.path?.person?folk.who.find(w=>w.name===modelOf(o.path.person)):o.path?.cast&&folk.who.find(w=>w.id===o.path.cast);
       recast(o,own||L[(L.k=(L.k||0)+1)%L.length]);
     }
     for(const k of kinds)k.m.visible=false;
@@ -315,7 +315,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const K=kinds[o.w],c=cnt[o.w]++;
       if(folk){
         const f=o.frame=actFrame(o,o.who,time.value,o.am,sky);
-        p0.y-=f[3]*size-(activities[o.act]?.sit&&o.seat!=null?o.seat-.47:0);
+        p0.y-=f[3]*size-(activities[o.act]?.sit&&o.path?.seat?o.path.seat-.47*size:0);
         return drawFolk(o,o.who,mx.compose(p0,q0,s0.setScalar(size)).elements,eye(p0.x,p0.z,x,z),o.look||0,x-p0.x,z-p0.z);
       }
       K.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(o.s)).elements,16*c);
@@ -376,6 +376,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     const path=o.path;
     if(path.person)return !path.away;
     if(path.place)return !!plan&&path.rank<plan.places[path.place];
+    if(path.area==='lesson')return !plan?.live||Math.max(plan.places.school,plan.places.study)>.1;
     const wet=water>.5&&(path.dry||path.deck||path.area==='track');
     if(wet)return false;
     if(plan?.live){
@@ -698,15 +699,16 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const path=o.path;
       o.visible=false;
       // Reject distant circuits before sampling turns or ground height.
-      // Nobody opens an umbrella at the reception desks.
-      o.roof=path.area==='reception';
+      // Nobody opens an umbrella at the reception desks or in class.
+      const lesson=path.area==='lesson';
+      o.roof=lesson||path.area==='reception';
       if(!shown(o,night,water)||!nearby(path,x,z)){
         o.side=0;
         continue;
       }
       // The detailed figures have a routine of their own and keep their place.
       const danced=!!folk&&!!path.square;
-      o.act=danced?'dance':path.sway?'taichi':null;
+      o.act=danced?'dance':path.sway?'taichi':path.act??null;
       if(danced){o.x=path.x;o.z=path.z;o.h=0}
       else if(path.speed)positionOnPath(path,time.value,o);
       else{
@@ -715,7 +717,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):path.sway?.9+.5*Math.sin(time.value*.9):.15;
       }
       const d2=distanceSq(x-o.x,z-o.z);
-      if(d2>range*range||on&&!path.speed&&d2<.48**2){
+      if(d2>(lesson?900:range*range)||on&&!path.speed&&d2<.48**2){
         o.side=0;
         continue;
       }

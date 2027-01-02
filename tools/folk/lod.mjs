@@ -24,10 +24,10 @@ for(const id of ORDER){
   const A=new Float32Array(n*6),headY=1.47;for(let i=0;i<n;i++){A[i*6]=v.n[i*3];A[i*6+1]=v.n[i*3+1];A[i*6+2]=v.n[i*3+2];A[i*6+3]=v.u[i*2];A[i*6+4]=v.u[i*2+1];A[i*6+5]=Math.hypot(v.f[i*3],v.f[i*3+1],v.f[i*3+2])*60}
   const face=i=>v.p[i*3+1]>headY&&(v.z[i]===0||v.z[i]===9);
   const part=(t,z)=>{const q=[];for(let i=0;i<t.length;i+=3)if(z(t[i]))q.push(t[i],t[i+1],t[i+2]);return Uint32Array.from(q)};
-  const cut=(t,target,flags=[])=>{if(t.length/3<=target)return t;if(!target)return [];const [q]=S.simplifyWithAttributes(t,v.p,3,A,6,[.45,.45,.45,.5,.5,.6],null,Math.floor(target)*3,.5,flags);if(target<800&&q.length/3>target*1.35){const [p]=S.simplifySloppy(t,v.p,3,null,Math.floor(target)*3,.5);return p.length?p:q}return q};
+  const cut=(t,target,flags=[],uv=.5)=>{if(t.length/3<=target)return t;if(!target)return [];const [q]=S.simplifyWithAttributes(t,v.p,3,A,6,[.45,.45,.45,uv,uv,.6],null,Math.floor(target)*3,.5,flags);if(target<800&&q.length/3>target*1.35){const [p]=S.simplifySloppy(t,v.p,3,null,Math.floor(target)*3,.5);return p.length?p:q}return q};
   const card=i=>v.z[i]===4&&v.m[i]!==7;const groups=b=>[z=>face(z),i=>v.z[i]===4&&!card(i),card,i=>v.z[i]===5||v.z[i]===6||v.z[i]===8,i=>(v.z[i]===0||v.z[i]===9)&&!face(i),i=>v.z[i]>=1&&v.z[i]<=3,i=>v.z[i]===7].map(z=>part(tri,i=>(v.m[i]&b)&&z(i)));
-  const level=(c,b)=>{const q=groups(b).map((t,i)=>cut(t,c[i],b<4&&i===5?['LockBorder']:[]));return q.flatMap(x=>[...x])};
-  const near=level([2600,700,1e9,1e9,1500,4300,900],1),mid=level([800,160,1e9,170,700,1750,240],2),low=level([170,50,1e9,24,120,480,0],4);
+  const level=(c,b)=>{const q=groups(b).map((t,i)=>cut(t,c[i],b<4&&i===5?['LockBorder']:[],i===5?b<2?4:1.5:.5));return q.flatMap(x=>[...x])};
+  const near=level([2600,700,1e9,1e9,1500,5300,900],1),mid=level([800,160,1e9,170,700,1750,240],2),low=level([170,50,1e9,24,120,480,0],4);
   const g0=pack(v,near),g1=pack(v,[...mid,...low]);
   const nb=gzipSync(write(g0),{level:9});writeFileSync(W+id+'.bin',nb);
   const fb=write(g1);far.push(fb);who.push({id,name:id,f:r.sex==='f',age:r.age,stature:r.stature,build:r.build,height:r.height,eyes:r.eyes,cloth:r.cloth,dye:r.dye,...(r.pupil?{pupil:1}:{}),...GA[id],near:[g0.n,g0.I.length],far:[fo,g1.n,mid.length,low.length]});fo+=fb.length;

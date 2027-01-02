@@ -150,7 +150,7 @@ if(folkHair>.5)normal*=faceDirection;
   vec2 g=vNormalMapUv*GRAIN,fw=fwidth(g);float show=1.-smoothstep(.25,.8,max(fw.x,fw.y));
   if(show>.01&&folkEye<.5&&folkHair<.5){
     vec2 d=folkSkin>.5?vec2(fn(g+vec2(.35,0.))-fn(g-vec2(.35,0.)),fn(g+vec2(0.,.35))-fn(g-vec2(0.,.35)))*.26
-      :vec2(sin(g.x*3.1416+step(1.,mod(g.y,2.))*3.1416),sin(g.y*3.1416))*.035;
+      :vec2(sin(g.x*3.1416+step(1.,mod(g.y,2.))*3.1416),sin(g.y*3.1416))*.018;
     normal=normalize(normal+tbn*vec3(d*show,0.));
   }
 }

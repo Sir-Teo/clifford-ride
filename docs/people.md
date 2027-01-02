@@ -14,8 +14,8 @@ Clothes are what people wear on an ordinary warm day in the estate: polo shirts,
 
 1. A MakeHuman body is shaped by age, build and a face typical of southern China, slightly uneven from left to right, and fitted to a shared 22-joint skeleton.
 2. Each garment is cut around that body and dropped on it as cloth in Blender, standing as people stand. The folds are kept and carried back to the skeleton. Collars, hems, buttons, pockets and slipper bands are pieces of their own, with thickness.
-3. Hair is laid in several hundred narrow locks along the head, over a darker scalp that fades at the hairline. Grey hairs are mixed in by age.
-4. Skin gets a beard shadow, redder ears and nose, moles and age spots. Fabric gets its weave, melange, stripes or print. Shade between body and cloth is baked by rays.
+3. [Hair](../tools/folk/hair.py) is a sheet that follows the head from the crown, the tie or the parting to the ends. Its picture is drawn in the same direction, so the hairline and the tips end in single hairs. A painted shadow on the scalp goes on below it. A few loose locks break the outline. Grey runs through by age.
+4. Skin has one even tone with pores, a beard shadow, slightly redder ears, nose and cheeks, moles and age spots. The resting face is calm. Width of head, jaw, nose, eyes and brows differ from person to person. Fabric gets a fine weave, stripes or a small print. Only the slow folds of the simulated drape are kept, and sleeves stay close to their cut. Shade between body and cloth is baked by rays.
 
 Weaves and prints are computed. No scanned fabric and no photograph of a person is used beyond MakeHuman's own skins. The [credits](../models/folk/MAKEHUMAN-LICENSE.txt) name every source.
 
@@ -35,7 +35,7 @@ One picture of bone matrices serves the whole crowd. Most clips were recorded fo
 
 [What people do](../folk-acts.js) is one word per person, such as `umbrella` or `dance`. Without one they follow habits. They turn in place with small steps, shift their weight, look where they are about to go and swing one arm more than the other. Who walks with hands behind the back, in pockets or slowly depends on age, sex and build. Only dancers move in time together.
 
-These shares are assumptions: three quarters open an umbrella in rain, 15 % of women do in strong sun, three in ten carry shopping in the morning, just under half of those over 48 use a trolley for it, two in five men over 44 walk with hands behind the back, and one person in twenty-five walks a dog.
+These shares are assumptions: three quarters open an umbrella in rain, 15 % of women do in strong sun, three in ten carry shopping in the morning and two in ten later, just under half of those over 48 use a trolley for it, two in five men over 44 walk with hands behind the back, and one person in twenty-five walks a dog.
 
 Each walk has a step table measured from that figure's own shoes, so a planted sole stays put. `node --test tests/folk.test.mjs` prints the remaining slip.
 
@@ -49,7 +49,11 @@ Whoever was driving a car in traffic gets out on the other side, looks back and 
 
 ## The light on them
 
-Outdoors they stand in the same sun and sky as the houses. In a school room they take the room's own light: [figure-light.js](../figure-light.js) keeps a coarse copy of the light each room works out for its walls and desks and reads it at the player's place for six directions. The change runs over the first stride or two behind the door. Others in the same room share that reading. At night a figure on a pavement also takes the pool of the street lamp drawn on the ground there.
+Outdoors they stand in the same sun and sky as the houses. In a school room they take the room's own light: [figure-light.js](../figure-light.js) keeps a coarse copy of the light each room works out for its walls and desks and reads it at the player's place for six directions. The change runs over the first stride or two behind the door. Others in the same room share that reading. At night a figure on a pavement also takes the pool of the street lamp drawn on the ground there. [Lit shop windows](../shop-glow.js) add a soft glow of about five metres to the same map. Its strength is our choice, and shutters and dark fronts give none.
+
+Two people who stop to talk stand about a metre apart. The recorded gestures are drawn in so that no hand reaches out further than about 30 cm from the shoulder.
+
+A teacher and three pupils are in the [Lower Elementary classroom](../school-people.js) by day and for evening study. The room and its chairs follow the school's pictures. The lesson, the seats and the faces are invented.
 
 ## What was observed
 
