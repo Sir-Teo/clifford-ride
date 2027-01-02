@@ -343,6 +343,9 @@ def make(c):
     g=gar['top'];e_=np.minimum(*[-(g[0]-e[1])@e[2] if k==0 else -(g[0]-e[1])@e[2] for k,e in enumerate(g[4]['ends'])]);e_=np.minimum(np.abs((g[0]-g[4]['ends'][0][1])@g[4]['ends'][0][2]),np.abs((g[0]-g[4]['ends'][1][1])@g[4]['ends'][1][2]));on=g[2][:,ARM].sum(1)>.6
     if s=='f' or top.get('sleeve',.2)<.3:
         S=smooth(g[3],g[1],5 if s=='f' else 2,.5,~on);S=smooth(S,g[1],7,.5,~(on&(e_<.045)));S=clear_of(S,g[1],b.S,b.trunk(0),.006);gar['top']=g[:3]+(S,)+g[4:]
+    if not tuck:
+        # room to walk in: the lower edge stands off the thighs
+        g=gar['top'];gar['top']=g[:3]+(g[3]+vnormals(g[3],g[1])*(.009*sm(g[4]['hem']+.11-g[0][:,1],0,.09)*(g[2][:,ARM].sum(1)<.3))[:,None],)+g[4:]
     ti,bi=gar['top'][4],gar['bot'][4];y0,y1,z0,z1,nno=ti['neck'];nk=lambda p:(p-np.array([0,y0,z0]))@nno
     def along(p,sd):
         e=ti['ends'][0 if sd>0 else 1];return -(p-e[1])@e[2]
@@ -451,7 +454,7 @@ def make(c):
     def trim(a,bad):
         k_=~bad[a.T].all(1);a.T,a.TU=a.T[k_],a.TU[k_]
     if tuck:
-        trim(TP,(TP.P0[:,1]<wt-.022)&(wa(TP.W)<.3));TP.P=TP.P-TP.N*(.005*sm(wt+.004-TP.P0[:,1],0,.012)*(wa(TP.W)<.3))[:,None]
+        trim(TP,(TP.P0[:,1]<wt-.022)&(wa(TP.W)<.3));TP.P=TP.P-TP.N*(.013*sm(wt+.010-TP.P0[:,1],0,.020)*(wa(TP.W)<.3))[:,None]
     else:
         # what the shirt hides is cut away, and the edge that stays is drawn in
         trim(BT_,BT_.P0[:,1]>ti['hem']+.036);BT_.P=BT_.P-BT_.N*(.009*sm(BT_.P0[:,1]-ti['hem'],-.035,.004))[:,None]
