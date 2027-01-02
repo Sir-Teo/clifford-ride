@@ -1,4 +1,7 @@
 import {lakeMirror} from './luyi-mirror.js';
+import {canopies,shades} from './lake-canopies.js';
+import {lakeDirectory} from './lake-directory.js';
+export {shadeRadius,shades} from './lake-canopies.js';
 import {northTrail,northLink,trailShade,bicycleBoard} from './lake-north-trail.js';
 // Northern shore of 祈福湖. Measure across the two clearings at each z
 // station, and along x for the narrower footpath between them.
@@ -43,7 +46,7 @@ export function northFloor(x,z,ground,level){
   return Math.max(g+.129,level+1.06-.018*clamp((z-405)/8));
 }
 const tau=2*Math.PI,ivory='#efe5ce',sand='#ad967e',wood='#765039',bronze='#5b5445';
-function terrace({buf,ground,lin,items},floor){
+function terrace({buf,ground,lin,items,mats},floor){
   const pave=buf('pave',388,402),stone=buf('plain',388,402);
   const colour=['#c7b496','#ccb998','#cdb89a','#d2bc9f','#bc9a73','#e3d0ad','#8d7156','#d8c9ac','#5fa9a0','#fff8de','#f4eccc','#a39b80'].map(lin);
   // Reuse each row corner while the tile finish stays continuous.
@@ -119,122 +122,27 @@ function terrace({buf,ground,lin,items},floor){
     };
     const [u,,v]=point(.5,2.74);
     const approach=v<402.7?387.8+.30*(v-402.7):387.8+.36*(v-402.7);
-    // Keep the inside margin under the solid plinth. The shallow
-    // channel has a pale lip and a shaded outer bank except at entries.
+    // The film shows a channel about a pace wide curling round each pad.
+    // Stone slabs bridge it where the through walk passes the columns.
     const open=Math.abs(u-approach)<1.25;
-    for(const [a,b,k] of [[.5,2.25,9+i%2],[2.25,2.36,open?7:9],
-      [2.36,2.79,open?5:8],[2.79,2.87,open?7:11]]){
+    const water=mats?.northPool&&!open;
+    for(const [a,b,k] of [[.5,2.02,9+i%2],[2.02,2.12,open?7:9],
+      [2.12,2.92,open?5:8],[2.92,3.02,open?7:11]]){
       // Contact shade at the drum foot and the inner lip of the channel.
       const f=a===.5?.62:k===8?.54:1;
+      if(k===8&&water){
+        const pool=buf('northPool',x,z),q=[[0,a],[.5,a],[1,a],[1,b],[.5,b],[0,b]].map(([j,r])=>point(j,r));
+        const first=pool.nv;
+        q.forEach(([u,h,v],j)=>{const s=(j<3?.52:.95)+.06*Math.sin(u*3+v*2);pool.v(u,h,v,0,1,0,u/2.94,v/2.94,s*.8,s,s*1.08)});
+        for(const [A,B,C] of [[0,1,4],[0,4,5],[1,2,3],[1,3,4]])pool.tri(first+A,first+B,first+C);
+        continue;
+      }
       tile(point(0,a),point(1,a),point(1,b),point(0,b),k,f);
     }
   }
 }
 
 export {east as northEntrance,west as northTerrace,path as northPath};
-export const shadeRadius=3.01,shades=[[384.15,400.69],[390.8,399.9],[386.2,406.48]];
-function pavilion({cyl,solid,buf,lin},floor){
-  // May 2017. Three separate shallow metal discs, each carried by
-  // one cream tiled drum flaring into a collar below a silver cone.
-  for(const [x,z] of shades){
-    const y=floor(x,z),eave=y+2.93;
-    solid(x,z,1.1,1.1);
-    cyl('metal',x,eave+.57,z,.43,.14,'#ad8465',16,.26);
-    const stone=buf('plain',x,z),metal=buf('metal',x,z);
-    const joint=lin('#b7aa91'),rib=lin('#edf2ee'),seam=lin('#7f6754');
-    const skin=['#bacacb','#ced7d5','#bccacc','#d1d7d5'].map(lin);
-    const point=(a,r,h)=>[x+r*Math.cos(a),eave+h,z+r*Math.sin(a)];
-    // Open rings share the exact edges of the plinth, tiled drum and
-    // collar. Shade the foot and the flare below the reflective rim.
-    for(const [r,l,R,h,c,L,H] of [[.63,-3.02,.63,-2.8,sand,.56,.95],
-      [.63,-2.8,.565,-2.8,sand,1,.85],[.565,-2.8,.565,-.47,ivory,.95,.79],
-      [.565,-.47,.84,-.04,'#e5dac0',.8,.46]]){
-      const start=stone.nv,t=Math.atan2(r-R,h-l),col=lin(c);
-      for(let i=0;i<16;i++){
-        const a=i*tau/16,f=Math.cos(t),j=start+2*i,k=start+2*((i+1)%16);
-        for(const [p,y,d] of [[r,l,L],[R,h,H]])
-          stone.v(...point(a,p,y),f*Math.cos(a),Math.sin(t),f*Math.sin(a),0,0,...col.map(v=>v*d));
-        stone.tri(j,j+1,k,k,j+1,k+1);
-      }
-    }
-    // The silver skin closes the roof. Share the copper rim vertices
-    // between sectors, with a separate flat, lighter underside.
-    const base=metal.nv,edge=lin('#a0765f'),soffit=lin('#cfb899');
-    for(let i=0;i<32;i++){
-      const a=i*tau/32,j=base+3*i,k=base+3*((i+1)%32);
-      for(const h of [-.13,.021])
-        metal.v(...point(a,shadeRadius,h),.8*Math.cos(a),h<0?-.6:.6,.8*Math.sin(a),0,0,...edge);
-      metal.v(...point(a,shadeRadius,-.13),0,-1,0,0,0,...soffit);
-      metal.tri(j,j+1,k,k,j+1,k+1);
-      if(i>0&&i<31)metal.tri(base+2,j+2,k+2);
-    }
-    // Keep the roof surfaces with the permanent geometry when trim fades.
-    function panel(B,a,b,r,h,R,H,col){
-      const i=B.nv,m=(a+b)/2,s=(h-H)/(R-r),n=1/Math.hypot(1,s);
-      for(const p of [point(a,r,h),point(b,r,h),point(b,R,H),point(a,R,H)])
-        B.v(...p,s*n*Math.cos(m),n,s*n*Math.sin(m),p[0],p[2],...col);
-      B.tri(i,i+1,i+2,i,i+2,i+3);
-    }
-    for(let i=0;i<32;i++){
-      const a=i*tau/32,b=(i+1)*tau/32;
-      panel(metal,a,b,.32,.62,shadeRadius,.021,skin[(i>>1)%4]);
-      if(i%2)continue;
-      panel(metal,a-.006,a+.006,.39,.628,2.99,.036,rib);
-      const quad=(A,B,l,h)=>{
-        const t=(A+B)/2;
-        stone.quad(point(A,.569,l),point(A,.569,h),point(B,.569,h),point(B,.569,l),
-          [Math.cos(t),0,Math.sin(t)],[[0,0],[0,1],[1,1],[1,0]],joint);
-      };
-      // Dark tapered seams fan out above the tile joints. The collar
-      // widens from .565 to .84 over .43 m, ending inside the soffit.
-      stone.quad(point(a-.012,.569,-.47),point(a-.057,.798,-.124),
-        point(a+.057,.798,-.124),point(a+.012,.569,-.47),
-        [.838*Math.cos(a),-.546,.838*Math.sin(a)],[[0,0],[0,1],[1,1],[1,0]],seam);
-      quad(a-.01,a+.01,-2.8,-.47);
-      for(let k=1;k<10;k++)quad(a,a+tau/16,-2.80+k*.234,-2.788+k*.234);
-    }
-  }
-}
-
-// West of the walk. The 2017 frame has a pale legend and a blue and
-// green plan. Draw a small diagram from the lake outline in local metres.
-function parkPlan({ground,box,walls,lin,buf}){
-  const x=410.46,z=380.18,y=ground(x,z),B=buf('white',x,z);
-  const block=(u,h,w,H,d,c)=>box('plain',x+u,y+h,z,w,H,d,c);
-  for(const u of [-.65,.65]){
-    block(u,-.2,.134,2.26,.154,wood);
-    block(u,2.038,.146,.043,.166,bronze);
-  }
-  block(0,.681,1.24,1.22,.108,'#845536');
-  walls.push([x-.715,z,x+.715,z]);
-  const mark=(l,r,L,R,b,t,d,c)=>{
-    const P=(u,h)=>[x-u,y+h,z-d];
-    B.quad(P(l,b),P(r,b),P(R,t),P(L,t),[0,0,-1],[[0,0],[1,0],[1,1],[0,1]],lin(c));
-  };
-  const swatch=(a,h,w,H,d,c)=>mark(a,a+w,a,a+w,h,h+H,d,c);
-  // The printed panel sits on the timber backing. Only its front shows.
-  swatch(-.5755,.795,1.151,.914,.062,ivory);
-  swatch(-.285,.832,.82,.831,.067,'#8cae6b');
-  const edge=[[409,324,488],[454,283,499],[539,285,501],[556,283,522],
-    [690,287,534],[744,285,572],[787,295,568],[810,329,534]];
-  const X=v=>.128+(v-430)*.00178,Y=v=>1.24-(v-610)*.00176;
-  for(let i=1;i<edge.length;i++){
-    const [t,L,R]=edge[i-1],[b,l,r]=edge[i];
-    mark(X(l),X(r),X(L),X(R),Y(b),Y(t),.073,'#468eb2');
-  }
-  const island=[[456,411,459],[498,386,477],[547,331,458],[565,334,505],[610,338,504],
-    [640,327,453],[685,333,440],[714,373,406]];
-  for(let i=1;i<island.length;i++){
-    const [t,L,R]=island[i-1],[b,l,r]=island[i];
-    mark(X(l),X(r),X(L),X(R),Y(b),Y(t),.078,'#80a157');
-  }
-  swatch(X(401),Y(400),.044,.044,.078,'#b43825');
-  for(let i=0;i<6;i++){
-    swatch(-.526,.926+i*.106,.048,.048,.071,['#336c50','#468eb2','#c8844f'][i%3]);
-    swatch(-.443,.937+i*.106,.105,.023,.071,'#716b56');
-  }
-}
-
 function fittings({V,beam,box,walls,cyl,buf,lin},floor){
   const bars=buf('metal',394,414),iron=lin(bronze);
   // The southern apron flares into a short lookout against the water.
@@ -289,9 +197,9 @@ function fittings({V,beam,box,walls,cyl,buf,lin},floor){
 export function northShore(site,level){
   const floor=(x,z)=>northFloor(x,z,site.ground,level);
   terrace(site,floor);
-  pavilion(site,floor);
+  canopies(site,floor);
   fittings(site,floor);
-  parkPlan(site);
+  lakeDirectory(site);
   northLink(site,floor);
   trailShade(site,floor);
   bicycleBoard(site);

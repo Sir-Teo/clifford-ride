@@ -1,6 +1,6 @@
 # 祈福湖 north shore
 
-At the [north entrance](../index.html#northbank), look to the right for a [timber park plan](../index.html#survey/413.55/377.8/235/-7/64/1.62). Turn right in the first clearing. Follow the paving between [three silver canopies](../index.html#northlanding) to the water. [Looking down](../index.html#survey/386/390/175/-30/60/11) shows how the three circular pads fit together. Continue west on the [path to the northwest pool](lake-north-trail.md).
+At the [north entrance](../index.html#northbank), look to the right for a [timber park plan](../index.html#survey/413.55/377.8/235/-7/64/1.62). Turn right in the first clearing. Follow the paving between [three glass canopies](../index.html#northlanding) to the water. [Looking down](../index.html#survey/386/390/175/-30/60/11) shows how the three circular pads fit together. Continue west on the [path to the northwest pool](lake-north-trail.md).
 
 ## Seeing through the trees
 
