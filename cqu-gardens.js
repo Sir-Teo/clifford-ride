@@ -354,18 +354,22 @@ function shelter({s,gate,post,face,quad},side,y,Y){
 
 // A narrow clipped strip joins the existing bushes along the base of
 // the tiled walls, within the 24 cm parking setback. Keep the gate clear.
-function hedge({s,gate,at,quad},side){
-  const width=s.width/2-1.65,N=Math.ceil(width/(slotStair(s)?2.4:1.44)),seed=s.seed+side;
+function hedge({s,gate,at,quad},side,add){
+  const width=s.width/2-1.65,seed=s.seed+side,N=Math.ceil(width/(add?1.3:slotStair(s)?2.4:1.44));
   const p=(i,height,v)=>{
     const u=side*(1.65+width*i/N);
     return [u,at(u,gate)+height,v];
   };
-  const height=i=>(s.road===4?.754:.456)+.055*Math.cos(i*2.87+seed);
+  // Left to itself more than clipped. Heights wander and some stretches are
+  // almost bare, as along 八街 and 十一街.
+  const tall=s.road===4?.6:.22+.03*(seed%5);
+  const height=i=>tall+(add?.06:.05)*Math.sin(i*(add?1.47:2.87)+seed)+(add?.06:0)*Math.sin(i*.71+seed*2);
+  const dye=['#9db588','#a9bb88','#8ba57c','#b2c08d'][seed&3];
   const leaves=(points,u,v,shade)=>{
     const uv=[[0,0],[u,0],[u,v],[0,v]];
     // Hedge material is front-sided. Mirror the winding with the house.
     if(side!==s.side){points.reverse();uv.reverse();shade.reverse()}
-    quad('hedge',points,'#e1edd9',uv,shade);
+    quad('hedge',points,dye,uv,shade);
   };
   for(let i=0;i<N;i++){
     const j=i+1,v=gate+.203,a=height(i),b=height(j),h=width/N;
@@ -375,10 +379,19 @@ function hedge({s,gate,at,quad},side){
     leaves([p(i,a,v),p(j,b,v),p(j,b+.01,gate-.01),p(i,a+.01,gate-.01)],h,.22,[.94,.96,.68,.65]);
   }
 }
-// Terracotta, glazed yellow, blue and white, green and brown jars, as on
-// the piers of 二街 and 十五街.
-const glazes=['#a05c3e','#c8962c','#d9dfe3','#2f6049','#7a3d29','#a05c3e'];
-const glaze=(s,side)=>glazes[wallSeed(s.seed,97+side)%6];
+// Plain terracotta, cement and dark plastic, now and then a pale glazed one.
+const glazes=['#82523c','#6d4735','#8f8b80','#45483f','#94643f','#7b4a38','#b3bcc0','#5b554b'];
+const glaze=(s,side)=>glazes[wallSeed(s.seed,97+side)%8];
+
+// A turned pot of six sides, with a rim and dark soil.
+function pot({s,quad},u,v,y,r,h,c){
+  const at=(i,k,t)=>{const a=i*Math.PI/3;return [u+r*k*Math.cos(a),y+h*t,v+s.side*r*k*Math.sin(a)]};
+  for(let i=0;i<6;i++){
+    quad('plain',[at(i,.68,0),at(i,.95,.84),at(i+1,.95,.84),at(i+1,.68,0)],c,undefined,[.5,.95,.95,.5]);
+    quad('plain',[at(i,1.06,.84),at(i,1.06,1),at(i+1,1.06,1),at(i+1,1.06,.84)],c);
+  }
+  for(const i of [0,3])quad('plain',[3,2,1,0].map(j=>at(i+j,1.04,.97)),'#40362b');
+}
 
 function garden(entry,side,plants){
   const {s,gate,at,tile,post,quad,collision,random}=entry;
@@ -410,11 +423,11 @@ function garden(entry,side,plants){
   }else if(front===3||front===4){
     // Nothing on the coping but pots.
     for(let i=0;i<5;i++){
-      const k=wallSeed(s.seed,i+31*(side+2)),q=mix(u,U,(i+.6+.3*(k%3-1))/5.4),h=mix(y,Y,(q-u)/(U-u)),r=.085+.012*(k%3);
+      const k=wallSeed(s.seed,i+31*(side+2)),q=mix(u,U,(i+.6+.3*(k%3-1))/5.4),h=mix(y,Y,(q-u)/(U-u)),r=.07+.012*(k%3);
       if(k%6===0)continue;
-      post(q,v-.005,2*r,2*r,h,h+.17+.02*(k%4),glazes[(k>>4)%6],'plain');
+      pot(entry,q,v-.005,h,r,.15+.02*(k%4),glazes[(k>>4)%8]);
       const [x,z]=cquPoint(s,q,v-.005);
-      plants.push({x,z,k:2,s:.17+.02*((k>>6)%4),y:h+.16,c:k%9===1?[2.5,.7,.6]:[.95,1.25,.7]});
+      plants.push({x,z,k:2,s:.17+.02*((k>>6)%4),y:h+.11,c:k%9===1?[2.1,.6,.5]:[[.62,.88,.46],[.5,.7,.4],[.78,.95,.5]][k%3]});
     }
   }else{
     panel('cquIron',iron,v,0,rail,strip(Math.round(Math.abs(U-u)/.32)));
@@ -433,21 +446,20 @@ function garden(entry,side,plants){
   post(X,z,Math.min(1.9,Math.abs(U-u)*.5),.51,low,t,'#a0967e','plain');
   const add=(x,y,v,size,flower,azimuth)=>{
     const [X,Z]=cquPoint(s,x,v);
-    plants.push({x:X,z:Z,k:2,s:size,y,azimuth,c:flower?[2.84,.5,.81]:[1.09,1.34,.78]});
+    plants.push({x:X,z:Z,k:2,s:size,y,azimuth,c:flower?[1.75,.52,.72]:[.95,1.2,.68]});
   };
   add(X,t-.027,z,Math.min(.39+random()*.105,(z-11.79)/.85),random()<.19);
   if(!s.pitched)baskets(entry,u,U,y,Y,add);
-  if(streetRelief(s))hedge(entry,side);
+  if(streetRelief(s))hedge(entry,side,true);
   shelter(entry,side,y,Y);
 
   // Jars on the wide piers beside the passage.
   const jar=wallSeed(s.seed,103+side);
   if(jar%10<4){
-    const centre=gate-.24,h=entry.pierTop,r=.13+.012*(jar>>4&3),c=glazes[(jar>>6)%6],u=side*1.28;
-    post(u,centre,2*r*.72,2*r*.72,h,h+.06,c,'plain');
-    post(u,centre,2*r,2*r,h+.05,h+.25,c,'plain');
-    post(u,centre,2*r+.05,2*r+.05,h+.25,h+.285,c,'plain');
-    add(u,h+.25,centre,.25+.03*(jar>>9&3),jar%3===0);
+    const centre=gate-.24,h=entry.pierTop,r=.1+.012*(jar>>4&3),c=glazes[(jar>>6)%8],u=side*1.28;
+    pot(entry,u,centre,h,r,.19+.02*(jar>>11&1),c);
+    add(u,h+.13,centre,.25+.03*(jar>>9&3),jar%9===0);
+    if(jar%3)pot(entry,side*1.47,centre+.1,h,.07,.13,glazes[(jar>>5)%8]);
   }
 
   // The shared party wall and post belong to the home on the west.
@@ -456,8 +468,8 @@ function garden(entry,side,plants){
   const top=Y+rail+.065;
   post(pivot,gate-.21,.4,.42,low,top,colour);
   if(random()<.41){
-    post(pivot,gate-.22,.26,.26,top,top+.21,(random(),glaze(s,side)),'plain');
-    add(pivot,top+.19,gate-.22,.27,random()<.4);
+    random();pot(entry,pivot,gate-.22,top,.11,.2,glaze(s,side));
+    add(pivot,top+.13,gate-.22,.27,random()<.4);
   }
   const rear=11.4,bottom=Math.min(low,at(edge,rear)-.3);
   const height=s.pitched?1.21:2.1;

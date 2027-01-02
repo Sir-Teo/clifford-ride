@@ -4,10 +4,12 @@ import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
 import {entryHood,cquBay,photographedStreet,slotStair,stairLight} from './cqu-compact.js';
 import {cquPoint} from './cqu-site.js';
+import {brown,wearSheet,wearUV} from './facade-kit.js';
 import {terraceColour,terraceHatch,terraceSurvey,tileRepair} from './cqu-roofs.js';
 
 const white='#fafaf5',stone='#d3d1c7',shadow='#aca99f',silver='#a9acaa',steel='#414342';
 const glass=[[.035,.055,.061],[.034,.043,.047],[.048,.068,.064],[.042,.055,.062]];
+const one3=[1,1,1];
 const lip=11.4,recess=10.86,shaft=1.04,fh=3.12,top=3*fh;
 const uv=(w=1,h=1,x=0,y=0)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
 const one=uv(),room=uv(.247,.247,.0015,.0015);
@@ -44,7 +46,8 @@ function tools(env,s,wall){
   const flat=(x,X,v,V,y,c,m='plain')=>panel(m,
     [[x,y,v],[x,y,V],[X,y,V],[X,y,v]],c,uv((V-v)/3,(X-x)/3));
   function light(x,v,y,w,h,divisions,id,dir=1){
-    const frame=id%2?steel:'#49443e';
+    // Bronze aluminium in most homes, a few since renewed in grey.
+    const frame=id%5?brown:steel;
     const plane=(l,r,b,t,d,c,m,tex,k)=>front(x+dir*l,x+dir*r,v+dir*d,b,t,c,m,tex,k);
     const a=w/2,e=y+h;
     plane(-a,a,y,e,.009,frame,'metal');
@@ -205,7 +208,7 @@ function loggia(k,s,l,r,c,id,rnd){
     const enclosed=!j||rnd()<(south||s.pitched ? .68 : .27);
     const v=enclosed?lip-.289:back;
     const sill=y+(j ? .905 : .036),head=y+fh-.175;
-    if(enclosed)front(a,b,v,sill,head,'#59615e','metal');
+    if(enclosed)front(a,b,v,sill,head,'#4a3b31','metal');
     light(x,v,enclosed?sill:y+.025,w-.027,head-(enclosed?sill:y+.025),w>3.5?4:3,
       wallSeed(s.seed,id,j));
     // Glazing and the full-width sill close the balcony to the street.
@@ -303,6 +306,7 @@ function exterior(k,s,env,d,c,rnd){
       light(mid,recess,H,w,ac?1.02:1.52,2,seed);
       const x=mid+m*(w-.95)*.44;
       block(x,y+(ac ? 1.907 : 2.48),recess+.22,.983,.092,.49,stone);
+      if(ac&&env.fits&&wearSheet(env))k.front(x-.55,x+.55,recess+.011,y-1,y+.7,one3,'cquWear',wearUV(0,seed&1));
       if(ac&&env.fits)env.fits.push([3,...point(x,y+2.347,recess+.009),
         angle+(s.side<0?Math.PI:0),1,1,seed%3?[.76,.77,.71]:[.6,.61,.56]]);
     }
