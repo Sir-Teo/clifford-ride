@@ -1267,7 +1267,7 @@ function ribbon(m,r,cols,yo,uv,shut){
         // The tiled apron replaces the two middle panels.
         y=inThreshold(q[1])?.056:yo;
       }
-      const own=r.finish&&ownEdge(r,q[0],cols[0][0]);
+      const own=(r.finish||r.median)&&ownEdge(r,q[0],cols[0][0],q[1]);
       if(drops)drops.push(d,own?0:yo-y);
     }
     const verge=r.i===649&&m==='pave'&&cols[0][0]>0&&villaMargins(r,q[1]);
@@ -1287,7 +1287,7 @@ function ribbon(m,r,cols,yo,uv,shut){
     // At the closed villa gate the poured apron replaces exactly three
     // compact pavement panels. Leave both adjoining slabs level.
     if(shut&&r.i===649&&cols[0][0]>0&&D.kornvilleEntry?.islandCars&&d>1599&&d<=1608)continue;
-    if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0],d)&&!ownEdge(r,q[0],cols[0][0])))for(let k=0;k<cols.length-1;k++){
+    if(row>first&&(surface||!medianEdge(r,q[0],cols[0][0],d)&&!ownEdge(r,q[0],cols[0][0],q[1])))for(let k=0;k<cols.length-1;k++){
       const a=row+k,b=a-cols.length;
       batch.tri(b,a,a+1,b,a+1,b+1);
     }
@@ -1721,7 +1721,7 @@ function kerbs(bays,compact){
         const d=cuts?cuts[i]:r.len*i/n;
         if(entry&&(d<12.8||d>25.5))continue;
         const q=at(r,d);
-        if(r.finish&&ownEdge(r,q[0],s)){p0=w0=null;previous=d;continue}
+        if((r.finish||r.median)&&ownEdge(r,q[0],s,q[1])){p0=w0=null;previous=d;continue}
         const e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const mitre=compact&&!entry?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
         const h=(r.widths?laneWidth(q[0]):r.w)/2,extra=s>0?outerStep(r.i,d):0;

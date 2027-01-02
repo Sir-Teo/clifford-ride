@@ -17,13 +17,13 @@ test('the rounded planter encloses the banyan between 学院路 and the turning 
   for(const [i,[x,z,X,Z]] of walls.entries()){
     assert.deepEqual([X,Z],walls[(i+1)%walls.length].slice(0,2));
     const d=Math.hypot(X-x,Z-z);
-    for(const [a,b] of [[248.3,-572.5],[248.3,-568.5],[248.3,-574.3]]){
+    for(const [a,b] of [[249.9,-572.2],[249.7,-569.3],[249.7,-574.3]]){
       assert.ok(((a-x)*(Z-z)-(b-z)*(X-x))/d>.3);
     }
   }
   for(const {q} of faces)for(const [x,,z] of q){
     assert.ok(W.roadGap(x,z)>1.3);
-    assert.ok(x<250.1); // School fence at 250.5, garage ribs beyond.
+    assert.ok(x<251.6); // The turning lane starts at 251.8.
   }
 });
 

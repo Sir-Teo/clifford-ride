@@ -52,9 +52,9 @@ export function streetBarriers(env,rows){
       [.148,.148,.4,black],[.145,.145,.54,yellow],[.12,.12,.56,yellow]]);
   }
   function link([x,z],[X,Z],base,height,kind){
-    const n=kind==='tape'?20:7,y=level(x,z,base)+height,Y=level(X,Z,base)+height;
+    const n=kind==='tape'?44:7,y=level(x,z,base)+height,Y=level(X,Z,base)+height;
     const L=Math.hypot(X-x,Z-z),sag=(kind==='tape'?.13:.1)*Math.min(1,L/6);
-    const w=kind==='tape'?.022:.03,B=buf('plain',x,z),nx=-(Z-z)/L,nz=(X-x)/L;
+    const w=kind==='tape'?.014:.03,B=buf('plain',x,z),nx=-(Z-z)/L,nz=(X-x)/L;
     const p=(t,s,h)=>[x+(X-x)*t+nx*s,y+(Y-y)*t-4*sag*t*(1-t)+h,z+(Z-z)*t+nz*s];
     for(let i=0;i<n;i++){
       const a=i/n,b=(i+1)/n,c=kind==='tape'?(i%2?white:red):(i%2?black:yellow);

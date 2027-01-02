@@ -16,7 +16,7 @@ const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n
 function kerb(W){
   const {buf,ground,lin,roads,roadY}=W,y=roadY(roads[192].c),tone=lin('#a9a59a'),face=lin('#d2cdc0');
   const {from,to,slab,kerb:back}=west;
-  const edge=z=>5.5+(slab-5.5)*Math.max(0,Math.min(1,(z-from)/4,(to-z)/4));
+  const edge=z=>5.5+(slab-5.5)*Math.max(0,Math.min(1,(to-z)/4));
   const run=(a,b)=>chunk(a,b,W.compact?6:3,(z,Z)=>{
     const p=(v,o,h)=>{const x=centre(v)-edge(v)-o;return [x,ground(x,v)+y+h,v]};
     const B=buf('kerb',centre(z)-slab,z),w=back-slab,u=(Z-z)*.5,k=.9+.16*Math.sin(z*2.7);
@@ -56,13 +56,19 @@ function roundBush({buf,ground,compact},axis,a,b,width,height,colour){
 function planting(W){
   const {ground}=W,line=(o,h)=>(a=>t=>{const z=a+t,x=centre(z)-o;return [x,ground(x,z)+h,z]});
   const wavy=(o,h,d,k)=>a=>{const on=line(o,h)(a);return t=>{const p=on(t),z=a+t;p[1]+=d*(Math.sin(z*1.7+k)+.7*Math.sin(z*4.1+k*2.6));return p}};
+  // Beside the first villas the tall hedge stands almost at the kerb, with
+  // only a thin fringe of leaves at its foot.
+  const close=z=>z<-532.6&&z>-558.6;
   for(const [lo,hi] of lowBeds)chunk(lo,hi,16,(a,b)=>{
+    if(close((a+b)/2)){
+      looseStrip(W,line(7.86,.14)(a),b-a,[1,0],{h:.3,w:.24,tone:leafage,seed:Math.round(a)+700});return;
+    }
     clippedHedge(W,z=>centre(z)-8.17,a,b,.92,.44,leaf);
     looseStrip(W,line(7.98,.2)(a),b-a,[1,0],{h:.4,w:.42,tone:bed,seed:Math.round(a)+700});
     if(!W.compact)looseStrip(W,line(8.3,.34)(a),b-a,[1,0],{h:.34,w:.3,tone:bed,seed:Math.round(a)+720});
   });
   for(const [h,...row] of clumps)for(let i=0;i<row.length;i+=2){
-    const a=row[i],b=row[i+1],n=row[i]*12.9898,r=Math.abs(Math.sin(n)),o=9.12+.12*Math.sin(n*3),H=h*(.97+.13*r),w=.88+.2*r;
+    const a=row[i],b=row[i+1],n=row[i]*12.9898,r=Math.abs(Math.sin(n)),o=(h<1.9||!close(a+.1)?9.12:8.52)+.12*Math.sin(n*3),H=h*(.97+.13*r),w=.88+.2*r;
     const tint=h>1.9?tall:r>.72?lime:bush,tone=h>1.9?leafage:r>.72?sunny:shady;
     const clipped=b-a>4.2;
     (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);

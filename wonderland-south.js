@@ -128,14 +128,17 @@ function corner(F,a,b,top,front){
   block(a,b,g+3.92,1.96,.54,1.15,fascia);
   block(a,b,g+3.9,.09,1.156,.075,'#e9ece8','white');
   block(a,b,g+5.86,.14,.76,.92,steel,'metal');
-  panel(a,b,y,H,.32,'#497881');
+  panel(a,b,y,H,.32,'#9ab0b4');
   for(let i=0;i<=5;i++){
     const u=a+(b-a)*i/5;
-    block(u-.09,u+.09,y,.01+H,.635,.81,'#923d32','redCourse');
+    const end=i%5===0,t=end?.08:front?.06:.03;
+    block(u-t,u+t,y,.01+H,.5,end?.7:.5,end||front?'#84493d':'#4b4745');
   }
   for(let i=1;i<4;i++)block(a,b,y+H*i/4,.087,.395,.15,'#24363a','metal');
   block(a,b,top-.68,.5,.67,1.4,red,'redCourse');
   block(a,b,top-.18,.18,.68,1.46,cream);
+  // Cream blocks at the foot of the glass beside the corners.
+  if(!front)for(const [u,v] of [[a+.1,a+1.9],[b-1.9,b-.1]])block(u,v,y+.05,1.25,.75,.8,'#c7a27a');
   if(front){
     // The two outer corner faces meet on a mitre beyond the map ring.
     block(a-.47,a,g+3.92,1.96,.54,1.15,fascia);
@@ -143,7 +146,7 @@ function corner(F,a,b,top,front){
     block(a-.46,a,top-.68,.5,.67,1.4,red,'redCourse');
     block(a-.47,a,top-.18,.18,.68,1.46,cream);
     block(a-.28,a+.25,g-.27,4.19,.22,.76,ink,'metal');
-    block(a-.37,a-.09,y,H,.51,.85,red,'redCourse');
+    block(a-.3,a-.12,y,H,.51,.75,'#84493d');
     // McCafé to the left of the red panel, both on the dark green board.
     word('McCafé',a+.95,g+4.86,1.17,1.55,.62,{fg:ivory,glow:.8,serif:true});
     const m=c+.75;

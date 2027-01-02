@@ -11,22 +11,23 @@ import {looseStrip} from './loose-planting.js';
 const level=.165,half=Math.PI/2,cement=[.9,.81,.69],soil=[.42,.33,.22];
 const walk=[[1.7,'lane',cement]];
 // Kerb of the lay-by, west to east. The stone bed stands behind its walk.
-const bay=[[-41.5,N],[-39.2,-604.3],[-37.6,-606.2],[.2,-606.4],[5,-605.1],[10,-604],[14.5,N],[20.6,N]];
+const bay=[[-41.5,N],[-39.2,-604.3],[-37.6,-606.2],[.2,-606.4],[5,-605.1],[10,-604],[14.5,N],[20.6,N],[25.5,N]];
 const edges=[
-  // Nose of the corner bed, the mouth of the closed lane, then the road.
-  {line:[[-120.5,-618.5],[-112,-611.9],[-107,-607.9],[-104.9,-606.6],[-103.3,-607.3],[-102.8,-609.4],[-102.8,-620]],out:-1,kerb:'worn',walk:[]},
-  {line:[[-92.8,-620],[-92.8,-609.6],[-91.9,-606.4],[-89.6,-604.1],[-87,N],[-41.5,N]],out:-1,walk},
+  // Nose of the long planted island, the slip lane behind it, then the road.
+  {line:[[-120.5,-618.5],[-112,-611.9],[-107,-607.9],[-104.9,-606.6],[-103.5,-607.3],[-104.2,-609.4],[-116,-621.3]],out:-1,kerb:'worn',walk:[]},
+  {line:[[-112,-627],[-103,-618.3],[-94.3,-609.8],[-90.4,-605.4],[-87,N],[-41.5,N]],out:-1,walk},
   {line:bay,out:-1,walk},
   {line:[[-120.5,-567],[-117.2,-573.5],[-114,-579],[-110,-582.4],[-104,-583.8],[-96,S],[-88,S]],kerb:'worn',walk:[[1.9,'lane',cement]]}
 ];
 const fences=[
   {line:[[-53,N-5],[-.9,N-5],[9.5,-610.4],[18.5,-611.9],[28.6,-612.3]],base:.95,iron:2.1,pitch:9,pier:[.85,.6,3.7],
     stone:'#d6cdb9',emblem:true,slot:true,wire:true,tint:[.11,.095,.07]},
-  {line:[[-88,S+2.7],[31.5,S+2.7]],base:.6,iron:1.45,pitch:6.35,wall:'#8f7d68',stone:'#dcd9d0',courses:'#b9b3a6',tint:[.075,.055,.04]}
+  {line:[[-88,S+2.7],[31.5,S+2.7]],base:.45,iron:1.75,pitch:6.35,pier:[.44,.44,2.75],wall:'#8f7d68',stone:'#d6d2c6',courses:'#a8a294',tint:[.085,.06,.04]}
 ];
 const hedges=[
-  {a:1,b:20.6,z:x=>-608.6+(x-1)*.13,width:.95,height:.5,colour:[.5,.66,.27]},
-  {a:20.6,b:28.6,z:x=>-606.05-Math.max(0,x-25)*.3,width:.95,height:.5,colour:[.5,.66,.27]},
+  {a:1,b:20.6,z:x=>-608.6+(x-1)*.13,width:1,height:.78,colour:[.5,.66,.27]},
+  {a:20.6,b:28.6,z:x=>-606.05-Math.max(0,x-25)*.3,width:1,height:.78,colour:[.5,.66,.27]},
+  {a:-37,b:.2,z:N-4.75,width:1,height:1.5,colour:[.4,.54,.24]},
   {a:-82.4,b:-77.6,z:-606,width:1.3,height:.62,gold:true},{a:-87,b:-85,z:-606,width:1.5,height:.68,gold:true},
   {a:-111.6,b:-104.2,z:x=>-608.4-(x+104.2)*-.55,width:.9,height:.55,colour:[.5,.64,.28]},
   {a:-120,b:-111.6,z:x=>-612.5+(x+111.6)*.78,width:.9,height:.55,colour:[.5,.64,.28]}
@@ -53,7 +54,7 @@ const tree=(x,z,s,crown,c,o)=>({k:0,x,z,s,crown,c,...o});
 const palm=(x,z,s,c,o)=>({k:1,x,z,s,c,azimuth:x*1.3,...o});
 const shrub=(x,z,s,c,o)=>({k:2,x,z,s,c,azimuth:x*2.1,...o});
 export function westTrees(){
-  const green=[.5,.64,.4],dark=[.38,.5,.3],silver=[1.75,1.95,2.3],cane=[1.25,1.3,.5],rust=[1.35,.62,.28],wine=[.72,.3,.24],items=[];
+  const green=[.5,.64,.4],dark=[.38,.5,.3],silver=[1.75,1.95,2.3],cane=[1.25,1.3,.5],rust=[2.3,1.05,.45],wine=[1.5,.5,.5],items=[];
   const dense=(...a)=>items.push(...denseTree(...a));
   // South side: one closed row of dark crowns over the walk, to the corner.
   for(let i=0;i<13;i++)dense(-87+i*9.2,S+1.6,1.38+.1*Math.sin(i*2.7),dark,{azimuth:i*2.6,crown:i%3?1:0,n:5});
@@ -64,7 +65,7 @@ export function westTrees(){
   for(const [x,s] of [[-35,1.45],[-29,1.6],[-22.5,1.55],[-11.5,1.4]])dense(x,N-7.2,s,green,{azimuth:x,n:5,stretch:1.15});
   dense(-3.2,N-6.6,1.3,[.85,1.05,.42],{azimuth:2,n:5});dense(-44,N-7,1.1,[.95,1.05,.42],{azimuth:1});
   // A bed of loose shrubs fills the stone edge.
-  for(let i=0;i<26;i++)items.push(shrub(-36.6+i*1.45,N-4.25+.12*Math.sin(i*2),1.15+.35*((i*7)%5)/4,i%4===1?[.95,1.1,.45]:[.6,.78,.36],{lift:.35,stretch:.95}));
+  for(let i=0;i<26;i++)items.push(shrub(-36.6+i*1.45,N-4.6+.15*Math.sin(i*2),1.2+.35*((i*7)%5)/4,i%4===1?[.95,1.1,.45]:[.6,.78,.36],{lift:.55,stretch:.95}));
   // Date and feather palms beyond the railings.
   for(const [x,z,s] of [[-9,-613,.95],[-5.5,-614,1.05],[3.5,-612.5,.8],[-48.6,-607.4,.95]])items.push(palm(x,z,s));
   // Garden before the gate: wine-red and green shrubs, a flowering tree in
@@ -77,18 +78,20 @@ export function westTrees(){
   // Rust-coloured tallow trees, then the palms before the low building.
   for(const [x,z,s] of [[-43.4,-608.3,.95],[-47.3,-609,1.05],[-50.4,-608.6,.9]])items.push(tree(x,z,s,3,rust,{azimuth:x,stretch:1.1}));
   for(let i=0;i<9;i++)items.push(shrub(-52+i*1.5,-606.5,1.05+.15*(i%3),wine,{stretch:.85}));
-  for(const [x,z,s,t] of [[-82.6,-608.6,1.5,1.25],[-71.6,-608.2,1.55,1.05],[-67,-609,1.35,1.3],[-63.4,-608.4,1.2,1.3],[-76.5,-609,1.3,1.2]])
+  for(const [x,z,s,t] of [[-82.6,-608.6,1.75,1.1],[-77.6,-609.4,1.5,1.2],[-71.6,-608,1.85,.95],[-67,-609.2,1.55,1.25],[-63.2,-608.2,1.5,1.2],[-86.2,-610,1.4,1.2]])
     items.push(palm(x,z,s,silver,{fanBed:true,stretch:t}));
   items.push(palm(-57.4,-607.6,1.1,[1.05,1.3,.75],{fanBed:true,stretch:1.5}));
-  // Cane palms stand in clumps of three between them.
-  for(const [i,x] of [-79.8,-77.9,-75,-73.4,-69.5,-65.4,-61.4].entries())for(const d of [-.7,0,.75])
-    items.push(palm(x+d,-608.1-.5*Math.abs(d)-(i%2)*.6,.5+.07*((i*3+d*4)%3),cane,{stretch:1.15+.15*(i%3)}));
+  // Cane palms in close clumps, with their young growth, hide the low wall.
+  for(const [i,x] of [-80.4,-78.3,-75.6,-73.6,-69.8,-65.6,-61.2,-59].entries()){
+    for(const d of [-.8,0,.85])items.push(palm(x+d,-608-.5*Math.abs(d)-(i%2)*.6,.72+.09*((i*3+d*4)%3),cane,{stretch:.72+.13*((i+d*3+6)%3)}));
+    items.push(shrub(x+.6,-609.3,2.3+.3*(i%3),[.9,1.05,.4],{stretch:1.5}),shrub(x-.9,-607.5,1.5,[.7,.95,.38],{stretch:1.3}));
+  }
   for(let i=0;i<14;i++)items.push(shrub(-84+i*2.15,-606.6-(i%2)*.5,.9+.25*(i%3),i%4?[.5,.72,.3]:[.8,1,.4]));
   items.push(shrub(-51.9,-607.6,2.6,[.62,.86,.34],{stretch:1.5}));
   // Tall thin crowns and a bright feathery tree in the corner bed.
-  for(const [x,z,s] of [[-110.5,-619,1.3],[-106.5,-616,1.45],[-104.6,-621,1.4],[-114.5,-623,1.3]])dense(x,z,s,[.45,.6,.4],{azimuth:x,n:5,stretch:1.55});
-  dense(-90.5,-612.4,1.25,[.95,1.15,.45],{azimuth:2,n:4,stretch:1.1});dense(-118,-622,1,green,{azimuth:1});
-  for(let i=0;i<7;i++)items.push(shrub(-116+i*2,-615.5+Math.max(0,i-2)*.9,1.6+.3*(i%3),green));
+  for(const [x,z,s] of [[-97.4,-616.8,1.3],[-101,-622,1.45],[-106.5,-627,1.4],[-93.6,-622,1.3]])dense(x,z,s,[.45,.6,.4],{azimuth:x,n:5,stretch:1.55});
+  dense(-90.6,-611.2,1.2,[.95,1.15,.45],{azimuth:2,n:4,stretch:1.1});items.push(shrub(-104.6,-608.6,1.5,green));
+  for(let i=0;i<9;i++)items.push(shrub(-106.5+i*1.9,-624+i*1.85,1.7+.3*(i%3),[.42,.56,.3]));
   // Street lamps on the north kerb.
   for(const x of [13.2,-58])items.push({k:3,x,z:N-.42,s:4.71});
   return items;
@@ -100,7 +103,7 @@ function shelter({box,ground,solid},x,z,w,dir,benches){
   const y=ground(x,z)+.27,r=.98,arc=i=>(i-2.5)*.37;
   for(let i=0;i<6;i++){
     const a=arc(i);
-    box('white',x,y+1.55+r*Math.cos(a),z+r*Math.sin(a),w,.03,.38,i%2?'#4f9d7c':'#64ad8b',0,a);
+    box('white',x,y+1.55+r*Math.cos(a),z+r*Math.sin(a),w,.03,.38,i%2?'#33705a':'#3f8068',0,a);
     for(const d of [-1,1])box('white',x+d*w/2,y+1.5+r*Math.cos(a),z+r*Math.sin(a),.09,.11,.4,'#e8eae5',0,a);
   }
   for(const d of [-1,1])box('white',x,y+2.06,z+d*.9,w,.07,.06,'#e8eae5');
@@ -165,9 +168,13 @@ export function hongfuWest(env){
     }
   };
   // Lay-by, mouth of the closed lane and the beds behind the walks.
-  sheet(-38.8,-606.5,6,-603.2,level-.004,slab);
-  sheet(-102.8,-620,-92.8,-603,level-.004,slab);
-  for(const [a,b,x,z] of [[-91,-611,-41.5,N-1.6],[1,-612.2,28.6,N-3.1]])sheet(a,b,x,z,.19,soil);
+  sheet(-38.8,-606.5,15,-603.2,level-.004,slab);
+  for(const [a,b,c,d] of [[[-104,-602.8],[-103.6,-609],[-94.3,-609.8],[-88,-602.8]],[[-103.6,-609],[-116,-621.3],[-112,-627],[-94.3,-609.8]]])for(let i=0;i<5;i++)for(let j=0;j<4;j++){
+    const at=(s,t)=>{const p=k=>(a[k]*(1-t)+d[k]*t)*(1-s)+(b[k]*(1-t)+c[k]*t)*s,x=p(0),z=p(1);return [x,ground(x,z)+level-.005,z]};
+    const P=[at(i/5,j/4),at(i/5,(j+1)/4),at((i+1)/5,(j+1)/4),at((i+1)/5,j/4)];
+    buf('lane',a[0],a[1]).quad(...P,up,P.map(([x,,z])=>[x*.21,z*.21]),slab);
+  }
+  for(const [a,b,x,z] of [[-86.5,-611.2,-41.5,N-1.6],[1,-612.2,28.6,N-3.1]])sheet(a,b,x,z,.19,soil);
   // Pale stones behind the walk of the garden.
   for(let i=0;i<23;i++){const x=1.6+i*.85;box('plain',x,ground(x,-606)+.1,x<13?-608+(x-1.6)*.2:-605.6,.7,.19,.16,i%4?'#bdb6a6':'#a29b8c',-.18*(x<13))}
   // Wall of rough slabs round the bed of the lay-by.
@@ -178,6 +185,14 @@ export function hongfuWest(env){
   for(const x of [-37.5,.55])for(let i=0;i<2;i++)box('plain',x,ground(x,N-4.4)-.1,N-4.35-i*.5,.14,.98,.48,'#98938a');
   sheet(-37.4,N-5,.5,N-4.1,.85,soil,'pave');
   walls.push([-37.5,N-4.1,.6,N-4.1]);
+  // New growth over the edge of that bed, in two layers.
+  for(let a=-37;a<-1;a+=9.2)for(const [h,o,H] of [[.9,-3.98,.6],[1.35,-4.35,.5]])
+    looseStrip(env,(t=>[a+t,ground(a+t,N-4)+h,N+o]),9.2,[0,1],{h:H,w:.5,tone:h>1?[.34,.45,.14]:[.19,.3,.08],seed:a*3+h*100});
+  // Sheets and mesh that close some bays of the villa railings.
+  for(let i=0;i<19;i++){
+    const k=[0,1,1,2,0,2,1][i%7];
+    if(k){const x=-85+i*6.29,z=S+2.84;box('plain',x,ground(x,z)+.42,z,5.8,1.72,.03,k===1?'#5d4634':'#2f5546')}
+  }
   // Tufted ground cover along the kerb and ragged growth under the villas.
   const along=(z,h)=>(a,b)=>t=>[a+t,ground(a+t,z)+h,z];
   for(const [a,b] of [[-77,-69],[-69,-61],[-61,-53],[-53,-44]])

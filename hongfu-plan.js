@@ -6,7 +6,7 @@ import {at} from './road-surface.js';
 
 export const north=-603.4,south=-584.2;
 // The run with surveyed edges, west to east.
-export const reach=[-90,228];
+export const reach=[-112,228];
 
 // Pale warm concrete, the linear value of streetTints.hongfu.
 export const slab=[.815,.753,.687];
@@ -33,6 +33,7 @@ export function planHongfu(roads){
   line(bend,[...bend.p.slice(0,-1),merge]);
   if(joined&&key(link?.p.at(-1))==='99.9,-597.5')line(link,[...link.p.slice(0,-1),mouth]);
   for(const r of [front,west,east,bend,roads[571]])if(r)r.finish='hongfu';
+  for(const r of [roads[282],roads[332]])if(r)r.median='blocks';
   // The two lanes to the underpass leave beside the centre railing.
   const service=roads[267];
   if(key(service?.p[0])==='302.4,-591'&&key(service.p[1])==='348.8,-601.1'){
@@ -61,11 +62,13 @@ export const funnels=[fill(19.2,[[177,-593.8],[232,-593.8]]),
   fill(5,[[280,-602.4],[274.5,-603.9],[262,-608],[253.6,-611]])];
 
 // Edges drawn by hongfu-street.js instead of the generic kerb.
-export function ownEdge(r,x,side){
+export function ownEdge(r,x,side,z=0){
+  // One slab without a raised strip north of the crossing. See hongfu-north.js.
+  if(r.median)return side<0&&z>-697;
   if(r.finish!=='hongfu')return false;
   if(r.i===569)return x>reach[0];
   if(r.i===267)return x<380;
-  if(r.i===11)return side<0?x<347:x<reach[1]||x>244.5&&x<390;
+  if(r.i===11)return side<0?x<347:x<390;
   // The forecourt west of 279 has its own low kerb. See wonderland-south.js.
   return r.i===568&&(side>0?x<214||x>242&&x<cornerKerb.at(-1)[0]:x<380);
 }
@@ -87,5 +90,12 @@ export function hongfuCrossings(roads,crossings){
     const r=roads[i],d=station(r,215);
     const far=(crossings.get(r)??[]).filter(d=>at(r,d)[0]>260);
     crossings.set(r,[...far,d].sort((a,b)=>a-b));
+  }
+  // The stripes across the northern arm run through the nose of its strip.
+  for(const i of [282,332]){
+    const r=roads[i],ds=crossings.get(r);
+    if(!ds)continue;
+    let d=0;while(d<r.len&&Math.abs(at(r,d)[1]+611.2)>.3)d+=.2;
+    crossings.set(r,[...ds.filter(v=>at(r,v)[1]< -625),d].sort((a,b)=>a-b));
   }
 }

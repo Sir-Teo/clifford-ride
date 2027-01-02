@@ -137,7 +137,7 @@ export function portalLamp({box,ground,canopyLamps,solid},x,z,dir){
 function furniture(env){
   const {box,cyl,ground,solid,walls}=env;
   for(const [x,z] of [[284.6,-583.2],[303,-583.9],[324.5,-584.9],[346,-585.4],[367,-585.6],[388,-586.8]])portalLamp(env,x,z,-1);
-  for(const [x,z] of [[258.3,-608.6],[284.6,-606],[321.2,-613.4],[339.4,-616.2]])portalLamp(env,x,z,1);
+  for(const [x,z] of [[251.2,-617],[284.6,-606],[321.2,-613.4],[339.4,-616.2]])portalLamp(env,x,z,1);
   const top=(x,z)=>ground(x,z)+.27;
   // Thin camera poles and the braced pole with its box behind the railing.
   for(const [x,z,h] of [[273.6,-583.2,3.4],[295.3,-584.2,4.4]])cyl('metal',x,top(x,z)-.1,z,.055,h,'#a7a69f',7);

@@ -18,7 +18,7 @@ const openings=[[-378,-358],[-309,-295],[-178,-119],[-50,-38]];
 const open=z=>openings.some(([a,b])=>z>a&&z<b);
 
 export const greatFig={x:248.1,z:-381.7};
-export const banyan={x:248,z:-571};
+export const banyan={x:249.9,z:-572.2};
 
 export function fenceSpots(n){
   const halves=[];

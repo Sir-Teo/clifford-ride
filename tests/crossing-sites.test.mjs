@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {westCut} from '../xueyuan-edges.js';
 import {turnLift} from '../hongfu-corner-plan.js';
 import {hongfuClear} from '../hongfu-street.js';
 import assert from 'node:assert/strict';
@@ -103,8 +104,9 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
       for(const side of [-1,1]){
         const X=x-tz*side*h,Z=z+tx*side*h;
         assert(!blocked(X,Z));
-        // The corner of 鸿福路 has its own paved island with no generic kerb.
-        if(cut(X,Z,r,.35))assert.ok(r.i===192&&d===10.5&&turnLift(X,Z)>.2);
+        // The corners of 鸿福路 and the villa side of 学院路 draw their own
+        // kerbs, so the generic one is left out there.
+        if(cut(X,Z,r,.35))assert.ok(r.i===192&&(westCut(X,Z)||d===10.5&&(X<238||turnLift(X,Z)>.2)));
         assert(nearRoad(X,Z,q=>q.c<=8).e>.35);
       }
     }

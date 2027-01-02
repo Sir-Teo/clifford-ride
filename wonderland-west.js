@@ -145,9 +145,9 @@ export function wonderlandWest({top},whole){
     const turn=b===south?.55:0,centre=z+turn/2;
     if(corner){
       block(centre,head,.09,w+turn,h,.18,red);
-      facade('stationGlass',centre,head,.32,w+turn,h-.44,uv(0,1),lin('#497881'));
+      facade('stationGlass',centre,head,.32,w+turn,h-.44,uv(0,1),lin('#8ba3a8'));
       for(let k=0;k<(turn?6:5);k++)
-        block(a+(w+turn)*k/5,head,.635,.18,h-.44,.81,red);
+        block(a+(w+turn)*k/5,head,.5,k%5?.07:.16,h-.44,k%5?.5:.7,k%5?'#55423c':'#84493d');
       for(let k=1;k<4;k++)
         block(centre,head+(h-.44)*k/4,.395,w+turn,.087,.15,'#24363a','metal');
       block(centre,cap-.5,.67,w+turn,.5,1.4,red);
@@ -200,7 +200,7 @@ export function wonderlandWest({top},whole){
     const door=2.21,span=(w-door)/2-.44, sillY=y+.29;
     for(const side of [-1,1]){
       const pier=z+side*(w/2-.17),Y=base(pier)-.42;
-      block(pier,Y,.43,.31,head-Y,.85,corner?red:'#c8b292');
+      block(pier,Y,.43,.31,head-Y,.85,corner?'#2b2725':'#c8b292');
       const mid=z+side*((door+span)/2+.06);
       block(mid,y-.66,.39,span,.95,.76,'#776958');
       if(room!==undefined)dining(mid,sillY,.69,span,3.12);
@@ -228,9 +228,9 @@ export function wonderlandWest({top},whole){
     block(z,y+2.7,.415,door,.095,.16,ink);
     for(const dy of [1.14,1.205])panel(z,y+dy,.357,door,.022,'#e6e2cd');
     if(corner){
-      if(turn)block(b+.216,base(b)-.35,.465,.53,6.08,.97,red);
+      if(turn)block(b+.216,base(b)-.35,.465,.53,6.08,.97,'#2b2725');
       block(centre,y+3.4,.54,w+turn,head-y-3.4,1.15,'#191f20','metal');
-      block(centre,y+3.41,1.156,w+turn,.068,.075,'#ffe79f','goldScreen');
+      block(centre,y+3.41,1.156,w+turn,.068,.075,'#e9ece8','white');
       block(centre,head-.02,.76,w+turn,.14,.92,'#49565a','metal');
       continue;
     }

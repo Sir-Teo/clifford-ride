@@ -11,7 +11,7 @@ const tau=Math.PI*2;
 const circle=(x,z,r,n=40)=>Array.from({length:n},(_,i)=>[x+r*Math.cos(i*tau/n),z+r*Math.sin(i*tau/n)]);
 const rect=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]];
 const ring=circle(37.5,-626,11.75),island=circle(37.5,-626,4.64);
-const roofs=[[34.45,-612.05,9.9,3.8],[42.95,-612.45,7.9,5.7]];
+const roofs=[[34.45,-612.05,9.9,3.8],[42.35,-612.2,10.5,5.8]];
 const lane=[[31.63,-604.12],[31.06,-616.58],[45.34,-617.22],[45.94,-604.12]];
 const decks=[lane,ring,rect(37,-646.7,4.82,21.4)];
 const tracks=[[[26.9,-621.7],[7,-621.5],2.33],[[48,-621.7],[71,-621.9],2.3],
@@ -147,12 +147,6 @@ export function huoliGate(env){
     }
     border(env,[[x,-639],[x,-650],[x,-656.6]],1.14,.637);
     border(env,[[x,-657],[x,-664.6]],1.11,.562);
-    const a=38.48+d*8.38;
-    border(env,[[a,-604.58],[a-.33,-612],[a-.58,-616]],1.42,.793);
-    for(let i=0;i<10;i++){
-      const z=-606-i*.91;
-      shoots(env,a-.054*i,ground(a,z)+.835,z,.575,i,9,i%4===1);
-    }
   }
   // A white frame of two beams with open slots over the way in. It rests on
   // the piers at the west end and on the tall block of the booth.
@@ -167,34 +161,34 @@ export function huoliGate(env){
   for(const u of [-.46,-.17,.12,.42])slab(fx+u*fw,4.95,fz,.34,.33,fd-.9,stone);
   slab(29.85,3.85,fz,.5,.55,fd-.9,stone);
   lamps.push([33,base+3.9,fz],[36,base+3.9,fz]);
-  // The second roof climbs eastwards over the way out, white below as well.
-  const [rx,rz,rw,rd]=roofs[1],crest=t=>6.15+1.55*t**.85,n=6;
-  for(let i=0;i<n;i++){
-    const X=t=>rx+rw*(t-.5),l=X(i/n),q=X((i+1)/n),h=base+crest(i/n),H=base+crest((i+1)/n),B=buf('plain',rx,rz),u=[[0,0],[1,0],[1,1],[0,1]];
-    const N=rz-rd/2,S=rz+rd/2,white=lin(stone);
-    B.quad([l,h+.3,S],[q,H+.3,S],[q,H+.3,N],[l,h+.3,N],[-.2,.98,0],u,lin('#b9b6ac'));
-    B.quad([l,h-.1,N+1.2],[q,H-.1,N+1.2],[q,H-.1,S-1.2],[l,h-.1,S-1.2],[.2,-.98,0],u,lin('#c9c6bc'));
-    for(const [e,f,d] of [[S,S-1.2,1],[N,N+1.2,-1]]){
-      const face=(a,b,c,k,v,w)=>B.quad(...(d>0?[a,b,c,k]:[b,a,k,c]),v,u,w);
-      face([l,h+.08,e],[q,H+.08,e],[q,H+.36,e],[l,h+.36,e],[0,0,d],white);
-      // The underside curves in from the eave.
-      face([l,h-.1,f],[q,H-.1,f],[q,H+.08,e],[l,h+.08,e],[0,-.97,.24*d],lin('#dedbd1'));
+  // The roof over the way out: level white eaves over the booth and the
+  // columns, a soffit that curves in, and a low grey hip above.
+  {
+    const [rx,rz,rw,rd]=roofs[1],e=base+5.85,B=buf('plain',rx,rz),u=[[0,0],[1,0],[1,1],[0,1]];
+    const ring=(i,h)=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([p,q])=>[rx+p*(rw/2-i),e+h,rz+q*(rd/2-i)]);
+    const band=(a,b,v,k)=>{
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4,[x,z]=[[0,1],[1,0],[0,-1],[-1,0]][i];
+        B.quad(a[i],a[j],b[j],b[i],[x*Math.sqrt(1-v*v),v,z*Math.sqrt(1-v*v)],u,lin(k));
+      }
+    };
+    band(ring(1.1,-.14),ring(0,.05),-.97,'#dedbd1');band(ring(0,.05),ring(0,.34),0,stone);
+    band(ring(0,.34),ring(2.6,1.02),.96,'#a8a59c');
+    B.quad(...ring(1.1,-.14).reverse(),[0,-1,0],u,lin('#c9c6bc'));B.quad(...ring(2.6,1.02),[0,1,0],u,lin('#a8a59c'));
+    for(let i=0;i<6;i++)slab(rx-4+i*1.6,5.6,rz,.12,.12,rd-2.3,coal,'metal');
+    slab(38.5,5.28,-612,1.5,.5,1.6,stone);
+    for(const x of [45.55,47.25]){
+      slab(x,-.48,-611.6,.5,6.2,.5,stone);solid(x,-611.6,.5,.5);
+      slab(x,1.05,-611.33,.36,.66,.03,'#2c6ca3');slab(x,1.75,-611.33,.3,.13,.03,'#c89b2e');slab(x+.04,.35,-611.33,.4,.55,.03,'#d9d6cc');
     }
-    if(i%2)slab((l+q)/2,crest((i+.5)/n)-.19,rz,.14,.1,rd-1.4,coal,'metal');
+    slab(46.5,-.3,-610.9,2.6,.95,1,'#5b534b');solid(46.5,-610.9,2.6,1);
+    // Hung sign between dark steel brackets, with a bar below it.
+    sign('',41.95,base+4.72,-610.02,0,5.7,1.3,{draw:emblem,glow:.35});
+    slab(41.95,4.06,-610.14,5.8,1.34,.16,'#8d8a81');slab(42.3,3.8,-610.1,7,.1,.14,coal,'metal');
+    for(const x of [45,46.4])for(const d of [0,.3])slab(x+d,3.6,-610.3,.07,2.2,.3,'#4a3a30','metal');
+    for(let i=0;i<4;i++)for(const x of [45.15,46.55])slab(x,3.7+i*.64,-610.3,.34,.06,.34,'#4a3a30','metal');
+    lamps.push([42,base+5.6,rz],[45.5,base+5.6,rz]);
   }
-  for(const t of [0,1])slab(rx+rw*(t-.5),crest(t)-.1,rz,.1,.46,rd,'#8b8982');
-  slab(38.9,5.3,-612,.6,.95,1.3,stone);
-  for(const x of [46.05,47.65]){
-    const top=crest(Math.min(1,(x-rx)/rw+.5));
-    slab(x,-.48,-612.3,.42,top+.5,.5,stone);slab(x,-.4,-612.3,.5,.9,.58,'#6b625a');solid(x,-612.3,.42,.5);
-    slab(x,1.05,-612.03,.34,.62,.03,'#2c5f9b');slab(x,1.72,-612.03,.34,.1,.03,'#d9d6cc');
-  }
-  // Hung sign between dark steel brackets.
-  sign('',42.9,base+5.98,-609.72,0,4.2,1.35,{draw:emblem,glow:.35});
-  slab(42.9,5.3,-609.86,4.3,1.4,.16,'#8d8a81');
-  for(const x of [40.35,40.62])slab(x,4.75,-609.8,.07,2.05,.3,coal,'metal');
-  for(let i=0;i<4;i++)slab(40.48,4.85+i*.6,-609.8,.34,.06,.34,coal,'metal');
-  lamps.push([42,base+5.9,rz],[45.5,base+6.6,rz]);
   // Glazed security booth on the central island. Keep the eastern lane
   // open so the rider can continue to the bridge after leaving the guide.
   slab(38.36,-.19,-611.42,2.17,.58,6.69,'#beb8ae','pave');
@@ -222,11 +216,11 @@ export function huoliGate(env){
   box('metal',36.82,base+1.94,-608.78,.196,.174,.354,coal,0,.21);
   box('metal',36.82,base+1.923,-608.603,.137,.111,.037,'#172326',0,.21);
   const reader=(x,h,w,H,d,col,tilt=0)=>box('metal',x,base+h,-609.13,w,H,d,col,0,0,tilt);
-  reader(39.654,.092,.341,.655,.396,red);
-  reader(39.739,.65,.342,.58,.393,red,-.341);
-  reader(39.86,1.13,.438,.233,.45,red,-.182);
-  slab(39.83,1.164,-608.899,.246,.121,.023,'#232d36','metal');
-  slab(39.835,1.259,-608.88,.176,.018,.017,'#99ffd8',light);
+  reader(39.72,.092,.2,.72,.34,'#d9592c');
+  reader(39.7,.74,.2,.62,.34,'#e0602f',.16);
+  reader(39.66,1.3,.24,.34,.36,'#d9592c',-.1);
+  slab(39.66,1.42,-608.94,.15,.12,.02,'#232d36','metal');
+  slab(39.66,1.47,-608.925,.1,.018,.017,'#99ffd8',light);
   for(let j=0;j<12;j++)slab(32.38+j*.4,1.06,-609.13,.404,.098,.13,j%2?red:stone,'metal');
   walls.push([32.18,-609.13,37.2,-609.13]);
   for(let i=0;i<16;i++){
@@ -257,7 +251,7 @@ export function huoliGate(env){
     const B=buf('plain',37.3,-610.6),P=(u,v)=>[37.72-.62*u,base+8-.35*u-1.05*v,-610.6+.16*Math.sin(u*5+v)+.01*d];
     for(let i=0;i<3;i++){const q=[P(i/3,1),P((i+1)/3,1),P((i+1)/3,0),P(i/3,0)];B.quad(...(d<0?q:q.reverse()),[0,0,d],uv,lin('#b3261f'))}
   }
-  for(const [x,z,h] of [[36.9,-607.6,1.5],[46.9,-606.9,3.9],[23.4,-607.2,2.5]]){cyl('white',x,ground(x,z)+.1,z,.05,h,'#e9e9e5',7);solid(x,z,.12,.12)}
+  for(const [x,z,h] of [[36.9,-607.6,1.5],[46.1,-605.6,3.4],[23.4,-607.2,2.5]]){cyl('white',x,ground(x,z)+.1,z,.05,h,'#e9e9e5',7);solid(x,z,.12,.12)}
   // Camera pair on the western post and the folded steel gate by the booth.
   for(const h of [1.5,2.1,2.5])box('white',23.45+.2*(h%1),ground(23.4,-607.2)+h,-607,.2,.3,.34,'#dcdcd7');
   for(let i=0;i<7;i++)box('metal',40.05,base+.05,-613.4-i*.24,.5,1.15,.04,'#9a8d86',i%2?.35:-.35);

@@ -5,9 +5,9 @@
 // about nine metres back. Seven leave room for the surveyed running track.
 // Plain plan data, shared by the deck, the wall and the pavement below.
 // See docs/street-view-hongfu.md.
-export const cornerLine=[[251.3,-526.2],[258.3,-528.6],[258.5,-541],[259.9,-554.2],[260.8,-554.6],[260.2,-565.3],[262.7,-569],
-  [265.3,-573],[267.3,-577.2],[267.35,-580.15]];
-export const cornerEnd=267.35,cornerSouth=-526.2;
+export const cornerLine=[[251.3,-526.2],[258.3,-528.6],[258.5,-541],[259.9,-554.2],[260.8,-554.6],[261.9,-558.5],[262.5,-565.6],[264.7,-569.3],
+  [267.4,-573.2],[269.2,-577.2],[269.25,-580.15]];
+export const cornerEnd=269.25,cornerSouth=-526.2;
 // The first segments carry the parapet of the undercroft, no wall.
 export const openFront=3;
 // Face of the wall on a given latitude.

@@ -4,7 +4,7 @@ import {terraceMosaic} from './abc-mosaic.js';
 
 export function xueyuanPlanter(env){
   const {ground,buf,lin,walls}=env;
-  const x=248.35,w=1.14,north=-575.45,south=-567.25,r=.55;
+  const x=249.7,w=1.8,north=-575.45,south=-568.2,r=.8;
   const tile=buf(terraceMosaic(env),x,north),leaf=buf('hedge',x,north);
   // Sample both sides at matching stations. Turn the coping around each
   // corner and follow the change in grade near the end of the block.

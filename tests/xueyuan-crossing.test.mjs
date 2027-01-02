@@ -70,11 +70,11 @@ test('portable sign ends at the first cone and the west billboard leaves the cro
   art.draw(new Proxy({},{get:(o,k)=>(...a)=>calls.push([k,...a])}),96,86);
   assert.ok(calls.some(([k,x])=>k==='arc'&&x<48));
   assert.ok(calls.some(([k,x])=>k==='lineTo'&&x>48));
-  const [x1,z1,x2,z2]=walls[2];
-  assert.ok(W.roadGap(x1,z1)>2.1&&W.roadGap(x2,z2)>2.1);
-  assert.ok(z1<z2&&z2<board[1]);
-  assert.equal(angle,Math.PI/2);
-  assert.ok(w>4&&h>2&&board[1]<b-w/2&&board[3]>b+w/2);
-  assert.ok(b-w/2<W.at(r,crossing)[1]&&b+w/2>W.at(r,crossing)[1]);
-  for(let z=board[1];z<=board[3];z+=.1)assert.ok(W.roadGap(a,z)>2.1);
+  // The skyline board stands behind the rounded corner, turned to the crossing.
+  assert.ok(Math.abs(angle-1.9)<.01&&w>3&&h>1.8);
+  const [x1,z1,x2,z2]=board;
+  assert.ok(Math.hypot(x2-x1,z2-z1)>w&&Math.hypot((x1+x2)/2-a,(z1+z2)/2-b)<.3&&b> -577&&b< -574.5);
+  for(const t of [0,.5,1])assert.ok(W.roadGap(x1+(x2-x1)*t,z1+(z2-z1)*t)>.3);
+  // Every later wall is a board or post behind the same kerb.
+  for(const [c,d,e,f] of walls.slice(2))assert.ok(Math.max(c,e)<230.3&&Math.max(d,f)< -577.6&&Math.min(d,f)> -579.6);
 });
