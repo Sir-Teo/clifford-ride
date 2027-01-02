@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeInternationalHall} from '../school-international-hall.js';
 import {makeSchoolRoom} from '../school-room.js';
-import {floors,lastFloor,frontZ} from '../international-plan.js';
+import {floors,libraryFloor,frontZ} from '../international-plan.js';
 
 for(const compact of [true,false])test('locker gallery in '+(compact?'compact':'full'),()=>{
   const old=globalThis.document,labels=[];
@@ -11,10 +11,12 @@ for(const compact of [true,false])test('locker gallery in '+(compact?'compact':'
   globalThis.document={createElement:()=>({getContext:()=>ctx})};
   let gallery;
   try{
-    gallery=makeSchoolRoom(W=>makeInternationalHall(W,lastFloor),compact);
+    gallery=makeSchoolRoom(W=>makeInternationalHall(W,libraryFloor),compact);
     const meshes=gallery.scene.children.filter(o=>o.isMesh);
-    assert.ok(meshes.length<=7);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<11000);
+    // The fifth floor now carries the signed flight up to 608. The flight is its eighth
+    // batch and adds the 2,300 triangles that the other galleries have.
+    assert.ok(meshes.length<=8);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<13500);
     for(const m of meshes){
       const {position,uv}=m.geometry.attributes;
       assert.ok(position.array.every(Number.isFinite));
@@ -43,7 +45,7 @@ for(const compact of [true,false])test('locker gallery in '+(compact?'compact':'
     for(const x of [2.25,2.76,3.37]){
       for(let z=10.27;z<25.9;z+=.04)assert.ok(safe(x,z),String([x,z]));
     }
-    for(const d of floors[lastFloor])for(let x=1.26;x<4.36;x+=.04)
+    for(const d of floors[libraryFloor])for(let x=1.26;x<4.36;x+=.04)
       assert.ok(safe(x,d.z-frontZ),'door '+d.no);
     // Plant, both seats, column, locker lip, bench and pipe.
     for(const [x,z] of [[.64,11.51],[4,12.46],[4,13.27],[4,13.927],

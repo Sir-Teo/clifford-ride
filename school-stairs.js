@@ -135,7 +135,7 @@ export function stairwell(W,storey){
       const target=storey+(i===0||i===3?1:0);
       g.font='bold 66px sans-serif';g.fillText((i>=2?'':i?'↓  ':'↑  ')+(target+1)+'F',109,top+61);
       g.fillStyle=pearl;g.font='bold 43px sans-serif';
-      const label=target?floors[target].map(d=>d.no).join('  ')+'   ·   '+['','创客 Maker','美术 Art','戏剧 Drama','图书馆 Library'][target]:'大厅    EXIT    104 – 108';
+      const label=target?floors[target].map(d=>d.no).join('  ')+'   ·   '+['','创客 Maker','美术 Art','戏剧 Drama','图书馆 Library','表演艺术 Performing arts'][target]:'大厅    EXIT    104 – 108';
       g.fillText(label,477,top+63,533);
     }
     for(const k of [0,1]){

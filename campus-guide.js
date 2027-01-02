@@ -1,12 +1,12 @@
 // Which named school spot a link or a walker's position belongs to.
 // See docs/campus-grounds.md.
 import {trailStart} from './school-trail.js';
-import {showcaseStops} from './international-plan.js';
+import {showcaseStops,facilityStops} from './international-plan.js';
 import {campusStops,groundStart} from './campus-grounds.js';
 import {sideline} from './school-sports-layout.js';
 import {poolStop} from './school-pool-stand.js';
 export const campusStart=hash=>groundStart(hash)||
-  showcaseStops.find(s=>hash==='#showcase/'+s.id)||trailStart(hash);
+  [...showcaseStops,...facilityStops].find(s=>hash==='#showcase/'+s.id)||trailStart(hash);
 // The west baselines and the tiled walk extend well beyond the
 // 18 m proximity label at their respective camera starts.
 export function campusArea(x,z){

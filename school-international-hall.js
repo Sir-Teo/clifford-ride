@@ -3,7 +3,7 @@
 import {trophy,curtain,firePoint,detector} from './school-details.js';
 import {courtStair} from './school-court-stair.js';
 import {gallerySlabs,stairwell} from './school-stairs.js';
-import {frontX,frontZ,classX,hallEnd,westEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
+import {frontX,frontZ,classX,hallEnd,westEnd,floors,studioDoors,lastFloor,libraryFloor,steps} from './international-plan.js';
 import {names,roomDoors} from './school-entries.js';
 import {welcomeHall} from './school-welcome.js';
 import {lockerBay} from './school-lockers.js';
@@ -14,7 +14,7 @@ const side=classX-frontX-.16;
 const crop=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);
 
 // Distinct background colours help identify the floor from either end.
-const floorInk=[jade,'#13636b','#9d4830','#225d8b','#733d63'];
+const floorInk=[jade,'#13636b','#9d4830','#225d8b','#733d63','#4b5a2c'];
 function landingGuide(g,i){
   const tone=floorInk[i],x=307;
   g.fillStyle=tone;g.fillRect(0,512,1024,512);
@@ -29,7 +29,7 @@ function landingGuide(g,i){
   for(const [j,d] of [...rooms].reverse().entries()){
     const y=569+(j+.5)*step;
     g.fillStyle=tone;g.fillRect(x+24,y-46,151,93);
-    g.font='bold 58px sans-serif';g.fillStyle=pearl;g.fillText(d.no,x+100,y+21);
+    g.font='bold 58px sans-serif';g.fillStyle=pearl;g.fillText(d.no,x+100,y+21,139);
     g.textAlign='left';
     g.fillStyle=tone;g.font='bold 43px sans-serif';g.fillText(d.zh,x+199,y-9,457);
     g.fillStyle=ink;g.font='bold 34px sans-serif';g.fillText(d.en,x+199,y+36,457);
@@ -46,30 +46,36 @@ function hallArt(g,rooms){
   // Two dark blue acrylic plates with gold letters, separate room number
   // and corner screws. Letter strips hang alongside the observation glass.
   g.save();g.scale(.75,1);
-  for(const [i,{no,grade,plate}] of rooms.entries()){
+  const plates=rooms.filter(r=>r.no!==1010);
+  for(const [i,{no,grade,plate}] of plates.entries()){
     const x=i*340;
     rect(x,0,336,222,blue);
     line(x+168,32,'祈福英语实验学校',18,pearl);
     line(x+168,56,'C L I F F O R D   S C H O O L',13,pearl);
     line(x+168,124,grade?'Grade '+grade:plate,49,gold,305);
     rect(x,145,336,7,'#172244');
-    line(x+168,208,String(no),61,gold);
+    line(x+168,208,String(no),61,gold,300);
     for(let k=0;k<5;k++){
       rect(x+k*66,226,66,67,['#b9dded','#e3adc2','#e7d6a9','#acc7a0','#f59370'][k]);
       line(x+33+k*66,282,'GRADE'[k],57,'#14202c');
     }
   }
   g.restore();
+  // The narrow office plate fits beside the letter strip, which is drawn
+  // once per door but only read from the first.
+  if(plates!==rooms&&plates.length<rooms.length){
+    rect(255,226,252,67,blue);line(381,252,'升学指导',24,pearl);line(381,282,'GUIDANCE   1010',24,gold,236);
+  }
   // Only 1F has an outside door. Reuse its atlas slot upstairs.
   const storey=floors.indexOf(rooms);
   if(storey){
-    const [en,zh]=storey===lastFloor?['Library  ·  Atrium','图书馆  ·  中庭']:names(studioDoors[storey].id);
+    const [en,zh]=storey===libraryFloor?['Library  ·  Atrium','图书馆  ·  中庭']:studioDoors[storey]?names(studioDoors[storey].id):['Performing arts','表演艺术'];
     rect(0,297,506,103,'#155652');rect(0,395,506,5,'#ffe2a9');
     line(253,343,zh,44);line(253,383,en,31);
   }else{
     rect(0,297,506,103,'#126643');line(250,373,'↑  出口   EXIT',70);
   }
-  rect(512,297,512,103,blue);line(768,367,rooms.map(r=>r.no).join('  •  '),39,gold,474);
+  rect(512,297,512,103,blue);line(768,367,rooms.map(r=>r.no===1010?'升学指导':r.no).join('  •  '),39,gold,474);
   // Small alternating painted and mounted works, with different skies,
   // hills, tree lines and paper borders on each project.
   for(let i=0;i<16;i++){
@@ -240,7 +246,7 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
   gallerySlabs(W,side,storey);
   if(upward)stairwell(W,storey);
   const studio=studioDoors[storey];
-  const endBay=upper&&storey<lastFloor;
+  const endBay=upper&&storey<libraryFloor;
   if(upper)b(side/2,0,s,side,3.3,.16,pearl);
   else courtStair(W,drop,crop);
   if(endBay){
@@ -316,13 +322,14 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
         panel('plain',side-.129,.125,start+(end-start)*i/n,.006,.708,-pi/2,'#e9d2b6');
     }
   };
+  let plateIndex=0;
   for(const [i,d] of rooms.entries()){
-    const z=d.z-frontZ;
+    const z=d.z-frontZ,office=d.no===1010,k0=office?0:plateIndex++;
     if(!upper&&i===2){
       fill(-4.3);start=4.3;
       b(side-.048,3.08,0,.095,.2,8.6,pearl);
     }
-    if(storey===lastFloor&&!i){
+    if(storey===libraryFloor&&!i){
       fill(-14.39);start=-12.05;
       b(side-.048,2.61,-13.22,.095,.67,2.34,pearl);
     }
@@ -331,14 +338,20 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
     for(const k of [-1,1])b(side-.044,0,z+.653*k,.197,2.484,.085,red);
     b(side-.044,2.394,z,.198,.09,1.34,red);
     if(d.grade)for(let j=0;j<5;j++)panel('exhibit',side-.111,1.931-.235*j,z-.851,.222,.222,-pi/2,pearl,crop(49.5*j,226,49.5,67));
-    b(side-.122,1.37,z+1.22,.049,.51,.763,blue);
-    panel('exhibit',side-.15,1.373,z+1.22,.752,.5,-pi/2,pearl,crop(i*255,0,252,222));
-    for(const h of [1.391,1.825])for(const k of [-1,1])box('metal',side-.16,h,z+1.22+k*.342,.018,.027,.026,steel);
-    b(side-.156,2.553,z,.151,.29,.94,blue);
-    panel('exhibit',side-.234,2.56,z,.88,.265,-pi/2,pearl,crop(i*255,9,252,123));
+    if(office){
+      b(side-.122,1.55,z+1.1,.049,.2,.7,blue);
+      panel('exhibit',side-.15,1.557,z+1.1,.688,.183,-pi/2,pearl,crop(256,227,250,65));
+    }else{
+      b(side-.122,1.37,z+1.22,.049,.51,.763,blue);
+      panel('exhibit',side-.15,1.373,z+1.22,.752,.5,-pi/2,pearl,crop(k0*255,0,252,222));
+      for(const h of [1.391,1.825])for(const k of [-1,1])box('metal',side-.16,h,z+1.22+k*.342,.018,.027,.026,steel);
+      b(side-.156,2.553,z,.151,.29,.94,blue);
+      panel('exhibit',side-.234,2.56,z,.88,.265,-pi/2,pearl,crop(k0*255,9,252,123));
+    }
     plane('plain',side+.081,.002,z,.19,1.297,trim);
   }
   fill(s);
+  if(storey>libraryFloor)closedDoors(W);
   // Paired ceiling hung wayfinders and work on a suspended wire grid.
   for(const z of (upper?[-2.76,13.68]:[-2.76,2.76])){
     for(const u of [-.62,.62])b(2.24+u,2.848,z,.021,.431,.018,steel);
@@ -347,7 +360,7 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
   }
   if(!upper)for(const z of [-21.7,-11.21,8.89,13.2])trophies(W,z);
   for(const [j,z] of (upper?[-6.05,4.26,14.66,24.62]:[-8.15,-19.21,14.66,24.62]).entries()){
-    if(storey===lastFloor&&j===2){lockerBay(W);continue}
+    if(storey===libraryFloor&&j===2){lockerBay(W);continue}
     b(side-.148,.842,z,.093,1.73,5.66,oak);
     b(side-.206,.895,z,.034,1.612,5.542,j===1?'#bd443a':floorInk[storey]);
     for(let i=0;i<8;i++){
@@ -359,14 +372,14 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
       else for(const k of [0,1])panel('exhibit',side-.231,.964+k*.748,u,.555,.682,-pi/2,pearl,crop((j?7-i:i)*128,404+156*k,126,154));
     }
   }
-  if(upper){
+  if(upper&&studio){
     const x=endBay?studio.x-frontX:classX-frontX-.255,z=endBay?studio.z-frontZ:-13.22;
     const y=endBay?2.482:2.669,a=endBay?0:-pi/2;
     b(x,y,z,1.76,.49,.088,'#155652',a);
     panel('exhibit',x+.052*Math.sin(a),y+.055,z+.052*Math.cos(a),1.72,.38,a,pearl,crop(1,298,504,101));
-    return;
   }
-  welcomeHall(W,crop,rooms);
+  if(upper)return;
+  welcomeHall(W,crop,rooms.filter(r=>!r.facility));
   for(let i=0;i<8;i++){
     const z=-4.29,x=.42+i%4*.397,h=1.77-.529*Math.floor(i/4);
     b(x,h,z,.381,.489,.038,ink);
@@ -376,6 +389,18 @@ export function makeInternationalHall(W,storey=0,drop=1.32){
   band(W);
   roomDoors(W,[{id:'well',x:frontX+.26,z:frontZ-15.55,h:-pi/2,
     label:['←  105     104  →','←  一年级     四年级  →'],y:1.52}],frontX,frontZ);
+}
+
+// Two locked leaves on the sixth floor. Their rooms have no source, so they
+// carry no number. They keep the corridor from reading as a blank wall.
+function closedDoors(W){
+  const b=(...a)=>W.box('plain',...a),yaw=-pi/2;
+  for(const z of [-10.27,0]){
+    b(side-.1,0,z,.1,2.42,1.36,red);b(side-.118,.012,z,.1,2.31,1.19,jade);
+    b(side-.172,1.06,z+.2,.01,.98,.26,ink);b(side-.176,1.09,z+.2,.012,.92,.2,'#8fa9ae');
+    b(side-.171,.014,z,.008,.15,1.17,steel);
+    W.box('metal',side-.195,.95,z-.47,.05,.17,.05,steel);W.box('metal',side-.235,1.02,z-.42,.03,.03,.15,trim);
+  }
 }
 
 // Student presentations in the school film at 01:01, 01:04 and 01:29.
@@ -411,7 +436,8 @@ function upperGallery(W,storey){
         ['SONNET ANALYSIS','SONNET ANALYSIS','SONNET ANALYSIS','SCIENCE JOURNAL'],
         ['PHOTO ESSAY','FEATURE STORY','BOOK CLUB','FOOD HISTORY'],
         ['HUMAN HEART','ROBOT DESIGN','GAME LOGIC','DATA SCIENCE'],
-        ['GLOBAL ISSUES','PEACE TALKS','FRENCH CAFÉ','INK PAINTING']
+        ['GLOBAL ISSUES','PEACE TALKS','FRENCH CAFÉ','INK PAINTING'],
+        ['GALA NIGHT','CHOIR NOTES','STAGE CREW','SPRING CONCERT']
       ][storey-1][i].split(' ');
       g.fillText(theme[0],x+128,43,232);
       g.fillStyle=gold;g.fillText(theme[1],x+128,78,232);

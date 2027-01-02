@@ -3853,7 +3853,7 @@ function hud(){
     }else if(d)t=title+' · '+floor+(d.grade?'  ·  '+(zh?d.grade+' 年级':'Grade '+d.grade):'');
     else if(i){
       const numbers=floors[i].map(d=>d.no).join(' / ');
-      t=names(studioDoors[i].id)[zh?1:0]+' ←   '+numbers+(i===lastFloor?'   ↓ 4F':'   ↑ '+(i+2)+'F   ↓ '+i+'F');
+      t=(studioDoors[i]?names(studioDoors[i].id)[zh?1:0]+' ←   ':'')+numbers+(i===lastFloor?'':'   ↑ '+(i+2)+'F')+'   ↓ '+i+'F';
     }else t=zh?'← 104 · 105     中庭 ↑     106 · 108 →':'← 104 · 105    Atrium ↑    106 · 108 →';
   }else if(door&&x>=334.6&&x<400.76&&z>=-341.34&&z<=-336.53){
     nm=lang==='zh'?'篮球场步道':'Court walk';

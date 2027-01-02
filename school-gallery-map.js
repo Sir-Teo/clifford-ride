@@ -1,6 +1,6 @@
 // Same coordinates as the collision plan, including the step opening and
 // all room-specific depths. Keep the door numbers upright while turning.
-import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,westEnd,floors,lastFloor,steps,studioDoors} from './international-plan.js';
+import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,westEnd,floors,lastFloor,libraryFloor,steps,studioDoors} from './international-plan.js';
 import {drawAtrium} from './international-atrium.js';
 import {toGallery} from './international-axis.js';
 import {drawTrail} from './school-trail-map.js';
@@ -38,7 +38,7 @@ export function galleryMap(g,player,i,guide,wing){
   g.beginPath();g.arc(132,132,132,0,Math.PI*2);g.clip();
   g.fillStyle='#233a35';g.fillRect(0,0,264,264);
   g.translate(132,150);g.rotate(-player.h);g.scale(scale,scale);
-  const upper=i===lastFloor;
+  const upper=i===libraryFloor,top=i===lastFloor;
   if((!i||upper)&&player.z< -315){
     g.save();g.translate(-player.x,-player.z);drawAtrium(g,scale,upper);g.restore();
   }
@@ -60,12 +60,12 @@ export function galleryMap(g,player,i,guide,wing){
     rect(classX+9.47,frontZ-13.99,.83,1.54,entry);
     rect(classX-.38,frontZ-14.04,.76,1.64,entry);
     rect(frontX+2.8,frontZ-28.95,8,14.15,'#9bcbb9');
-  }else{
+  }else if(!top){
     const drama=studioDoors[i].id==='drama';
     rect(frontX+.79,frontZ+a-(drama?9.85:10.45),drama?9.6:11.8,drama?9.6:10.2,'#9bcbb9');
   }
   const door=studioDoors[i];
-  rect(door.x-.63,door.z-.63,1.26,1.26,entry);
+  if(door)rect(door.x-.63,door.z-.63,1.26,1.26,entry);
   const bottom=frontZ+steps.begin,run=steps.end-steps.begin;
   rect(frontX,bottom,steps.edge,run,gold);
   for(let i=0;i<9;i++)rect(frontX,bottom+i*run/9,steps.edge,.19,wall);
@@ -105,7 +105,7 @@ export function galleryMap(g,player,i,guide,wing){
   // Follow the passage to the hall before turning east. A straight
   // bearing to the stairs from the library would cross Room 502.
   const passage=upper&&player.x<292.6&&player.z< -331.48;
-  const dx=frontX+.98-x,dz=bottom+(upper?run+1:-1)-z;
+  const dx=frontX+.98-x,dz=bottom+(top?run+1:-1)-z;
   if(!guide&&!lesson&&!passage&&Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
     g.save();g.translate(x,z);g.rotate(Math.atan2(dx,-dz));
     g.translate(0,-Math.min(10.8,Math.hypot(dx,dz)));
