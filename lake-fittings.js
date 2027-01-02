@@ -119,9 +119,9 @@ export function stoneBench({box,solid,lin,buf},x,y,z,yaw,w=1.78){
   // Flecks of dark and pale aggregate on the faces people see.
   const mesh=buf('plain',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
   const P=(u,h,v)=>[x+u*c+v*s,y+h,z-u*s+v*c];
-  for(let i=0;i<46;i++){
-    const t=(i*.618034)%1,h=.03+.3*((i*.7548777)%1),u=(t-.5)*(w-.16),r=.006+.007*((i*.43)%1);
-    const col=lin(['#51442f','#c6b697','#3d362b'][i%3]);
+  for(let i=0;i<64;i++){
+    const t=(i*.618034)%1,h=.03+.3*((i*.7548777)%1),u=(t-.5)*(w-.16),r=.003+.005*((i*.43)%1);
+    const col=lin(['#6a5b44','#b3a384','#584c3a'][i%3]);
     for(const side of [-1,1]){
       const v=side*.217,a=side>0?1:-1;
       mesh.quad(P(u-r*a,h-r,v),P(u+r*a,h-r,v),P(u+r*a,h+r,v),P(u-r*a,h+r,v),[side*s,0,side*c],uv,col);

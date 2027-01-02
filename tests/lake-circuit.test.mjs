@@ -35,10 +35,14 @@ test('fittings are finite, on dry ground and clear of the roads',()=>{
       buf:m=>meshes[m]??=new W.Buf(),box:count,cyl:count,beam:count,put:count,at:count,sign:(...a)=>signs.push(a),solid:count,walls},lake,lake.y);
     for(const m of Object.values(meshes))assert.ok(m.P.subarray(0,m.nv*3).every(Number.isFinite));
     const sum=Object.values(meshes).reduce((n,m)=>n+m.ni/3,0);
-    assert.ok(sum<(compact?19000:33000),`${sum} triangles`);
+    assert.ok(sum<(compact?25000:47000),`${sum} triangles`);
     assert.equal(signs.length,11);
-    assert.ok(walls.some(w=>w[0]===creeperWall.a&&w[2]===creeperWall.b));
+    assert.ok(creeperWall.runs.every(([a,b])=>walls.some(w=>w[0]===a&&w[2]===b)));
   }
+});
+test('the creeper wall leaves the stair doors open',()=>{
+  for(const x of [492.25,511.1,529.75])
+    assert.ok(creeperWall.runs.every(([a,b])=>x<a-1||x>b+1));
 });
 test('plants leave the fittings room',()=>{
   const items=data.items.map(([x,z,k,a])=>({x:x/10,z:z/10,k,a}));

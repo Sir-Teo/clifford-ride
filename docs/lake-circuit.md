@@ -14,7 +14,7 @@
 | Egrets and night herons standing on the island beach, two courses of dark rock with weeds at the waterline | Certain | [广州日报, 10 January 2022](https://huacheng.gz-cmc.com/pages/2022/01/10/218139d174f84cc5b2d6809d9202fabb.html) |
 | Carp in the shallows and rings on the surface | Inferred | |
 
-Swans cruise, dabble and preen. Herons appear at sunset, fewer at sunrise, and stay away in heavy rain. Reduced motion holds every bird still. Each kind is a single instanced draw.
+Swans cruise, dabble and preen. The herons gather at dusk. A few cross by day, and none fly at night or in heavy rain. Day and night numbers are inferred. Reduced motion holds every bird still. Each kind is a single instanced draw.
 
 ## Fittings
 
@@ -27,7 +27,7 @@ Swans cruise, dabble and preen. Herons appear at sunset, fewer at sunrise, and s
 | Green gooseneck 环湖西路 plate | Certain. The English line follows the 2005 estate plan and is inferred | Panorama `09004800121705021606215029B` |
 | Bowls of lime shrubs on three stepped columns, purple groundcover, boulders | Certain | Panorama `09004800121705021606097609B` |
 | Play tower with green and red domes, orange and yellow panels, blue tube slide | Object certain, position likely | Panorama `09004800121705021551453989B` |
-| 环湖北路 wall under creeper, hanging fronds with brown trails, elephant ears, red hibiscus | Certain; height and length estimated | Panorama `09004800121705021549485919B` |
+| 环湖北路 wall under creeper, hanging fronds with brown trails, elephant ears, red hibiscus | Certain; height and length estimated. The openings at the three stair doors are inferred, since the game's terrace behind stands at street level. The parked cars there made way for the planting | Panorama `09004800121705021549485919B` |
 | Red 倚湖商店街 board | Certain | Panorama `09004800121705021600132199B` |
 | Square knot garden | Likely outline. Hedge height and inner pattern inferred | Esri aerial at level 19 |
 | Lifebuoys | Object certain, positions inferred | The 2020 pictures |

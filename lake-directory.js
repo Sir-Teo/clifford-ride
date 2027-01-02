@@ -41,8 +41,8 @@ function plan(g,w,h){
   g.fillStyle='#e9ece9';g.fillRect(0,0,120,106);
   g.fillStyle='#26323a';g.textAlign='center';g.textBaseline='middle';
   g.font='600 7px "Noto Sans SC","PingFang SC",sans-serif';
-  g.fillText('祈福湖导览图',27,10);
-  g.font='600 6.3px Arial,sans-serif';g.fillText('Clifford Lake Directory',79,10.4);
+  g.fillText('祈福湖导览图',23,10);
+  g.font='600 5.9px Arial,sans-serif';g.fillText('Clifford Lake Directory',84,10.4);
   g.fillStyle='#9fb0ae';g.fillRect(6,16,108,.7);
   const loop=(p,c)=>{
     g.beginPath();

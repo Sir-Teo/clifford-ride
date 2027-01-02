@@ -163,11 +163,12 @@ function paddlingPool({buf,ground,walls,mats}){
 // ---- play tower. South roof grey-green, north roof red, tube slide north.
 function playTower(site){
   const {buf,box,cyl,ground,V,beam,walls,solid}=site,{x,z,r}=play;
-  const sand=buf('plain',x,z),n=28,tones=['#b99a6c','#c6a778','#ad8f63'].map(lin);
+  const sand=buf('plain',x,z),n=28,tones=['#c0a172'].map(lin);
   const P=(t,k)=>{const u=x+r*k*Math.cos(t),v=z+r*k*Math.sin(t)/.86;return [u,ground(u,v)+.05,v]};
   for(const [k,K] of [[0,.34],[.34,.67],[.67,.97]])for(let i=0;i<n;i++){
     const a=i*tau/n,b=(i+1)*tau/n,q=[P(a,k),P(b,k),P(b,K),P(a,K)];
-    sand.quad(...q,up,q.map(([u,,v])=>[u*.5,v*.5]),tones[(i*5+Math.round(k*9))%3]);
+    const wear=q.map(([u,,v])=>.9+.07*Math.sin(u*1.7+v*.6)+.05*Math.sin(v*2.3-u));
+    sand.quad(...q,up,q.map(([u,,v])=>[u*.5,v*.5]),tones[0],undefined,wear);
   }
   const kerb=lin('#9c8b71');
   for(let i=0;i<n;i++){
@@ -267,16 +268,16 @@ function bowls(site){
       cyl('plain',x,y+h-.07,z,.2,.08,'#b3a78f',12,.215);
       cyl('plain',x,y+h,z,.15,.2,'#6d4b36',12,.31);
       cyl('plain',x,y+h+.2,z,.325,.045,'#7d5940',12,.325);
-      for(let k=0;k<4;k++){
-        const a=k*tau/4+i;
-        put('hedge',blob,at(x+.13*Math.cos(a),y+h+.3+.05*(k%2),z+.13*Math.sin(a),a,0,0,[.19,.15,.19]),k%2?'#a9c95f':'#bfd873');
+      for(let k=0;k<(site.compact?4:9);k++){
+        const a=k*2.4,r=.05+.17*Math.sqrt(k/9);
+        tuft(buf('plain',x,z),x+r*Math.cos(a),y+h+.2,z+r*Math.sin(a),.2+.08*(k%3),9,a+i,k%3?[.3,.42,.08]:[.22,.34,.06]);
       }
       solid(x,z,.5,.5);
     }
     // Dark purple groundcover and two boulders behind the columns.
-    for(let i=0;i<13;i++){
-      const a=i*2.4,x=X-1.15+.9*Math.cos(a)*(i%3+1)/3,z=Z+2.1*Math.sin(a*1.3);
-      put('hedge',blob,at(x,ground(x,z)+.05,z,a,0,0,[.42,.17+.04*(i%3),.4]),i%3?'#57405a':'#6c4c68');
+    for(let i=0;i<(site.compact?30:64);i++){
+      const a=i*2.4,r=Math.sqrt(i/(site.compact?30:64)),x=X-.95+1.15*r*Math.cos(a),z=Z+flip*.5+2.7*r*Math.sin(a);
+      tuft(buf('plain',x,z),x,ground(x,z)+.01,z,.17+.07*(i%3),9,a,i%4?[.15,.055,.12]:[.22,.07,.14]);
     }
     for(const [u,v,s] of [[-.9,1.5,.42],[-1.4,-.9,.34]])
       put('plain',stoneBlob,at(X+u,ground(X+u,Z+v)+.1,Z+v,u*9,.3,0,[s,s*.7,s*.85]),'#8e8878');
@@ -294,7 +295,7 @@ function fern(mesh,x,y,z,size,n,c,fall,front){
       const f=(.5+.75*t)*(i%2?1:.84);
       // A shallow fold along the rib gives each half its own light.
       for(const e of [-1,0,1])
-        mesh.v(x+C*d-S*w*e,y+h-(e?.045*size:0),z+S*d+C*w*e,-.3*C-.45*S*e,.82,-.3*S+.45*C*e,.5+.5*e,t*2,...c.map(v=>v*f*(e?1:1.25)*3.1));
+        mesh.v(x+C*d-S*w*e,y+h-(e?.045*size:0),z+S*d+C*w*e,-.3*C-.45*S*e,.82,-.3*S+.45*C*e,.5+.5*e,t*2,...c.map(v=>v*f*(e?1:1.25)*2.1));
     }
     for(let j=0;j<m;j++)for(let e=0;e<2;e++){
       const p=first+j*3+e;
@@ -304,11 +305,14 @@ function fern(mesh,x,y,z,size,n,c,fall,front){
 }
 
 // ---- 环湖北路: the retaining wall under the terrace, wholly grown over
-export const creeperWall={a:478,b:544,z:361.9,h:4.15};
-function creepers(site){
-  const {buf,ground,put,at,walls,box,beam,V,compact}=site,{a,b,z,h}=creeperWall;
-  const wall=buf('hedge',(a+b)/2,z),bare=buf('plain',(a+b)/2,z),L=b-a,step=1.6,n=Math.round(L/step),rows=5;
-  const rand=(s=>()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296))(3107);
+// It is open at the three stair doors, which the real wall may not be: the
+// terrace behind stands at street level in the game.
+export const creeperWall={runs:[[478,490.9],[493.6,509.7],[512.5,528.3],[531.2,544]],z:361.9,h:4.15};
+function creepers(site){creeperWall.runs.forEach(([a,b],i)=>creeperRun(site,a,b,3107+i*97))}
+function creeperRun(site,a,b,seed){
+  const {buf,ground,put,at,walls,box,beam,V,compact}=site,{z,h}=creeperWall;
+  const wall=buf('hedge',(a+b)/2,z),bare=buf('plain',(a+b)/2,z),L=b-a,n=Math.round(L/1.6),step=L/n,rows=5;
+  const rand=(s=>()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296))(seed);
   const top=x=>ground(x,z)+h-.9*Math.max(0,(x-532)/12)**2,low=x=>ground(x,z+.3)-.25;
   // Bulging sheet of leaves. Height and depth wander so no course repeats.
   const grid=[];
@@ -316,8 +320,8 @@ function creepers(site){
     const x=a+i*step,col=[];
     for(let j=0;j<=rows;j++){
       const t=j/rows,y=low(x)+(top(x)-low(x)+.25)*t,bulge=.1+.2*rand()+.16*Math.sin(t*Math.PI);
-      const tone=(.5+.5*t)*(.8+.35*rand())*(j===2?.68:1);
-      col.push(wall.v(x+(i&&i<n?.5*(rand()-.5):0),y,z+bulge,.2*(rand()-.5),.28,.94,x*.52,y*.52,tone*.72,tone*.95,tone*.55));
+      const tone=(.34+.4*t)*(.66+.6*rand())*(j===2||j===3?.62:1)*(1+.3*Math.sin(x*.7+t*4));
+      col.push(wall.v(x+(i&&i<n?.5*(rand()-.5):0),y,z+bulge,.2*(rand()-.5),.28,.94,x*.52,y*.52,tone*.86,tone*.9,tone*.5));
     }
     grid.push(col);
   }
@@ -341,25 +345,26 @@ function creepers(site){
   for(const [x,s] of [[a,-1],[b,1]])
     bare.quad([x,ground(x,z)-.3,back],[x,ground(x,z)-.3,z+.1],[x,top(x)+.12,z+.1],[x,top(x)+.12,back],[s,0,0],uv,face);
   walls.push([a,z+.2,b,z+.2],[a,back,b,back],[a,back,a,z+.2],[b,back,b,z+.2]);
-  // A band of shaggy fronds at mid height, each over a beard of dead stalks.
-  for(let x=a+1.2,i=0;x<b-1;x+=1.55+rand()*1.3,i++){
-    const y=low(x)+(top(x)-low(x))*(.54+.15*rand()),s=.95+.5*rand();
-    fern(wall,x,y,z+.3,s,compact?6:9,i%3?[.19,.26,.09]:[.25,.31,.1],.35,Math.PI/2);
-    for(let k=0;k<(compact?3:7);k++){
-      const u=x+(rand()-.5)*.75,l=.7+1.15*rand(),d=z+.3+.18*rand(),w=.035+.05*rand(),f=.6+.6*rand(),lean=(rand()-.35)*.3;
-      const first=bare.nv,c=['#5b4332','#6d5240','#4a382c'][k%3];
-      for(const [t,e] of [[0,.5],[.45,1],[1,.3]])for(const s of [-1,1])
-        bare.v(u+lean*t+s*w*e,y-.05-l*t,d+.07*Math.sin(t*3),.35*s,.1,.93,0,t,...lin(c).map(v=>v*f));
+  // A shaggy band of fronds at mid height over a beard of dead stalks.
+  for(let x=a+.8,i=0;x<b-.6;x+=(compact?1.25:.72)+rand()*.5,i++){
+    const y=low(x)+(top(x)-low(x))*(.56+.17*rand()),s=.75+.6*rand(),shade=.62+.5*rand();
+    fern(wall,x,y,z+.28,s,compact?6:9,[.2*shade,.25*shade,.09*shade],.5,Math.PI/2);
+    for(let k=0;k<(compact?4:13);k++){
+      const u=x+(rand()-.5)*.95,l=.35+1.25*rand()*rand()+.3*rand(),d=z+.27+.25*rand(),w=.009+.014*rand(),f=.45+.6*rand(),lean=(rand()-.3)*.34;
+      const first=bare.nv,c=lin(['#4a382b','#5d4736','#3a2c23','#6a5a44'][k%4]);
+      for(const [t,e] of [[0,1],[.5,1.5],[1,.3]])for(const q of [-1,1])
+        bare.v(u+lean*t+q*w*e,y-.02-l*t,d+.1*Math.sin(t*3),.35*q,.1,.93,0,t,...c.map(v=>v*f));
       for(const j of [0,2]){bare.tri(first+j,first+j+1,first+j+3);bare.tri(first+j,first+j+3,first+j+2)}
     }
   }
   // Elephant ears and low shrubs on the strip behind the kerb.
   for(let i=0,x=a+.5;x<b-.4;i++,x+=.62+rand()*.5){
     const v=z+.75+rand()*.75,y=ground(x,v),s=.55+.5*rand();
-    if(x<498&&i%3){put('hedge',blob,at(x,y+.22,v,x,0,0,[.5+.2*rand(),.4+.25*rand(),.46]),i%2?'#93a85f':'#7f9a55');continue}
-    for(let k=0;k<(compact?2:4);k++)ear(wall,x,y,v,s*(.75+.35*rand()),Math.PI/2+(rand()-.5)*3.4,.45+.6*rand());
+    if(i%(x<505?4:3)===0||x<496){put('hedge',blob,at(x,y+.22,v,x,0,0,[.62+.25*rand(),.42+.32*rand(),.5]),i%2?'#8b9d5c':'#6f8a4b');if(i%2)continue}
+    for(let k=0;k<(compact?2:4);k++)ear(bare,x,y,v,s*(.75+.35*rand()),Math.PI/2+(rand()-.5)*3.4,.45+.6*rand());
   }
-  for(const [x,h] of [[480.4,.66],[481.9,.57],[482.3,.8],[511.3,.74]]){
+  for(const [x,h] of [[480.4,.66],[481.9,.57],[482.3,.8],[500.3,.74]]){
+    if(x<a||x>b)continue;
     const v=z+1.25,y=ground(x,v)+h;
     for(let i=0;i<5;i++){
       const a=i*tau/5,p=(r,t,d)=>[x+r*Math.cos(t),y+r*Math.sin(t),v+.28+d];
@@ -368,7 +373,7 @@ function creepers(site){
   }
 }
 function ear(mesh,x,y,z,s,a,tilt){
-  const C=Math.cos(a),S=Math.sin(a),h=s*(.55+.5*tilt),c=[.3,.47,.17];
+  const C=Math.cos(a),S=Math.sin(a),h=s*(.55+.5*tilt),c=[.085,.19,.04];
   // Stalk, then a heart-shaped blade folded along its middle.
   const p=(d,w,l)=>[x+C*d-S*w,y+l,z+S*d+C*w],first=mesh.nv,put=(q,e,f)=>mesh.v(...q,-.35*C-.4*S*e,.82,-.35*S+.4*C*e,.5+.3*e,q[1],...c.map(v=>v*f));
   put(p(0,-.02,0),0,.4);put(p(0,.02,0),0,.4);put(p(s*.3,0,h),0,.9);
@@ -426,7 +431,12 @@ export function walkFurniture(site,lake){
     const X=x-.68*Math.sin(yaw),Z=z-.68*Math.cos(yaw),h=.82+.1*Math.sin(x*3+z);
     site.box('hedge',X,ground(X,Z)-.15,Z,2.7+.5*Math.sin(x),h+.15,.55,x*7%2>1?'#93aa66':'#839d5a',yaw);
   }
-  for(const [x,z] of globes)globeLamp(site,x,ground(x,z),z,3.2+.12*Math.sin(x));
+  for(const [x,z] of globes){
+    const h=3.2+.12*Math.sin(x);
+    globeLamp(site,x,ground(x,z),z,h);
+    // The fitting's pool of light on the path.
+    site.canopyLamps?.push({x,z,h:h+.02});
+  }
 }
 
 // ---- water's edge: blades, floating leaves, the beach birds
@@ -505,12 +515,12 @@ export function lakeLip({buf,compact},ring,level){
 function beachEdge(site,level){
   const {buf,put,at,ground}=site;
   const rand=(s=>()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296))(77);
-  for(let z=527,i=0;z<577.6;z+=.36+rand()*.26,i++){
+  for(let z=527,i=0;z<577.6;z+=.3+rand()*.2,i++){
     const edge=beachWidth(z)[0];
-    for(const d of [-.15,.5]){
+    for(const d of [-.3,.22,.7]){
       const x=edge+d+(rand()-.5)*.35,s=.17+.2*rand();
-      put('plain',stoneBlob,at(x,level+(d>0?.16:.03)+rand()*.08,z+(rand()-.5)*.3,rand()*6,rand(),rand(),[s*1.25,s*.7,s]),
-        ['#4f5660','#5e646c','#3f464e','#6b6c6a'][i%4]);
+      put('plain',stoneBlob,at(x,Math.max(d>0?ground(x,z)+.085:0,level+.033+Math.max(0,d)*.104)+s*.2,z+(rand()-.5)*.3,rand()*6,rand(),rand(),[s*1.25,s*.7,s]),
+        ['#33363a','#414446','#292c2f','#4b4a42'][(i+(d>0))%4]);
     }
     if(i%3===0)tuft(buf('plain',edge,z),edge+.8+rand()*.5,level+.12,z,.3+.22*rand(),6,rand()*9,[.16,.25,.06]);
   }
@@ -529,6 +539,7 @@ export function wader(mesh,x,y,z,s,white,yaw){
     const first=mesh.nv,bill=j>=spine.length-2;
     for(let i=0;i<n;i++){
       const a=i*tau/n,c=Math.cos(a),e=Math.sin(a),back=e>.1||j===0;
+      if(!white&&!i)h-=.11;
       const tone=bill?[.06,.06,.055]:white?[.78,.77,.72]:back?[.095,.1,.12]:[.5,.47,.42];
       mesh.v(x+s*(d*C-r*c*S-r*e*.5*C),y+s*(h+r*e*.9),z+s*(d*S+r*c*C-r*e*.5*S),-c*S,e,c*C,0,0,...tone);
     }

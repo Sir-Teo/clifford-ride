@@ -150,7 +150,7 @@ const swanCode=`
   }
   vec3 swanPaint(vec3 plume){
     float white=step(.6,plume.r),grey=step(.2,plume.r)*(1.-white);
-    if(part.x>3.5)return mix(vec3(.55),plume,max(white,grey));
+    if(part.x>3.5)return mix(vec3(.3),plume,max(white,grey));
     if(part.x>2.5)return vec3(.012);
     if(part.x>1.5)return mix(vec3(.82,.76,.7),vec3(.03),max(white,grey));
     if(part.x>.5)return mix(mix(vec3(.55,.028,.02),vec3(.72,.24,.03),white),vec3(.05),grey);
@@ -223,7 +223,7 @@ const flock=[
   ['black',306,548,1.02],['black',402,425,.97],['black',404.4,426.5,.93],
   ['black',489,742,1],['black',398,757,.96],['white',299,748,1.06],['white',366,792,1.1]
 ];
-const plumage={black:[.016,.015,.016],white:[.84,.83,.78],grey:[.34,.315,.28]};
+const plumage={black:[.016,.015,.016],white:[.84,.83,.78],grey:[.24,.22,.19]};
 
 export function lakeLife(scene,lake,{compact=false,calm=false}={}){
   const level=lake.y,distance=shoreField(lake).at;
@@ -318,12 +318,13 @@ export function lakeLife(scene,lake,{compact=false,calm=false}={}){
   }
 
   // The flock lifts off the island, gathers over the water, then strings out
-  // south-west. At sunrise the same path runs back to the roost.
+  // south-west. By day the few in the air are coming back to the roost.
   function heron(i,t,time){
-    const p=((t*.0125+i*.618034)%1+1)%1,u=time===0?1-p:p,k=i*2.399;
-    const r=8+34*Math.min(1,u*2.2),a=k+u*(5.2+(i%5)*.35),out=Math.max(0,u-.5)*2;
-    const x=404+r*Math.cos(a)*(1-out*.5)-out*out*300+9*Math.sin(k*3),z=560+1.35*r*Math.sin(a)*(1-out*.5)+out*out*230+14*Math.cos(k*5);
-    const y=level+14+17*Math.sin(Math.min(1,u*1.9)*Math.PI*.5)+5*Math.sin(k*7)+1.1*Math.sin(t*.4+k)+out*13;
+    // Three loose parties, the birds in each strung over about 30 m.
+    const f=i*.618034%1,g=i%3,p=((t*.0125+g/3+f*.13)%1+1)%1,u=time===0?1-p:p,k=i*2.399;
+    const r=12+30*Math.min(1,u*2),a=g*2.1+u*5.4+f*.25,out=Math.max(0,u-.66)*2.9;
+    const x=404+r*Math.cos(a)-out*out*190+13*Math.sin(k*3),z=560+1.35*r*Math.sin(a)+out*out*150+13*Math.cos(k*5);
+    const y=level+13+11*Math.sin(Math.min(1,u*1.9)*Math.PI*.5)+4*Math.sin(k*7)+.9*Math.sin(t*.4+k)+out*9;
     return [x,y,z,Math.min(1,p*14,(1-p)*9)];
   }
 
@@ -349,7 +350,7 @@ export function lakeLife(scene,lake,{compact=false,calm=false}={}){
       place(water,i,f.x+f.r*Math.cos(a),level+.01,f.z+f.r*Math.sin(a),h,f.s,0,0,f.s*.42);
       mark.setXYZW(i,2,f.p,dim,f.gold);
     }
-    const air=time===1?count:time===0?Math.round(count*.22):0;
+    const air=time===1?count:time===0?Math.round(count*.14):0;
     herons.count=rain>.45?0:air;
     for(let i=0;i<herons.count;i++){
       const [x,y,z,s]=heron(i,clock.value,time),[X,Y,Z]=heron(i,clock.value+.25,time);

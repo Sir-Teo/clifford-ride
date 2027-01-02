@@ -62,10 +62,10 @@ const shallows=`
     vec2 q=lakePoint*2.6+swell*1.1,cell=floor(q),f=fract(q)-.5;
     float id=fract(sin(dot(cell,vec2(12.99,78.23)))*43758.5),far=max(fwidth(lakePoint.x),fwidth(lakePoint.y));
     vec2 off=vec2(fract(id*7.3),fract(id*13.7))*.5-.25;
-    float size=.1+.24*fract(id*29.),stone=(1.-smoothstep(size*.75,size,length(f-off)))*step(.45,id)*(1.-smoothstep(.06,.3,far));
+    float size=.1+.24*fract(id*29.),stone=(1.-smoothstep(size*.75,size,length(f-off)))*step(.6,id)*(1.-smoothstep(.06,.3,far));
     vec3 silt=mix(vec3(.235,.128,.058),vec3(.12,.108,.043),smoothstep(0.,2.4,shoal));
     silt*=.86+.5*swell.x+.16*patchy;
-    silt=mix(silt,mix(vec3(.085,.078,.06),vec3(.24,.205,.15),fract(id*3.1)),.75*stone);
+    silt=mix(silt,mix(vec3(.085,.078,.06),vec3(.24,.205,.15),fract(id*3.1)),.55*stone*clear);
     diffuseColor.rgb=mix(diffuseColor.rgb,silt,.9*clear);
     // A thin lap of light water creeps along the edge.
     float lap=smoothstep(.16,.0,abs(shoal-.28-.5*swell.y-.25*patchy))*(1.-smoothstep(.05,.3,far));
