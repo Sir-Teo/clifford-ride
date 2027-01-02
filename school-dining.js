@@ -605,31 +605,19 @@ function shell({box,beam,panel,V,buf,lin}){
 }
 
 // A March 2026 school photograph looks from a children's dining room onto the
-// swimming pool. Which dining room is not stated. Painted once across all five
-// bays, so each window shows a different stretch of water, hedge and trees.
-function poolView(g,w,h){
-  g.scale(w/1280,h/256);
-  let seed=61;const r=()=>(seed=seed*16807%2147483647)/2147483647;
-  const rect=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
-  const sky=g.createLinearGradient(0,0,0,120);
-  sky.addColorStop(0,'#b5d4e8');sky.addColorStop(1,'#eef7fb');rect(0,0,1280,256,'#f3ead8');
-  g.fillStyle=sky;g.fillRect(0,0,1280,120);
-  // Buildings beyond, soft and pale through the haze.
-  for(let i=0;i<9;i++){const x=i*150-20,y=34+18*(i%3);rect(x,y,128,90,i%3===1?'#cfe0d8':'#e2e6e4');for(let j=0;j<3;j++)rect(x+6,y+12+j*22,116,8,'#9db4bd');if(i%4===2)rect(x+20,86,62,36,'#58b39c')}
-  for(let i=0;i<420;i++){const x=1280*r(),y=70+44*r();g.fillStyle=['#8fb46d','#a9c983','#759c58','#c3d79a'][i&3];g.beginPath();g.ellipse(x,y,7+9*r(),5+7*r(),0,0,2*pi);g.fill()}
-  for(let i=0;i<16;i++)rect(20+i*82,96,4,28,'#8b7a62');
-  rect(0,119,1280,12,'#f6f5ef');for(let i=0;i<64;i++)rect(i*20,122,13,7,'#c8cfca');
-  for(let i=0;i<260;i++){g.fillStyle=i%2?'#6f9a4f':'#88b062';g.beginPath();g.ellipse(1280*r(),134+5*r(),9,5,0,0,2*pi);g.fill()}
-  rect(0,140,1280,116,'#ecdcc0');
-  const shape=(c,...p)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.fill()};
-  shape('#f7f7f2',95,150,1190,150,1330,250,-60,250);shape('#57bddd',110,154,1176,154,1300,246,-30,246);
-  for(let i=1;i<8;i++){const t=i/8;shape('#2f6f96',110+1066*t,154,113+1066*t,154,-27+1330*t,246,-35+1330*t,246)}
-  for(let i=0;i<300;i++){const y=156+88*r();rect(1240*r(),y,6+20*r(),1,r()>.4?'#bdeaf3b0':'#3aa3c870')}
+// swimming pool. Which dining room is not stated.
+// Pale sky over leaves. The high windows on the service side keep it, and
+// the large ones show it until the picture of the pool arrives.
+function haze(g,w,h){
+  const sky=g.createLinearGradient(0,0,0,h);
+  for(const [t,c] of [[0,'#b5d4e8'],[.45,'#eef4f2'],[.6,'#a9bf95'],[.7,'#dfe3d4'],[1,'#8fcbdc']])sky.addColorStop(t,c);
+  g.fillStyle=sky;g.fillRect(0,0,w,h);
 }
 
 export function makeDining(W){
-  W.art('daylight',W.compact?640:1280,W.compact?128:256,poolView,true);
-  W.mats.daylight.userData.water=true;
+  W.art('daylight',64,64,haze,true);
+  // The pool as it stands in this game, seen from its west side.
+  W.vista?.(W.mats.daylight,(W.compact?'compact-':'')+'dining-pool',7.727,1.65,9.25);
   finishes(W);
   shell(W);
   tables(W);

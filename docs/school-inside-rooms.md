@@ -59,6 +59,12 @@ from them is used.
 | [Lower Elementary passage](school-passage.md) | Buff wall tiles with a cream cap, green story-cube board, tilted top-hung sashes, first-aid sign, a grey and a blue bin | [Board](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ibdf9120a84374a39/version/1778116278/image.jpg), [windows](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ieb6b28b74cdb4c12/version/1766382811/image.jpg), [bins](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/iaf4820b0a86ed317/version/1775547696/image.jpg) | Seen in an elementary corridor. Which one is inferred |
 | [Dining hall](https://teozeng.dev/clifford-ride/#school/dining/1) | Pool beyond the windows, grey tiles below the sill, tall mottoes with 拒绝浪费 | [Window](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i05ba061babed4960/version/1773041421/image.jpg), [serving room](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5bd50064f0ff3cce/version/1773041421/image.jpg), uploaded March 2026 | Certain for one children's dining room. Using this hall is inferred |
 
+The pool beyond the dining hall is a picture of the game's own pool, taken
+from its west side by day, at dusk and at night. It stands nine metres behind
+the glass, so it slides past the frames as you walk. The hall loads one of the
+three, at most 90 KB, or 31 KB on a phone. In the game the pool lies on
+the other side of the building, so the view itself is inferred.
+
 ## Close to the walls
 
 On a computer, [matt painted surfaces](../school-light.js) show the low relief
