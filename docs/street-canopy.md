@@ -46,7 +46,7 @@ Exact heights, the lean of each tree and the gaps are inferred.
 
 ## Cost
 
-Measured at the twelve stops against the commit before, four views each. In full mode draw calls change by less than 1.5 percent at any stop, triangles by 2.9 percent at most, and textures settle at the same number. In compact mode triangles change by 0.3 percent at most and the texture count is equal. Let the page load all its streets before you measure. The first stop reads low until then.
+Measured at the twelve stops against the commit before, four views each. In full mode draw calls change by less than 2 percent at any stop, triangles by 2.9 percent at most, and textures settle at the same number. In compact mode triangles change by 0.3 percent at most and the texture count is equal. Let the page load all its streets before you measure. The first stop reads low until then.
 
 ## Check
 
