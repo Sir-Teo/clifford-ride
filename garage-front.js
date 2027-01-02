@@ -104,12 +104,22 @@ export function garageBays(W){
   // The long bed south of the gate: a lime border round dark red shrubs,
   // two clipped balls, coming to a point towards the gate.
   const border=(x,a,b,w)=>clippedHedge(W,typeof x==='function'?x:()=>x,a,b,w,.47,[.4,.56,.12]);
-  const west=z=>lip(z)+.55+Math.max(0,-497-z)*.34;
+  const ease=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t));
+  const west=z=>lip(z)+.55+2.25*ease((-490.3-z)/5);
+  // Concrete runs up to the kerb of the bed where the road flares out.
+  const slab=buf('lane',246.5,-497),tone=lin('#b9b4a6');
+  for(let z=-504;z<-490;z+=2){
+    const q=[[lip(z),z],[lip(z+2),z+2],[west(z+2)-.35,z+2],[west(z)-.35,z]];
+    slab.quad(...q.map(([x,v])=>p(x,v,.151)),up,q.map(v=>v.map(t=>t*.175)),tone);
+    const k=(o,h,v)=>p(west(v)-o,v,h),K=buf('kerb',west(z),z),c=lin('#a9a597');
+    K.quad(k(.35,.14,z),k(.35,.27,z),k(.35,.27,z+2),k(.35,.14,z+2),[-1,0,0],[[0,0],[0,.13],[2,.13],[2,0]],c);
+    K.quad(k(.35,.27,z),k(.1,.27,z),k(.1,.27,z+2),k(.35,.27,z+2),up,[[0,0],[.2,0],[.2,2],[0,2]],c);
+  }
   border(west,-503.6,-489.9,.62);border(()=>249.75,-503.6,-489.9,.5);
-  clippedHedge(W,z=>(west(z)+249.75)/2,-503.2,-490.2,2.2,.4,[.16,.06,.075]);
+  clippedHedge(W,z=>(west(z)+249.75)/2,-503.2,-490.2,1.1,.4,[.16,.06,.075]);
   clippedHedge(W,()=>247.9,-490.2,-489.6,4.3,.47,[.4,.56,.12]);
-  for(const [x,z,r] of [[248.2,-496.2,.55],[247.6,-492.9,.62]])looseCrown(W,x,ground(x,z)+.4,z,r,.75,tones.dark,Math.round(-z));
-  solid(248,-496.6,4.2,14);
+  for(const [x,z,r] of [[249.1,-496.2,.5],[248.2,-492.3,.6]])looseCrown(W,x,ground(x,z)+.4,z,r,.75,tones.dark,Math.round(-z));
+  solid(249.3,-499.5,1.9,8.2);solid(248.95,-492.3,2.6,5.4);
   cyl('metal',246.6,ground(246.6,-490.4)-.05,-490.4,.045,3.1,'#2f7a5c',8);solid(246.6,-490.4,.1,.1);
   // Blue rain canopy on one of the electric bikes.
   const y=ground(248.4,-486.6)+.15,B=buf('white',248.4,-486.6),blue=lin('#1f86b5');

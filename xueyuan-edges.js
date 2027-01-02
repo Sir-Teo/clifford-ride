@@ -69,3 +69,5 @@ export const garageBay=(x,z)=>x>244.4&&x<250.4&&bayRuns.some(([a,b])=>z>a&&z<b);
 // Lamps stand in the planted islands on the school side only, apart from
 // one on the villa side that also carries a camera.
 export const lamps=[-480.5,-440.5,-401.3,-321.6,-281,-243.5,-211.9,-78.7,-50.8,-6.6,33];
+// The lanes on the school side of the north gate, open to the garage wall.
+export const gatePlaza=(x,z)=>x>244.4&&x<250.4&&z>-529.2&&z<-503.9;

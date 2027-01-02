@@ -84,8 +84,9 @@ import {canReverse} from './road-direction.js';
 import {collegeVerges,vergeTraffic} from './college-verges.js';
 import {sixteenApproach} from './college-sixteen.js';
 import {collegeGates,gatePlant} from './college-gates.js';
+import {gateIsland} from './gate-island.js';
 import {garageBays,garageFront} from './garage-front.js';
-import {onSlab,garageBay} from './xueyuan-edges.js';
+import {onSlab,garageBay,gatePlaza} from './xueyuan-edges.js';
 import {westVerge,vergeItems} from './xueyuan-verge.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {schoolNotices,noticeApron} from './school-notices.js';
@@ -1234,6 +1235,7 @@ const atSchoolVerge=schoolVerge(W.roads);
 if(atSchoolVerge){
   const site={...compactSite(S),compact};
   garageFront(site,schoolDeckHeight(W.ground));
+  gateIsland(site);
   eastGarden.push(...academyFront(site),...schoolNotices(site));
   westVerge(site);
   eastGarden.push(...garageBays(site));
@@ -1366,7 +1368,7 @@ const gardenRamp=gardenApproaches(rowGardens,W.roadGap);
 const dquLift=compact?compactDquLift:blocksDquPath.lift;
 const surf=(x,z)=>{
   if(onSlab(x,z))return ground(x,z)+.15;
-  if(x>245&&x<250.3&&z<-403&&garageBay(x,z))return ground(x,z)+.143;
+  if(x>245&&x<250.3&&z<-403&&(garageBay(x,z)||gatePlaza(x,z)))return ground(x,z)+.143;
   const ramp=gardenRamp(x,z);
   if(ramp)return ground(x,z)+ramp;
   if(D.qiNorthGate&&x> -195&&x< -192){const h=hongfuLift(x,z);if(h)return ground(x,z)+h}
@@ -2305,7 +2307,7 @@ const laneOffset=(r,z,o,x,dir,bus,d)=>{
   // Fit both tangent points before interpolating a turn onto 湖景一街.
   if(D.fireStation&&r.i===647)return o-firstStreetShift(x,dir,bus);
   if(r!==schoolRoad)return W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
-  const offset=atCuihu&&z>0?cuihuTraffic(z,o):carriageOffset(z,o);
+  const offset=atCuihu&&z>0?cuihuTraffic(z,o):carriageOffset(z,o,dir);
   return collegeItems.length?vergeTraffic(z,offset):offset;
 };
 function traffic(dt,x,z){

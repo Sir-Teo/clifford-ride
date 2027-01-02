@@ -24,7 +24,7 @@ export function gateSigns(env,centre,z0,north,soffit){
   sheet([[L,y,z],[R,y,z],[R,y+.23,z],[L,y+.23,z]],[1,1,483,31],[0,0,-1]);
   // National flag on its own staff above the booth roof, half furled as in
   // the 2022 views. Five steps in the cloth, hanging away from the staff.
-  const X=centre+.9,Z=z0+1.2,foot=soffit+.35,top=soffit+4.35,cloth=lin('#c3201f'),dark=lin('#8e1617');
+  const X=centre-1.4,Z=z0+1.2,foot=soffit+.35,top=soffit+4.35,cloth=lin('#c3201f'),dark=lin('#8e1617');
   const staff=buf('metal',X,Z),grey=lin('#c9ccca');
   for(const [a,b] of [[.03,0],[0,.03]])staff.quad([X-a,foot,Z-b],[X+a,foot,Z+b],[X+a,top,Z+b],[X-a,top,Z-b],
     [b?1:0,0,a?-1:0],[[0,0],[.1,0],[.1,.1],[0,.1]],grey);

@@ -21,7 +21,13 @@ export function xueyuanView(d,remaining){
 
 // The parked row keeps to the kerb two metres beyond the old one and the
 // school side parks off the carriageway, so nothing pushes traffic inwards.
-export const carriageOffset=(z,usual)=>usual;
+// The booth island at the north gate lies east of the painted centre line.
+// Northbound traffic swings out round it and southbound traffic keeps in.
+export function carriageOffset(z,usual,dir=1){
+  if(z<-543||z>-487)return usual;
+  const reach=Math.min(smooth((z+543)/16),smooth((-487-z)/18));
+  return usual+((dir>0?1.95:6.3)-usual)*reach;
+}
 
 const silver=[.49,.51,.53],pearl=[.82,.83,.81],ink=[.023,.026,.029],
   grey=[.135,.144,.16],blue=[.022,.071,.124],wine=[.21,.029,.026];
