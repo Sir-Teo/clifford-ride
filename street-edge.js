@@ -75,7 +75,7 @@ export function goldHedge({mats}){
 // Clipped hedge along x between stations a and b on the line z(x).
 // gold: the yellow privet of the planters, on its own sunlit material.
 export function streetHedge(env,{a,b,z,width=.8,height=.9,colour=[.62,.72,.34],bottom=-.14,gold}){
-  clippedHedge(env,typeof z==='function'?z:()=>z,a,b,width,height,gold?[1,1,1]:colour,bottom,true,gold?goldHedge(env):'hedge');
+  clippedHedge(env,typeof z==='function'?z:()=>z,a,b,width,height,gold?[1,1,1]:colour,bottom,true,gold?goldHedge(env):'hedge',true);
 }
 
 // Ironwork between piers on a low wall. pitch is the pier spacing. The

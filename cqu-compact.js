@@ -2,6 +2,7 @@
 // atlas sits behind a separate street-facing layer of tile, trim and foliage.
 import {wallSeed} from './architecture.js';
 import {cquPoint} from './cqu-site.js';
+import {faded} from './facade-kit.js';
 export const photographedStreet=s=>s.road===261||s.road===686||s.road===4;
 
 // On the flat-roofed rows between 三街 and 十街 a long, barred
@@ -82,12 +83,14 @@ const wall='#e2e1d9',ledge='#ccc9bd',stone='#bbb9ae',ink='#3f4444';
 const rect=(u,v,U,V)=>[[u,v],[U,v],[U,V],[u,V]];
 // The fascia runs continuously below four courses of clay tile on 十一街.
 // The back is inset slightly into the stair, leaving no coplanar faces.
-export function entryHood(s,panel){
-  const back=11.326,lip=11.74;
+export function entryHood(s,panel,mosaic='bquTile'){
+  const back=11.326,lip=12;
   const a=[-1.21,2.91,back],b=[-1.21,2.5,lip],c=[1.21,2.5,lip],d=[1.21,2.91,back];
   const [A,B,C,D]=[a,b,c,d].map(([x,,v])=>[x,2.4,v]);
-  panel('tile',[a,b,c,d],slotStair(s)||s.pitched?'#fccaca':'#ede9e1',
-    [[0,.44],[0,0],[.86,0],[.86,.44]]);
+  // Square clay tiles faded to pink on almost every door in May 2017.
+  const k=s.seed%7;
+  panel(mosaic,[a,b,c,d],k===3?'#cfa79a':k===5?'#c47a68':faded,
+    [[0,.0615],[0,0],[.189,0],[.189,.0615]]);
   for(const p of [[B,C,c,b],[A,B,b,a],[C,D,d,c],[D,A,a,d],[D,C,B,A]])
     panel('plain',p,ledge);
 }

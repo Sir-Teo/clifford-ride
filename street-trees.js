@@ -7,6 +7,20 @@ const tau=Math.PI*2;
 const V=(x,y,z)=>new Vector3(x,y,z);
 const polar=(a,r,y)=>V(r*Math.cos(a),y,r*Math.sin(a));
 
+// Outline of a mature roadside crown, as [foot, top, radius, widest] of its
+// terminal twigs before planting scale. The broad kind stands for the
+// camphors and figs, the upright one for the mangoes. The leaves reach about
+// 0.6 m further. See docs/street-canopy.md for the views they come from.
+export const outlines=[[4.1,7.85,3.3,.32],[3.6,8,2.8,.34]];
+function envelope([foot,top,radius,widest],lobe,a,h){
+  const up=Math.max(0,h-widest)/(1.02-widest),down=Math.max(0,widest-h)/widest;
+  const round=Math.sqrt(Math.max(0,1-up*up))*(1-.2*down*down);
+  // One side is heavier, and neither the skirt nor the top lies level.
+  const swell=1+.17*Math.sin(a+lobe)+.1*Math.sin(2*a-lobe*.7)+.09*Math.sin(3*a-lobe*1.7+h*4);
+  const tier=.5+.3*Math.sin(2*a+lobe*2.3)+.2*Math.sin(3*a+lobe);
+  return polar(a,radius*round*swell,foot+(top-foot)*h+(1-h)*.95*tier-.45*h*(1-tier));
+}
+
 export function streetTree(seed,kind,rng){
   const r=rng(seed),upright=kind===1,bloom=kind===2;
   const W=[],tips=[],paths=[];
@@ -21,16 +35,18 @@ export function streetTree(seed,kind,rng){
   const split=(upright?1.72:1.96)+r()*.39+(seed%2?-.09:.32);
   const chest=polar(lean,.10+r()*.11,split*scale);
   const trunk=[root,polar(lean+.6,.026,.24),polar(lean-.52,.082,split*scale*.51),chest];
-  const girth=(upright?.194:.224)*(.94+r()*.15)*scale;
+  const girth=(bloom?.224:upright?.125:.137)*(.94+r()*.15)*scale;
 
 
   // Two or three unequal leaders share the weight. Some of the scaffold
   // branches start partway up a leader instead of at its end.
   const counts=bloom?[2,2,1]:upright?(seed%2?[3,2,2]:[4,3]):seed%2?[3,2,1]:[3,3];
-  const n=counts.reduce((a,b)=>a+b,0);
+  const n=counts.reduce((a,b)=>a+b,0),m=bloom?n:n-1,lobe=seed*1.9;
+  // The second form of each kind is the open one, with bare limbs in view.
+  const open=!bloom&&seed%10===8;
   let start=0,highJoint;
   for(const count of counts){
-    const a=bearing+tau*(start+(count-1)*.5)/n;
+    const a=bearing+tau*(start+(count-1)*.5)/m;
     const girth1=girth*Math.sqrt(count/n)*.99;
     const dir=a+r()*.7-.35;
     const height=(.96+r()*1.18)*scale;
@@ -49,19 +65,45 @@ export function streetTree(seed,kind,rng){
         1.14*girth1,.94*girth1,.79*girth1]);
     }else path(1,[origin,bend,elbow],[girth1*1.16,girth1*.95,girth1*.81]);
     for(let j=0;j<count;j++){
-      const index=start+j,theta=bearing+tau*index/n+(r()-.5)*.44;
+      const index=start+j,theta=bearing+tau*index/m+(r()-.5)*(bloom?.44:.3);
       const anchor=j===0&&count>1?bend:elbow;
       const top=index===n-1;
-      const fork=polar(theta,scale*(top?.77:(upright?1.08:1.48)+r()*.72),
-        Math.max(anchor.y+.54*scale,(top?5.64:4.03+r()*1.03)*scale));
+      const fork=bloom?polar(theta,scale*(top?.77:1.48+r()*.72),
+        Math.max(anchor.y+.54*scale,(top?5.64:4.03+r()*1.03)*scale)):
+        top?polar(theta,.42,5.75):polar(theta,outlines[kind][2]*(.5+.12*r()),
+          Math.max(anchor.y+.5,4.1+r()*.95));
       const side=r()<.5?-1:1;
       const knuckle=between(anchor,fork,.46,theta+side*.79,.17+r()*.22,-.12*scale);
       const g=girth1/Math.sqrt(count);
       path(2,[anchor,knuckle,fork],[g*1.08,g*.78,g*.6]);
       for(let k=0;k<3;k++){
+        if(!bloom){
+          // Share the outline out evenly, so the crown closes over its own
+          // forks: a drooping skirt, the shoulder and the upper slope.
+          // Here and there a whole cluster is missing and the limb shows.
+          if(!top&&(k===0&&index%3===1||open&&k===1&&index%3===2))continue;
+          const sector=tau/m,at=k===0&&!top?knuckle:fork;
+          const phi=top?k*2.1+lobe:theta+(k-1)*sector*.2+(r()-.5)*.2;
+          const h=top?[.985,.9,.86][k]:[.03,.36,.68][k]+(r()-.5)*.12;
+          const tip=envelope(outlines[kind],lobe,phi,Math.max(0,h));
+          // The middle of each branch swells past its flanks, and here and
+          // there a side shoot is missing. That leaves dark clefts and gaps.
+          const swell=.98+.14*r();tip.x*=swell;tip.z*=swell;
+          path(3,[at,tip],[g*.47,g*.24]);
+          tips.push(tip);
+          for(let l=-1;l<=1;l+=2){
+            if(!top&&r()<(open?.4:.2))continue;
+            const bud=envelope(outlines[kind],lobe,phi+l*(top?.8:sector*(.33+.07*r())),
+              Math.max(0,Math.min(1,h+(r()-.5)*.24-(k?0:.02))));
+            const t=.8+.2*r();bud.x*=t;bud.z*=t;
+            path(4,[tip,bud],[g*.2,0]);
+            tips.push(bud);
+          }
+          continue;
+        }
         const at=k===0&&!top?knuckle:fork;
         const phi=theta+(k-1)*1.06+(r()-.5)*.64;
-        const reach=scale*(top?1.17:(upright?.8:1.14))*(.7+r()*.54);
+        const reach=scale*(top?1.17:1.14)*(.7+r()*.54);
         const tip=at.clone().add(polar(phi,reach,scale*(.64+r()*.98)));
         path(3,[at,tip],[g*.47,g*.275]);
         tips.push(tip);
@@ -199,8 +241,14 @@ export function streetBark(tree,close,compact=false){
   return g;
 }
 
+// Young verge trees are slighter than the trees squeezed in by a house.
+export const sapling=({s,growth,stretch})=>s<.75&&(stretch??growth??1)<1.2;
+
 // Stable at the planting location, even when a new street is inserted.
-export function companionTree({x,z}){
+// The open form suits a young tree, which has not filled out yet.
+export function companionTree(t){
+  const {x,z}=t;
+  if(sapling(t))return 1;
   return Math.sin(x*38.119+z*61.531)>0?1:0;
 }
 

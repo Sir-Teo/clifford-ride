@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
-import {Vector3} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import fleet from '../models/cars.json' with {type:'json'};
 import {collegeVerges,vergeTraffic,vergeFit} from '../college-verges.js';

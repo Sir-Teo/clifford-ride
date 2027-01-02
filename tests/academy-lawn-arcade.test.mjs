@@ -27,7 +27,7 @@ test('Lower Elementary pots sit on the tiled outer row, off the walking line',()
       assert.ok(Math.hypot((x+u)/2-a,(z+v)/2-b)-.5*Math.hypot(w,d)>.95);
   }
   assert.ok(B.ni/3<300);
-  assert.equal(rim.ni/3,38);
+  assert.equal(rim.ni/3,48);
   for(let i=0;i<rim.nv;i++){
     const [x,y,z]=rim.P.slice(i*3,i*3+3);
     // The tree bed is turned 45 degrees relative to the plaza.

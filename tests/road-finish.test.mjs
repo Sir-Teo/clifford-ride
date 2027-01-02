@@ -9,14 +9,14 @@ import data from '../data/world.json' with {type:'json'};
 
 W.setData(data);
 W.prepRoads();
-const counts={express:40,avenue:177,concrete:303,service:398,school:1,fuyi:4,
+const counts={express:40,avenue:172,concrete:302,service:398,school:1,hongfu:6,fuyi:4,
   corner:1,cycle:31,foot:126,path:15,steps:7,track:12};
 
 test('the prepared network retains each survey material, with locally calibrated finishes',()=>{
   const total={};
   for(const r of W.roads){
     const [m,key]=streetFinish(r);
-    assert.equal(m,r.c>=8?'pave':r.c<5||/大道/.test(r.n)?'road':'lane');
+    assert.equal(m,key==='hongfu'?'lane':r.c>=8?'pave':r.c<5||/大道/.test(r.n)?'road':'lane');
     assert.match(streetTints[key],/^#[0-9a-f]{6}$/);
     total[key]=(total[key]||0)+1;
     if(key==='corner')assert.equal(r.i,628);

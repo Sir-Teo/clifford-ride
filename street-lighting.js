@@ -24,8 +24,9 @@ export function bakeStreetLights(lenses,box,width=2048){
   const rows=Math.ceil(width*(south-north)/(east-west));
   const sx=width/(east-west),sz=rows/(south-north);
   const data=new Uint8Array(width*rows);
-  for(const {x,z,h=height,reach} of lenses){
-    const radius=reach??h*Math.tan(.96);
+  // A lamp gives its pool as a radius or as an angle from its height.
+  for(const {x,z,h=height,reach,spread=.96} of lenses){
+    const radius=reach??h*Math.tan(spread);
     const cx=(x-west)*sx-.5,cz=(z-north)*sz-.5;
     const i0=Math.max(0,Math.ceil(cx-radius*sx)),i1=Math.min(width-1,Math.floor(cx+radius*sx));
     const j0=Math.max(0,Math.ceil(cz-radius*sz)),j1=Math.min(rows-1,Math.floor(cz+radius*sz));
@@ -86,8 +87,11 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
   const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
   // These static batches use map coordinates directly. Modulate diffuse
   // irradiance to preserve the asphalt texture, markings and surface colour.
-  for(const name of ['road','lane','pave','kerb','paint','iron','crack','tactile','zebra','flatpaint']){
-    if((name==='tactile'||name==='zebra'||name==='flatpaint') && !mats[name])continue;
+  // Lawns and clipped hedges take the pool too, or a garden under its own
+  // lamp goes black at the kerb.
+  for(const name of ['road','lane','pave','kerb','paint','iron','crack','tactile','zebra','flatpaint','terrain','hedge','vergeSprays']){
+    const green=name==='terrain'||name==='hedge'||name==='vergeSprays';
+    if((green||name==='tactile'||name==='zebra'||name==='flatpaint') && !mats[name])continue;
     const mat=mats[name],prepare=mat.onBeforeCompile,key=mat.customProgramCacheKey();
     mat.onBeforeCompile=(shader,renderer)=>{
       prepare.call(mat,shader,renderer);
@@ -124,6 +128,7 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
                 reflectedLight.indirectSpecular+=vec3(1.,.66,.36)*glint*gloss*streetStrength*.030*inside;
               }
             }`:''}
+            ${green?'pool*=.25+.45*max(0.,dot(normal,mat3(viewMatrix)[1]));':''}
             irradiance+=vec3(1.,.60,.29)*pool*streetStrength;
           }
           float openness=1.;
@@ -139,25 +144,7 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
             reflectedLight.directSpecular*=openness;
           }`);
     };
-    mat.customProgramCacheKey=()=>key+'-street-light';
-  }
-  // Lawns and verges only need the pools.
-  const turf=mats.terrain;
-  if(turf){
-    const prepare=turf.onBeforeCompile,key=turf.customProgramCacheKey();
-    turf.onBeforeCompile=(shader,renderer)=>{
-      prepare.call(turf,shader,renderer);
-      shader.uniforms.streetField={value:field};
-      shader.uniforms.streetTransform={value:transform};
-      shader.uniforms.streetStrength=strength;
-      shader.vertexShader='uniform vec4 streetTransform; varying vec2 vStreetUv;\n'+shader.vertexShader
-        .replace('#include <begin_vertex>',`#include <begin_vertex>
-          vStreetUv=(position.xz-streetTransform.xy)*streetTransform.zw;`);
-      shader.fragmentShader='uniform sampler2D streetField; uniform float streetStrength; varying vec2 vStreetUv;\n'+shader.fragmentShader
-        .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
-          if(streetStrength>0.0)irradiance+=vec3(1.5,1.,.5)*texture2D(streetField,vStreetUv).r*streetStrength;`);
-    };
-    turf.customProgramCacheKey=()=>key+'-pools';
+    mat.customProgramCacheKey=()=>key+(green?'-street-light-green':'-street-light');
   }
   const update=localLights(lenses,ground);
   let lastX=NaN,lastZ=NaN,lastAir=null;
