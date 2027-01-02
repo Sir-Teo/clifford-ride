@@ -20,5 +20,8 @@ for c in CAST:
     for q_ in(86,80,74,68,62,56): # a near figure stays under 410 kB
         im.save(O+i+'_near.webp',quality=q_,alpha_quality=75,method=5)
         if os.path.getsize(O+i+'_near.webp')+os.path.getsize(O+i+'_near_n.jpg')<262e3:break
-    print(q_,end=' ');half(2).save(O+i+'.webp',quality=76,alpha_quality=70,method=5);nm.resize((w//4,h//4),Image.LANCZOS).save(O+i+'_n.jpg',quality=76)
+    print(q_,end=' ');nm.resize((w//4,h//4),Image.LANCZOS).save(O+i+'_n.jpg',quality=76);sm_=half(2)
+    for q_ in(76,70,64,58):
+        sm_.save(O+i+'.webp',quality=q_,alpha_quality=70,method=5)
+        if os.path.getsize(O+i+'.webp')+os.path.getsize(O+i+'_n.jpg')<66e3:break
     print(i,meta['height'],meta['cloth'],[os.path.getsize(O+i+e) for e in('_near.webp','_near_n.jpg','.webp','_n.jpg')],flush=True)

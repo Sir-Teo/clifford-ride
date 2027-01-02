@@ -4,6 +4,7 @@ from mh import *
 from cloth import *
 from folk import REF,between,CHILD
 import hair as HA
+from scipy.ndimage import distance_transform_edt
 V2=ROOT+'/v2'
 def warp2(P,W,J,sex):
     R=REF[sex].copy();k=R[7,1]/J[7,1];J=J*k;dz=R[7,2]-J[7,2]
@@ -261,7 +262,14 @@ def make(c):
     # the cut of the garment stays clean: only the slow part of the drape is kept, and less of it on the sleeves
     q0=g[0].copy();aw=g[2][:,ARM].sum(1);tt=np.zeros(len(q0))
     for a_,b_ in((7,8),(11,12)):d_=R[b_]-R[a_];on=q0[:,0]*d_[0]>0;tt[on]=((q0[on]-R[a_])@d_)/(d_@d_)
-    fixed=~((aw>.45)&(tt>-.1)&(tt<.68));q0=q0*1.;base_=smooth(q0,g[1],60,.5,fixed);L0=b.lbs(base_,g[2]);arm=sm(g[2][:,ARM].sum(1),.35,.8)[:,None];D=g[3]-L0;D1=smooth(D,g[1],c.get('calm',16 if s=='f' else 6),.5);D2=smooth(D,g[1],30,.5)*.5;S=L0+D1*(1-arm)+D2*arm;S=clear_of(S,g[1],b.S,b.trunk(0 if top.get('sleeve',.2)>.3 else 1),.005);gar['top']=g[:3]+(smooth(S,g[1],1,.3),)+g[4:]
+    fixed=~((aw>.45)&(tt>-.1)&(tt<.68));q0=q0*1.;base_=smooth(q0,g[1],60,.5,fixed);L0=b.lbs(base_,g[2]);arm=sm(g[2][:,ARM].sum(1),.35,.8)[:,None];D=g[3]-L0;D1=smooth(D,g[1],c.get('calm',16 if s=='f' else 6),.5);D2=smooth(D,g[1],30,.5)*.5;S=L0+D1*(1-arm)+D2*arm;S=clear_of(S,g[1],b.S,b.trunk(0 if top.get('sleeve',.2)>.3 else 1),.005);S=smooth(S,g[1],1,.3)
+    # a wide shirt hangs inside the arms, it does not swallow the elbows
+    J_=b.lbs(R,np.eye(22));ow=g[2][:,ARM].sum(1)<.3
+    for _ in range(3):
+        for sd,a_,b_,h_ in((1,7,8,9),(-1,11,12,13)):
+            y=S[:,1];ya=np.array([J_[h_,1],J_[b_,1],J_[a_,1]]);ax=np.interp(y,ya,J_[[h_,b_,a_],0]);az=np.interp(y,ya,J_[[h_,b_,a_],2]);r_=np.interp(y,[J_[h_,1]-.10,J_[h_,1],J_[b_,1],J_[b_,1]+.10],[.046,.040,.056,.062]);dz=S[:,2]-az;q=np.sqrt(np.maximum(r_**2-dz**2,0));lim=sd*ax-q;m=ow&(np.abs(dz)<r_)&(y<J_[b_,1]+.12)&(y>J_[h_,1]-.10)&(sd*S[:,0]>lim);S[m,0]=sd*lim[m]
+        S=clear_of(smooth(S,g[1],2,.5,~ow),g[1],b.S,b.trunk(1),.004)
+    gar['top']=g[:3]+(S,)+g[4:]
     g=gar['bot'];L0=b.lbs(g[0],g[2]);D=smooth(g[3]-L0,g[1],8,.5);lo=sm(g[4]['end']+.14-g[0][:,1],0,.09)[:,None]*(not bot.get('skirt'));S=L0+D*(1-.55*lo);S=clear_of(S,g[1],b.S,b.trunk(1),.004);gar['bot']=g[:3]+(smooth(S,g[1],1,.3),)+g[4:]
     if not tuck:
         # room to walk in: the lower edge stands off the thighs
