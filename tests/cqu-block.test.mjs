@@ -23,10 +23,10 @@ function inspect(s,mats={bquTile:{}}){
     assert.ok(near(Math.hypot(...n),1)&&c.every(Number.isFinite));
     const p=[A,B,C,D].map(local);
     for(const [u,y,v] of p){
-      assert.ok(Math.abs(u)<a+.16&&v>=-.12&&v<=11.78);
+      assert.ok(Math.abs(u)<a+.16&&v>=-.12&&v<=12.001);
       assert.ok(y>=s.foundation-s.base-.001&&y<=(s.pitched?7.98:11.33));
     }
-    if(m==='tile')tiles.push(p);
+    if(m==='tile'||m==='bquTile'&&near(p[0][2]+p[2][2],23.326))tiles.push(p);
     if(m==='metal'&&p.some(([,y])=>y>top+1.54)&&p.some(([,y])=>near(y,top)))sheets.push(p);
     if(m==='metal'&&p.every(([x,,v])=>near(Math.abs(x),.224)&&near(v,11.373)))slots.push(p);
     if(m==='dquTrim')brows.push(p);

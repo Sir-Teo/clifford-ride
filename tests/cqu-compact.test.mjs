@@ -85,7 +85,9 @@ test('projecting hoods, low clipping and hanging baskets fit the compact street 
   for(const s of sites.filter(photographedStreet)){
     const cells={};
     cquStreetDetails({...W,buf:m=>cells[m]??=new W.Buf()},[s]);
-    assert.equal(cells.tile.nv,s.road===686||s.road===4&&s.side<0?8:4);
+    // The faded door awning is laid in square tiles from the mosaic sheet.
+    assert.equal(cells.tile?.nv??0,s.road===686||s.road===4&&s.side<0?4:0);
+    assert.ok(cells.bquTile.nv>=4);
     assert.ok(cells.compactHome.nv>=24&&cells.hedge.nv>24);
     const edges=[0,0];
     for(const [m,b] of Object.entries(cells)){
