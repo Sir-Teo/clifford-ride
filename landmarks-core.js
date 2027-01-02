@@ -100,6 +100,7 @@ import {cquLawn} from './cqu-lawn.js';
 import {hedgeTops} from './xueyuan-ride.js';
 import {bikeRows,coverCollar,gutterSlabs} from './street-kit.js';
 import {cornerBikes} from './cqu-growth.js';
+import {hallCycles} from './culture-hall.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
 import {fuhuaFronts} from './fuhua-courts.js';
@@ -826,6 +827,7 @@ function northernApproaches(site,items=lakeItems){
     items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
     if(!schoolVerge(W.roads))hedgeTops({...site,mats,cv,tx,rng,compact:!!site.compact});
     bikeRows(corner,cornerBikes);
+    if(W.D.cultureClub&&!corner.compact)hallCycles(corner);
   }
   if(W.D.cqu)items.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);

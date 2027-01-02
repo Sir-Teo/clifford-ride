@@ -7,6 +7,7 @@ import {seventhBooth,seventhBikes,seventhCorner} from './fuhua-seventh.js';
 import {endScreens} from './cqu-end-screens.js';
 import {cquGate} from './cqu-gardens.js';
 import {hedgeTurn} from './cqu-mouths.js';
+import {gableEnds} from './cqu-gables.js';
 import {drainSlabs,footwayAtKerb,fuhuaEdge,gableEdge,hedgeLine,openGarden} from './fuhua-edge.js';
 
 const white='#fafbf9',coping='#e3e4df',rim='#babcb7';
@@ -69,20 +70,20 @@ function pavement(W,run){
   // The door of the first gable opens straight on to the footway.
   const spans=n===2&&inside?[[turn?.a??a+.2,-522.85],[-521.55,turn?.b??b-.2]]:side>0&&n===3?[[-285.8,-284.5],[-281.6,b-.2]]:[turn?[turn.a,turn.b]:[a+.2,b-.2]];
   for(const [u,v] of spans){
-    clippedHedge(W,centre,u,v,.7,.684+.033*Math.cos(n*2.43)+(inside?.1:0),W.lin(inside?'#93a78d':'#d0e3c8'),.12);
+    clippedHedge(W,centre,u,v,.7,.684+.033*Math.cos(n*2.43)+(inside?.1:0),W.lin(inside?'#7f9479':'#9db38f'),.12);
     W.walls.push([centre(u),u,centre(v),v]);
   }
   if(inside)drainSlabs(W,run);
   // Narrow flagstones against the side wall, including a dark run of
   // drainage slabs. Cover the exposed edge where the footway steps down.
-  // On the C side this is bare soil and old cement, never a footway.
+  // On the C side north of 七街 this is bare soil.
   const ground=side<0?'lane':'pave',B=W.buf(ground,centre(a),a),N=Math.ceil((b-a)/1.3);
   const point=(z,d,h=.26)=>{
     const x=axis(z)+side*d;
     return [x,W.ground(x,z)+h,z];
   };
   const outer=setback(side);
-  for(const [l,r,tint,h] of side<0?[[inside?6.43:6.59,outer,inside?'#64584a':'#7d7767',.262]]:[[6.59,outer-.28,'#acb3b7',.263],[outer-.28,outer,'#808584',.26]]){
+  for(const [l,r,tint,h] of side<0?[[inside?6.43:6.59,outer,inside?'#64584a':'#a9acab',.262]]:[[6.59,outer-.28,'#acb3b7',.263],[outer-.28,outer,'#808584',.26]]){
     const colour=W.lin(tint);
     for(let i=0;i<N;i++){
       const z=a+(b-a)*i/N,Z=a+(b-a)*(i+1)/N;
@@ -110,10 +111,11 @@ function pavement(W,run){
 // windows 3.73 m along the wall. The fan mesh is shared with the houses.
 function services({box,fits},s){
   const x=s.x+s.width/2,z=s.z+s.slope*s.width/2+s.side*6.08;
-  const pair=s.n===6||s.n===14,upper=s.n%3===1;
+  if(gableEnds(s,1)?.unit)return;
+  const pair=s.n===14,upper=s.n%3===1;
   const y=s.base+(upper?6.28:3.16);
-  // Where there are two they stand one above the other, as at the seventh
-  // and the fifteenth street corners. Stop 09004800121705021546076249B.
+  // Where there are two they stand one above the other, as at
+  // the fifteenth street corner.
   for(const d of pair?[0,1.17]:[0]){
     const Z=z;
     box('plain',x+.248,y+d,Z,.53,.106,1.033,coping);

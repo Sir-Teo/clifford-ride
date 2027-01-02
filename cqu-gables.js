@@ -10,16 +10,19 @@ import {condenser,eyebrow,gasRiser,ledge,sideDoor,wallFrame,wear} from './facade
 // frame], a post box and a pair of lanterns. Measured from the stops in
 // docs/fuhua-courts.md. The door of 3:1 is inferred from its neighbours.
 const ends={
-  '2:-1':{door:[-522.2,2.3],meters:-523.55,unit:[-524.3,5.3],win:[-518.9,1.66,'#3b3d3c',2.15,1.15],
-    up:[[-519.3,.55,'#3b3d3c',5.1,1.35],[-522.9,1.15,'#3b3d3c',4.9,1.75]]},
+  '2:-1':{door:[-522.2,2.3],meters:-523.55,unit:[[-523.5,4.75],[-523.5,7.9]],win:[-518.9,1.66,'#3b3d3c',2.15,1.15],
+    up:[[-520.3,.55,'#3b3d3c',7.2,1],[-522.1,1.33,'#3b3d3c',4.05,1.5]]},
   '2:1':{door:[-506.2,2.35],meters:-504.95,win:[-509.6,1.95,'#e6e8e6']},
-  '3:-1':{unit:[-484.4,2.35],vine:-483},
+  '3:-1':{unit:[[-484.4,2.35]],vine:-483},
   '3:1':{door:[-466.2,2.6],meters:-464.9},
-  '4:-1':{door:[-442.2,2.8],unit:[-437.2,2.35]},
+  '4:-1':{door:[-442.2,2.8],unit:[[-437.2,2.35]]},
   '4:1':{door:[-424.9,3.1],meters:-423.6,post:-423.55,win:[-428.9,1.95,'#4a3a22']},
   '5:-1':{win:[-400.6,1.9,'#4a3a22']},
   '9:-1':{high:-242.3},
   '5:1':{door:[-383.6,2.8],lanterns:true},
+  // 09004800121705021546076249B. Two units one over the other, then singles.
+  '6:1':{unit:[[-359.3,2.75,1],[-359.5,5.85],[-359.5,8.97]],up:[[-357.5,.5,'#4b3f36',1.85,1.05],[-357.5,.5,'#4b3f36',3.2,.5],
+    ...[4.8,7.92,11.04].map(y=>[-357.7,.8,'#4b3f36',y,.95])]},
 };
 export const gableEnds=(s,d)=>d>0&&s.x+s.width/2>590&&ends[s.n+':'+s.side]||null;
 // The first storey with the usual gable casement.
@@ -68,13 +71,13 @@ function fittings(W,F,x,u,{door,meters,win,up=[],unit,post,vine,lanterns,high}){
     F.block('metal',at,.01,y,w,h,.05,c);
     for(const k of [-.25,.25]){
       const l=at+k*w-w/4+.05,r=at+k*w+w/4-.03;
-      F.sheet(W.mats?.dquPane?'dquPane':'plain',l,r,y+.06,y+h-.06,.04,W.mats?.dquPane?[.09,.1,.11]:'#2f3436',[[.0015,.0015],[.248,.0015],[.248,.248],[.0015,.248]]);
+      F.sheet(W.mats?.dquPane?'dquPane':'plain',l,r,y+.06,y+h-.06,.04,W.mats?.dquPane?[.012,.012,.013]:'#2f3436',[[.0015,.0015],[.248,.0015],[.248,.248],[.0015,.248]]);
       if(c[1]!=='e')F.block('metal',(l+r)/2,.045,y+.06,.03,h-.12,.02,c);
     }
     eyebrow(F,at,y+h+.06,w+.5,.34);F.block('plain',at,.1,y-.07,w+.12,.07,.2,ledge);
     wear(F,1,at,y-.08,w*.8,1.05,z&1);
   }
-  if(unit)condenser(F,u(unit[0]),g(unit[0])+unit[1],{foot:g(unit[0])});
+  for(const [z,y,stack=0] of unit??[])condenser(F,u(z),g(z)+y,{foot:g(z),stack});
   if(high){
     const at=u(high),y=g(high)+2.55;
     F.block('metal',at,.01,y,.72,.62,.05,'#3c3e3c');F.sheet('plain',at-.32,at+.32,y+.04,y+.58,.04,'#23282a');

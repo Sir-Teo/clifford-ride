@@ -20,12 +20,12 @@ const paint=`{float clay=smoothstep(.2,.3,1.-min(vColor.r,vColor.b)/max(vColor.r
  else{vec2 h=normalize(vec2(-vNo.z,vNo.x)+1e-5);float u=dot(vP.xz,h),up=abs(vNo.y);
   vec2 q=(up>.7?vP.xz:vec2(u,vP.y))/.047,w=fwidth(q);float on=1.-smoothstep(.25,.7,max(w.x,w.y));
   float c=wh(floor(q)*.0137+.7),area=wn(q*.021+9.)*.65+wn(q*.11)*.35;
-  float lost=step(c,smoothstep(.66,.9,area)*.5+.004),g=joints(q,w,.06);
-  float tile=1.+.07*(wh(floor(q)*.031+.1)-.5),tone=mix(mix(tile,.5,lost),.56-.14*wn(q*.045),g);
+  float lost=step(c,smoothstep(.66,.9,area)*.5+.002),g=joints(q,w,.06);
+  float tile=1.+.15*(wh(floor(q)*.031+.1)-.5),tone=mix(mix(tile,.5,lost),.56-.14*wn(q*.045),g);
   diffuseColor.rgb*=vec3(.93,.965,1.)*mix(.89-.2*smoothstep(.66,.9,area),tone,on);
   float side=1.-smoothstep(.4,.7,up);
   float drip=wn(vec2(u*4.6,vP.y*.34))*.55+wn(vec2(u*17.,vP.y*.5+3.))*.45,soot=wn(vec2(u,vP.y)*.37)*.6+wn(vec2(u,vP.y)*1.7)*.4;
-  diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.63,.58),side*smoothstep(.55,.85,drip)*(.25+.6*soot));
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.62,.63,.58),side*smoothstep(.55,.85,drip)*(.1+.42*soot));
   diffuseColor.rgb*=.9+.17*soot;
   mosaicRough=mix(.45,mix(.34+.2*c,.95,max(g,lost)),on);}}`;
 

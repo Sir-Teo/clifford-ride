@@ -51,7 +51,6 @@ export function condenser(F,u,y,{foot=y-3,hood=true,tone=[.77,.78,.74],flip=fals
   const {block,at,W}=F;
   if(W.compact||!W.fits)return;
   block('plain',u,.25,y-.1,1.03,.1,.52,ledge);
-  for(const o of [-.36,.36])block('metal',u+o,.2,y-.2,.035,.035,.42,iron);
   if(hood)block('plain',u,.24,y+.85+stack*1.17,1.08,.075,.5,'#d6d3c9');
   const [x,z]=at(u,.01);
   // Two units stand one above the other, each on its own shelf.

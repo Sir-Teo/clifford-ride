@@ -30,7 +30,7 @@ export const atFork=(x,z)=>x>605&&x<625&&z<-520&&z>-538&&(inside(lane,x,z)||insi
 export function fuhuaFork({ground,buf,lin,walls,compact,cyl,box,solid,sign},items){
   // The lighter scene keeps both footways, so its cover stops behind them.
   const low=compact?[[607.8,-534.1],[613.1,-529.95],[612.8,-528.1],[608.6,-525.9],[607.8,-526]]:island;
-  const B=buf('hedge',610,-530),green=[.66,.72,.36],mid=[609.6,-530],H=.3;
+  const B=buf('hedge',610,-530),green=[.4,.47,.22],mid=[609.6,-530],H=.3;
   const P=([x,z],h)=>[x,ground(x,z)+h,z],uv=q=>q.map(([x,,z])=>[x*.4,z*.4]);
   low.forEach((p,i)=>{
     const q=low[(i+1)%low.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);

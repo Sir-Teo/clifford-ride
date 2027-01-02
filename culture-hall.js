@@ -22,8 +22,12 @@ export const hallPalms=[-464.6,-459.5,-454.6,-449.4,-444.3,-439.5,-434,-427.9,
 export const hallCars=[-449.5,-443.1,-413.2,-406.9,-399.6].map((z,i)=>({
   x:604.93+(z+575.4)*.00395,z,k:4,s:-.004+(i%4===2?Math.PI:0),parkModel:[4,1,0,2,5][i],c:[[.02,.022,.026],[.6,.62,.63],[.3,.02,.03],[.02,.02,.024],[.82,.83,.82]][i]
 }));
-const hallCycles=[[606.1,-433.3,1.35,'#c98a98',{case:'#efeee5'}],[605.7,-431.9,1.75,'#c5c8c8',{}],
+export function hallCycles(W){
+  const list=[[606.1,-433.3,1.35,'#c98a98',{case:'#efeee5'}],[605.7,-431.9,1.75,'#c5c8c8',{}],
   [606,-430.7,1.5,'#2b3a55',{case:'#333135'}],[605.9,-429.4,1.66,'#3a3a40',{}],[606.6,-426.2,.2,'#5b6570',{bike:true}]];
+  parkedCycles(W,list.map(([x,z,a,c,o])=>[x,z,a,c,{...o,lift:.275}]));
+  for(const [x,z] of list)W.solid(x,z,.7,1);
+}
 
 // The gallery sits on a shallow plinth. Interpolate between the nosings
 // so the wheel can follow both perpendicular flights and the outer corner.
@@ -78,10 +82,6 @@ function stoneFace({buf,box,lin,compact},x,y,z,w,h,d,seed){
 
 function forecourt(env){
   const {ground,patch,box,cyl,solid,speck,buf,lin,compact}=env;
-  if(!compact&&env.beam){
-    parkedCycles(env,hallCycles.map(([x,z,a,c,o])=>[x,z,a,c,{...o,lift:.275}]));
-    for(const [x,z] of hallCycles)solid(x,z,.7,1);
-  }
   for(const [l,b,r,f] of hallCourt)patch(l,b,r,f,8,(g,w,d)=>{
     // Granite under the canopy. Pale brick in front of the shops, worn and
     // here and there broken.

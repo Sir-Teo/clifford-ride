@@ -71,7 +71,7 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · C gable f
   }
   const pair=fits.filter(([,x,,z])=>x>595&&x<596&&Math.abs(z-194.126)<1);
   assert.equal(pair.length,2);
-  assert.equal(fits.length-pair.length,29);
+  assert.equal(fits.length-pair.length,24);
   for(const {n,a,b,axis,north,south} of rows.filter(r=>r.side<0&&r.n>=18&&r.n<=20)){
     const x=axis((a+b)/2)-7.32;
     const spans=boxes.filter(([m,X,,z,w])=>m==='metal'&&Math.abs(X-x)<.03&&w===.046&&z>a&&z<b);
