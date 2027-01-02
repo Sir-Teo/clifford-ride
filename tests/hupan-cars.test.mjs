@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
+import {readCars} from '../car-pack.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import pack from '../models/cars.json' with {type:'json'};
@@ -26,18 +27,7 @@ scene.add(new T.Mesh(layers.pave.geo(),mats.pave));
 
 // Retain the tyre tags for parking-pose and the entire model, including
 // mirrors, when bounding the car on its cross slope.
-const bytes=Buffer.from(pack.data,'base64');
-const models=pack.head.cars.map(({geo:g})=>{
-  const p=new T.Float32BufferAttribute(new Float32Array(g.n*3),3);
-  const kind=new T.Float32BufferAttribute(new Float32Array(g.n),1);
-  for(let i=0;i<g.n;i++){
-    for(let j=0;j<3;j++)p.array[i*3+j]=g.mn[j]+g.s[j]*bytes.readUInt16LE(g.p[0]+8*i+2*j)/65535;
-    kind.setX(i,bytes[g.nn[0]+4*i+3]);
-  }
-  const shape=new T.BufferGeometry().setAttribute('position',p).setAttribute('kind',kind);
-  shape.computeBoundingBox();
-  return [shape];
-});
+const models=readCars(pack).map(({levels:[g]})=>{g.computeBoundingBox();return [g]});
 const m=new Float32Array(16*cars.length);
 for(const [i,t] of cars.entries())new T.Matrix4().makeRotationY(t.s).setPosition(t.x,0,t.z).toArray(m,16*i);
 poseParkedCars({a:cars,m},models,scene,mats,W.ground);

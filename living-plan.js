@@ -104,3 +104,11 @@ export function placeOf(path){
   for(const [test,place] of kinds)if(test.test(area))return place;
   return area?'stroll':'school';
 }
+// When someone turns up as a place fills, from 0 to .9. People who stand
+// and talk share a number, so nobody is left talking alone.
+export function arrivalRank({path,chat,i}){
+  if(!chat)return i*.618034%1*.9;
+  const {area}=path;
+  const group=area?area.length*.37+area.charCodeAt(0)*.11:Math.abs(Math.round(path.x/12)*.37+Math.round(path.z/12)*.61);
+  return group%1*.9;
+}

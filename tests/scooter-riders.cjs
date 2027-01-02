@@ -21,9 +21,9 @@ async function run(){
       await page.goto(new URL('rider-review.html',process.env.RIDE_URL||'http://127.0.0.1:8791/').href);
     }
     const result=await page.evaluate(async base=>{
-      const T=await import(base+'lib/three.module.min.js'),{loadCars,loadPeople}=await import(base+'assets.js');
+      const T=await import(base+'lib/three.module.min.js'),{loadCars}=await import(base+'assets.js'),{loadFolk}=await import(base+'folk.js');
       const {makeLife}=await import(base+'life.js');
-      const scene=new T.Scene(),[scoot,people]=await Promise.all([loadCars(),loadPeople(scene,false)]);
+      const scene=new T.Scene(),[scoot,people]=await Promise.all([loadCars(),loadFolk(scene,false)]);
       const road={c:5,len:100,w:10,s:true};
       const life=makeLife({S:scene,touch:true,W:{roads:[road],at:(r,d)=>[3,d-50,0,1]},
         advance:()=>true,blocked:()=>false,surf:()=>0,veh:[],scoot,dodge:(x,z)=>[x,z]});
@@ -52,7 +52,7 @@ async function run(){
       const canvas=document.createElement('canvas');
       canvas.width=1455;canvas.height=1000;
       const ctx=canvas.getContext('2d');
-      for(const [j,who] of [people.who[0],people.who[5]].entries()){
+      for(const [j,who] of [people.who.find(w=>w.fit&&w.f),people.who.find(w=>w.fit&&!w.f)].entries()){
         rider.who=who;
         rider.paint.set(j?'#b3262b':'#7fb8a8');
         rider.shell.set(j?'#cee1e5':'#7fb8a8');
@@ -68,9 +68,9 @@ async function run(){
       return {png:canvas.toDataURL(),adults:people.who.filter(w=>w.fit).length};
     },offline?'ride/':'./');
     assert.deepEqual(errors,[]);
-    assert.equal(result.adults,12);
+    assert.equal(result.adults,9);
     if(process.argv[2])fs.writeFileSync(process.argv[2],Buffer.from(result.png.split(',')[1],'base64'));
-    console.log('Rider assembly passed, 12 adult fits and 4 draws at both detail levels');
+    console.log('Rider assembly passed, 9 adult fits and 4 draws at both detail levels');
   }finally{await browser.close()}
 }
 run().catch(error=>{console.error(error);process.exitCode=1});

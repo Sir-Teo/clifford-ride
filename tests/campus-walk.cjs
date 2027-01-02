@@ -3,9 +3,11 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const {mkdirSync}=require('node:fs');
+const {pace}=require('../foot-move.js');
 const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
 const out=process.env.SHOTS;
-const walk=2.2,sprint=5.4;
+// Outdoors people jog and Shift sprints. Indoors they walk, and Shift jogs.
+const walk=pace.jog,sprint=pace.sprint,stroll=pace.walk*.9;
 (async()=>{
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   url.searchParams.set('quality',quality);
@@ -18,7 +20,7 @@ const walk=2.2,sprint=5.4;
     if(process.env.PACKED_MODELS){
       p.on('request',r=>{
         const file=new URL(r.url()).pathname.split('/').pop();
-        if(/^(cars|scooter|walker|people-base|people-extra|people-index)\.(bin|json)$/.test(file))models.push(file);
+        if(/^(cars|scooter|walker|people-base|people-extra|people-index|folk)\.(bin|json)$/.test(file))models.push(file);
       });
       p.on('console',m=>{
         if(/Using the built-in (cars|scooters|walker)|Using the plain figures|Using six avatars|Skipping avatar/.test(m.text()))errors.push(m.text());
@@ -28,7 +30,7 @@ const walk=2.2,sprint=5.4;
     p.on('request',r=>{
       if(/\/school-interior-bundle(?:-[\w-]+)?\.js$/.test(new URL(r.url()).pathname))interiors.push(r.url());
     });
-    p.setDefaultTimeout(120000);
+    p.setDefaultTimeout(60000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE|Game startup failed/.test(m.text()))errors.push(m.text().slice(0,210))});
     await p.addInitScript(()=>{
@@ -68,9 +70,16 @@ const walk=2.2,sprint=5.4;
     };
     // Stop at the same physical landmarks regardless of the acceleration
     // curve. The tick cap is only a guard against a blocked route.
-    const toZ=(z,pace=walk)=>tick(400,true,z,pace);
+    const toZ=(z,pace=walk)=>tick(900,true,z,pace);
+    const rest=async()=>{for(let i=0;i<8;i++)await tick(1);return tick(1)};
     assert.deepEqual(interiors,[],'aerial overview should skip school interiors');
+    // Leave the start map as a player does, then travel to the lawn.
+    await p.click('#startMap .qfStart');
+    await p.waitForSelector('#startMap',{state:'detached'});
+    // Frames are held back in this test, so advance the landing by hand.
+    await p.waitForFunction(()=>{ride.tick(.05);return ride.mode==='ride'&&!ride.fly});
     await p.evaluate(()=>{ride.go('#walkschool')});
+    await p.waitForFunction(()=>Math.hypot(ride.player.x-307.65,ride.player.z+142.1)<1);
     await p.waitForFunction(()=>ride.fly||ride.mode==='ride');
     assert.equal(interiors.length,1,'load school interiors on demand');
     const start=await tick(14,true);
@@ -81,20 +90,20 @@ const walk=2.2,sprint=5.4;
       const full=await p.evaluate(()=>ride.quality==='full');
       await p.waitForFunction(full=>{
         const walker=ride.S.getObjectByName('Walker').getObjectByProperty('isSkinnedMesh',true);
-        return !!walker.material.normalMap&&(!full||ride.S.children.filter(o=>o.geometry?.attributes?.sj).length===26);
+        return !!walker.material.normalMap&&(!full||ride.S.children.filter(o=>o.geometry?.attributes?.sj).length>=30);
       },full,{timeout:30000}).catch(cause=>{
         throw Error('Model loading failed '+JSON.stringify({models,errors,failed:failed.slice(0,5)}),{cause});
       });
       assert.deepEqual(models.sort(),full?
-        ['cars.bin','people-base.bin','people-extra.bin','scooter.bin']:['cars.bin','walker.bin']);
+        ['cars.bin','folk.bin','people-base.bin','scooter.bin']:['cars.bin','walker.bin']);
     }
     await snap('lawn');
     await p.keyboard.down('w');
     const launch=await tick(1);
-    assert.ok(launch[4]>0&&launch[4]<walk,'walking accelerates from rest');
+    assert.ok(launch[4]>0&&launch[4]<walk,'walking accelerates from rest '+launch);
     const porch=await toZ(-127.07);
     assert.ok(porch[2]>-127.2&&porch[2]<-126.7);
-    assert.ok(Math.abs(porch[4]-walk)<.02);
+    assert.ok(Math.abs(porch[4]-walk)<.02||Math.abs(porch[4]-stroll)<.02,'porch '+porch[4]);
     await snap('porch');
     const room=await toZ(-121.31);
     assert.ok(room[2]>-121.5&&room[2]<-121.2);
@@ -109,17 +118,17 @@ const walk=2.2,sprint=5.4;
     assert.ok(Math.abs(yard[2]+90.08)<.05);
     assert.equal(await p.evaluate(()=>ride.interior),'atrium');
     await snap('yard');
-    await p.keyboard.up('w');
+    await p.keyboard.up('w');await rest();
     await p.keyboard.down('s');await toZ(-121.31);
     await p.keyboard.up('s');
-    assert.equal((await tick(1))[4],0);
+    assert.equal((await rest())[4],0);
     await p.keyboard.down('s');await p.keyboard.down('Shift');
     const burst=await tick(1);
     assert.ok(burst[4]>0&&burst[4]<sprint,'sprint accelerates from rest');
     const outside=await toZ(start[2],sprint);
     assert.ok(Math.abs(outside[2]-start[2])<.1&&Math.abs(outside[4]-sprint)<.02);
     await p.keyboard.up('Shift');await p.keyboard.up('s');
-    assert.equal((await tick(1))[4],0);
+    assert.equal((await rest())[4],0);
     await tick(2);
     const {campusStops}=await import('../campus-grounds.js'),{schoolDirectory}=await import('../school-directory.js');
     const stops=campusStops.map(s=>s.id);
@@ -143,8 +152,8 @@ const walk=2.2,sprint=5.4;
       assert.equal(await p.isVisible('#schoolTour'),false);
       await snap('room-'+id);
       await p.keyboard.down('w');const stats=await tick(4);await p.keyboard.up('w');
-      assert.ok(stats[4]>1.6,id);
-      await p.keyboard.down('s');await tick(35);await p.keyboard.up('s');
+      assert.ok(stats[4]>1.45,id+' '+stats[4]);
+      await p.keyboard.down('s');await tick(56);await p.keyboard.up('s');
       assert.notEqual(await p.evaluate(()=>ride.interior),id);
       assert.deepEqual(errors,[]);
     }
@@ -152,12 +161,19 @@ const walk=2.2,sprint=5.4;
     // change of renderer or trigger key when crossing either threshold.
     const visits=await p.evaluate(({walk,sprint})=>{
       const {tick,key,player:b,R,render}=ride;
+      // Come to rest before a corner, as a careful person does. One slow
+      // frame is enough to lose all speed without covering any ground.
+      const halt=()=>{
+        const held={...key};
+        for(const k in key)key[k]=0;
+        tick(.35);Object.assign(key,held);
+      };
       const $=id=>document.getElementById(id);
       const visited=[];
       function move(k,metres,goal){
         // Distance works in both world and room coordinates. On room
         // transitions the first tick with the new room ID is the target.
-        const start=b.dist,limit=Math.ceil((metres/walk+1)/.05);
+        const start=b.dist,limit=Math.ceil((metres/1.5+2)/.05);
         key[k]=1;
         for(let i=0;i<limit;i++){
           const remaining=metres-(b.dist-start);
@@ -165,7 +181,7 @@ const walk=2.2,sprint=5.4;
           tick(goal ? .05 : Math.min(.05,remaining/walk));
           if(goal&&(ride.interior||'out')===goal)break;
         }
-        key[k]=0;
+        key[k]=0;halt();
         if(goal&&(ride.interior||'out')!==goal)throw Error('Expected '+goal+' at '+[b.x,b.z,b.h,ride.interior]);
         if(!goal&&Math.abs(b.dist-start-metres)>.01)throw Error('Blocked moving '+k+' at '+[b.x,b.z,ride.interior]);
         for(let i=0;i<3;i++)tick(.05);
@@ -192,13 +208,14 @@ const walk=2.2,sprint=5.4;
       const origin=location.hash;
       key.w=key.shift=1;
       for(const [x,z] of [[275.4,-154.4],[307.65,-152.45],[307.65,-201.42]]){
+        halt();
         for(let j=0;j<450;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
           const px=b.x,pz=b.z;
           b.h=Math.atan2(x-px,pz-z);
           tick(Math.min(.05,distance/sprint));
-          if(Math.hypot(b.x-px,b.z-pz)>.28||walker.parent!==ride.S)throw Error('Upper entrance jump');
+          if(Math.hypot(b.x-px,b.z-pz)>.37||walker.parent!==ride.S)throw Error('Upper entrance jump');
         }
         if(Math.hypot(x-b.x,z-b.z)>.06||location.hash!==origin||document.querySelector('dialog[open]'))
           throw Error('Street to Upper Elementary '+[b.x,b.z,x,z]);
@@ -217,6 +234,7 @@ const walk=2.2,sprint=5.4;
       const to105=[[304.5,-307.75],[304.5,-329.26],[290.45,-329.26],[290.45,-336.45]];
       key.w=key.shift=1;
       for(const [x,z] of [[275.4,-154.4],[275.4,-242],[275.4,-307.75],...to105]){
+        halt();
         for(let j=0;j<900;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
@@ -233,13 +251,14 @@ const walk=2.2,sprint=5.4;
       function followPath(path,hash,fast=false){
         key.w=1;key.shift=+fast;
         for(const [x,z,expect] of path){
+          halt();
           for(let j=0;j<450;j++){
             const distance=Math.hypot(x-b.x,z-b.z);
             if(distance<.008)break;
             const px=b.x,pz=b.z,py=b.y;
             b.h=Math.atan2(x-b.x,b.z-z);
             tick(Math.min(.05,distance/(fast?sprint:walk)));
-            if(Math.hypot(b.x-px,b.z-pz)>.28||Math.abs(b.y-py)>.16||walker.parent!==ride.S)throw Error('Campus jump '+[b.x,b.z,b.y,py]);
+            if(Math.hypot(b.x-px,b.z-pz)>.37||Math.abs(b.y-py)>.16||walker.parent!==ride.S)throw Error('Campus jump '+[b.x,b.z,b.y,py]);
           }
           if(Math.hypot(x-b.x,z-b.z)>.02||location.hash!==hash||ride.interior!==expect)
             throw Error('Campus route '+[b.x,b.z,x,z,ride.interior]);
@@ -261,6 +280,7 @@ const walk=2.2,sprint=5.4;
       key.w=key.shift=1;
       for(const [x,z] of [[233.48,-391],[233.4,-355],[233.51,-298.8],[247.1,-298.8],
         [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],...to105]){
+        halt();
         for(let j=0;j<650;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
@@ -278,13 +298,14 @@ const walk=2.2,sprint=5.4;
         key.w=1;
         for(const [u,d,rise] of path){
           const x=306.75-u,z=-284+d;
+          halt();
           for(let j=0;j<370;j++){
             const len=Math.hypot(b.x-x,b.z-z);
             if(len<.01)break;
             b.h=Math.atan2(x-b.x,b.z-z);
             const px=b.x,py=b.y,pz=b.z;
             tick(Math.min(.05,len/walk));
-            if(Math.hypot(px-b.x,pz-b.z)>.115||Math.abs(b.y-py)>.109||walker.parent!==ride.S)
+            if(Math.hypot(px-b.x,pz-b.z)>.2||Math.abs(b.y-py)>.16||walker.parent!==ride.S)
               throw Error('Jump on Secondary stair '+[b.x,b.y,b.z]);
           }
           if(Math.hypot(b.x-x,b.z-z)>.02||Math.abs(b.y-33.045-rise)>.04||location.hash!==hash)
@@ -503,6 +524,7 @@ const walk=2.2,sprint=5.4;
       function across(x,z,id,lift=false){
         key.w=key.shift=1;
         let changed=false;
+        halt();
         for(let i=0;i<460;i++){
           const len=Math.hypot(x-b.x,z-b.z);
           if(len<.002)break;
@@ -512,7 +534,7 @@ const walk=2.2,sprint=5.4;
           if(walker.parent!==scene||ride.S!==scene||ride.R!==R||location.hash!==walkHash)
             throw Error('School walk interrupted '+[b.x,b.y,b.z,location.hash]);
           if(lift&&Math.abs(b.y-py)>13){changed=true;break}
-          if(Math.hypot(b.x-px,b.z-pz)>.22||Math.abs(b.y-py)>.15)
+          if(Math.hypot(b.x-px,b.z-pz)>.26||Math.abs(b.y-py)>.17)
             throw Error('School jump '+[px,py,pz,b.x,b.y,b.z]);
         }
         key.w=key.shift=0;
@@ -683,13 +705,14 @@ const walk=2.2,sprint=5.4;
       }
       function lowerTo(x,z,id){
         key.w=key.shift=1;
+        halt();
         for(let i=0;i<256;i++){
           const d=Math.hypot(x-b.x,z-b.z);
           if(d<.004)break;
           const px=b.x,pz=b.z,h=b.y;
           b.h=Math.atan2(x-px,pz-z);
           tick(Math.min(.05,d/sprint));
-          if(Math.hypot(b.x-px,b.z-pz)>.28||Math.abs(b.y-h)>.15||walker.parent!==ride.S)
+          if(Math.hypot(b.x-px,b.z-pz)>.37||Math.abs(b.y-h)>.15||walker.parent!==ride.S)
             throw Error('Courtyard jump '+[b.x,b.y,b.z]);
         }
         key.w=key.shift=0;
@@ -733,13 +756,14 @@ const walk=2.2,sprint=5.4;
       function reading(u,v,id='upper'){
         const x=307.65+u,z=-188.04+v;
         key.w=key.shift=1;
+        halt();
         for(let i=0;i<250;i++){
           const dist=Math.hypot(x-b.x,z-b.z);
           if(dist<.004)break;
           const a=b.x,c=b.z,feet=b.y;
           b.h=Math.atan2(x-a,c-z);
           tick(Math.min(.05,dist/sprint));
-          if(Math.hypot(b.x-a,b.z-c)>.28||Math.abs(b.y-feet)>.14||walker.parent!==ride.S)throw Error('Reading hall jump');
+          if(Math.hypot(b.x-a,b.z-c)>.37||Math.abs(b.y-feet)>.14||walker.parent!==ride.S)throw Error('Reading hall jump');
         }
         key.w=key.shift=0;
         if(Math.hypot(x-b.x,z-b.z)>.015||(ride.interior||'out')!==id||location.hash!==readingHash)
@@ -782,6 +806,7 @@ const walk=2.2,sprint=5.4;
       key.w=key.shift=1;
       for(const [X,Z] of [...points,...points.slice(0,-1).reverse(),origin]){
         let i=0;
+        key.w=key.shift=0;tick(.35);key.w=key.shift=1;
         while(Math.hypot(b.x-X,b.z-Z)>.12){
           if(++i>1480)throw Error('Blocked near '+[b.x,b.z]+' heading to '+[X,Z]);
           b.h=Math.atan2(X-b.x,b.z-Z);

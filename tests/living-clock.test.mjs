@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {guangzhouTime,sunTimes,sunAt,lightAt,livingClock,clockText,weekend} from '../living-clock.js';
-import {livingPlan,hourly,nextBus,busesNear,placeLevel,placeOf,clothing,windowLevel} from '../living-plan.js';
+import {campusWalkers} from '../campus-life.js';
+import {livingPlan,hourly,nextBus,busesNear,placeLevel,placeOf,arrivalRank,clothing,windowLevel} from '../living-plan.js';
 import {week} from '../data/life-week.js';
 
 const at=(iso)=>guangzhouTime(Date.parse(iso+'+08:00'));
@@ -108,4 +109,12 @@ test('groups already in the game get a sensible place',()=>{
   assert.equal(placeOf({area:'twelfthStop'}),'stop');
   assert.equal(placeOf({area:'canal'}),'lake');
   assert.equal(placeOf({deck:true}),'school');
+});
+
+test('everyone on the campus has a place in the plan, with or without a named area',()=>{
+  for(const o of campusWalkers(()=>33,c=>c)){
+    const rank=arrivalRank(o);
+    assert.ok(rank>=0&&rank<.9,JSON.stringify(o.path));
+    assert.equal(typeof placeOf(o.path),'string');
+  }
 });

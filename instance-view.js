@@ -244,41 +244,52 @@ export function movingRange(mesh,radius){
 // Preserve the simulation slot used by car entry, wheel phase and plate
 // lookup. Only the small per-instance streams need a second, dense order.
 // Keep the original order within each pass so depth ties stay unchanged.
-export function trafficBatch(source){
-  const {geometry:g,count}=source,geometry=new T.BufferGeometry();
-  geometry.setIndex(g.index);
-  const mesh=new T.InstancedMesh(geometry,source.material,count);
-  mesh.customDepthMaterial=source.customDepthMaterial;
-  mesh.instanceColor=source.instanceColor.clone();
-  const streams=[[source.instanceMatrix,mesh.instanceMatrix],[source.instanceColor,mesh.instanceColor]];
-  for(const [name,a] of Object.entries(g.attributes)){
-    if(!a.isInstancedBufferAttribute)geometry.setAttribute(name,a);
-    else{
-      const copy=a.clone();
-      geometry.setAttribute(name,copy);
-      streams.push([a,copy]);
+// A detail level gives the lighter mesh, its paint and where it takes
+// over, and the windows of the close body when they are a separate draw.
+export function trafficBatch(source,detail){
+  const {geometry:g,count}=source;
+  function dense(index,material,pane){
+    const geometry=new T.BufferGeometry();
+    geometry.setIndex(index);
+    const mesh=new T.InstancedMesh(geometry,material,count);
+    mesh.customDepthMaterial=source.customDepthMaterial;
+    mesh.instanceColor=source.instanceColor.clone();
+    const streams=[[source.instanceMatrix,mesh.instanceMatrix],[source.instanceColor,mesh.instanceColor]];
+    for(const [name,a] of Object.entries(g.attributes)){
+      if(!a.isInstancedBufferAttribute)geometry.setAttribute(name,a);
+      else{
+        const copy=a.clone();
+        geometry.setAttribute(name,copy);
+        streams.push([a,copy]);
+      }
     }
+    let glass;
+    if(pane){
+      const windows=new T.BufferGeometry();
+      for(const name in geometry.attributes)windows.setAttribute(name,geometry.attributes[name]);
+      windows.setIndex(pane.index);
+      glass=new T.InstancedMesh(windows,pane.material,count);
+      glass.instanceMatrix=mesh.instanceMatrix;glass.instanceColor=mesh.instanceColor;
+      glass.userData.pane=true;
+    }
+    return {mesh,glass,streams,rows:new Int32Array(count).fill(-1),versions:new Int32Array(streams.length).fill(-1),n:0,changed:false};
   }
-  trafficRange(mesh);
-  const {center,radius}=geometry.boundingSphere,cut=-(center.length()+radius+.4);
+  const close=dense(g.index,source.material,detail?.glass),far=detail&&dense(detail.index,detail.material);
+  const meshes=[close.mesh,close.glass,far?.mesh].filter(Boolean);
+  for(const mesh of meshes)trafficRange(mesh);
+  const reach=detail?detail.from**2:Infinity;
+  const {center,radius}=close.mesh.geometry.boundingSphere,cut=-(center.length()+radius+.4);
   const matrices=source.instanceMatrix.array;
-  const rows=new Int32Array(count).fill(-1);
-  const versions=new Int32Array(streams.length).fill(-1);
-  function update(view,shadow){
-    let n=0,changed=false;
-    for(let i=0;i<count;i++){
-      const j=16*i+12,x=matrices[j],y=matrices[j+1],z=matrices[j+2];
-      if(view&&!inView(view.planes,x,y,z,cut)&&!inView(shadow.planes,x,y,z,cut))continue;
-      if(rows[n]!==i){rows[n]=i;changed=true}
-      n++;
-    }
-    if(n>mesh.count)changed=true;
+  function finish(set){
+    const {mesh,glass,streams,rows,versions,n}=set;
+    if(n>mesh.count)set.changed=true;
     mesh.visible=n>0;
     mesh.count=n;
+    if(glass){glass.visible=n>0;glass.count=n}
     if(!n)return;
     for(let j=0;j<streams.length;j++){
       const [src,dst]=streams[j];
-      if(!changed&&versions[j]===src.version)continue;
+      if(!set.changed&&versions[j]===src.version)continue;
       versions[j]=src.version;
       const {itemSize:w,array}=src;
       for(let i=0;i<n;i++)for(let k=0;k<w;k++)dst.array[i*w+k]=array[rows[i]*w+k];
@@ -287,5 +298,18 @@ export function trafficBatch(source){
       dst.needsUpdate=true;
     }
   }
-  return {mesh,update};
+  function update(view,shadow,eye){
+    close.n=0;close.changed=false;
+    if(far){far.n=0;far.changed=false}
+    for(let i=0;i<count;i++){
+      const j=16*i+12,x=matrices[j],y=matrices[j+1],z=matrices[j+2];
+      if(view&&!inView(view.planes,x,y,z,cut)&&!inView(shadow.planes,x,y,z,cut))continue;
+      const set=far&&eye&&(x-eye.x)**2+(y-eye.y)**2+(z-eye.z)**2>reach?far:close;
+      if(set.rows[set.n]!==i){set.rows[set.n]=i;set.changed=true}
+      set.n++;
+    }
+    finish(close);
+    if(far)finish(far);
+  }
+  return {mesh:close.mesh,meshes,update};
 }

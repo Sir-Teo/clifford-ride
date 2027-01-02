@@ -399,8 +399,23 @@ export function carModel(){
   return{g:paint,m:paintM(false),mv:paintM(true),w:merge(W),wm:tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.2}))}}
 import {busSide,busEnds,busWheel,busTrim,busGlass} from './bus-detail.js';
 // a city bus (red 312) or the estate's own white and teal bus, painted on one sheet
+// Share normals across gentle folds, so a bent panel shades as a curve.
+function softenEdges(P,N){
+  const at=new Map(),n=N.length/3,out=new Float32Array(N.length);
+  const key=i=>Math.round(P[3*i]*500)+','+Math.round(P[3*i+1]*500)+','+Math.round(P[3*i+2]*500);
+  for(let i=0;i<n;i++){const k=key(i);if(!at.has(k))at.set(k,[]);at.get(k).push(i)}
+  for(const group of at.values())for(const i of group){
+    for(const j of group){
+      if(N[3*i]*N[3*j]+N[3*i+1]*N[3*j+1]+N[3*i+2]*N[3*j+2]<.72)continue;
+      for(let k=0;k<3;k++)out[3*i+k]+=N[3*j+k];
+    }
+    const l=Math.hypot(out[3*i],out[3*i+1],out[3*i+2])||1;
+    for(let k=0;k<3;k++)out[3*i+k]/=l;
+  }
+  for(let i=0;i<N.length;i++)N[i]=out[i];
+}
 export function busModel(city,compact=false){
-  const W0=1.25,L=5.3,Y0=.42,Y1=3.02,ring=[[-W0,Y0],[-W0,2.55],[-W0+.06,2.8],[-W0+.22,Y1-.06],[-W0+.5,Y1],[0,Y1+.05],[W0-.5,Y1],[W0-.22,Y1-.06],[W0-.06,2.8],[W0,2.55],[W0,Y0]],zs=[[-L,.93],[-L+.12,.985],[-L+.35,1],[L-.55,1],[L-.2,.985],[L,.9]];
+  const W0=1.25,L=5.3,Y0=.42,Y1=3.02,ring=[[-W0,Y0],[-W0,2.55],[-W0+.06,2.8],[-W0+.22,Y1-.06],[-W0+.5,Y1],[0,Y1+.05],[W0-.5,Y1],[W0-.22,Y1-.06],[W0-.06,2.8],[W0,2.55],[W0,Y0]],nose=.26,tail=.13,zs=[-L+tail,-L+.35,L-.55,L-nose];
   const c=document.createElement('canvas');c.width=compact?768:2048;c.height=compact?384:1024;const g=c.getContext('2d'),body=city?'#c4182b':'#f1f3f0',F='"Noto Sans SC","PingFang SC",sans-serif';if(compact)g.scale(.375,.375);g.fillStyle=body;g.fillRect(0,0,2048,1024);
   // side: 0..2048 x 0..512, one metre = 193 px along, 197 up
   const gl=(x,y,w,h)=>{const q=g.createLinearGradient(x,y,x+w*.3,y+h);q.addColorStop(0,'#46565e');q.addColorStop(.5,'#1a2226');q.addColorStop(1,'#0c1012');g.fillStyle=q;g.fillRect(x,y,w,h)};
@@ -443,18 +458,18 @@ export function busModel(city,compact=false){
     return right?[u,.503+.494*h]:[.503+.494*u,.003+.494*h];
   };
   const cap=o=>v=>[(o?.5-v[0]/(2*W0):.5+v[0]/(2*W0))*.25+(o?.25:0),(v[1]-Y0)/(Y1-Y0+.05)*.5];
-  const R=zs.map(([z,s])=>ring.map(([x,y])=>[x*s,Y0+(y-Y0)*(.94+.06*s),z]));
+  const R=zs.map(z=>ring.map(([x,y])=>[x,y,z]));
   // Replace each long side quad with a strip whose bottom edge follows
   // the two wheel openings. The tyres stay just inside the body envelope.
   const axles=[-3.1,3],arch=.58,tyre=.49,angle=Math.asin((tyre-Y0)/arch);
-  const sill=[[zs[2][0],Y0]];
+  const sill=[[zs[1],Y0]];
   for(const z of axles)for(let i=0;i<=14;i++){
     const a=-angle+(Math.PI+2*angle)*i/14;
     sill.push([z-arch*Math.cos(a),tyre+arch*Math.sin(a)]);
   }
-  sill.push([zs[3][0],Y0]);
+  sill.push([zs[2],Y0]);
   for(let i=0;i<R.length-1;i++)for(let j=0;j<ring.length-1;j++){
-    if(i===2&&(j===0||j===ring.length-2)){
+    if(i===1&&(j===0||j===ring.length-2)){
       const x=R[i][j][0];
       for(let k=1;k<sill.length;k++){
         const [z,y]=sill[k-1],[z1,y1]=sill[k];
@@ -465,7 +480,20 @@ export function busModel(city,compact=false){
     }
     const a=R[i][j],b=R[i+1][j],d=R[i+1][j+1],e=R[i][j+1];tri([a,b,d],side);tri([a,d,e],side)
   }
-  for(const[r,o]of[[R[R.length-1],0],[R[0],1]])for(let j=1;j<ring.length-1;j++)tri(o?[r[0],r[j],r[j+1]]:[r[0],r[j+1],r[j]],cap(o));
+  // Both ends round off towards the sides and roof, and the screen bows a
+  // little. Each step is the same outline drawn in towards the sill.
+  const steps=[1,.985,.955,.91,.855,.8,.5,0];
+  for(const o of [0,1]){
+    const deep=o?tail:nose,shell=steps.map(c=>ring.map(([x,y])=>{
+      const e=Math.max(0,(c-.8)/.2),z=L-deep*(1-Math.sqrt(1-e*e))+(o?.01:.05)*(1-c*c);
+      return [x*c,Y0+(y-Y0)*c,o?-z:z];
+    }));
+    for(let i=0;i<steps.length-1;i++)for(let j=0;j<ring.length-1;j++){
+      const a=shell[i][j],b=shell[i+1][j],d=shell[i+1][j+1],e=shell[i][j+1];
+      tri(o?[a,d,b]:[a,b,d],cap(o));tri(o?[a,e,d]:[a,d,e],cap(o));
+    }
+  }
+  softenEdges(P,N);
   const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('uv',new T.Float32BufferAttribute(U,2));
   const K=[],rolling=[];
   for(const sign of [-1,1])for(const z of axles){

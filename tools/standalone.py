@@ -27,7 +27,7 @@ def asset_url(src, compress):
 def pack(*, compress=True):
     template, entry = 'index.html', 'app.js'
     # data/map.json is a fixture for the road tests. The game never reads it.
-    sources = [src for directory in ('data', 'tex', 'models')
+    sources = [src for directory in ('data', 'tex', 'models', 'models/folk')
                for src in sorted((ROOT/directory).iterdir())
                if src.suffix in MIME and src.name != 'map.json']
     sources.extend(sorted((ROOT/'media').glob('ride-*.mp3')))
@@ -70,9 +70,10 @@ def pack(*, compress=True):
     page = page.replace("location.protocol === 'file:' ? 'file' : error?.rideStage", 'error?.rideStage')
     page = page.replace(f"import('./{entry}')", f"import('ride/{entry}')")
     licenses = []
-    credits = [('Microsoft Rocketbox', 'models/ROCKETBOX-LICENSE.txt'), ('three.js', 'lib/three-LICENSE.txt')]
+    credits = [('Microsoft Rocketbox', 'models/ROCKETBOX-LICENSE.txt'),
+               ('MakeHuman · CC0', 'models/folk/MAKEHUMAN-LICENSE.txt'), ('three.js', 'lib/three-LICENSE.txt')]
     for title, name in credits:
-        licenses.append('<details><summary>'+title+' · MIT</summary><pre style="white-space:pre-wrap">'+
+        licenses.append('<details><summary>'+title+('' if '·' in title else ' · MIT')+'</summary><pre style="white-space:pre-wrap">'+
                         html.escape((ROOT/name).read_text(encoding='utf-8'))+'</pre></details>')
     if page.count('<!--LICENSE-->') != 1:
         raise ValueError('Missing license placeholder in '+template)

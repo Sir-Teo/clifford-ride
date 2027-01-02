@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import * as T from '../lib/three.module.min.js';
 import {makeLife} from '../life.js';
 import {walkProfile,walkFrame} from '../walk.js';
+import {crowd} from './folk-kit.mjs';
+import {gaitOf} from '../folk-acts.js';
 
 const read=file=>readFileSync(new URL('../models/'+file,import.meta.url));
 const pack=JSON.parse(read('people-index.json'));
@@ -104,7 +106,7 @@ test('distance sampling wraps continuously and rejects mismatched clips',()=>{
   }
 });
 
-test('the crowd uses travelled distance, scales sole height and rests without walking',()=>{
+test('the crowd uses travelled distance, scales sole height and rests without walking',async()=>{
   const road={c:4,len:250,w:6,s:true};
   const scene=new T.Scene(),geometry=new T.BufferGeometry(),material=new T.MeshBasicMaterial();
   const world={roads:[road],at:(r,d)=>[0,d,0,1]};
@@ -113,10 +115,13 @@ test('the crowd uses travelled distance, scales sole height and rests without wa
   const walker=life.people[2];
   life.people.splice(0,life.people.length,walker);
   Object.assign(walker,{w:0,s:1,r:road,d:20,dir:1,side:1,sp:1.25,am:1});
-  const lod=[0,1].map(()=>({m:new T.InstancedMesh(geometry,material,1),
-    iF:new T.InstancedBufferAttribute(new Float32Array(3),3)}));
-  life.dress({...pack,who:[{f:false,step:1.109,lod}]});
-  const profile=walkProfile(1.109,24);
+  const {folk,restore}=await crowd({scene,few:true});
+  restore();
+  const who=folk.who.find(w=>w.id==='male_adult_09')??folk.who.find(w=>!w.f&&!w.pupil&&w.age<60);
+  life.dress(folk);
+  life.recast(walker,who);
+  walker.pace='walk';
+  const {lod}=who,[start]=who.clips.walk,profile=gaitOf(who,'walk');
   life.update(0,0,0,true,26); // Place without advancing from the 20 m marker.
   // Change speed and step duration mid-stride. Switch detail levels as
   // the observer passes, preserving both phase and height.
@@ -139,7 +144,7 @@ test('the crowd uses travelled distance, scales sole height and rests without wa
   const stopped=walker.gone;
   for(let i=0;i<30;i++)life.update(.05,0,walker.d,true,26);
   assert.equal(walker.gone,stopped);
-  const [first,length]=pack.clips.idle,frame=lod[0].iF.getX(0);
-  assert(frame>=first&&frame<first+length);
-  assert.equal(lod[0].m.instanceMatrix.array[13],5);
+  const row=lod[0].iF.getX(0);
+  assert(['stand','shift','look','phone'].some(c=>{const [first,n]=who.clips[c];return row>=first&&row<first+n}));
+  assert(Math.abs(lod[0].m.instanceMatrix.array[13]-(5-who.sole*walker.S))<1e-6);
 });

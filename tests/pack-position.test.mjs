@@ -55,3 +55,13 @@ test('tiles sharing one position stay shared, and readable attributes stay as th
   assert.equal(a.attributes.position.data.stride,4);
   assert.ok(kept.attributes.position.array instanceof Float32Array);
 });
+
+test('a tile inside the grid does not pack a shared list which reaches beyond it',()=>{
+  const near=geometry([...Array(3000).fill(0),-2350,60,0,1,1,1]),far=new T.BufferGeometry();
+  far.setAttribute('position',near.attributes.position);
+  // As in terrainTiles: each tile carries its own bounds only.
+  near.boundingBox=new T.Box3(new T.Vector3(-1,-1,-1),new T.Vector3(1,1,1));
+  far.boundingBox=new T.Box3(new T.Vector3(-2350,0,-1),new T.Vector3(-1174,94,1));
+  assert.equal(packed(near,far),0);
+  assert.equal(far.attributes.position.array.constructor,Float32Array);
+});

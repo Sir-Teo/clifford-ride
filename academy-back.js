@@ -1,6 +1,7 @@
 // The rear of Clifford School along 福荫路: clipped ficus and railings in
 // front of a tree belt, 3号门 with its booth and concertina gate, the
 // theatre's windowless drum above the kitchen dock, and the service lane.
+import {parkedMix} from './car-mix.js';
 import {CircleGeometry,CylinderGeometry,SphereGeometry,TorusGeometry} from './lib/three.module.min.js';
 import {clippedHedge} from './street-hedge.js';
 import {studyWindows} from './school-windows.js';
@@ -632,7 +633,7 @@ export function schoolBack(W){
       continue;
     }
     const c=z-2.05-1.72,x=kerbX+2.4+skew(c),out=(i*5)%7<2;
-    items.push({x,z:c,k:4,s:out?Math.PI*.757:-Math.PI*.243+.03*Math.sin(i*9),c:cars[(n++*7+i)%10],parkModel:(i*3)%7});
+    items.push({x,z:c,k:4,s:out?Math.PI*.757:-Math.PI*.243+.03*Math.sin(i*9),c:cars[(n++*7+i)%10],parkModel:parkedMix[i*7%parkedMix.length]});
   }
   return items;
 }

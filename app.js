@@ -239,7 +239,7 @@ import {qianseGrove} from './qianse-grove.js';
 import {qiansePlaza,inQiansePlaza} from './qianse.js';
 import {companionTree} from './street-trees.js';
 import {worksBlocked,worksTrees} from './east-works.js';
-import {parkingShade} from './parking-shade.js';
+import {parkingShade,movingShade} from './parking-shade.js';
 import {clubLook} from './club-ride.js';
 import {waterTime,gardenDeck,channelDeck} from './club-water.js';
 import {mingwangFloor,mingwangStairs} from './mingwang-terrace.js';
@@ -439,7 +439,9 @@ import {hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {gardenCar} from './garden-cars.js';
 import {obstructedParking,duplicateBay} from './parking-clearance.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
-import {prepareRollingWheels,movingPose} from './wheels.js';
+import {prepareRollingWheels,rotateWheels,movingPose} from './wheels.js';
+import {carWeather} from './car-paint.js';
+import {carColour,electric,greenPlate,trafficMix,taxi,taxis} from './car-mix.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound,hornSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
@@ -520,7 +522,8 @@ import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
 import {living} from './living.js';
 import {busStopLimit} from './bus-stops.js';
-import {loadCars,loadPeople} from './assets.js';
+import {loadCars} from './assets.js';
+import {loadFolk} from './folk.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
@@ -746,6 +749,7 @@ const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapS
 // Draw the sky at far depth after solid geometry. The depth test skips
 // cloud and haze shading behind buildings, roads and tree silhouettes.
 const weather=shower(),drops=rainField(S,reduced),impact={value:0};
+carWeather.wet=weather.wet;
 const SU={lowSun,cirrus:{value:0},land:{value:landCoverTexture()},rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniforms:SU,side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*100.,1.);gl_Position=p.xyww;}',
  fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa,cirrus,lowSun;uniform sampler2D ph;uniform vec3 pt;
@@ -1721,7 +1725,7 @@ for(let i=0;i<D.items.length;i++){
   if(k===4&&D.tianhuPark)Object.assign(t,D.tianhuPark.paint.get(row));
   if(k===4&&D.yiyunCourt)Object.assign(t,D.yiyunCourt.paint.get(row));
   if(k===4&&D.xiaofengCourt)Object.assign(t,D.xiaofengCourt.paint.get(row));
-  if(k===4&&D.dquCourts?.covered?.has(row))t.parkModel=2;
+  if(k===4&&D.dquCourts?.covered?.has(row))Object.assign(t,{parkModel:2,silverCover:'plain'});
   if(k===4&&D.palmWalk)Object.assign(t,D.palmWalk.paint.get(row));
   if(k===4&&D.bridgeWalk)Object.assign(t,D.bridgeWalk.paint.get(row));
   if(k===4&&D.wavePaint)Object.assign(t,D.wavePaint.get(row));
@@ -1902,7 +1906,7 @@ types[4]=types[4].filter((t,i)=>{
 });
 const by=types.map(mk);
 types.length=0;
-const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
+const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];
 let eveningCampus=null;
 if(D.academy){
   const lenses=campusLenses(ground);
@@ -1930,7 +1934,7 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   // One draw per car replaced. Kornville consolidates 19 successive
   // templates into one white saloon. The other flags are booleans.
   if(t.samplePaint)for(let j=0;j<t.samplePaint;j++)rv();
-  if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[t.lateModel?i%8:rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
+  if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(carColour(t.lateModel?i*.618%1:rv())).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
   // sequence that positions the shrubs elsewhere in the estate.
   if(t.bendShrub)col.setRGB(.911,1.161,.723);
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)
@@ -2029,6 +2033,7 @@ const canopyTiles=[];
 // Each species now owns its transforms, including the distant tiles.
 by[0]=null;
 const distantPalms = distantTrees(S,by[1],TM.palm.low[0]);
+let carShade;
 const treeView=new T.Frustum(),viewProjection=new T.Matrix4();
 const streetView=streetVisibility(layers,[...canopyTiles,distantPalms]);
 // The scene callback runs after the camera matrices update but before
@@ -2037,6 +2042,7 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   if(!camera.layers.isEnabled(0))return;
   if(bm!=='ride'){
     for(const batch of trafficBatches)batch.update();
+    carShade.mesh.visible=false;
     if(bm!=='low')return;
   }
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -2048,7 +2054,8 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
     return;
   }
   if(turf.visible){blades.draw(treeView);fallen.draw(treeView)}
-  for(const batch of trafficBatches)batch.update(treeView,sun.shadow.getFrustum());
+  for(const batch of trafficBatches)batch.update(treeView,sun.shadow.getFrustum(),camera.position);
+  carShade.update(camera.position,playerModel.root,vcar,access.returned);
   // In Three r170 the scene callback runs one frame counter increment
   // before mesh callbacks. Both passes can use the same opaque panels.
   const walls=wallView(_renderer,_scene,camera,_renderer.info.render.frame+1);
@@ -2084,14 +2091,16 @@ const finds=makeFinds({S,W,surf,LM:{inBld,roadGap},items,nearRoad,rideable,note}
   fitStreetScenes(finds.list,ground,points=>poseParkedCars(o,CARS.cars,S,W.mats,tyreBed,by[5],!CARS.trim,points));
   // The fitted covers follow two different body profiles. Leave the
   // fallback proxies bare when the detailed vehicle pack is unavailable.
-  const cover=fittedCovers(W);
+  const cover=fittedCovers(W,CARS.cars);
   if(D.shan&&CARS.cars[2][0].attributes.kind)for(const [i,car] of o.a.entries()){
     if(!car.sunshade&&!car.silverCover)continue;
     const body=cover(car);
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }
-  layer(o,[parkingShade()],0,82*q,0,300).ms[0].renderOrder=1;
+  const shade=parkingShade();
+  layer(o,[shade],0,82*q,0,300).ms[0].renderOrder=1;
+  carShade=movingShade(shade);S.add(carShade.mesh);
   // Custom vehicles use the measured wheel planes through the close
   // and middle ranges. Only the overhead/distant layer is shared.
   for(const [i,car] of o.a.entries())if(car.vehicle){
@@ -2099,22 +2108,32 @@ const finds=makeFinds({S,W,surf,LM:{inBld,roadGap},items,nearRoad,rideable,note}
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }
+  const closeCars=(p,levels,far)=>{
+    const l=layer(p,[[levels[0],CARS.near]],0,far,1,60);
+    if(!levels.glass)return;
+    const glass=layer(p,[[levels.glass,CARS.glass]],0,far,0,60);
+    glass.ms[0].renderOrder=l.ms[0].renderOrder;
+  };
   if(compact){
     // The entire fleet shares one distant silhouette. Limit the eight
     // textured models to the near street, including a 14 m bucket margin.
     const [ordinary]=split(o,t=>t.vehicle?1:0,2);
-    const near=CARS.cars[0][0].attributes.kind?38:0;
+    const detail=CARS.cars[0][0].attributes.kind,near=detail?38:0;
     if(near)split(o,(t,i)=>t.vehicle?8:parkedModel(t,i),9).slice(0,8).forEach((p,k)=>{
       if(!p.n)return;
-      layer(p,[[CARS.cars[k][0],CARS.still]],0,16,1,120);
-      layer(p,[[CARS.cars[k][1],CARS.still]],16,near,1,p.n);
+      closeCars(p,CARS.cars[k],9);
+      layer(p,[[CARS.cars[k][1],CARS.still]],9,near,1,p.n);
     });
-    if(ordinary.n)layer(ordinary,[[plain.g,plain.m]],near,150*q,1,ordinary.n);
+    if(ordinary.n)layer(ordinary,[detail?[CARS.cars[0][2],CARS.still]:[plain.g,plain.m]],near,150*q,1,ordinary.n);
   }else split(o,(t,i)=>t.vehicle?8:parkedModel(t,i),9).slice(0,8).forEach((p,k)=>{
     if(!p.n)return;
     const g=CARS.cars[k];
-    layer(p,[[g[0],CARS.still]],0,34*q,1,120);
-    layer(p,[[g[1],CARS.still]],34*q,150*q,1,500);
+    // Cabins show through clear glass close by. Past that the glass is
+    // dark, and beyond a few houses a tenth of the corners will do.
+    if(!g.glass){layer(p,[[g[0],CARS.still]],0,150*q,1,500);return}
+    closeCars(p,g,18);
+    layer(p,[[g[1],CARS.still]],18,46,1,260);
+    layer(p,[[g[2],CARS.still]],46,150*q,1,500);
   });
   const silhouettes=[carProxy];
   if(compact)layer(o,silhouettes,150*q,155,1,2600);
@@ -2145,17 +2164,20 @@ performance.mark('L-parked');// sills, grilles and air conditioners on the house
   });
 }
 performance.mark('L-fits');let bx=1e9,bz=1e9,bm='';
-let treeEye=null,parkedDirty=false;
+let treeEye=null,parkedDirty=false,cx=1e9,cz=1e9;
 function bucket(x,z,mode,altitude){
   if(time===2)streetLights.update(x,z,mode==='air');
   const chg=bm!==mode,air=mode==='air',hov=mode==='low';
   const fresh=chg||(parkedDirty&&mode!=='ride')||Math.hypot(x-bx,z-bz)>=(air?120:hov?40:14);
   const eye=hov?orbitCanopy(treeEye,cam.position,altitude,lk.d,reduced):null;
-  if(!fresh&&!parkedDirty&&eye===treeEye)return;
+  // Cars carry most of their detail within a few steps of the camera.
+  const step=!air&&Math.hypot(x-cx,z-cz)>=3;
+  if(!fresh&&!parkedDirty&&!step&&eye===treeEye)return;
   // A changed orbit eye can repartition the trees inside one focus cell.
   streetView.reset();
-  if(eye!==treeEye){treeEye=eye;shK=''}
-  const carsOnly=parkedDirty&&!fresh;
+  const turned=eye!==treeEye,carsToo=fresh||parkedDirty||step;
+  if(turned){treeEye=eye;shK=''}
+  if(carsToo){cx=x;cz=z}
   if(fresh||parkedDirty){
     // A switch in the same street band only changes parked rows. Retain
     // the original centre for all LODs, including covers and returned cars.
@@ -2171,8 +2193,8 @@ function bucket(x,z,mode,altitude){
     distantPalms(x,z,mode,MI,horizon,true);
   }
   for(const l of layers){
-    const tree=l.o.a[0].k<2;
-    if(carsOnly?l.o.a[0].k!==4:!fresh&&!tree)continue;
+    const tree=l.o.a[0].k<2,car=l.o.a[0].k===4;
+    if(!fresh&&!(car&&carsToo)&&!(tree&&turned))continue;
     let n0=l.near,n1=l.far;
     // The camera over 祈福大道 looks past five end walls before
     // reaching the orbit centre. Keep the units on the near shelves.
@@ -2190,7 +2212,7 @@ function bucket(x,z,mode,altitude){
     if(air){
       const order=overheadCars(l.o.a,x,z,l.max,n1*n1);
       for(let i=0;i<order.length&&i<l.max;i++)l.instances.add(order[i]);
-    }else selectBand(l,bx,bz,n0,n1,orbitTree,eye);
+    }else selectBand(l,car?cx:bx,car?cz:bz,n0,n1,orbitTree,eye);
     if(air)l.instances.draw();
   }
 }
@@ -2202,13 +2224,16 @@ const NV=compact?10:reduced?14:26,veh=[];
 // The compact fleet shares one body. Keep the eight sound variants and
 // per-vehicle paint, lamp and wheel attributes in a single instanced draw.
 const bodies=compact?[CARS.cars[0]]:CARS.cars;
-const vcar=bodies.map(([body],k)=>{
-  const n=Math.ceil((NV-k)/bodies.length),g=new T.BufferGeometry();
+const carIds=k=>trafficMix.slice(0,NV).flatMap((m,id)=>compact||m===k?[id]:[]);
+const vcar=bodies.map((levels,k)=>{
+  const body=levels.seated??levels[0];
+  const ids=carIds(k),n=ids.length,g=new T.BufferGeometry();
   for(const a in body.attributes)g.setAttribute(a,body.attributes[a]);
   g.setIndex(body.index);
-  const plates=new Float32Array(n).map((_,i)=>((i*bodies.length+k)*23+5)%64);
+  const plates=Float32Array.from(ids,id=>(id*23+5)%64);
   g.setAttribute('plate',new T.InstancedBufferAttribute(plates,1));
-  return new T.InstancedMesh(g,CARS.moving,n);
+  if(CARS.movingNear)g.setAttribute('sway',new T.InstancedBufferAttribute(new Float32Array(2*n),2));
+  return new T.InstancedMesh(g,CARS.movingNear??CARS.moving,n);
 });
 const BM=[busModel(true,compact),busModel(false,compact)];
 const busTrim=new T.MeshStandardMaterial({vertexColors:true,roughness:.56,metalness:.2});
@@ -2231,25 +2256,31 @@ for(const mesh of [...vcar,...vbus]){
   mesh.geometry.setAttribute('brake',new T.InstancedBufferAttribute(new Float32Array(mesh.count),1));
 }
 const rollWheels=prepareRollingWheels([...vcar,...vbw]);
+if(CARS.movingNear)rotateWheels(CARS.moving);
 const lampSizes=vcar.map(m=>lampDimensions(m.geometry));
 if(compact)while(lampSizes.length<8)lampSizes.push(lampSizes[0]);
 for(let id=0;id<NV+4;id++){
-  const bus=id>=NV,k=bus?(id-NV)&1:id&7;
-  const batch=bus?k:id%bodies.length,i=bus?(id-NV)>>1:Math.floor(id/bodies.length);
+  const bus=id>=NV,k=bus?(id-NV)&1:trafficMix[id];
+  const batch=bus||!compact?k:0,i=bus?(id-NV)>>1:carIds(batch).indexOf(id);
   veh.push({bus,i,k,batch,r:null,v:0,sp:bus?7:6+trafficRandom()*4,h:0});
-  if(!bus)vcar[batch].setColorAt(i,col.set(CAR[trafficRandom()*8|0]));
+  if(!bus)vcar[batch].setColorAt(i,col.set(carColour(trafficRandom())));
+  if(!compact&&taxis.includes(id))vcar[batch].setColorAt(i,col.setRGB(...taxi));
 }
 const shuttleRoads=/^(祈福大道|福怡路|鸿福路|学院路|福荫路|福宁路|环湖南路)$/,BR=VR.filter(r=>r.w>=6.4&&shuttleRoads.test(r.n||''));
 veh.forEach((f,i)=>{f.order=f.bus?f.i:i});
-// Use the same green-plate column as carPaint, including repeated instances.
+// Use the same green plates as car-paint.js, including repeated instances.
 for(const f of veh)if(!f.bus){
   const g=vcar[f.batch].geometry;
-  f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
+  f.green=!!g.attributes.kind && greenPlate(g.attributes.plate.getX(f.i),electric[f.batch]);
 }
-const trafficBatches=vcar.map(trafficBatch);
+const trafficBatches=vcar.map((mesh,k)=>{
+  const levels=bodies[k];
+  return trafficBatch(mesh,levels.glass&&{index:levels[1].index,material:CARS.moving,from:compact?14:26,
+    glass:{index:levels.glass.index,material:CARS.movingGlass}});
+});
 for(const m of [...vbus,...vbw])trafficRange(m);
-for(const m of [...trafficBatches.map(b=>b.mesh),...vbus,...vbw]){
-  m.castShadow=m.receiveShadow=true;
+for(const m of [...trafficBatches.flatMap(b=>b.meshes),...vbus,...vbw]){
+  m.receiveShadow=true;m.castShadow=!m.userData.pane;
   m.frustumCulled=false;
   m.matrixAutoUpdate=false;
   S.add(m);
@@ -2304,7 +2335,7 @@ function traffic(dt,x,z){
     f.braking=waitingForWalker || lim<f.v-.15 || lim<.15 ? .25 : Math.max(0,f.braking-dt);
     const lamp=m.geometry.attributes.brake,signal=f.braking>0?1:0;
     if(lamp.getX(f.i)!==signal){lamp.setX(f.i,signal);lamp.needsUpdate=true}
-    f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!travel(f,f.v*dt,advance,trafficRandom)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));if(f.bus)busDirty|=1<<f.k;else carDirty|=1<<f.batch;continue}
+    const lastV=f.v;f.v+=clamp(lim-f.v,-7*dt,2.4*dt);if(!travel(f,f.v*dt,advance,trafficRandom)){f.r=null;f.x=null;m.setMatrixAt(f.i,mx.makeScale(0,0,0));if(f.bus)busDirty|=1<<f.k;else carDirty|=1<<f.batch;continue}
     const turn=m.geometry.attributes.turn,flash=turnFlash(f,dt);
     f.flash=flash;
     if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}
@@ -2329,6 +2360,14 @@ function traffic(dt,x,z){
     if(metres>.0001)f.steer+=(clamp(yaw/metres,-.25,.25)-f.steer)*(1-Math.exp(-dt*10));
     rollWheels(wheelMesh,f.i,metres,f.steer);
     f.axles=wheelMesh.userData.axles;
+    // The nose dips under the brakes and the body leans out of a bend.
+    const sway=m.geometry.attributes.sway;
+    if(sway){
+      const settle=1-Math.exp(-dt*4.5),i=2*f.i,s=sway.array;
+      s[i]+=(clamp((lastV-f.v)/Math.max(dt,.004)*.0032,-.008,.02)-s[i])*settle;
+      s[i+1]+=(clamp(f.v*f.v*f.steer*.0028,-.022,.022)-s[i+1])*settle;
+      sway.needsUpdate=true;
+    }
     const {rise,pitch,bank}=movingPose(f.x,f.z,dx,dz,f.axles,ground,lift,carPose);
     q0.setFromEuler(carAngles.set(-pitch,f.h,bank,'YXZ'));
     mx.compose(v0.set(f.x,y+rise,f.z),q0,v1.setScalar(1));
@@ -2564,7 +2603,7 @@ function stand(){
   legs.vx=legs.vz=legs.vy=legs.landed=legs.lean=0;legs.air=false;legs.h=player.h;
   hop=0;eyeY=player.y;
 }
-const bodyHeights=[1.46,1.75,1.44,1.89,1.51,1.48,1.81,1.34];
+const bodyHeights=[1.46,1.73,1.42,1.87,1.49,1.46,1.8,1.6];
 // The bonnet or roof under a point, in metres above the datum. s is the
 // body's yaw with its nose along +Z. Null when the point is not over it.
 function carTop(x,z,car,s,k,edge=0){
@@ -4304,7 +4343,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
         graphics.clear();
       }
       // Keep the first usable view independent of the optional avatar pack.
-      if(!compact)loadPeople(S,touch,24,!!CARS.trim,readPeople).then(p=>{life.dress(p);for(const w of p.who)art.figure(w.lod[0].m,()=>life.closest(w))}).catch(e=>console.warn('Using the plain figures',e));
+      if(!compact)loadFolk(S,touch,24,!!CARS.trim).then(p=>{p.coverage=!!graphics.samples;life.dress(p);for(const w of p.who)art.figure(w.lod[0].m,()=>life.closest(w))}).catch(e=>console.warn('Using the plain figures',e));
     },750);
   },30);
 };

@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js';
 import {prepareRollingWheels,localWheels} from './wheels.js';
 import {turnLenses} from './indicators.js';
 import {gardenCar} from './garden-cars.js';
+import {parkedHash as hash} from './car-paint.js';
 import {cabinView} from './car-door.js';
 
 // The built-in low-data model has four cylindrical wheels with unpainted
@@ -17,7 +18,6 @@ function lowWheels({position:p,color:c}){
 
 // Keep the parked GPU hash in GLSL. A CPU approximation changes the
 // atlas cell on some GPUs. The original position stays fixed while driving.
-const hash='sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585';
 const numberAt=point=>hash.replace('instanceMatrix[3].xz',point);
 export function parkedPaint(still){
   const material=still.clone(),key=still.customProgramCacheKey();
@@ -32,11 +32,10 @@ export function parkedPaint(still){
 }
 
 // Keep the fleet's tint, reflections, lamp masks and animated shadows.
-// The high stop strip is placed on the sedan's rear glass. Its inboard
-// tail lenses light white when reversing. Neither edit affects traffic.
-function driverLights(material,level,reverse,sedan,origin){
+// The lights follow this car's own hour and white lamps show in reverse.
+function driverLights(material,level,reverse,origin){
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+(sedan?'-driver-sedan':'-driver');
+  material.customProgramCacheKey=()=>key+'-driver';
   material.onBeforeCompile=(shader,renderer)=>{
     compile.call(material,shader,renderer);
     shader.uniforms.carL=level;
@@ -45,33 +44,14 @@ function driverLights(material,level,reverse,sedan,origin){
       shader.vertexShader='uniform vec2 plateOrigin;\n'+shader.vertexShader.replace('plate/64.+.004',
         `plate<0.?${numberAt('plateOrigin')}:plate/64.+.004`);
     }
-    if(!sedan)return;
     shader.uniforms.reversing=reverse;
-    if(!shader.fragmentShader.includes('lp='))return;
-    shader.vertexShader='varying vec3 driverPosition;\n'+shader.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n driverPosition=position;');
-    shader.fragmentShader='uniform float reversing; varying vec3 driverPosition;\n'+shader.fragmentShader
+    if(!shader.fragmentShader.includes('lensAt'))return;
+    shader.fragmentShader='uniform float reversing;\n'+shader.fragmentShader
       .replace('#include <lights_fragment_begin>',`
-        float lateral=abs(driverPosition.x);
-        float lampHeight=driverPosition.y;
-        if(gl && driverPosition.z < -1.2 && lateral < .18 && abs(lampHeight-1.145)<.017){
-          diffuseColor.rgb=vec3(.17,.004,.001);
-          float led=.86+.14*cos(lateral*330.);
-          totalEmissiveRadiance+=vec3(1.05,.003,.001)*led*vLamps.x;
-        }
-        if(lp && driverPosition.z < -2.){
-          // The photo's red highlights are sparse. Light the whole lens
-          // under braking, preserving the pale reversing windows and ribs.
-          float clearLens=(1.-smoothstep(.487,.499,lateral))*(1.-smoothstep(.728,.746,lampHeight));
-          vec2 reflector=(vec2(lateral,lampHeight)-vec2(.588,.726))/vec2(.085,.064);
-          float core=exp2(-dot(reflector,reflector));
-          float ribs=.88+.12*cos(lampHeight*220.);
-          float lit=(.043+.117*carL+.42*vLamps.x)*(.67+1.58*core);
-          vec3 tail=vec3(1.,.006,.002)*lit*ribs;
-          float blink=vLamps.y>.01?smoothstep(-.004,.004,vLamps.z)*smoothstep(.742,.756,lampHeight):0.;
-          totalEmissiveRadiance=mix(tail,vec3(2.3,2.21,2.)*reversing,clearLens);
-          totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(2.2,.45,.005),blink);
-          if(vLamps.y>.01 && vLamps.z>0. && lampHeight<.746)diffuseColor.rgb=vec3(.209,.008,.003);
+        if(reversing>0.&&lp&&vCar.z<0.&&abs(vCar.x)>.3){
+          // The white pair sits just inboard of the indicators.
+          float clearLens=smoothstep(.012,.016,lensAt)*smoothstep(-.13,-.12,vLamps.z)*(1.-smoothstep(-.03,-.02,vLamps.z));
+          totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(2.3,2.21,2.)*reversing,clearLens);
         }
         #include <lights_fragment_begin>`);
   };
@@ -135,7 +115,8 @@ export function makePlayerCar({S,CARS}){
   const lighting={x:null,z:null,h:0,r:true,k:0,braking:0,flash:0};
   const fleet=new Map(),custom=new Map(),teal=new T.Color('#1ca5ad');
   let root,current,side=0,clock=0;
-  function wrap(source){
+  function wrap(k){
+    const levels=CARS.cars[k],source=levels.seated??levels[0];
     const geometry=new T.BufferGeometry();
     for(const [name,a] of Object.entries(source.attributes))geometry.setAttribute(name,a);
     geometry.setIndex(source.index);
@@ -144,7 +125,7 @@ export function makePlayerCar({S,CARS}){
     for(const key of ['plate','brake'])geometry.setAttribute(key,
       new T.InstancedBufferAttribute(new Float32Array(1),1).setUsage(T.DynamicDrawUsage));
     geometry.computeBoundingBox();
-    const shared=CARS.moving,paint=shared.clone();
+    const shared=CARS.movingNear??CARS.moving,paint=shared.clone();
     if(!root){
       root=new T.InstancedMesh(geometry,paint,1);
       root.name='Player sedan';
@@ -164,13 +145,30 @@ export function makePlayerCar({S,CARS}){
     const roll=prepareRollingWheels([root]);
     const wheels=root.userData.axles;
     if(shared.customProgramCacheKey().endsWith('-rolling-wheels'))copyPaint();
-    driverLights(paint,level,reverse,tagged&&source===CARS.cars[0][0],origin);
+    driverLights(paint,level,reverse,origin);
     cabinView(paint);
-    return {geometry,paint,roll,depth:root.customDepthMaterial,axles:wheels,...dimensions(geometry.boundingBox)};
+    const glass=levels.glass&&panes(levels.glass,geometry,paint);
+    return {geometry,paint,roll,glass,depth:root.customDepthMaterial,axles:wheels,...dimensions(geometry.boundingBox)};
+  }
+  // The windows follow the body: same corners, pose, seat and door.
+  function panes(source,body,paint){
+    const geometry=new T.BufferGeometry(),shared=CARS.movingGlass,glass=shared.clone();
+    for(const name in body.attributes)geometry.setAttribute(name,body.attributes[name]);
+    geometry.setIndex(source.index);
+    glass.onBeforeCompile=shared.onBeforeCompile;
+    glass.customProgramCacheKey=shared.customProgramCacheKey;
+    driverLights(glass,level,reverse,origin);
+    cabinView(glass,paint.userData.cabin);
+    const mesh=new T.InstancedMesh(geometry,glass,1);
+    mesh.instanceMatrix=root.instanceMatrix;
+    mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.name='Player windows';
+    return mesh;
   }
   function select({k=0,color=teal,plate=18,vehicle,body}={}){
     if(!Number.isInteger(k)||k<0||k>7||!CARS.cars[k]?.[0])k=0;
     if(current?.group)root.remove(current.group);
+    if(current?.glass)root.remove(current.glass);
+    root.userData.glass=null;
     if(vehicle&&!custom.has(vehicle)){
       try{custom.set(vehicle,customBody(vehicle,body))}
       catch(e){if(!e.message.startsWith('Unknown car '))throw e}
@@ -182,12 +180,17 @@ export function makePlayerCar({S,CARS}){
       root.add(current.group);
     }else{
       const source=CARS.cars[k][0];
-      if(!fleet.has(source))fleet.set(source,wrap(source));
+      if(!fleet.has(source))fleet.set(source,wrap(k));
       current=fleet.get(source);
       root.geometry=current.geometry;root.material=current.paint;
       root.customDepthMaterial=current.depth;
       root.setColorAt(0,color);
       root.instanceColor.needsUpdate=true;
+      if(current.glass){
+        current.glass.instanceColor=root.instanceColor;
+        root.userData.glass=current.glass;
+        root.add(current.glass);
+      }
       const attr=root.geometry.attributes.plate;
       const parked=Number.isFinite(plate?.x)&&Number.isFinite(plate?.z);
       if(parked)origin.value.set(plate.x,plate.z);
@@ -206,8 +209,7 @@ export function makePlayerCar({S,CARS}){
   }
   // Bootstrap one mesh. All later selections reuse its scene node,
   // transform, visibility and instance buffers.
-  const source=CARS.cars[0][0];
-  fleet.set(source,wrap(source));
+  fleet.set(CARS.cars[0][0],wrap(0));
   select();
   function update({x,y,z,h,pitch=0,bank=0,travel=0,steer=0,brake=false,night=0,dt=0}){
     lighting.x=x;lighting.z=z;lighting.h=Math.PI-h;

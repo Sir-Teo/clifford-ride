@@ -24,7 +24,7 @@ const compact=!!process.env.WEBKIT,quality=compact?'compact':'full';
     url.hash='bike/-622.4/251.64/1.57';
     if(!compact)await p.route('**/app.js',async r=>{
       const response=await r.fetch(),source=await response.text();
-      const body=source.replace('then(p=>life.dress(p))','then(p=>{window.swapCrowd=()=>life.dress(p)})');
+      const body=source.replace('life.dress(p);','window.swapCrowd=()=>life.dress(p);');
       assert.notEqual(body,source);
       await r.fulfill({response,body});
     });

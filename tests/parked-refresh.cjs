@@ -43,21 +43,22 @@ async function check(touch){
         bucket(x,car.z,mode,2);
         return bands.reduce((n,b)=>n+b.resets,0);
       };
-      const rows=()=>JSON.stringify(bands.map(b=>b.rows));
+      const rows=()=>JSON.stringify(bands.filter(b=>b.car).map(b=>b.rows));
       const present=()=>bands.filter((b,i)=>b.car&&b.rows.some(j=>layers[i].o.a[j]===car)).length;
       force();select(origin);
       const before=present(),spot={parked:car,k:car.parkModel};
       const spec=access.take(spot);
       const partial=select(car.x),after=present(),held=centre()[0]===origin;
       const same=select(car.x),packed=rows();
-      force();const full=select(origin),matches=packed===rows();
+      // Cars recentre every 3 m. The other layers keep the old centre.
+      force();const full=select(car.x),matches=packed===rows();
       // Leaving a vehicle and moving past the 14 m boundary in the same
       // tick must allow the full update, including trees and fixtures.
       access.leave({...car,h:Math.PI-car.s,...spot.support},spec,2.5);
-      const crossing=select(origin+15);
+      const crossing=select(car.x+15),near=select(car.x+19);
       ride.render();
       const saved=ride.S.children.some(o=>o.name==='Returned cars'&&o.visible&&o.count);
-      return {before,after,held,partial,same,full,matches,crossing,saved,
+      return {before,after,held,partial,same,full,matches,crossing,near,saved,
         cars:bands.filter(b=>b.car).length,total:bands.length,gl:ride.R.getContext().getError()};
     });
     console.log(quality,result);
@@ -65,6 +66,7 @@ async function check(touch){
     assert.ok(result.matches&&result.held&&result.saved);
     assert.equal(result.partial,result.cars);
     assert.equal(result.same,0);
+    assert.equal(result.near,result.cars);
     assert.equal(result.crossing,result.total);
     assert.equal(result.full,result.total);
     assert.equal(result.gl,0);

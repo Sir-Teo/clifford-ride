@@ -18,6 +18,7 @@ class OfflineGameTests(unittest.TestCase):
         self.assertNotIn('fonts.googleapis.com', page)
         self.assertIn("import('ride/app.js')", page)
         self.assertIn('Microsoft Rocketbox · MIT', page)
+        self.assertIn('MakeHuman · CC0<', page)
         self.assertIn('three.js · MIT', page)
         self.assertIn('OpenStreetMap contributors', page)
         imports, files = self.check_bundle(page, compressed=True)
@@ -28,7 +29,7 @@ class OfflineGameTests(unittest.TestCase):
         self.assertNotIn('ride/school-entry.js', imports)
         self.assertNotIn('ride/map-snapshot.js', imports)
         self.assertNotIn('./data/map.json', files)
-        for name in ('./data/world.json', './models/people-base.bin', './models/people-extra.bin',
+        for name in ('./data/world.json', './models/people-base.bin', './models/people-extra.bin', './models/folk/folk.bin',
                      './tex/road.jpg', './tex/sky_day.jpg', './tex/sky_cirrus.jpg',
                      './tex/garden-street.webp', './tex/garden-plates.png', './tex/garden-papers.png',
                      './models/cars.webp', './media/ride-morning.mp3',

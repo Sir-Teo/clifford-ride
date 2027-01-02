@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from '../lib/three.module.min.js';
+import {readCars} from '../car-pack.js';
 import * as W from '../world.js';
 import {blocksTravelLane,roadIndex,seg} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
@@ -14,18 +15,7 @@ import {parkingGround} from '../horizon-north.js';
 import {footprint,parkedModel,poseParkedCars,parkingHeights} from '../parking-pose.js';
 
 const read=name=>JSON.parse(readFileSync(new URL('../'+name+'.json',import.meta.url)));
-const pack=read('models/cars'),bytes=Buffer.from(pack.data,'base64');
-const cars=pack.head.cars.map(({geo:g})=>{
-  const p=new T.BufferAttribute(new Float32Array(g.n*3),3);
-  const kind=new T.BufferAttribute(new Float32Array(g.n),1);
-  for(let i=0;i<g.n;i++){
-    for(let k=0;k<3;k++)p.array[i*3+k]=g.mn[k]+g.s[k]*bytes.readUInt16LE(g.p[0]+8*i+2*k)/65535;
-    kind.setX(i,bytes[g.nn[0]+4*i+3]);
-  }
-  return g.lod.map(([offset,count])=>new T.BufferGeometry().setAttribute('position',p)
-    .setAttribute('kind',kind).setIndex(new T.BufferAttribute(
-      new Uint16Array(bytes.buffer,bytes.byteOffset+offset,count),1)));
-});
+const cars=readCars(read('models/cars')).map(c=>c.levels);
 // Assess each LOD independently at the bottoms of the actual indexed tyres,
 // including any asymmetric wheels and the silhouette's wheel planes.
 function treadCentres(g){
@@ -51,9 +41,12 @@ function instances(a,surface){
   return {a,m};
 }
 
-test('measures all eight makes and retains the original make order',()=>{
-  const mix=[0,1,2,4,0,3,1,5,2,1,6,4,0,5,2,7,1,3];
-  for(let i=0;i<8000;i++)assert.equal(parkedModel(null,i),mix[(i*7+(i>>4))%18]);
+test('measures all eight makes and matches the mix of bodies',()=>{
+  // The mix follows the shares in docs/vehicles.md.
+  const count=Array(8).fill(0);
+  for(let i=0;i<8000;i++)count[parkedModel(null,i)]++;
+  const share=(...k)=>k.reduce((s,i)=>s+count[i],0)/8000;
+  for(const [s,k] of [[.55,[0,5]],[.345,[1,6,7]],[.07,[3]],[.035,[2,4]]])assert(Math.abs(share(...k)-s)<.01,k.join());
   for(const [g] of cars){
     const {front,rear,half}=footprint(g);
     assert(front>1&&front<1.65&&rear<-1.2&&rear>-1.5&&half>.60&&half<.85);
@@ -351,12 +344,13 @@ test('both LODs of all 118 山泉居 cars stand on the grass blocks along the in
 });
 
 test('Two silver covers clear every indexed roof, window and mirror vertex on both car meshes',async()=>{
-  const {silverCover,saloonSheet}=await import('../shan-sunshade.js');
+  const {fittedCovers}=await import('../shan-sunshade.js');
+  const fitted=fittedCovers(W,cars);
   const {shanCars}=await import('../shan-parking.js');
   const painted=shanCars().filter(t=>t.silverCover);
   assert.deepEqual(painted.map(t=>[t.silverCover,t.parkModel]),[['orange',2],['lime',2],['glass',0]]);
   const origin=new T.Vector3(),down=new T.Vector3(0,-1,0),ray=new T.Raycaster();
-  for(const [id,cover] of [[2,silverCover(W,'lime')],[0,saloonSheet()]]){
+  for(const [id,cover] of [[2,fitted({parkModel:2,silverCover:'lime'})],[0,fitted({parkModel:0,silverCover:true})]]){
     const mat=cover.material;
     cover.material=new T.MeshBasicMaterial({side:T.DoubleSide});
     for(const g of cars[id]){
@@ -369,7 +363,8 @@ test('Two silver covers clear every indexed roof, window and mirror vertex on bo
         assert.ok(h>y+.003,[id,x,y,z,h].join());
         checks++;
       }
-      assert.ok(checks>100);
+      // The street-length level has far fewer corners to check.
+      assert.ok(checks>(g===cars[id][2]?30:100),id+" "+checks);
     }
     cover.geometry.dispose();cover.material.dispose();
     if(id===0)mat.dispose();
@@ -393,7 +388,7 @@ for(const compact of [true,false])test('Climb parking keeps all four tyres on th
       for(const t of treadCentres(model))tyres.push(t.applyMatrix4(pose));
   }
   const y=parkingHeights(tyres.map(t=>t.x),tyres.map(t=>t.z),scene,W.mats,W.ground);
-  assert.equal(tyres.length,48);
+  assert.equal(tyres.length,72);
   for(const [i,p] of tyres.entries()){
     assert.ok(y[i]>W.ground(p.x,p.z)+.085,[i,p.x,p.z,y[i]].join());
     assert.ok(Math.abs(p.y-y[i])<.02,[i,p.x,p.z,p.y-y[i]].join());
