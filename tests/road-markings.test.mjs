@@ -110,3 +110,12 @@ test('the compact aprons cover the same A, B and C parking rows and include the 
   assert.equal(count,2729);
   assert.ok(triangles<100000);
 });
+
+test('repairs drawn into the road batch stay finite while that batch grows',()=>{
+  const batch=new W.Buf(),stations=[0,3,6,9],cols=[[-5.5],[-2],[0],[2],[5.5]];
+  for(const d of stations)for(const [o] of cols)batch.v(o,1,d,0,1,0,0,0,1,1,1);
+  const surface={batch,first:0,stations,cols};
+  for(let i=0;i<400;i++)paintRect(batch,surface,.3+i*.02,.9+i*.02,-.1,.1);
+  assert.ok(batch.nv>1600);
+  assert.ok(batch.P.subarray(0,3*batch.nv).every(Number.isFinite));
+});
