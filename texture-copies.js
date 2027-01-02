@@ -4,10 +4,9 @@ import {loadImage} from './loading.js';
 
 // The person being played can also be one of the crowd. Textures with one
 // Source and the same settings share a decoded picture and its upload.
-export const walkerModel='male_adult_06';
 const people=new Map();
 export async function loadPicture(path){
-  if(!/male_/.test(path))return new Source(await loadImage(path));
+  if(!/models\/folk\//.test(path))return new Source(await loadImage(path));
   let entry=people.get(path);
   if(!entry){
     entry={users:0,source:loadImage(path).then(image=>new Source(image))};

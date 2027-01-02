@@ -2,8 +2,8 @@
 # Only the skin that the clothes leave open is ever kept.
 import numpy as np,gzip,json,os,re,sys,glob
 from PIL import Image,ImageFilter
-import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-ROOT=__import__('os').environ['FOLK_WORK'];D=ROOT+'/src/mh_mpfb2/src/mpfb/data'
+sys.path.insert(0,os.environ['FOLK_WORK']+'/tool')
+ROOT=os.environ['FOLK_WORK'];D=ROOT+'/src/mh_mpfb2/src/mpfb/data'
 def obj(path):
     v,t,f,ft,fg=[],[],[],[],[];g=''
     for l in open(path,errors='ignore'):
@@ -28,7 +28,7 @@ def target(name):
 def add(V,name,w):
     i,d=target(name);V[i]+=d*w
 def body(sex,age,weight=.5,muscle=.5,height=.5,extra={}):
-    V=BV.copy();old=np.clip((age-25)/65,0,1);ages={'young':1-old,'old':old}
+    V=BV.copy();old=np.clip((age-25)/65,0,1);ages={'young':1-old,'old':old} if age>=25 else {'young':max(0,(age-10)/15),'child':1-max(0,(age-10)/15)}
     wt=[('averageweight',1-abs(weight-.5)*2),('maxweight' if weight>.5 else 'minweight',abs(weight-.5)*2)]
     mu=[('averagemuscle',1-abs(muscle-.5)*2),('maxmuscle' if muscle>.5 else 'minmuscle',abs(muscle-.5)*2)]
     for a,wa in ages.items():
@@ -105,6 +105,7 @@ def normals(P,T):
     n=np.zeros_like(P);c=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]])
     for i in range(3):np.add.at(n,T[:,i],c)
     return n/np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-12)
+THUMB=.30
 def curl(V):
     # Loose hands: bend every finger about its own knuckle axis, more towards the tip and little finger.
     V=V.copy();O=V.copy()
@@ -115,8 +116,11 @@ def curl(V):
         across=j(5,1)-j(2,1);along=j(3,2)-joint(O,f'joint-{s}-hand');palm=np.cross(along,across)
         ref=j(1,2)-j(3,1);palm*=np.sign(palm@ref) or 1   # the thumb sits on the palm side
         acc=np.zeros_like(V);tot=np.zeros(NB)
-        for f,nm,amt in((2,'index',(.35,.45,.3)),(3,'middle',(.42,.5,.35)),(4,'ring',(.48,.55,.38)),(5,'pinky',(.52,.55,.4)),(1,'thumb',(.12,.2,.2))):
+        for f,nm,amt in((2,'index',(.16,.28,.2)),(3,'middle',(.20,.32,.22)),(4,'ring',(.25,.36,.25)),(5,'pinky',(.28,.36,.26)),(1,'thumb',(.0,.10,.14))):
             M=np.eye(4);ax=np.cross(along,palm)
+            if f==1: # the thumb rests beside the hand
+                p=j(1,1);d=j(1,4)-p;d/=np.linalg.norm(d);al=along/np.linalg.norm(along);a=np.arccos(np.clip(d@al,-1,1));R=rot(np.cross(d,al),max(0,a-THUMB))
+                T=np.eye(4);T[:3,:3]=R;T[:3,3]=p-R@p;M=T@M
             for i in range(3):
                 p=j(f,i+1);a=amt[i];d=j(f,i+2)-p
                 R=rot(ax,a)

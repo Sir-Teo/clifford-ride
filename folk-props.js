@@ -23,6 +23,19 @@ function bag(){
   sack.computeVertexNormals();sack.translate(0,-.3,0);
   return merge([[sack,null,'#ffffff'],[box(.012,.17,.05).rotateZ(.25).translate(-.03,-.08,0),null,'#ffffff'],[box(.012,.17,.05).rotateZ(-.25).translate(.03,-.08,0),null,'#ffffff']]);
 }
+// 买菜车: a cloth shopping bag on two wheels, pulled along behind.
+function trolley(){
+  const g=[],metal='#8f959a',R=new T.Matrix4().makeRotationX(-.42);
+  for(const x of [-.15,.15]){
+    g.push([new T.CylinderGeometry(.07,.07,.026,14).rotateZ(Math.PI/2).translate(x*1.18,.07,0),null,'#1f2022'],[new T.CylinderGeometry(.03,.03,.03,8).rotateZ(Math.PI/2).translate(x*1.18,.07,0),null,metal]);
+    g.push([new T.CylinderGeometry(.008,.008,.95,6).translate(x*.8,.5,0),R,metal]);
+  }
+  const sack=new T.BoxGeometry(.3,.5,.2,4,6,3),p=sack.attributes.position;
+  for(let i=0;i<p.count;i++){const y=p.getY(i),b=1+.1*Math.cos(y*5)+.03*Math.sin(y*23+p.getX(i)*17);p.setXYZ(i,p.getX(i)*b,y,p.getZ(i)*b)}
+  sack.computeVertexNormals();
+  g.push([sack.translate(0,.37,.115),R,'#ffffff'],[box(.31,.07,.21).translate(0,.635,.117),R,'#ffffff'],[box(.2,.17,.012).translate(0,.3,.222),R,'#2b2f35'],[new T.CylinderGeometry(.013,.013,.25,8).rotateZ(Math.PI/2).translate(0,.965,0),R,'#26282c']);
+  return merge(g).rotateY(Math.PI).translate(-.27,0,-.5);
+}
 const paper=()=>merge([[box(.27,.38,.002).rotateY(.12).translate(-.135,0,0),null,'#d6d3c9'],[box(.27,.38,.002).rotateY(-.12).translate(.135,0,0),null,'#d6d3c9'],
   ...[0,1,2,3,4,5].flatMap(i=>[-.135,.135].map(x=>[box(.21,.028,.0012).rotateY(x<0?.12:-.12).translate(x,.13-i*.052,-.0022),null,'#8b8a86']))]);
 function pram(){
@@ -85,6 +98,8 @@ const kinds={
   bag:[bag,'bag',({hand,reach})=>new T.Matrix4().setPosition(hand.addScaledVector(reach,.09))],
   paper:[paper,'read',({hand,left,reach,other,face})=>{const p=hand.addScaledVector(reach,.1).lerp(left.addScaledVector(other,.1),.5);return facing(p.add(new T.Vector3(0,.06,.02)),face,new T.Vector3(0,1,0))}]
 };
+// These stand on their own wheels and only follow the person.
+const standing={pram,trolley};
 export function makeProps(o){
   const {S,bones,propPaint,shadowPaint,cap,time}=o,made=new Map(),colour=new T.Color();
   const mats=[null,null];
@@ -93,8 +108,8 @@ export function makeProps(o){
     let m=made.get(key);
     if(m)return m;
     let g,material;
-    if(kind==='pram'){
-      g=pram();material=mats[2]??=Object.assign(new T.MeshStandardMaterial({vertexColors:true,roughness:.7,side:T.DoubleSide}),{
+    if(standing[kind]){
+      g=standing[kind]();material=mats[2]??=Object.assign(new T.MeshStandardMaterial({vertexColors:true,roughness:.7,side:T.DoubleSide}),{
         onBeforeCompile:s=>{s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color; if(color.r>.99)vColor*=instanceColor;')},customProgramCacheKey:()=>'folk-pram'});
     }else{
       const [build,clip,place]=kinds[kind];
@@ -103,11 +118,12 @@ export function makeProps(o){
       for(let i=0;i<n;i++){j[i*4]=HAND;w[i*4]=255}
       g.setAttribute('sj',new T.BufferAttribute(j,4));g.setAttribute('sw',new T.BufferAttribute(w,4,true));
       const iF=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);
+      g.setAttribute('iM',new T.InstancedBufferAttribute(new Float32Array(cap*4),4));
       material=mats[+f]??=propPaint(bones,f);
     }
     m=new T.InstancedMesh(g,material,cap);
     m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);
-    made.set(key,place(m,kind==='pram'?undefined:shadowPaint[+f],'Carried '+kind));
+    made.set(key,place(m,standing[kind]?undefined:shadowPaint[+f],'Carried '+kind));
     return m;
   }
   function place(m,depth,name){
@@ -135,7 +151,7 @@ export function makeProps(o){
     },
     begin(show=true){for(const m of made.values())if(m.isMesh){m.count=0;m.visible=show}},
     add(kind,f,matrix,frame,tint){
-      const m=mesh(kind,kind==='pram'?false:f),n=m.count;
+      const m=mesh(kind,standing[kind]?false:f),n=m.count;
       if(n>=cap)return;
       m.instanceMatrix.array.set(matrix,16*n);
       m.geometry.attributes.iF?.setXYZW(n,frame[0],frame[1],frame[2],0);
