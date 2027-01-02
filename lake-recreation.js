@@ -60,7 +60,7 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   let prev=-b;
   // Two ridges, overhanging red tiles and a cream fascia.
   for(const s of [-1,1]){
-    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#a8877c',0,0,-s*.35);
+    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#b4f4ff',0,0,-s*.35);
     p(s*3.13,0,2.405,.17,d+.96,.207,ivory);
   }
   for(const s of [-1,1]){

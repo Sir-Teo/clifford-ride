@@ -8,7 +8,7 @@ import {looseStrip,looseCrown,tones} from './loose-planting.js';
 import {philodendron,fernCard} from './lake-growth.js';
 import {wheelie} from './shan-walk-kit.js';
 import {inlet} from './road-wear.js';
-import {draped,lamp,kit} from './lake-drive.js';
+import {draped,lamp,kit,stripedPosts} from './lake-drive.js';
 import * as B from './lake-bend-plan.js';
 
 const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]],level=.165,top=.285,half=Math.PI/2;
@@ -131,9 +131,17 @@ function plants(env){
     const q=rows(l,2.9,out);
     for(let i=1;i<q.length;i++){
       const u=q[i-1],v=q[i],m=(u.z+v.z)/2;
-      if(m<from||m>to||out>0&&open(m))continue;
+      if(m<from||m>to)continue;
       const a=[u.x+u.nx*d,u.z+u.nz*d],b=[v.x+v.nx*d,v.z+v.nz*d],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=(o.face??-1);
-      looseStrip(env,t=>{const x=a[0]+(b[0]-a[0])*t/L,z=a[1]+(b[1]-a[1])*t/L;return [x,ground(x,z)+h,z]},L,[u.nx*n,u.nz*n],{both:true,seed:(i*7+d*13)|0,...o});
+      const put=(p,q)=>looseStrip(env,t=>{const x=a[0]+(b[0]-a[0])*(p+t)/L,z=a[1]+(b[1]-a[1])*(p+t)/L;return [x,ground(x,z)+h,z]},q-p,[u.nx*n,u.nz*n],{both:true,seed:(i*7+d*13)|0,...o});
+      // Lake side planting stops at both edges of a path.
+      let p=0;
+      if(out>0&&d<6)for(const [g,w] of B.openings){
+        const s=(g-w-.1-a[1])/(b[1]-a[1])*L,e=(g+w+.1-a[1])/(b[1]-a[1])*L;
+        if(!(b[1]-a[1]>1)||e<=p||s>=L)continue;
+        if(s>p)put(p,s);p=Math.max(p,e);
+      }
+      if(p<L)put(p,L);
     }
   };
   const deep=[.09,.185,.05],mid=[.13,.25,.065];
@@ -141,13 +149,14 @@ function plants(env){
   row(B.west,1,.5,top,{h:.24,w:.34,tone:[.07,.13,.04],gaps:.1},0,414);
   row(B.west,1,1.15,top-.02,{h:.3,w:.36,tone:[.08,.14,.045],gaps:.2},395,414);
   for(const [d,h,s,t] of [[.5,.62,top,deep],[1.1,.85,top-.02,mid],[1.8,.92,.16,deep],[2.6,.95,.04,mid],[3.5,.9,.03,deep],[4.4,.75,.03,mid]])
-    row(B.west,1,d,s,{h,w:.42,tone:t,gaps:.05},414,d>3?457:464);
+    {row(B.west,1,d,s,{h,w:.42,tone:t,gaps:.05},414,446);row(B.west,1,d,s,{h:h*.8,w:.42,tone:t.map((v,i)=>v*[1.9,1.5,1.2][i]),gaps:.08},446,d>3?457:464)}
+  row(B.west,1,7.9,.02,{h:.55,w:.45,tone:[.3,.06,.12],gaps:.1},440,456);
   row(B.west,1,.5,top,{h:.34,w:.38,tone:mid,gaps:.15},464,B.end);
   row(B.west,1,1.5,.2,{h:.3,w:.38,tone:[.1,.19,.05],gaps:.3},464,B.end);
   for(const d of [1.2,2.1,3,3.9])row(B.west,1,d,.15,{h:.38,w:.44,tone:mid,gaps:.1},505,512);
   row(B.west,1,7.1,.02,{h:.55,w:.4,tone:deep,gaps:.03},384,460);row(B.west,1,7.3,.02,{h:.52,w:.4,tone:mid,gaps:.06},384,460);
   // Brown and purple leaf beds in the bend, sparse over litter.
-  for(const [i,d] of [1.7,2.5,3.3,4.1,4.9].entries())row(B.west,1,d,.1,{h:.36,w:.46,tone:i%2?[.33,.17,.13]:[.26,.19,.1],gaps:.16},376,408);
+  for(const [i,d] of [1.7,2.5,3.3,4.1,4.9].entries())row(B.west,1,d,.1,{h:.36,w:.46,tone:i%2?[.2,.11,.085]:[.17,.13,.07],gaps:.24},376,408);
   // Pink cordylines in front of the toilets and by the lamps.
   for(const [a,b,d] of [[514,519.6,1.3],[514,519.6,2],[514,519.6,2.8],[514,519.6,3.6],[464.5,469.5,3]])row(B.west,1,d,.1,{h:.5,w:.4,tone:[.3,.075,.11],gaps:.05},a,b);
   // Lily turf on the yard bank, loose hedge down the slope side.
@@ -159,20 +168,21 @@ function plants(env){
   // Bright creeper on the open slope above the yard.
   for(let i=0;i<8;i++)for(let z=386;z<417;z+=6.2){
     const x=568.6+i*2.3+.5*Math.sin(z+i);
-    looseStrip(env,t=>[x,ground(x,z+t)+.02,z+t],6.2,[-1,0],{h:.8+.3*Math.sin(i*2.1+z),w:.9,tone:i%3?[.2,.36,.07]:[.15,.3,.06],gaps:.06,seed:i*9+(z|0)});
+    looseStrip(env,t=>[x,ground(x,z+t)+.02,z+t],6.2,[-1,0],{h:.8+.3*Math.sin(i*2.1+z),w:.9,tone:i%3?[.28,.48,.09]:[.2,.38,.075],gaps:.06,seed:i*9+(z|0)});
   }
   const down=south.slice(7);
-  row(down,-1,.5,top,{h:.5,w:.44,tone:mid,gaps:.05});row(down,-1,.72,top,{h:.56,w:.42,tone:[.15,.28,.08],gaps:.12,seed:3});
+  row(down,-1,.5,top,{h:.42,w:.44,tone:mid,gaps:.16});row(down,-1,.8,top,{h:.5,w:.42,tone:[.15,.28,.08],gaps:.26,seed:3});
   // Young trees and tall scrub close behind it.
-  for(let i=0;i<(compact?9:20);i++){const z=480+i*(compact?5.6:2.52),x=eastX(z)+2.6+2.6*((i*.618034)%1);looseCrown(env,x,ground(x,z)+.05,z,.9+.35*Math.sin(i*2.3),2.2+.9*Math.sin(i*1.7),i%2?deep:mid,i)}
+  for(let i=0;i<(compact?13:30);i++){const z=456.5+i*(compact?5.7:2.47),x=eastX(z)+(z<477?4:0)+2.6+2.6*((i*.618034)%1);looseCrown(env,x,ground(x,z)+.05,z,.9+.35*Math.sin(i*2.3),2.2+.9*Math.sin(i*1.7),i%2?deep:mid,i)}
   for(const [d,h] of [[2.2,.7],[4.4,.9],[6.6,1]])row(down,-1,d,.05,{h,w:.6,tone:d>3?[.085,.17,.05]:[.1,.2,.055],gaps:.3});
   row(south.slice(4,8),-1,.6,top,{h:.5,w:.42,tone:mid,gaps:.1},455,477);row(south.slice(4,8),-1,1.5,.2,{h:.8,w:.5,tone:deep,gaps:.15},455,477);
-  row(south.slice(0,3),-1,.6,top,{h:.45,w:.42,tone:deep,gaps:.1});row(south.slice(0,2),-1,1.6,top,{h:.5,w:.45,tone:mid,gaps:.1});
+  for(const d of [2.6,4,5.6])row(south.slice(4,8),-1,d,.08,{h:.85,w:.6,tone:d>3?[.085,.17,.05]:[.12,.23,.06],gaps:.25},455,477);
+  row(south.slice(0,3),-1,2.4,top,{h:.5,w:.45,tone:deep,gaps:.1});row(south.slice(0,3),-1,.6,top,{h:.45,w:.42,tone:deep,gaps:.1});row(south.slice(0,2),-1,1.6,top,{h:.5,w:.45,tone:mid,gaps:.1});
   if(!compact)for(const [x,z,i] of [[553.4,453.8,1],[555.2,453.6,2],[557.8,453.9,3],[556.6,458.8,4],[556,466.2,5]])for(let k=0;k<9;k++)fernCard(fern,x,ground(x,z)+.25,z,k*2.4+i,.8,[.3,.37,.3],{rise:.7});
   for(const [x,z,r,h,i] of [[532.8,383.4,1.1,1.6,1],[551.8,384.3,.8,.9,2],[564.4,391.2,1.3,1.6,3],[560.6,391.4,1.2,1.4,4],[568.6,398,1.3,1.8,5],[568.8,404,1.4,2,6],[568.7,410.5,1.3,1.8,7],[564,418.6,1.2,1.5,8],[563.8,426,.9,1.4,9],[564,434,1.2,1.8,10],
     [562.6,438.5,1.3,2,11],[562.8,443,1.4,2.2,12],[562.9,447.6,1.3,2,13]])looseCrown(env,x,ground(x,z)+.05,z,r,h,i%2?deep:mid,i);
   for(let i=0;i<(compact?12:30);i++){
-    const z=415.5+(i*.618034%1)*46,d=.9+(i*.7548777%1)*3.6;
+    const z=415.5+(i*.618034%1)*31,d=.9+(i*.7548777%1)*3.6;
     if(open(z)||B.lakeTrees.some(([a,b])=>Math.hypot(a-z,b-d)<.7))continue;
     philodendron(leaf,centreAt(z)-B.half-d,ground(centreAt(z)-B.half-d,z)+.15,z,1.05+.3*Math.sin(i*1.9),compact?5:9,i);
   }
@@ -204,16 +214,7 @@ function furniture(env){
   const road={...env,ground:(x,z)=>ground(x,z)+level};
   for(const [z,o] of [[398.9,.35],[399.6,.35],[470.6,.3],[471.3,.3],[520.2,.3],[520.9,.3]])wheelie(road,at(z,-o)[0],z,'blue',1,half);
   {const x=eastX(472)+R.wide+.5,z=472,Y=ground(x,z)+top;cyl('metal',x,Y-.1,z,.09,.62,'#a8292a',8);cyl('metal',x,Y+.5,z,.13,.14,'#b5302f',8,.06);box('metal',x,Y+.3,z,.36,.1,.1,'#a8292a');solid(x,z,.3,.3)}
-  // Slim striped posts in concrete feet with a red and white chain.
-  for(const [i,[x,z]] of B.posts.entries()){
-    const y=ground(x,z)+level;box('plain',x,y,z,.28,.17,.28,'#77746a',.3*i);
-    for(let k=0;k<5;k++)cyl('plain',x,y+.17+k*.13,z,.047,.13,k%2?'#26241f':'#c9951f',7);
-    solid(x,z,.3,.3);
-    const q=B.posts[i+1];if(!q)continue;
-    env.walls.push([x,z,...q]);
-    const p=u=>{const X=x+(q[0]-x)*u,Z=z+(q[1]-z)*u;return [X,ground(X,Z)+level+.05+.66*Math.abs(2*u-1)**1.7,Z]};
-    for(let k=0;k<12;k++)limb(env,p(k/12),p((k+1)/12),.016,.016,k%2?[.72,.7,.66]:[.5,.05,.04],4);
-  }
+  stripedPosts(env,B.posts);
 }
 function road(env){
   const {ground,buf,mats}=env,white=paint(env,[.72,.7,.64]),yellow=paint(env,[.62,.43,.1],'plain');

@@ -122,7 +122,7 @@ export function bendClear(t){
     if(k)return w<7.8;
     return w<3.4||z<468&&near(inner,x,z)[0]<1.2||lakeTrees.some(([a,d])=>Math.abs(z-a)<2.6&&Math.abs(w-d)<2.6)||openings.some(([a,h,l])=>Math.abs(z-a)<h+.5&&w<l+.5);
   }
-  if(w>-10&&w<0&&e<0)return true;
+  if(w>-14&&w<0&&e<0)return true;
   if(x>yard.x0-1&&x<yard.x1+.8&&z>yard.z0-1&&z<yard.z1+.8)return true;
   if(Math.abs(x-building.x)<3.3&&Math.abs(z-building.z)<5.8)return true;
   if(inBay(x,z)||z>418&&z<453&&x<eastX(z)+R.deep+.8)return true;

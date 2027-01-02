@@ -189,7 +189,7 @@ function growth(env,ground){
   const greens=[[.3,.32,.27],[.42,.4,.3],[.25,.28,.25],[.5,.46,.27]];
   const cell=cells.ivy,leafs=buf('driveBoards',360,wallZ),far=buf('driveBoards',520,wallZ);
   const face=x=>(P.front(Math.min(540.9,Math.max(247.7,x)))??wallZ)+.07;
-  for(const [a,b,fall,dense] of P.creeper){
+  for(const [a,b,fall,dense,off=0] of P.creeper){
     const level=x=>P.gardenLevel(ground,Math.max(0,P.gardens.findIndex(([p,q])=>x>=p&&x<=q)))-.02;
     // Uneven ends: some ropes hang twice as far as the mean.
     const reach=x=>Math.min(4.2,fall*(.78+.42*Math.sin(x*2.3)+.3*Math.sin(x*5.9+1)));
@@ -198,14 +198,14 @@ function growth(env,ground){
       const x=a+(b-a-w)*(n>1?i/(n-1):.5)+.3*(r()-.5),X=x+w*(.9+.25*r()),y=level((x+X)/2),d=Math.max(.45,reach((x+X)/2));
       for(let k=0,m=Math.max(1,Math.ceil((d-.35)/.62));k<m;k++){
         if(k&&r()>dense*1.02)break;
-        const H=Math.min(1.05,d+.1)*(.9+.25*r()),top=y-k*.62+(k?0:.06),o=.05*(k%3)+.05*r(),flip=r()<.5,e=.34+.3*r();
-        const q=[[x,top-H,face(x)+o+.05],[x,top,face(x)+o*.4],[X,top,face(X)+o*.4],[X,top-H,face(X)+o+.05]];
+        const H=Math.min(1.05,d+.1)*(.9+.25*r()),top=y-k*.62+(k?0:.06),o=.05*(k%3)+.05*r(),flip=r()<.5,e=(off?.5:.34)+.3*r();
+        const q=[[x,top-H,face(x)+off+o+.05],[x,top,face(x)+off+o*.4],[X,top,face(X)+off+o*.4],[X,top-H,face(X)+off+o+.05]];
         const [u,v,U,V]=flip?[cell[2],cell[1],cell[0],cell[3]]:cell;
         (x>500?far:leafs).quad(...q,[0,.45,.9],[[u,v],[u,V],[U,V],[U,v]],[e*1.05,e,e*.9]);
       }
     }
     // Loose shoots stand off the mat.
-    const s=Math.round((b-a)*fall*dense*(compact?.5:2.6));
+    const s=off?0:Math.round((b-a)*fall*dense*(compact?.5:2.6));
     for(let i=0;i<s;i++){
       const x=a+(b-a)*((i*.618034+.1*r())%1),t=(i*.7548777)%1,l=(.3+.3*r())*(compact?1.7:1);
       shoot(x>500?C:B,x,level(x)+.15-Math.max(.1,reach(x))*t,face(x)+.06+.1*r(),half+(r()-.5)*1.3,l,l*.74,.1+.2*r(),4+i%3,
@@ -286,10 +286,10 @@ function edges(env){
   fan([[437,wallZ],[434.5,363.4],[429.5,360.3],[427.2,357],[424.2,357.3],[421.1,357.3],[421.1,359.4],[421.8,362.5],[423.8,364.75],[427,365.55],[437.1,365.6]],moss);
   fan([[247.6,334.5],[244,334.5],[244,357.4],[245.2,361.1],[248.4,364],[252.1,365.25],[252.1,wallZ],[248.5,361]],soil);
   // Concrete between each corner kerb and the two straight road edges.
-  fan([[420.9,366.1],[427.4,366.1],[423.55,364.95],[421.55,362.65],[420.9,359.3]],worn.map(v=>v*.85),.156);
-  fan([[412.5,366.1],[412.5,359.4],[411.75,362.85],[409.55,365.05],[406,366.1]],worn.map(v=>v*.85),.156);
+  fan([[420.9,366.1],[427.4,366.1],[423.55,364.95],[421.55,362.65],[420.9,359.3]],worn.map(v=>v*.66),.156);
+  fan([[412.5,366.1],[412.5,359.4],[411.75,362.85],[409.55,365.05],[406,366.1]],worn.map(v=>v*.66),.156);
   const I=P.island,ring=Array.from({length:17},(_,i)=>[I.x+(I.r-.15)*Math.cos(-i*Math.PI/8),I.z+(I.r-.15)*Math.sin(-i*Math.PI/8)]);
-  fan(ring,moss,.33);
+  fan(ring,[.2,.33,.08],.33);
   // Concrete apron where the two roads meet.
   for(let x=242.8;x<279;x+=2.6)for(let z=373.8;z<402;z+=2.6){
     const q=[[x,z],[x,z+2.6],[x+2.6,z+2.6],[x+2.6,z]].map(([x,z])=>{
@@ -297,8 +297,8 @@ function edges(env){
       return [X,Math.min(z,k+.06)];
     });
     if(q[1][1]-q[0][1]+q[2][1]-q[3][1]<.05)continue;
-    const p=q.map(([x,z])=>out(x,z,.152));
-    buf('lane',250,380).quad(...p,up,p.map(([x,,z])=>[x*.21,z*.21]),worn);
+    const p=q.map(([x,z])=>out(x,z,.135));
+    buf('lane',250,380).quad(...p,up,p.map(([x,,z])=>[x*.21,z*.21]),worn.map(v=>v*.78));
   }
 }
 function paths(env){
@@ -430,6 +430,10 @@ function beds(env,ground){
   for(const [x,z] of [[428.3,358.4],[428.6,360.6],[422.2,357.9]])for(let i=0;i<(compact?5:9);i++)
     fernCard(fern,x,ground(x,z)+top,z,i*2.4,.9,[.3,.37,.3],{rise:.7});
   for(let i=0;i<(compact?7:13);i++){const x=511.5+i*(compact?2.9:1.5),z=364.85+.3*Math.sin(i*2.1);philodendron(leaf,x,ground(x,z)+top,z,1.35+.3*Math.sin(i*1.7),compact?6:11,i)}
+  // The bed widens with the bend and stays full to the kerb stone.
+  for(let i=0;i<(compact?6:12);i++){const x=517+i*(compact?1.9:.95),z=northKerb(x)-.75-.7*(i%3)*.8;if(z<364.6)continue;philodendron(leaf,x,ground(x,z)+top,z,1.05+.3*Math.sin(i*2.3),compact?5:9,i+40)}
+  // Brown leaf beds on the park side of the bend.
+  for(const [i,d] of [.95,1.7,2.4,3.1].entries())for(const [a,b] of [[514.8,524.2],[526.6,531]])run(a,b,k(d),top-.04*i,{h:.34,w:.46,tone:i%2?[.2,.11,.085]:[.17,.13,.07],gaps:.2,face:-1,seed:i*7+3});
   looseCrown(env,522.9,ground(522.9,377.6)+.1,377.6,1,1.5,tones.dark,4);
   travellersPalm({...env,ground:(x,z)=>ground(x,z)+top},433.4,363.4,4.6,.3);
   // Shrubs that overrun the west corner.
@@ -450,12 +454,14 @@ function corner(env,leaf){
     {rise:1.1-.35*(i%3),fall:1.05,width:.15,pairs:compact?8:15,colour:[.065,.13,.05]});
   limb(env,at(431.6,362.6,.2),at(431.6,362.6,2.4),.2,.14,[.14,.11,.07],7);
   for(const [x,z,s,i] of [[428.2,362.9,1.2,1],[430,364.5,1,2],[426.9,360.3,.9,3],[433,365.1,.9,4]])philodendron(leaf,x,ground(x,z)+top,z,s,compact?6:12,i);
-  const green=[.06,.13,.035];
+  const green=[.1,.2,.055];
+  // Low broad leaves fill the bed from the path to the planter.
+  for(const [i,[x,z]] of [[427.3,363.4],[427.1,361.9],[427,360.6],[428,363.9],[428.1,362.4],[429,363.3],[429.4,364.2],[430.3,363.9],[431.5,364.3],[433,364.6]].entries())looseCrown(env,x,ground(x,z)+.2,z,.62,.62+.12*Math.sin(i*2.1),i%2?[.14,.28,.07]:[.11,.23,.06],i+20);
   for(const [i,[x,z,r,h]] of [[427.4,364.3,.7,.8],[428.8,364.8,.7,.7],[430.6,365.1,.7,.8],[432.4,365.2,.7,.85],[434.4,365.1,.8,.95],[436.3,364.9,.8,1],
     [429.2,361.1,.8,2],[430.6,362,.8,2.1],[433.6,363.6,.8,1.9],[428,358.6,.7,1.8]].entries())looseCrown(env,x,ground(x,z)+.2,z,r,h,green.map(v=>v*(1+.3*Math.sin(i*2.3))),i);
   for(const [k,o] of [.45,1.05,1.7,2.35].entries())for(let i=0;i<4;i++){
     const a=427.6+i*2.5,z=x=>365.6-o+.18*Math.max(0,428.6-x)-(o>1.5?.1*(x-427):0);
-    looseStrip(env,t=>at(a+t,z(a+t),top-.02),2.45,[0,1],{h:.45+.14*k,w:.46,tone:k%2?[.085,.175,.045]:green,seed:i*5+k,both:true});
+    looseStrip(env,t=>at(a+t,z(a+t),top-.02),2.45,[0,1],{h:.62+.14*k,w:.5,tone:k%2?[.14,.28,.07]:[.1,.21,.055],seed:i*5+k,both:true});
   }
   // Buttress roots, and the thin aerial roots that hang from the boughs.
   for(const [x,z,s] of P.banyans){
@@ -627,17 +633,29 @@ function road(env){
     buf('kerb',x,z).quad(...q,up,[[-.42,-.27],[-.42,.27],[.42,.27],[.42,-.27]],[.5,.5,.5],inlet);
   }
   streetBarriers(env,[
-    {type:'cone',at:[[418,373.5],[421.2,373.7],[423.8,373.7],[429.7,373.7],[433.8,373.6],[416,373.6]]},
-    {type:'blocks',at:[[517.6,373.9],[521.2,374],[524.9,375],[528.3,376.2]],link:'bar',height:.44},
-    {type:'blocks',at:[[427.5,366.4]]}]);
+    {type:'cone',at:[[418,373.5],[421.2,373.7],[423.8,373.7],[429.7,373.7],[433.8,373.6],[416,373.6]]}]);
+  stripedPosts(env,[[517.6,373.9],[521.2,374],[524.9,375],[528.3,376.2]]);stripedPosts(env,[[425.7,366.45]]);
 }
 const lin3=([,a])=>[1,3,5].map(i=>{const v=parseInt(a.slice(i,i+2),16)/255;return v<.04045?v/12.92:((v+.055)/1.055)**2.4});
 function cars({ground}){
   const models=[0,1,4,2,3,0,5,6],rgb=h=>lin3([0,h]);
-  return [...P.cars.map(([x,o,dir,c],i)=>({x,z:centre(x)+o,s:dir*half,k:4,parkModel:models[i*5%8],c:rgb(c),drive:true})),
-    ...P.row.map(([c,x],i)=>({x,z:377.05,s:i%3===1?0:Math.PI,k:4,parkModel:models[(i*3+1)%8],c:rgb(c),drive:true}))];
+  return [...P.cars.map(([x,o,dir,c,m],i)=>({x,z:centre(x)+o,s:dir*half,k:4,parkModel:m??models[i*5%8],c:rgb(c),drive:true})),
+    ...P.row.map(([c,x],i)=>({x,z:377.05,s:Math.PI,k:4,parkModel:models[(i*3+1)%8],c:rgb(c),drive:true}))];
 }
 
+// Slim striped posts in concrete feet, with a red and white chain between.
+export function stripedPosts(env,list){
+  const {ground,box,cyl,solid}=env;
+  for(const [i,[x,z]] of list.entries()){
+    const y=ground(x,z)+level;box('plain',x,y,z,.28,.17,.28,'#77746a',.3*i);
+    for(let k=0;k<5;k++)cyl('plain',x,y+.17+k*.13,z,.047,.13,k%2?'#26241f':'#c9951f',7);
+    solid(x,z,.3,.3);
+    const q=list[i+1];if(!q)continue;
+    env.walls.push([x,z,...q]);
+    const p=u=>{const X=x+(q[0]-x)*u,Z=z+(q[1]-z)*u;return [X,ground(X,Z)+level+.05+.66*Math.abs(2*u-1)**1.7,Z]};
+    for(let k=0;k<12;k++)limb(env,p(k/12),p((k+1)/12),.016,.016,k%2?[.72,.7,.66]:[.5,.05,.04],4);
+  }
+}
 export function lakeDrive(env){
   if(!env.roads?.[620]?.lakeDrive)return [];
   const {ground}=env;

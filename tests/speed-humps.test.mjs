@@ -361,7 +361,7 @@ test('each surveyed approach stays in its own clear cell, including the diagonal
   assert.deepEqual(stations(590,'x'),[81]);
   assert.deepEqual(stations(591,'x'),[80]);
   assert.deepEqual(stations(5,'x'),[150,210,261,396,450,623,619]);
-  assert.deepEqual(stations(620,'x'),[263,389,473,599]);
+  assert.deepEqual(stations(620,'x'),[269,389,473,599]);
   assert.deepEqual(stations(241),[280,447,353,223]);
   assert.deepEqual(stations(687),[77,30,-49]);
   assert.deepEqual(stations(258,'x'),[873,1158]);
@@ -459,7 +459,9 @@ test('surveyed kerbside cars move off the painted ridges without changing lanes 
   const old20=t=>t.x>225&&t.x<227&&t.z>130&&t.z<260&&equBlocked(t);
   assert.deepEqual(raw.filter(old20).map(t=>t.z).sort((a,b)=>a-b),[135.5,174,257.6]);
   const fitted=equCars(W.D.equ.sites,W.ground,W.roads);
-  const cars=raw.filter(t=>!yueStopClear(t)&&!old20(t)).concat(yueStopCars(),fitted);
+  // 环湖北路 west of the bend has its own measured cars in place of these.
+  const {driveClear,cars:lakeCars,centre}=await import('../lake-drive-plan.js');
+  const cars=raw.filter(t=>!yueStopClear(t)&&!old20(t)&&!driveClear({...t,c:[1,1,1]})).concat(yueStopCars(),fitted,lakeCars.map(([x,o])=>({x,z:centre(x)+o,k:4})));
   const shifted=[];
   for(const car of cars){
     const {x,z}=car;
@@ -479,7 +481,8 @@ test('surveyed kerbside cars move off the painted ridges without changing lanes 
   assert.ok(east&&!cars.some(t=>t.x===1184.6&&t.z===37.2));
   shifted.push(east);
   assert.ok(shifted.some(t=>t.x===271&&t.z===93)&&shifted.some(t=>t.x===234.5&&t.z===57.5));
-  assert.equal(shifted.length,28);
+  // Three of the old 28 stood on 环湖北路, where the measured cars replace them.
+  assert.equal(shifted.length,25);
   for(const a of shifted)for(const b of cars)if(a!==b)
     assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>5);
 });
@@ -533,6 +536,12 @@ test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets 
       const dx=b.P[3*i]-s.x,dz=b.P[3*i+2]-s.z,u=dx*s.tx+dz*s.tz;
       if(Math.abs(u)<.939)continue;
       const j=(dz*s.tx-dx*s.tz+s.half)/(2*s.half)*s.count;
+      // The yellow of 环湖北路 is the other way round: full at the foot.
+      if(s.r.i===620){
+        assert.ok(Math.abs(2*j-Math.round(2*j))<.01);
+        ends.add([Math.round(2*j),Math.sign(u)].join());
+        continue;
+      }
       // Above 1024 m a Float32 position is spaced at 1/8192 m.
       // Compare to the encoded world-space tip even for sub-60 cm cells.
       const v=(Math.floor(j)+.5)*2*s.half/s.count-s.half;
@@ -541,7 +550,7 @@ test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets 
       assert.equal(b.P[3*i+2],Math.fround(z));
       ends.add([Math.floor(j),Math.sign(u)].join());
     }
-    assert.equal(ends.size,2*s.count);
+    assert.equal(ends.size,s.r.i===620?4*s.count+2:2*s.count);
   }
 });
 
