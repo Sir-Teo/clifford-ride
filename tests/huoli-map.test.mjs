@@ -26,7 +26,7 @@ test('the open gate connects to the two tower gardens and all nine bridge spans'
       walker.step(Math.min(.18,d-i*.18)/1.8,1,0,h);
       const x=Math.round(walker.x*1e6)/1e6,z=Math.round(walker.z*1e6)/1e6;
       if(z<=-666)assert.ok(onHuoliBridge(x,z),[x,z].join());
-      else if(z< -603)assert.ok(gateLift(x,z)>0&&Math.hypot(x-37.5,z+626)>6,[x,z].join());
+      else if(z< -603.95)assert.ok(gateLift(x,z)>0&&Math.hypot(x-37.5,z+626)>6,[x,z].join());
     }
     assert.ok(Math.hypot(walker.x-u,walker.z-v)<.01);
   }

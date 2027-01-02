@@ -141,7 +141,7 @@ export function hongfuTrees(){
   dense(88,N-6,1.55,[.6,.72,.4],{azimuth:1});dense(93.6,N-6.6,1.7,green,{azimuth:2});
   items.push(tree(110.4,N-2.6,.94,1,[.9,.95,.45],{azimuth:2.2}));
   for(const [i,x] of [108.5,114,119.5,124.5,129.5,134].entries())
-    dense(x,N-5.4-(i%2)*1.6,1.42+.08*(i%3),i%2?green:[.72,.9,.42],{azimuth:i*2,n:5});
+    dense(x,N-5.4-(i%2)*1.6-(x>122?3.6:0),1.42+.08*(i%3),i%2?green:[.72,.9,.42],{azimuth:i*2,n:5});
   for(let i=0;i<12;i++)dense(-80+i*9.6,N-3.4-(i%2),.95+.05*(i%3),green,{azimuth:i*1.7,n:3});
   // Shrubs and broad banana leaves behind the railings.
   for(let i=0;i<8;i++)items.push({k:2,x:51.5+i*2.9,z:N-4.5-(i%2)*.7,s:1.15+.3*(i%3),c:i%4?[.8,1,.5]:[1.3,1.2,.4],azimuth:i*2});
@@ -170,6 +170,9 @@ function surface(env){
     for(let i=0;i<n;i++)strip(dark,a+.55+i*(b-a)/n,c,a+i*(b-a)/n,d,.085);
     strip(dark,a+.5,c,b+.3,c,.07);strip(dark,a-.1,d,b-.3,d,.07);
   }
+  // Steel frame of a plain cover in two leaves.
+  for(const [x,z,X,Z] of [[187.1,-588.8,190.8,-588.8],[187.1,-586.2,190.8,-586.2],[187.1,-588.8,187.1,-586.2],[190.8,-588.8,190.8,-586.2],[188.95,-588.8,188.95,-586.2]])
+    strip(dark,x,z,X,Z,.05);
   for(const [a,b,x,z,shade] of repairs){
     const n=Math.ceil((x-a)/2.4),m=Math.ceil((z-b)/2.4);
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
@@ -336,7 +339,7 @@ function swordLeaves({buf,ground,cyl},x,z,h){
 }
 
 // Parked hire bicycle, turquoise, without branding.
-function shareBike({box,buf,ground},x,z,yaw){
+export function shareBike({box,buf,ground},x,z,yaw){
   const y=ground(x,z)+.285,c=Math.cos(yaw),s=Math.sin(yaw),B=buf('plain',x,z),teal=[.09,.5,.47],grey=[.05,.055,.055];
   const p=(u,v,w)=>[x+c*u-s*w,y+v,z+s*u+c*w];
   const tube=(a,b,d,e,r,k)=>{
@@ -420,6 +423,12 @@ function furniture(env){
     env.ball(goldHedge(env),233,y+.5,-609.4,.72,[1,1,1],.9);
     box('metal',217,y-.1,-608.9,.12,7.6,.12,'#8d918f');box('metal',217,y+7.4,-608.2,.09,.08,1.5,'#8d918f');
     solid(222.7,-606,.62,.2);solid(223,-604.5,.3,.3);solid(220.3,-611.35,2.3,.3);solid(x,z,.2,.2);
+  }
+  // Three striped hoops close the foot of the brick lane to cars.
+  for(const [x,z] of [[209.5,-610.5],[210.2,-611],[210.9,-611.5]]){
+    const y=ground(x,z)+.1;
+    for(let i=0;i<5;i++)for(const s of [-.2,.2])box('metal',x+s,y+i*.15,z-s*.3,.07,.15,.07,i%2?'#26272a':'#d9a02c');
+    box('metal',x,y+.72,z,.48,.07,.07,'#d9a02c',.29);solid(x,z,.5,.2);
   }
   plate(88,N-2.55);turrets(env);
   cameraPole(env,106.3,N-.5,1);cameraPole(env,182.8,S+.42,-1,4.3);

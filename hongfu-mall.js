@@ -207,7 +207,7 @@ function trees(){
   dense(266.8,-610.8,.6,green,{n:3});dense(273,-611,.6,green,{n:3});
   items.push({k:0,x:283.1,z:-610.6,s:1.05,crown:3,c:[1.2,1.2,.5],azimuth:.9,stretch:1.05});
   dense(288,-610.1,1.02,bright,{azimuth:1.9,n:5});dense(291.6,-609.8,.5,green,{n:3});
-  items.push({k:1,x:345.4,z:-617.6,s:.98,azimuth:.7,c:[.8,1,.7]});
+  items.push({k:1,x:345.4,z:-617.6,s:1.05,azimuth:.7,c:[1.05,.95,.66]});
   return items;
 }
 

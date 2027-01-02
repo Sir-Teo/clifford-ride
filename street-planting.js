@@ -61,7 +61,7 @@ export function travellersPalm(env,x,z,h,yaw){
     const u=(i-5)*.085,a=(i-5)*.17,l=h*(.13+.02*(i%3));
     B.quad(p(u-.07,foot-.75+Math.abs(i-5)*.05,.1),p(u+.07,foot-.75+Math.abs(i-5)*.05,.1),
       p(u+Math.sin(a)*l+.09,foot-.5+Math.cos(a)*l,.13),p(u+Math.sin(a)*l-.09,foot-.5+Math.cos(a)*l,.13),[-s,.1,c],uv,
-      i%2?[.27,.17,.11]:[.38,.27,.17]);
+      i%2?[.19,.13,.06]:[.29,.21,.1]);
   }
   env.solid(x,z,.35,.35);
 }

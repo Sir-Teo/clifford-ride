@@ -50,7 +50,9 @@ const fill=(w,p)=>{
   return {i:-569,c:4,w,s:0,p,L,len:L.at(-1)};
 };
 export const funnels=[fill(19.2,[[177,-593.8],[232,-593.8]]),
-  fill(11,[[228,-594.6],[275,-595.4],[300,-597.4],[335,-601],[353,-601.8]])];
+  fill(11,[[228,-594.6],[275,-595.4],[300,-597.4],[335,-601],[353,-601.8]]),
+  // The wedge before the nose of the traffic island.
+  fill(1.9,[[205,-603.5],[214,-603.5]])];
 
 // Edges drawn by hongfu-street.js instead of the generic kerb.
 export function ownEdge(r,x,side){
@@ -71,6 +73,9 @@ export function hongfuCrossings(roads,crossings){
     }
   };
   crossings.set(roads[569],[-74,110.3].map(x=>station(roads[569],x)));
+  // No stripes at the gate of 绿怡东路 in the pictures of 2022.
+  const lane=roads[580],kept=(crossings.get(lane)??[]).filter(d=>at(lane,d)[1]>-570);
+  crossings.set(lane,kept);
   for(const i of [568,11]){
     const r=roads[i],d=station(r,215);
     const far=(crossings.get(r)??[]).filter(d=>at(r,d)[0]>260);
