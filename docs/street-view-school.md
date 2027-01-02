@@ -34,7 +34,7 @@ the repository. Stop IDs below leave out the leading `09004800`.
   legs and a thick red and white post stands at its end (`…930213189B`).
 - **Villa gate at −426.5.** Brown slats between white piers with flower bowls (`…930117549B`).
 - **North gate.** A blue board on two feet sends cars without a card to the left, with a taped line
-  of cones behind it (`…930003149B`). Grey cameras stand over a cabinet on their posts.
+  of cones behind it (`…930003149B`). White cameras stand on thin posts.
 - **School side.** Cars stand nose in on mossy brick between beds with a light clipped edge. The
   order and colours of the cars follow the circles, one parked day among many. Creepers sit on the
   piers from −295 to −197. An iron gate closes the small entrance at −12.
@@ -53,7 +53,7 @@ the repository. Stop IDs below leave out the leading `09004800`.
 
 ## Kept different on purpose
 
-- The visitor board and the cones at the north gate stand up to 4 m east of their real place. There
+- The visitor board and the cones at the north gate stand 4 m east and 6 m north of their real place. There
   they would block the path of the bus.
 - The school garage, the guard hut and the folding gate of Gate 5, and the notices by the main gate
   are newer than 2017. They follow the [campus films](school-bilibili.md).

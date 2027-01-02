@@ -8,9 +8,9 @@ import {edges,centre,west,westTrees,clumps,lowBeds,lamps,gateMouth} from './xuey
 import {matureTrees} from './garage-front.js';
 
 const match=c=>Object.assign(c,{matched:true});
-const leaf=[.5,.6,.13],bush=match([.62,.72,.2]),lime=match([.56,.64,.17]),tall=match([.9,1,.27]),up=[0,1,0];
+const leaf=[.5,.6,.13],bush=match([.95,1.05,.3]),lime=match([.85,.95,.27]),tall=match([1.2,1.32,.37]),up=[0,1,0];
 // The bed in front is a brighter yellow green than the bushes.
-const bed=[.86,.9,.13],sunny=[.78,.76,.14],shady=[.58,.6,.1];
+const bed=[.86,.9,.13],sunny=[.78,.76,.14],shady=[.58,.6,.1],leafage=[.6,.7,.14];
 const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n)};
 
 function kerb(W){
@@ -33,11 +33,11 @@ function kerb(W){
   }
 }
 
-// A separate bush: a loose dome on a narrow foot, flattened by the shears
+// A separate bush: a loose dome on a slightly drawn-in foot, flattened by the shears
 // where it meets the wire.
 function roundBush({buf,ground,compact},axis,a,b,width,height,colour){
   const m=(a+b)/2,x=axis(m),B=buf('hedge',x,m),y=ground(x,m),n=compact?6:8,l=(b-a)/2+.06,w=width/2+.06;
-  const rows=compact?[[.06,.6],[.5,1],[.96,.6]]:[[.06,.5],[.34,.95],[.68,1],[.9,.8],[1,.34]];
+  const rows=compact?[[.02,.76],[.5,1],[.96,.6]]:[[.02,.76],[.34,1],[.68,1],[.9,.8],[1,.34]];
   const p=(k,i)=>{
     const t=(i%n+.5)*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t),q=(c**4+s**4)**-.25,j=i%n;
     const r=rows[k][1]*q*(1+.11*Math.sin(m*7.3+j*2.1+k*1.7));
@@ -55,6 +55,7 @@ function roundBush({buf,ground,compact},axis,a,b,width,height,colour){
 
 function planting(W){
   const {ground}=W,line=(o,h)=>(a=>t=>{const z=a+t,x=centre(z)-o;return [x,ground(x,z)+h,z]});
+  const wavy=(o,h,d,k)=>a=>{const on=line(o,h)(a);return t=>{const p=on(t),z=a+t;p[1]+=d*(Math.sin(z*1.7+k)+.7*Math.sin(z*4.1+k*2.6));return p}};
   for(const [lo,hi] of lowBeds)chunk(lo,hi,16,(a,b)=>{
     clippedHedge(W,z=>centre(z)-8.17,a,b,.92,.44,leaf);
     looseStrip(W,line(7.98,.2)(a),b-a,[1,0],{h:.4,w:.42,tone:bed,seed:Math.round(a)+700});
@@ -62,13 +63,13 @@ function planting(W){
   });
   for(const [h,...row] of clumps)for(let i=0;i<row.length;i+=2){
     const a=row[i],b=row[i+1],n=row[i]*12.9898,r=Math.abs(Math.sin(n)),o=9.12+.12*Math.sin(n*3),H=h*(.97+.13*r),w=.88+.2*r;
-    const tint=h>1.9?tall:r>.72?lime:bush,tone=r>.72||h>2?sunny:shady;
+    const tint=h>1.9?tall:r>.72?lime:bush,tone=h>1.9?leafage:r>.72?sunny:shady;
     const clipped=b-a>4.2;
     (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);
-    // Overlapping layers, so no dark band shows between them.
-    const rows=clipped&&h>1.9?[[0,.34],[.2,.34],[.42,.34],[.66,.36]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.2,.5],[.56,.44]];
+    // Overlapping layers that rise and dip, so no straight dark band shows.
+    const rows=clipped&&h>1.9?[[0,.34],[.2,.34],[.42,.34],[.7,.36]]:clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.08,.5],[.5,.48]];
     for(const [i,[y,t]] of (W.compact?rows.slice(-1):rows).entries())
-      looseStrip(W,line(o-w*.34,H*y)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
+      looseStrip(W,wavy(o-w*.34,H*y,clipped?.085*h:.05,i*2.3)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(Math.abs(a)*10)+i*5});
   }
 }
 

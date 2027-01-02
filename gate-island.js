@@ -81,13 +81,13 @@ export function gateIsland(W){
   solid(242.1,-510,3.2,6.6);
   // Low planting round the small evergreen at the north tip.
   clippedHedge(W,()=>241.9,-523.1,-520.9,2.3,.5,[.34,.47,.16],.2);
-  // Grey plate-reading cameras over a cabinet on each post, aimed at the two lanes.
+  // White plate-reading cameras on thin posts, aimed at the two lanes.
   for(const [x,z,turn] of [[236.35,-512.95,.25],[244.5,-514,-.3],[236.35,-520.1,Math.PI-.25]]){
     const y=ground(x,z)+.28;
-    cyl('metal',x,y,z,.055,1.95,'#85888a',8);
-    box('metal',x,y+.85,z,.34,.56,.22,'#8d908d',turn);
-    box('metal',x,y+1.72,z+.08,.2,.2,.56,'#bdbab0',turn);
-    box('metal',x,y+1.92,z+.08,.24,.02,.64,'#a9a79e',turn);
+    cyl('metal',x,y,z,.035,1.4,'#63676a',8);
+    box('metal',x,y+1.38,z,.1,.05,.1,'#63676a');
+    box('white',x,y+1.43,z+.05,.14,.14,.56,'#ecebe4',turn);
+    box('metal',x,y+1.57,z+.05,.17,.015,.62,'#d3d4ce',turn);
     solid(x,z,.14,.14);
   }
   // Beside the west column: a banded post and a cast block, then the
@@ -110,7 +110,7 @@ export function gateIsland(W){
   // Blue board on two feet for cars without a card. Its second line is too
   // small to read and is drawn as a bar.
   {
-    const x=248.34,z=-498.6,y=ground(x,z)+.15,yaw=-.834,c=Math.cos(yaw),n=Math.sin(yaw);
+    const x=248.45,z=-504.7,y=ground(x,z)+.15,yaw=-.834,c=Math.cos(yaw),n=Math.sin(yaw);
     for(const s of [-1,1]){
       const X=x+c*s*.27,Z=z-n*s*.27;
       box('metal',X,y,Z,.03,.99,.03,'#dcdcd4');beam('metal',V(X-n*.16,y+.02,Z-c*.16),V(X+n*.16,y+.02,Z+c*.16),.04,.04,'#c9c6bb');
@@ -123,14 +123,15 @@ export function gateIsland(W){
     solid(x,z,.46,.46);
   }
   // A rope of cones leads from the board to the gate lanes, two stand alone.
-  // All stand up to 4 m east of their real place, clear of the bus path.
+  // All stand up to 4 m east of their real place, clear of the
+  // bus path, and 6 m north, short of the bed.
   let prev;
-  for(const [x,z] of [[248.3,-499.5],[248.35,-502.5],[248.4,-505.3],[248.6,-510.7],[249.2,-513]]){
+  for(const [x,z] of [[248.6,-505.8],[248.6,-508.3],[248.7,-510.9],[249.2,-513.4]]){
     const y=ground(x,z)+.15;
     box('kerb',x,y-.02,z,.36,.05,.36,'#26282c');
     for(let i=0;i<5;i++)cyl('kerb',x,y+.03+i*.13,z,.13-.022*i,.13,i%2?'#e6e5dc':'#232b3c',8);
     solid(x,z,.3,.3);
-    if(prev&&z>-506)beam('plain',V(...prev),V(x,y+.56,z),.03,.03,'#c95a50');
+    if(prev&&z>-511)beam('plain',V(...prev),V(x,y+.56,z),.03,.03,'#c95a50');
     prev=[x,y+.56,z];
   }
 }

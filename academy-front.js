@@ -266,16 +266,14 @@ function garden(W){
   wicket(W);
   // The signed ends face the service lane inside the fence. They
   // identify the photographed approaches without changing routing.
-  for(const [i,go] of [[629,false],[637,true],[639,false],[638,true],[641,false],[640,true],[643,false],[642,true]]){
-    const [x,z]=W.roads[i].p.find(([X])=>X>220);
-    for(const s of i===642||i===643?[-1,1]:[-1]){
-      const a=x-4.51,b=z+s*3.34;
-      if(go){discs(W,a,b);continue}
-      const h=W.ground(a,b);
-      W.cyl('metal',a,h-.07,b,.04,2.37,green,8);
-      noEntry(W,a+.064,h+2.023,b,Math.PI/2);
-      W.solid(a,b,.094,.094);
-    }
+  // South of 五街 the posts stand in villa-lane.js.
+  for(const [i,go,d] of [[629,false,3.34],[637,true,3.34],[639,false,3.34],[638,true,4.5]]){
+    const [x,z]=W.roads[i].p.find(([X])=>X>220),a=x-4.51,b=z-d;
+    if(go){discs(W,a,b);continue}
+    const h=W.ground(a,b);
+    W.cyl('metal',a,h-.07,b,.04,2.37,green,8);
+    noEntry(W,a+.064,h+2.023,b,Math.PI/2);
+    W.solid(a,b,.094,.094);
   }
 }
 
