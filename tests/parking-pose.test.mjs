@@ -285,7 +285,7 @@ test('both LODs of the school cars rest on grass blocks with space for walkers o
   const pavers=new W.Buf(),other=new W.Buf(),noop=()=>{};
   const items=academyFront({...W,V:(...p)=>new T.Vector3(...p),at:noop,solid:noop,fence:noop,sign:noop,
     put:noop,box:noop,cyl:noop,ball:noop,beam:noop,buf:m=>m==='westPaver'?pavers:other});
-  assert.equal(items.length,51);
+  assert.equal(items.length,53);
   checkPads(items,pavers,'westPaver',b=>b.min.x>246.45&&b.max.x<251.8);
 });
 

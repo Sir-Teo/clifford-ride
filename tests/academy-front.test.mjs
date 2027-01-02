@@ -65,7 +65,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     else assert.ok(x+w/2<232.5||x-w/2>246.55);
   }
   const kept=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!schoolPlant(t));
-  assert.equal(cars.length,51);
+  assert.equal(cars.length,53);
   for(const t of cars){
     assert.ok(schoolParking(t.x,t.z)&&cut(245.2,t.z,r)&&cut(233.93,t.z,r));
     assert.ok(cars.every(q=>q===t||Math.abs(q.z-t.z)>2.85));

@@ -39,8 +39,15 @@ the repository. Stop IDs below leave out the leading `09004800`.
   order and colours of the cars follow the circles, one parked day among many. Creepers sit on the
   piers from −295 to −197. An iron gate closes the small entrance at −12.
   Motorbikes stand in a row behind the fence of the bus yard.
+- **Bay south of the main gate.** Two dark cars stand nose in at −109, right behind the hump
+  (`…931077029B`). A raised walk had covered it.
+- **Lane signs.** One plate stands on each side of a street mouth, about 4.5 m from its middle. South of
+  五街 they had been drawn twice.
 - **Pergola.** Three stops fix its round posts at x 254 to 262, z −49 to −38.
 - **Bare earth** and one black car under the trees at −397, without a lawn.
+
+- **Fence bars at a distance.** The circles show them well past 14 m, where the game used to drop
+  them. They now blend instead. This applies to every iron fence of the estate.
 
 ## Inferred
 

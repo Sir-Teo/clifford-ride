@@ -246,7 +246,7 @@ function cliffordSchool(site,sports){
     }
   }else fence([[250.5,-402],[250.5,north-depth/2]]);
   if(schoolVerge(W.roads)){
-    fence([[250.5,south+depth/2],[250.5,-107]]);
+    fence([[250.5,south+depth/2],[250.5,-113.6]]);
     fence([[250.5,68],[250.5,56]]);
     fence(pergolaFence);
   }else fence([[250.5,south+depth/2],[250.5,68]]);

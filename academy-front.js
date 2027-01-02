@@ -35,7 +35,8 @@ const courts=[
     [-260.1,-1,'silver',1,'silver'],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'pearl',0],
     [-230.1,1,'pearl',4,'silver'],[-219.5,0,null,-1,'ink'],[-210.3,1,'ink',-2,'ruby'],
     [-201.5,3,'pearl',1,'pearl']]},
-  {lo:-107,hi:-50,pairs:[
+  {lo:-113.6,hi:-50,pairs:[
+    [-108.9,1,'ink',1,'ink'],
     [-102.1,0,null,-2,'ash'],[-93.2,0,null,1,'ink'],[-84.1,1,'silver',-1,'ink'],
     [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',1,'ash'],[-56.5,5,'silver',3,'pearl']]},
   // East side opposite the last villa gardens. Leave islands of shade
@@ -165,11 +166,11 @@ function court(W,{lo,hi,pairs,gate},cars){
     }
   }else{
     // The pergola closes the run between these two rows of bays.
-    fence(lo===-107?[[253.25,hi],[253.25,lo],[250.5,lo]]:[[250.5,hi],[253.25,hi],[253.25,-36.9]]);
+    fence(lo===-113.6?[[253.25,hi],[253.25,lo],[250.5,lo]]:[[250.5,hi],[253.25,hi],[253.25,-36.9]]);
     // Separately clipped boxes stand against the bars, a good step apart,
     // over one low hedge along the back of the bays. Seen at every stop
     // from z −106 to 35. The spacing is typical, not counted.
-    const green=Object.assign([.5,.6,.17],{matched:true}),first=lo===-107?lo:-36.5;
+    const green=Object.assign([.5,.6,.17],{matched:true}),first=lo===-113.6?lo:-36.5;
     for(const [a,b] of gate?[[lo,gate-1.6],[gate+1.6,hi]]:[[lo,hi]]){
       clippedHedge(W,()=>252.03,a+.1,b-.1,.6,.6,[.4,.6,.22]);
       solid(252.03,(a+b)/2,.6,b-a-.2);

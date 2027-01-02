@@ -8,9 +8,9 @@ import {edges,centre,west,westTrees,clumps,lowBeds,lamps,gateMouth} from './xuey
 import {matureTrees} from './garage-front.js';
 
 const match=c=>Object.assign(c,{matched:true});
-const leaf=[.5,.6,.13],bush=match([.95,1.05,.3]),lime=match([.85,.95,.27]),tall=match([1.2,1.32,.37]),up=[0,1,0];
+const leaf=[.5,.6,.13],bush=match([1.3,.96,.24]),lime=match([1.15,.86,.22]),tall=match([1.5,1.12,.3]),up=[0,1,0];
 // The bed in front is a brighter yellow green than the bushes.
-const bed=[.86,.9,.13],sunny=[.78,.76,.14],shady=[.58,.6,.1],leafage=[.6,.7,.14];
+const bed=[.86,.9,.13],sunny=[.78,.76,.14],shady=[.58,.6,.1],leafage=[.74,.72,.12];
 const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n)};
 
 function kerb(W){

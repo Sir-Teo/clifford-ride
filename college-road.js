@@ -42,7 +42,7 @@ export const schoolVerge=roads=>gardenGates(roads)&&roads[409]?.p[0]?.join()==='
   roads[409].p.at(-1).join()==='239.5,-180.4'&&roads[635].p[8]?.join()==='226.79,-124.7'&&
   [629,637,639,638,641,640,643,642].every((i,j)=>roads[i]?.p?.some(p=>p.join()===roads[635].p[9-j]?.join()));
 export const schoolParking=(x,z)=>x>=244.58&&x<=253.25&&(
-  z>=-393&&z<=-325||z>=-295.4&&z<=-197||z>=-107&&z<=56);
+  z>=-393&&z<=-325||z>=-295.4&&z<=-197||z>=-113.6&&z<=56);
 
 // Beside the main gate the slabs run on to the kerb of the planted beds.
 export const slabRuns=[[-197,-184.6],[-176,-133]];
