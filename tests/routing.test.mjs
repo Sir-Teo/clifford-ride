@@ -63,8 +63,9 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
   // The new shared node north of 青怡路 shortens 17 trips.
   // The western lane and the 康怡一街 junction shorten routes by a further 3.4 km in total.
   // The measured line of 鸿福路 shortens routes by another 59 m in total.
-  near(garden,50088.087,.001);
-  near(total-garden,549043.253,.001);
+  // The villa lane beside 学院路 and the corner of 鸿福路 change them once more.
+  near(garden,50084.879,.001);
+  near(total-garden,549023.635,.001);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{

@@ -1,6 +1,6 @@
 # The exercise yard, the west stand and the street railings
 
-[Stand at the west edge of the yard](../index.html#survey/366/-388/-90/4/14/1.5) among the green bars, or [walk over from the south courts](../index.html#bike/380/-381/0). The model is [school-bar-yard.js](../school-bar-yard.js). No source photograph is in the repository. Each detail below says how sure it is.
+[Stand at the west edge of the yard](../index.html#survey/366/-388/90/4/70/1.5) among the green bars, or [walk over from the south courts](../index.html#bike/380/-381/0). The model is [school-bar-yard.js](../school-bar-yard.js). No source photograph is in the repository. Each detail below says how sure it is.
 
 ## Exercise yard north of the south courts
 
