@@ -45,10 +45,13 @@ function pack(position){
 export function packScene(scene){
   const done=new Map(),seen=new Set();
   let saved=0;
-  const fits=g=>{
-    if(!g.boundingBox)g.computeBoundingBox();
-    const {min,max}=g.boundingBox;
-    return min.x>-2047&&min.z>-2047&&max.x<2047&&max.z<2047&&min.y>-31&&max.y<223;
+  // Tiles of the ground share one list and each knows only its own bounds.
+  // Measure the list: past 2 km the shorts wrap and a hill crosses the sky.
+  const fits=({array:a})=>{
+    for(let i=0;i<a.length;i+=3){
+      if(!(Math.abs(a[i])<2047&&Math.abs(a[i+2])<2047&&a[i+1]>-31&&a[i+1]<223))return false;
+    }
+    return true;
   };
   scene.traverse(o=>{
     const g=o.geometry,p=g?.attributes?.position;
@@ -60,7 +63,7 @@ export function packScene(scene){
     let packed=done.get(p);
     if(!packed){
       if(p.onUploadCallback!==dropUploadedArray||!(p.array instanceof Float32Array)||p.itemSize!==3||
-        p.array.byteOffset||p.array.length!==3*p.count||p.array.byteLength<4096||!fits(g))return;
+        p.array.byteOffset||p.array.length!==3*p.count||p.array.byteLength<4096||!fits(p))return;
       // Three would otherwise measure the packed numbers on the first draw.
       if(!g.boundingSphere)g.computeBoundingSphere();
       packed=pack(p);saved+=4*p.count;
