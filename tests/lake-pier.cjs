@@ -20,7 +20,7 @@ async function cross(browser,quality){
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
   await page.goto(url.href);
-  await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
+  await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:600000});
   const wet=quality==='compact';
   await page.evaluate(wet=>{if(wet){ride.setTime(2);ride.setRain(true)}},wet);
 

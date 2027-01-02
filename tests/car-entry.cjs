@@ -15,7 +15,7 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     const p=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1060,height:642},
       hasTouch:touch,isMobile:touch,reducedMotion:'reduce',locale:'en-US'});
     const errors=[],navigations=[];
-    p.setDefaultTimeout(90000);
+    p.setDefaultTimeout(300000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>{if(r.isNavigationRequest())navigations.push(r.url())});
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,210))});

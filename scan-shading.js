@@ -9,7 +9,7 @@ import * as T from './lib/three.module.min.js';
 import {frameNoise,noiseGLSL} from './frame-noise.js';
 import {levelAt,SLOT,BORDER,PAGE} from './neural-pages.js';
 
-export const FEEDBACK=20;                       // camera layer of every scanned mesh
+export const FEEDBACK=20;                       // first camera layer of the scanned meshes
 const none=new T.DataTexture(new Uint8Array(4),1,1);none.needsUpdate=true;
 export const scan={
   scanA:{value:none},scanB:{value:none},scanTable:{value:null},scanTailA:{value:null},scanTailB:{value:null},
