@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {wallGap,wallGaps,crownShape,poseCrown,squeezed,growStreetCrowns} from '../street-canopy.js';
 import {streetTree,figTree,outlines,figOutline} from '../street-trees.js';
 import {rng} from '../world.js';
-import {plantRows,figSpots,fenceSpots,greatFig,banyan} from '../street-rows.js';
+import {plantRows,figSpots,fuyinSecond,fenceSpots,greatFig,banyan} from '../street-rows.js';
 import {driveClearance} from '../drive-clearance.js';
 
 const road=[[0,-50],[0,50],{c:7,w:6,n:'福荫路'}],path=[[20,-50],[20,50],{c:9,w:2}];
@@ -92,7 +92,9 @@ test('the school row of 学院路 stands on the surveyed islands with a mango ro
   const items=Array.from({length:64},(_,i)=>tree(-395.7+i*7.3,i)).concat([tree(-574.1,0),tree(-568.1,1),{k:3,x:247.5,z:-200}]);
   const n=items.length;
   plantRows(items,roads);
-  assert.equal(items.length,n,'no tree is added or dropped');
+  assert.equal(items.length,n+fuyinSecond.length,'no tree is dropped');
+  const added=items.splice(n);
+  assert.ok(added.every(t=>t.x>402.8&&t.x<404.4&&t.stretch&&t.azimuth!==undefined&&t.c),'added trees draw nothing at random');
   const figs=items.filter(t=>t.crown===4||t.crown===5);
   assert.equal(figs.length,figSpots.length+1);
   for(const t of figs)if(t.z>-400)for(const [a,b] of [[-378,-358],[-309,-295],[-178,-119],[-50,-38]])

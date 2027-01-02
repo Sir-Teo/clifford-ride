@@ -109,13 +109,13 @@ test('the north drive has nine fan palms with a continuous crown profile in both
   let previous;
   for(const close of [true,false]){
     const g=fanCrown(close,rng),{position:p,uv}=g.attributes;
-    assert.ok(g.index.count/3<=(close?430:180));
+    assert.ok(g.index.count/3<=(close?510:210));
     assert.ok(g.index.array.every(i=>i>=0&&i<p.count));
     assert.ok(uv.array.every(v=>v>=0&&v<=1));
     assert.ok(p.array.every(Number.isFinite));
     g.computeBoundingBox();
     const {min,max}=g.boundingBox;
-    assert.ok(max.y>6.9&&max.y<7.5&&min.y>1.1);
+    assert.ok(max.y>6.7&&max.y<7.5&&min.y>1);
     if(previous)assert.ok(Math.abs(previous-max.y)<.04);
     previous=max.y;
     g.dispose();

@@ -393,10 +393,10 @@ export function palmFan(g,rng){
   // Darker leaves first, so that the upright middle lies on top.
   for(let k=n;k>=0;k--)for(const side of k?[-1,1]:[1]){
     const a=side*k*step,len=L*(.99-.19*(k/n)**2)*(.93+.1*r()),w=Math.tan(step/2)*1.12;
-    const h=84+r()*14,sat=15+r()*8,l=29+r()*10,split=.38+.16*r();
+    const h=86+r()*14,sat=13+r()*7,l=29+r()*10,split=.3+.14*r();
     for(const s of [-1,1]){
       g.fillStyle=`hsl(${h},${sat}%,${l+(s*side>0?7:-5)}%)`;
-      poly(at(a,0,0),at(a,len*split,s*len*split*w),at(a+s*.012,len*.74,s*3.1),at(a+s*(.01+.05*r()),len,s*.7),at(a,len*.74,0));
+      poly(at(a,0,0),at(a,len*split,s*len*split*w),at(a+s*.012,len*.72,s*2.5),at(a+s*(.01+.05*r()),len,s*.7),at(a,len*.74,0));
     }
     g.strokeStyle=`hsla(${h-10},30%,${l+22}%,.75)`;g.lineWidth=1.1;
     g.beginPath();g.moveTo(...at(a,8,0));g.lineTo(...at(a,len*.97,0));g.stroke();
@@ -407,18 +407,18 @@ export function palmFan(g,rng){
 // the foot of it. The tips of every blade nod over under their own weight.
 export function fanCrown(close,rng){
   const r=rng(372),P=[],N=[],U=[],C=[],I=[];
-  const n=close?30:19,rows=close?[0,.36,.68,1]:[0,.5,1];
+  const n=close?36:22,rows=close?[0,.36,.68,1]:[0,.5,1];
   const put=(p,normal,u,v,tone)=>{P.push(p.x,p.y,p.z);N.push(normal.x,normal.y,normal.z);U.push(u,v);C.push(...tone)};
   for(let i=0;i<n;i++){
     const a=i*2.4+.3*r(),t=i/(n-1),pitch=1.5-2.05*t+.3*(r()-.5),roll=(r()-.5)*1.1;
-    const stalk=.82+.34*Math.sin(Math.PI*Math.min(1,t+.2))+.16*r(),R=(1.02+.16*r())*(close?1:1.12);
+    const stalk=.82+.34*Math.sin(Math.PI*Math.min(1,t+.2))+.16*r(),R=(.84+.2*r())*(close?1:1.14);
     const c=Math.cos(a),s=Math.sin(a),root=V(.06*c,4.72+.16*(1-t),.06*s);
     const along=V(c*Math.cos(pitch),Math.sin(pitch),s*Math.cos(pitch)),hub=root.clone().addScaledVector(along,stalk);
     const turn=pitch-.06-.5*t,blade=V(c*Math.cos(turn),Math.sin(turn),s*Math.cos(turn));
     const level=V(-s,0,c),over=blade.clone().cross(level).multiplyScalar(-1);if(over.y<0)over.negate();
     const side=level.multiplyScalar(Math.cos(roll)).addScaledVector(over,Math.sin(roll)),face=over.multiplyScalar(Math.cos(roll)).addScaledVector(V(-s,0,c),-Math.sin(roll));
-    const light=.72+.42*(1-t)+.1*r(),tone=t>.95?[light*1.25,light*.95,light*.7]:[light,light*1.01,light*1.02];
-    const nod=(.3+.75*Math.min(1,t*1.6))*(.8+.4*r());
+    const light=.5+.34*(1-t)+.16*r(),tone=t>.95?[light*1.25,light*.95,light*.7]:[light,light*1.01,light*1.02];
+    const nod=(.45+.95*Math.min(1,t*1.6))*(.8+.4*r());
     for(const v of rows)for(const w of [-1,0,1]){
       const f=(v-HUB)*SPAN*R,d=Math.abs(w)*R*SPAN/2,p=hub.clone().addScaledVector(blade,f).addScaledVector(side,w*R*SPAN/2);
       p.addScaledVector(face,.3*d);

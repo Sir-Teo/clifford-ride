@@ -30,7 +30,7 @@ const rows=[
   // The villa side: mangoes five metres apart with the skirt at 2.5 to 3 m.
   {of:(t,n)=>n==='学院路'&&t.x>227&&t.z>-575&&t.z<84,crown:1,radius:4.3,high:11.1,sink:.6,wide:7},
   // Behind the school fence on 福荫路: two rows that close to one dark mass.
-  {of:(t,n)=>n==='福荫路'&&t.x<410&&t.x>395&&t.z>-560&&t.z<80,crown:1,radius:4,high:10,sink:.5,wide:12}
+  {of:(t,n)=>n==='福荫路'&&t.x<410&&t.x>395&&t.z>-560&&t.z<80,crown:1,radius:4.7,high:10.7,sink:.6,wide:13}
 ];
 export const rowOf=(t,name)=>t.island||t.deckY!=null||t.posed?undefined:rows.find(r=>r.of(t,name));
 const ROW=14;                       // the widest of them

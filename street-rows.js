@@ -29,10 +29,20 @@ export function fenceSpots(n){
   return [...fenceSeen.slice(0,n),...picked].sort((a,b)=>a-b);
 }
 
-// Move the imported row to the pictured spots. No tree is added or dropped
-// while the draws of the seeded planting still depend on their number.
+// The second row behind the fence of 福荫路, north of the garden that
+// academy-back.js plants. It stands halfway between the surveyed trees of
+// the front row, which the survey leaves alone there. Spots are inferred
+// from the unbroken foliage in the circles of 2 May 2017.
+export const fuyinSecond=[-540,-533.8,-514.7,-508.5,-502.9,-493.1,-482.1,-474.1,-467.6,-461.5,-455.1,-448.3,
+  -441.2,-434.6,-427.8,-421.3,-414.6,-407.5,-400.1,-393.1,-353.1,-333.1,-320.5,-313.6];
+
+// Move the imported row to the pictured spots. No imported tree is
+// dropped. Added ones bring their own turn, height and tint, so the draws of
+// the seeded planting stay in step.
 export function plantRows(items,roads){
   if(!roads.some(r=>r.n==='学院路'))return;
+  for(const [i,z] of fuyinSecond.entries())items.push({k:0,x:403.6+.7*Math.sin(i*2.1),z,
+    s:.95,stretch:1,azimuth:i*2.4%6.28,crown:1,c:[.58,.6,.54]});
   const front=items.filter(t=>t.k===0&&t.z>-397&&t.z<70&&t.x>246.4&&t.x<249&&t.y==null)
     .sort((a,b)=>a.z-b.z);
   const back=fenceSpots(Math.max(0,front.length-figSpots.length));
