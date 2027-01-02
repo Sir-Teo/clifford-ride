@@ -1,5 +1,6 @@
+import os
 import pickle,json,numpy as np
-R=__import__('os').environ['FOLK_WORK']+'/'
+R=os.environ['FOLK_WORK']+'/'
 head,blob=pickle.load(open(R+'motion.pkl','rb'))
 def clean(o):
     if isinstance(o,dict):return {k:clean(v) for k,v in o.items()}

@@ -1,5 +1,6 @@
+import os
 import numpy as np,sys
-ROOT=__import__('os').environ['FOLK_WORK']
+ROOT=os.environ['FOLK_WORK']
 PAR=[-1,0,1,2,3,4,4,6,7,8,4,10,11,12,1,14,15,16,1,18,19,20]
 def quat(R):
     R=np.asarray(R);o=np.empty(R.shape[:-2]+(4,));m=R.reshape(-1,3,3);q=o.reshape(-1,4)
@@ -17,7 +18,7 @@ def split(M,J):
     D=M[...,:3];return D,np.einsum('fab,b->fa',D[:,0],J[0])+M[:,0,:,3]
 def old():
     import json
-    R=__import__('os').environ['FOLK_WORK']+'/oldpack/';h=json.load(open(R+'people-index.json'));o={}
+    R=os.environ['FOLK_WORK']+'/oldpack/';h=json.load(open(R+'people-index.json'));o={}
     for s,n in(('m','male_adult_01'),('f','female_adult_02'),('c','male_child_01')):
         w=[x for x in h['who'] if x['name']==n][0];b=open(R+('people-base.bin','people-extra.bin')[w['part']],'rb').read();o[s]=np.frombuffer(b,np.float16,w['anim'][1],w['anim'][0]).astype(float).reshape(190,22,3,4)
     return o,h

@@ -36,8 +36,8 @@ export function estateWalkers(D,colour){
     // Photo 3, on the pavement side of the red rail, away from both
     // boarding slots. The pair face one another, the other looks up-road.
     const wait=(z,h)=>({x:-498.19,z,h,speed:0,lift:.26});
-    add('stop',wait(71.46,Math.PI+.22),'#923958',.95,true);
-    add('stop',wait(70.69,-.22),'#4373a2',.99,true);
+    add('stop',wait(71.54,Math.PI+.22),'#923958',.95,true);
+    add('stop',wait(70.58,-.22),'#4373a2',.99,true);
     add('stop',wait(68.4,2.54),'#e3ab52',.92);
   }
   if(D?.estatesSchool)trackPaths().forEach((path,i)=>

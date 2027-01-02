@@ -69,7 +69,8 @@ The cars are [drawn for the game](vehicles.md).
 
 - Scooter: "MOPED Derbi DS-50 Scooter" by Scanamatics (jake.martinez), CC BY 4.0, https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b .
   Scaled, simplified and repainted. Removed an emblem and added mirrors, fictional plates, running and brake lights and rebuilt moving wheels.
-- People: Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, licence text in `models/ROCKETBOX-LICENSE.txt`. Changed: simplified, textures resized and merged, movements baked, seated poses fitted to the scooter.
+- People: Microsoft Rocketbox avatar library, Copyright (c) 2020 Microsoft, MIT, licence text in `models/ROCKETBOX-LICENSE.txt`. Used for recorded movement and the beagle. Changed: movements baked, cut and combined, seated poses fitted to the scooter.
+- People: bodies, skins, shoes and glasses from MakeHuman, CC0. Six walks and waits from the 100STYLE dataset, CC BY 4.0. See [people](people.md) and `models/folk/MAKEHUMAN-LICENSE.txt`.
 
 ## Map, elevation and textures
 

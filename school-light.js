@@ -3,6 +3,7 @@
 // No per-frame ray queries, extra draws or moving shadow maps.
 import {Box3,Color,Data3DTexture,LinearFilter,RedFormat,Vector3} from './lib/three.module.min.js';
 import {outlook,paintedPanes} from './school-outlook.js';
+import {litRooms,roomProbe} from './figure-light.js';
 
 const glass=new Set(['daylight','frost','milkGlass','glazing','day','sky']);
 const polished=['ash','floor','diningFloor','dormTiles','linoleum','labTiles','tiles','court','surface','gymFloor','gymPaint'];
@@ -45,6 +46,7 @@ function transmit(light,solid,nx,ny,nz,s,dx,dz){
 function volume(meshes,compact,boxes,lamps,windows){
   const bounds=new Box3();
   for(const mesh of meshes)bounds.union(mesh.geometry.boundingBox);
+  const inner=bounds.clone();
   const d=bounds.getSize(new Vector3());
   const size=Math.max(compact ? .099 : .07,Math.cbrt(d.x*d.y*d.z/(compact?245000:560000)),
     Math.max(d.x,d.y,d.z)/148);
@@ -161,7 +163,8 @@ function volume(meshes,compact,boxes,lamps,windows){
     centre.set(dx?x:mid,y+h/2,dz?z:mid);
     span.set((b-a+w)/2,h/2,(b-a+w)/row.length);
   }
-  return {texture,day,rig,low,dir,normal,centre,span,extent:new Vector3(1/(size*nx),1/(size*ny),1/(size*nz)),size};
+  const probe={nx,ny,nz,size,low,glow:ambient,ray,wash,rig,sun:dir,normal,centre,bounds:inner};
+  return {probe,texture,day,rig,low,dir,normal,centre,span,extent:new Vector3(1/(size*nx),1/(size*ny),1/(size*nz)),size};
 }
 
 const varying='varying vec3 schoolP,schoolN,schoolEye; varying vec2 schoolUV;';
@@ -358,7 +361,7 @@ export function roomLighting(){
     lampTone:[[0,0,0],[.42,.39,.34],[1.12,1.04,.9]],
     roomLevel:[[.685,.672,.645],[.76,.685,.6],[.9,.865,.805]]
   };
-  let sunlit=false;
+  let sunlit=false,mine=null;
   const sky={roomWindow:{value:1}};
   for(const k in tones)sky[k]={value:new Color(...tones[k][0])};
   // Tint the exterior view separately from printed artwork, room lamps
@@ -412,7 +415,9 @@ export function roomLighting(){
     view.setLamps(lamps);
     for(const m of Object.values(mats))if(m.userData.setSky)followers.push(m);
     if(!boxes.length)return [];
-    const {texture,day,rig,low,dir,normal,centre,span,extent,size}=volume(meshes,compact,boxes,lamps,windows);
+    const {probe,texture,day,rig,low,dir,normal,centre,span,extent,size}=volume(meshes,compact,boxes,lamps,windows);
+    // People in the room read their light from a coarse copy.
+    mine=roomProbe({...probe,tones:sky,roofed:!sunlit});mine.mesh=meshes[0];litRooms.add(mine);
     boxes.length=lamps.length=windows.length=0;
     const materials=new Set(meshes.map(mesh=>mesh.material));
     // After dark the glass holds a faint image of the lit room.
@@ -473,5 +478,5 @@ export function roomLighting(){
     }
   }
   // Courtyards keep the estate's sun, sky and night lights.
-  return {box,pane,apply,setSky,turn,view,openSky(){sunlit=true}};
+  return {box,pane,apply,setSky,turn,view,openSky(){sunlit=true},release(){litRooms.delete(mine);mine=null}};
 }

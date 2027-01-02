@@ -185,7 +185,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     sky.color.setHex([0xfffbf4,0xffefdf,court?0x8eb3f7:0xffefdc][time]);
   }
   return {scene,floors,setSky,dispose(){
-    floors.length=0;for(const t of volumes)t.dispose();
+    floors.length=0;light.release();for(const t of volumes)t.dispose();
     for(const {geometry} of meshes)geometry.dispose();
     for(const m of new Set(Object.values(mats))){if(m.map)textures.add(m.map);m.dispose()}
     // WebKit can retain the backing store of a detached canvas long after

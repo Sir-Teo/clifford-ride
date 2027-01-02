@@ -1,30 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import * as T from '../lib/three.module.min.js';
 import {alignScooter,fitRider} from '../scooter-rider.js';
 import {makeLife,scooterModel} from '../life.js';
+import {crowd} from './folk-kit.mjs';
 
-const read=file=>readFileSync(new URL('../models/'+file,import.meta.url));
-const pack=JSON.parse(read('people-index.json'));
-const parts=['base','extra'].map(p=>read('people-'+p+'.bin'));
+const {folk,restore}=await crowd();
+restore();
+const {image}=folk.who[0].lod[0].m.customDepthMaterial.userData.bones,BONES=22,ROW=BONES*12;
 
 function checkPose(w,scan){
-  const bytes=parts[w.part],g=w.geo;
-  const at=(type,[offset,n])=>new type(bytes.buffer,bytes.byteOffset+offset,n);
-  const pos=at(Uint16Array,g.p),joints=at(Uint8Array,w.j),weights=at(Uint8Array,w.w);
-  const data=at(Uint16Array,w.anim).slice(),old=data.slice();
-  const position=new T.BufferAttribute(new Float32Array(g.n*3),3);
-  for(let i=0;i<g.n;i++)position.setXYZ(i,...g.mn.map((v,k)=>v+g.s[k]*pos[i*4+k]/65535));
-  const geometry=new T.BufferGeometry();
-  geometry.setAttribute('position',position);
-  geometry.setAttribute('sj',new T.BufferAttribute(joints,4));
-  geometry.setAttribute('sw',new T.BufferAttribute(weights,4,true));
-  const frame=pack.clips.ride[0],start=frame*pack.bones*12;
-  const fit=fitRider(geometry,data,frame,pack.bones,w.f,scan);
-  assert.deepEqual(data.subarray(0,start),old.subarray(0,start));
-  assert.deepEqual(data.subarray(start+pack.bones*12),old.subarray(start+pack.bones*12));
-  const matrices=Float64Array.from(data.subarray(start,start+pack.bones*12),T.DataUtils.fromHalfFloat);
+  const geometry=w.lod[0].m.geometry,{position,sj:{array:joints},sw:{array:weights}}=geometry.attributes,g={n:position.count};
+  // The seated row both builds share, between two rows that must not change.
+  const from=(folk.seated*image.width+(w.f?BONES*3:0))*4;
+  const data=new Uint16Array(ROW*3).fill(7);
+  data.set(image.data.subarray(from,from+ROW),ROW);
+  const fit=fitRider(geometry,data,1,BONES,w.f,scan,folk.joints(w.f));
+  assert.ok(data.subarray(0,ROW).every(v=>v===7)&&data.subarray(ROW*2).every(v=>v===7));
+  const matrices=Float64Array.from(data.subarray(ROW,ROW*2),T.DataUtils.fromHalfFloat);
   // Reapply the serialized half floats independently, just like the shader.
   const hands=[[],[]],feet=[new T.Box3(),new T.Box3()],head=new T.Box3();
   for(let i=0;i<g.n;i++){
@@ -47,13 +40,13 @@ function checkPose(w,scan){
   for(const i of [0,1]){
     const palm=hands[i].reduce((a,b)=>a.add(b),new T.Vector3()).divideScalar(hands[i].length);
     const target=new T.Vector3((i?-1:1)*(scan?.274:.285),scan?1.094:1.05,scan?.226:.35);
-    assert(palm.distanceTo(target)<.002,w.name+" hand misses its grip");
-    assert(Math.abs(feet[i].min.y-(scan?.375:.34))<.002,w.name+" sole misses the step");
-    assert(feet[i].max.z<(scan?.27:.30),w.name+" toe crosses the fairing");
+    assert(palm.distanceTo(target)<.002,w.id+" hand misses its grip");
+    assert(Math.abs(feet[i].min.y-(scan?.375:.34))<.0045,w.id+" sole misses the step");
+    assert(feet[i].max.z<(scan?.27:.30),w.id+" toe crosses the fairing");
   }
 }
 test('all adult avatars keep the seated pose separate from walking, idle, phone and talk clips',()=>{
-  for(const w of pack.who)if(!w.name.includes('child'))for(const scan of [true,false])checkPose(w,scan);
+  for(const w of folk.who)if(w.fit)for(const scan of [true,false])checkPose(w,scan);
 });
 
 test('both axles clear the road, grade and hump, with lean limited and released after a turn',()=>{

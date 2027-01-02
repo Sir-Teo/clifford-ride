@@ -3,7 +3,7 @@ import {merge} from './models.js';
 
 // Sample the same weighted, packed 3x4 transforms as the crowd shader.
 // Only the single seated frame changes. Both LODs and the shadow pass use it.
-export function fitRider({attributes:{position,sj,sw}},data,frame,bones,female,scan){
+export function fitRider({attributes:{position,sj,sw}},data,frame,bones,female,scan,joints=null){
   const start=frame*bones*12;
   const pose=Array.from({length:bones},(_,i)=>{
     const b=start+i*12;
@@ -47,6 +47,10 @@ export function fitRider({attributes:{position,sj,sw}},data,frame,bones,female,s
     }
   }
   centres.forEach((point,i)=>point.divideScalar(weights[i]||1));
+  // Where the joints are known, they beat an estimate from skin and sleeves.
+  if(joints)for(const [i,k] of [[6,7],[7,8],[10,11],[11,12],[14,15],[15,16],[18,19],[19,20],[bones,14],[bones+1,18]]){
+    centres[i].fromArray(joints[k]).applyMatrix4(pose[i<bones?i:0]);weights[i]=1;
+  }
   const scale=.965,y=scan?.933:.901,z=scan?(female?-.145:-.202):(female?-.025:-.087);
   const helmet=new T.Vector3((head.max.x+head.min.x)/2,head.max.y-.116,head.max.z-.119);
   function rotate(bone,from,to,u,v){
