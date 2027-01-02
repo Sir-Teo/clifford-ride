@@ -42,7 +42,7 @@ test('The two stepped portals face south and the open right lane leads around th
       for(let i=875;i<=886;i++)assert.ok(!W.inside(W.pts(data.buildings[i][4]),x,z));
     }
   }
-  const path=[[42,-603],[42,-613],[45,-622],[45,-629],[42,-633],[37,-637],[37,-666]];
+  const path=[[42,-604.2],[42,-613],[45,-622],[45,-629],[42,-633],[37,-637],[37,-666]];
   for(let i=1;i<path.length;i++){
     const [a,b]=path[i-1],[u,v]=path[i];
     for(let j=0;j<=60;j++){
@@ -61,7 +61,7 @@ test('The two stepped portals face south and the open right lane leads around th
 
 test('Dynamic Garden follows the southbound slip road and stops in front of the butterfly sign',()=>{
   const t=huoliTrip(W.roads);
-  assert.ok(Math.abs(t.length-368)<.2);
+  assert.ok(Math.abs(t.length-369.87)<.2);
   assert.deepEqual([...new Set(t.segments.map(s=>s.r.i))],[332,570,568,569]);
   assert.ok(t.segments.every(s=>!s.r.one||s.dir===1));
   for(let d=0;d<t.length-.2;d+=.2){

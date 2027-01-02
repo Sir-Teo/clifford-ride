@@ -1,6 +1,6 @@
 // The rounded palm islands on the surface beyond the 鸿福隧道 portal.
 // Measurements and panorama links are in docs/hongfu-gardens.md.
-import {kerbstone} from './road-wear.js';
+import {kerbstone,streetFinish} from './road-wear.js';
 
 const up=[0,1,0],halfTurn=Math.PI/2;
 const westSlope=-1.9/262.8,eastSlope=1/185.4;
@@ -10,10 +10,10 @@ const north=x=>-611.5+(x-598.4)*westSlope+4.5*Math.hypot(1,westSlope);
 const south=x=>-595.9+(x-415.3)*eastSlope-4.5*Math.hypot(1,eastSlope);
 const middle=x=>(north(x)+south(x))/2;
 
-function crossover({buf,ground}){
+function crossover({buf,ground,roads}){
   // Underlap the adjacent road ribbons by a handspan. The narrow
   // dark seam at each side lies just below their asphalt surface.
-  const road=buf('road',525,-603);
+  const road=buf(streetFinish(roads[11])[0],525,-603);
   function row(x){
     const a=north(x),b=south(x),c=middle(x);
     return [a-.15,a+.16,(a+c)/2,c,(b+c)/2,b-.16,b+.15].map((z,i)=>

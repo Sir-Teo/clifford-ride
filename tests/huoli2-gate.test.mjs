@@ -28,7 +28,7 @@ test('East approach runs to both towers, with a clear passage through the right 
   }
   assert.ok(Math.abs(level(165,-618.47)-level(167.85,-618.47))<1e-6);
   const [,plaqueX,,face,angle,w,,opts]=signs.shift();
-  assert.ok(plaqueX-w/2>148.72&&plaqueX+w/2<=150&&face> -615&&angle===0);
+  assert.ok(plaqueX-w/2>150.32&&plaqueX+w/2<=151.6&&face> -611&&angle===0);
   const printed=[];
   opts.draw({scale(){},fillRect(){},strokeRect(){},fillText(t){printed.push(t)}},200,300);
   assert.deepEqual(printed,['祈福新邨直饮水供水站','（北区）','祈福新邨家用净水机','售后服务中心','祈福直饮水','投币机']);

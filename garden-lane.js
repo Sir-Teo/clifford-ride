@@ -12,7 +12,6 @@ import {MeshStandardMaterial,DataTexture,DoubleSide,SRGBColorSpace,RepeatWrappin
   LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
 import {gardenPlateImage} from './garden-no2-finish.js';
 import {gardenGate} from './garden-gate.js';
-import {gardenNorthScreen} from './garden-north-screen.js';
 import {gardenPlants,streetPlants,streetCrowns,banyanPots,banyanRoots,porticoTree,porticoBedEnd} from './garden-plants.js';
 import {gardenFrontage,gardenBorder,pierGlobe} from './garden-frontages.js';
 import {gardenRowPlan,gardenQuarters} from './garden-rows.js';
@@ -677,7 +676,6 @@ export function gardenLane(env){
   const {ground,buf,box,rng,lin,walls,tops}=env;
   const {x,z,width,depth}=COURT;
   env.mats.gardenTile=gardenPaving(rng);
-  gardenNorthScreen(env);
   function wall(a,b,c,d,h,w=.16,colour='#e2dfd2'){
     const len=Math.hypot(c-a,d-b),count=Math.ceil(len/2);
     for(let i=0;i<count;i++){

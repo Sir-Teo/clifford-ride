@@ -1,10 +1,9 @@
 // The westbound booth opposite the 学院路 junction, distinct from the
 // smaller 学院路 kiosk. See docs/road-backgrounds.md for the two passes.
 import {TorusGeometry} from './lib/three.module.min.js';
-import {clippedHedge} from './street-hedge.js';
 
-const white='#f4f3ed',edge='#c2c8c6',steel='#839091',rubber='#292d30';
-const kerb=x=>x<191.7?-601.5+(x-191.7)*.2/26.6:-603.3-(x-227.7)*.05;
+const white='#f4f3ed',edge='#c2c8c6',steel='#839091';
+const kerb=()=>-603.46;
 
 function shelter(W){
   const x=219.07,z=-605.47,y=W.ground(x,z)+.268;
@@ -67,11 +66,10 @@ function shelter(W){
   }
   for(const s of [-1,1])box(0,2.407,.916*s,2.979,.069,.042,white);
   W.solid(x,z,2.57,1.48);
-  clippedHedge(W,()=>-606.68,216.47,221.93,.724,.82,[.129,.221,.044],-.1,true);
 }
 
 function guardrail(W){
-  const x=219.1,z=kerb(x)-.27,yaw=Math.atan(.05),length=4.2;
+  const x=219.1,z=kerb(x)-.27,yaw=0,length=4.2;
   const rise=t=>W.ground(t,kerb(t)-.27)+.251;
   const slope=Math.atan((rise(x+length/2)-rise(x-length/2))/length);
   const y=(rise(x+length/2)+rise(x-length/2))/2;
@@ -92,29 +90,13 @@ function guardrail(W){
   W.solid(x,z,length+.12,.119,yaw);
 }
 
-// Keep the striped separators on the kerb, leaving both side roads
-// and the full moving vehicle envelope free.
-function separator(W,x,z){
-  const y=W.ground(x,z)+.243;
-  W.box('white',x,y-.115,z,.368,.155,.368,rubber);
-  let h=.04,r=.161;
-  for(let i=0;i<4;i++){
-    W.cyl('white',x,y+h,z,r,.1,i%2?'#ffcb36':rubber,9,r-.022);
-    h+=.1;r-=.022;
-  }
-  W.cyl('white',x,y+h,z,r,.034,rubber,9);
-  W.solid(x,z,.293,.293);
-}
-
 export function hongfuShelter(W,items){
   const r=W.roads[568];
   if(r?.n!=='鸿福路'||r.w!==9||r.one!==1||r.p[6]?.join()!=='238.8,-598.6'||
-    r.p[7]?.join()!=='227.7,-598.8'||r.p[8]?.join()!=='191.7,-597'||
+    r.p[7]?.join()!=='227.7,-598.8'||r.p[8]?.join()!=='191.7,-599.3'||
     W.roads[570]?.p[2]?.join()!=='209.1,-605.2'||W.roads[332]?.p[5]?.join()!=='227.7,-598.8')return;
   shelter(W);
   guardrail(W);
-  for(const x of [184,186.4,188.8,191.2,193.6,196,198.1,212.8,215.2,222.4])
-    separator(W,x,kerb(x)-.34);
   // Three parked scooters beside the tree east of the side crossing.
   for(const [x,z,a,c] of [[243.42,-605.34,.12,[.051,.062,.077]],
       [246.08,-604.87,.92,[.47,.024,.024]],[247.37,-604.91,.92,[.387,.019,.022]]])

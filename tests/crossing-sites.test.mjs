@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {hongfuClear} from '../hongfu-street.js';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
@@ -65,7 +66,7 @@ test('mapped sites retain real road keys, clear pavement and three 学院路 cro
     cross.push([x,z,r.w/2]);
   }
   // Match the mapped objects before procedurally placed scooters.
-  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>
+  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})).filter(t=>!hongfuClear(t)).filter(t=>
     t.k!==4||!cross.some(([x,z,h])=>Math.hypot(t.x-x,t.z-z)<h+4.6)&&!blocksTravelLane(t.x,t.z,roadH,t.s));
   clearSchoolRoofs(items);
   clearMedianLamps(items);

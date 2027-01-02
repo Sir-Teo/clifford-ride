@@ -113,7 +113,7 @@ export function xueyuanCrossing(env,r,y,compact){
 
 
 // Left and right are as seen approaching from 鸿福路.
-function directionBoard(g,w,h){
+export function directionBoard(g,w,h){
   g.save();g.scale(w/96,h/86);
   g.fillStyle='#ca4337';g.beginPath();g.arc(23,43,20,0,2*Math.PI);g.fill();
   g.fillStyle='#f4f0d9';g.fillRect(7,40,32,6);g.fillRect(47,0,2,86);

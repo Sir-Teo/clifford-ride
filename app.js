@@ -514,7 +514,7 @@ import {setGardenReflection,setGardenPlates,setGardenPapers} from './garden-no2-
 import {gardenDaylight,phoneShadow} from './garden-daylight.js';
 import {panOffset} from './garden-pan.js';
 import {foodApronLift} from './wonderland-food-apron.js';
-import {gardenNorthLift} from './garden-north-screen.js';
+import {hongfuStreet,hongfuClear} from './hongfu-street.js';
 import {gardenApproaches} from './garden-row-frontage.js';
 import {rowGardens,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
@@ -1099,6 +1099,7 @@ if(W.tunnel){
   jinshanMerge(site,W.tunnel,compact);
   jinshanPlants.push(...jinshanVerge(site,W.tunnel,compact));
 }
+const hongfuItems=hongfuStreet(compactSite(S));
 parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad)clippedHedges(W);
@@ -1567,7 +1568,6 @@ const surf=(x,z)=>{
   if(x>0){
     if(z<0){
       if(x>160&&x<240&&z> -560&&z< -300)bump(luyiVergeLift(x,z));
-      if(x>150&&x<240&&z> -600&&z< -440)bump(gardenNorthLift(x,z));
       if(x>200&&x<600&&z> -920&&z< -580)bump(foodApronLift(x,z));
       if(x>500&&x<1200&&z> -1000)bump(fuhuaLift(x,z));
       if(x>880&&x<1000&&z> -1050&&z< -940)bump(wenxingLift(x,z,ground,wenxing));
@@ -1763,6 +1763,7 @@ for(let i=0;i<D.items.length;i++){
   letterVerge(t,W.roads[288]);
   firstPlant(t);
   if(D.luyiNine)firstGardenPlant(t,!!D.luyiEastCars);
+  if(hongfuItems.length&&hongfuClear(t))continue;
   if(keepItem(t))items.push(t);
 }
 if(D.ridgeCourt)ridgeVerge(items,ridgeClear);
@@ -1773,7 +1774,7 @@ if(D.hujing)hujingMedian(items);
 gardenCanopy(items);
 qianseGrove(items);
 if(tenthPlants.length){tenthTrees(items);items.push(...tenthPlants)}
-items.push(...gateTrees(),...jinshanPlants);
+items.push(...gateTrees(),...jinshanPlants,...hongfuItems);
 if(grounds)items.push(...grounds.items);
 const vergeCars=luyiCars(items);
 items.push(...gardenSpaces,...gardenScooters,...gardenTrees);

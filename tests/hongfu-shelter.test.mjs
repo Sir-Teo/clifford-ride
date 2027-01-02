@@ -14,9 +14,8 @@ const site={...W,box:(...p)=>parts.push(p),cyl:(...p)=>parts.push(p),buf:m=>m===
   solid:(...p)=>walls.push(p),at:(...p)=>p,put:(m,g,p)=>hoops.push([g,p])};
 hongfuShelter(site,items);
 
-test('the north booth, barrier and separators stay off the through and slip lanes',()=>{
-  assert.ok(walls.length>=12);
-  assert.ok(batch.nv>0);
+test('the north booth and barrier stay off the through and slip lanes',()=>{
+  assert.ok(walls.length===2);
   for(const [x,z,w,d,a=0] of walls){
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2]){
       const X=x+u*Math.cos(a)+v*Math.sin(a),Z=z-u*Math.sin(a)+v*Math.cos(a);
@@ -24,7 +23,7 @@ test('the north booth, barrier and separators stay off the through and slip lane
     }
     // Allow a walker to pass between the barrier and the front sill.
     for(let X=212.9;X<223;X+=.05){
-      const Z=-603.61-.05*(X-212.9),dx=X-x,dz=Z-z;
+      const Z=-604.25,dx=X-x,dz=Z-z;
       assert.ok(Math.abs(dx*Math.cos(a)-dz*Math.sin(a))>w/2+.39||
         Math.abs(dx*Math.sin(a)+dz*Math.cos(a))>d/2+.39,[x,z,X,Z].join());
     }

@@ -1,4 +1,5 @@
 // School frontage of 鸿福路 and the western approach to 鸿福隧道.
+import {streetFinish} from './road-wear.js';
 const up=[0,1,0];
 function matches(road,width,keypoints){
   return road?.one===1&&road.w===width&&keypoints.every(([i,x,z])=>
@@ -19,7 +20,7 @@ function station(road,x){
 // The scene is still being batched, so these arrays are on the CPU.
 function roadSurface(buf,routes){
   const strips=new Map();
-  for(const B of new Set(routes.map(r=>buf(r.c<5?'road':'lane',...r.p[0])))){
+  for(const B of new Set(routes.map(r=>buf(streetFinish(r)[0],...r.p[0])))){
     const {P,I,ni}=B;
     for(let i=0;i<ni;i+=3){
       const a=3*I[i],b=3*I[i+1],c=3*I[i+2];
