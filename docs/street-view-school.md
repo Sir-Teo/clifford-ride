@@ -43,9 +43,10 @@ the repository. Stop IDs below leave out the leading `09004800`.
   (`…931077029B`). A raised walk had covered it.
 - **Lane signs.** One plate stands on each side of a street mouth, about 4.5 m from its middle. South of
   五街 they had been drawn twice.
+- **Camera masts at −273 and 8.** 3.7 m tall, with two cameras between bent cable pipes and a wide
+  cabinet at the back (`…930398889B`, `…931242369B`).
 - **Pergola.** Three stops fix its round posts at x 254 to 262, z −49 to −38.
 - **Bare earth** and one black car under the trees at −397, without a lawn.
-
 - **Fence bars at a distance.** The circles show them well past 14 m, where the game used to drop
   them. They now blend instead. This applies to every iron fence of the estate.
 
@@ -55,7 +56,6 @@ the repository. Stop IDs below leave out the leading `09004800`.
 - The heights of beds and bushes, from the camera height of 2.05 m, to about 15 cm.
 - The roof and the far posts of the pergola, which the trees hide.
 - The last digit of most parked-car positions. They are spaced to fit the bays.
-
 - The wine red filling of every second parking bed. It was seen at −255 and 13.
 
 ## Kept different on purpose
