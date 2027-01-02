@@ -21,9 +21,9 @@ Weaves and prints are computed. No scanned fabric and no photograph of a person 
 
 | Level | Shown | Triangles | Loaded |
 |---|---|---|---|
-| near | the player, and others closer than 6 m | 10,500–15,700 | when somebody is within 10 m, three figures at most |
-| middle | 6 to 18 m | 3,800–5,300 | after the first picture |
-| far | beyond | 940–1,280 | with the middle level |
+| near | the player, and others closer than 6 m | 12,100–15,700 | when somebody is within 10 m, three figures at most |
+| middle | 6 to 18 m | 4,100–5,300 | after the first picture |
+| far | beyond | 1,000–1,280 | with the middle level |
 
 Compact quality keeps the plain passers-by. The player has the near mesh there too, with the smaller pictures, for about 210 kB.
 

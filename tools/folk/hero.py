@@ -470,7 +470,10 @@ def make(c):
             for f in a.F:
                 for i in f:nb.setdefault(i,set()).update(f)
             for i,v in enumerate(l):q=[x for x in nb[v] if x not in l] or list(nb[v]);inn[i]=a.S[q].mean(0)-a.S[v]
-            inn/=np.maximum(np.linalg.norm(inn,axis=1,keepdims=True),1e-6);inn=gaussian_filter1d(inn,2,axis=0,mode='wrap');n2=gaussian_filter1d(n_,2,axis=0,mode='wrap');th=a.cfg.get('thick',.0022);rows=[p,p-n2*th-inn*.0006,p-n2*th*2.4+inn*.013];w=a.W[l];S_=np.array(rows).reshape(-1,3);P_,T_,TU_,uv_,W_=strip(rows,[w]*3);Pr=b.unlbs(S_,W_);N_=np.concatenate([vnormals(a.P,a.F)[l],-inn,-n2]);q=Part(name=a.name+'-hem',zone=a.zone,P=Pr,N=N_/np.linalg.norm(N_,axis=1,keepdims=True),T=facing(Pr,T_,N_),TU=None,uv=uv_,W=W_,dens=300,mask=3,ao=False)
+            inn/=np.maximum(np.linalg.norm(inn,axis=1,keepdims=True),1e-6);inn=gaussian_filter1d(inn,2,axis=0,mode='wrap');n2=gaussian_filter1d(n_,2,axis=0,mode='wrap');ax_=np.linalg.svd(p-c_,full_matrices=False)[2][2];ax_=ax_*np.sign((inn@ax_).mean() or 1);ra=p-c_;ra=ra-np.outer(ra@ax_,ax_);ra/=np.maximum(np.linalg.norm(ra,axis=1,keepdims=True),1e-5)
+            # a crumpled edge has no steady direction of its own: turn in along the opening instead
+            inn=.35*inn+.65*ax_;inn/=np.linalg.norm(inn,axis=1,keepdims=True);n2=gaussian_filter1d(.3*n2+.7*ra,2,axis=0,mode='wrap');n2/=np.linalg.norm(n2,axis=1,keepdims=True)
+            th=a.cfg.get('thick',.0022);rows=[p,p-n2*th-inn*.0006,p-n2*th*2.4+inn*.013];w=a.W[l];S_=np.array(rows).reshape(-1,3);P_,T_,TU_,uv_,W_=strip(rows,[w]*3);Pr=b.unlbs(S_,W_);N_=np.concatenate([vnormals(a.P,a.F)[l],-inn,-n2]);q=Part(name=a.name+'-hem',zone=a.zone,P=Pr,N=N_/np.linalg.norm(N_,axis=1,keepdims=True),T=facing(Pr,T_,N_),TU=None,uv=uv_,W=W_,dens=300,mask=3,ao=False)
             q.TU=TU_ if (q.T==T_).all() else TU_[:,::-1];col=L2(a.cfg['col'])
             q.paint=(lambda P_=uv_,col=col:lambda f,fu,t,b_:(np.outer(1-.72*sm(fu(P_)[:,1],.001,.012),col),None))();parts.append(q)
     wtop=bi['waist'];roll(TP,(ti['hem'],) if tuck else ());roll(BT_,(wtop,))
