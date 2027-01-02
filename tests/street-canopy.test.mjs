@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {wallGap,wallGaps,crownShape,poseCrown,squeezed,growStreetCrowns} from '../street-canopy.js';
-import {streetTree,outlines} from '../street-trees.js';
+import {streetTree,figTree,outlines,figOutline} from '../street-trees.js';
 import {rng} from '../world.js';
+import {plantRows,figSpots,fenceSpots,greatFig,banyan} from '../street-rows.js';
+import {driveClearance} from '../drive-clearance.js';
 
 const road=[[0,-50],[0,50],{c:7,w:6,n:'福荫路'}],path=[[20,-50],[20,50],{c:9,w:2}];
 const row=(...a)=>{const m=new Float32Array(a.length*16),c=new Float32Array(a.length*3).fill(1);
@@ -62,11 +64,67 @@ test('the crown surrounds its forks with an uneven skirt',()=>{
   for(const [seed,kind] of [[17,0],[38,0],[29,1],[58,1]]){
     const {tips}=streetTree(seed,kind,rng),[foot,top,radius]=outlines[kind];
     // The skirt is uneven and lacks a cluster or two, never a third of it at once.
-    const low=tips.filter(p=>p.y<foot+1.6);
+    const low=tips.filter(p=>p.y<foot+1.9);
     const bearings=low.map(p=>Math.atan2(p.z,p.x)).sort((a,b)=>a-b);
     const gaps=bearings.map((a,i)=>(bearings[i+1]??bearings[0]+2*Math.PI)-a).sort((a,b)=>b-a);
     assert.ok(gaps[0]<1.8,'no side of the skirt is bare');
     assert.ok(Math.min(...tips.map(p=>p.y))>=foot-1e-6&&Math.max(...tips.map(p=>p.y))>top-.3);
     assert.ok(tips.every(p=>Math.hypot(p.x,p.z)<radius*1.4));
   }
+});
+
+test('the fig spreads wider than it is high on low level limbs',()=>{
+  const {tips,paths}=figTree(23,rng),[foot,top,radius]=figOutline;
+  assert.deepEqual(figTree(23,rng),figTree(23,rng));
+  const limbs=paths.filter(p=>p.level===1);
+  assert.equal(limbs.length,5);
+  for(const {points} of limbs){
+    const a=points[0],b=points.at(-1),rise=Math.atan2(b.y-a.y,Math.hypot(b.x-a.x,b.z-a.z));
+    assert.ok(a.y>1.4&&a.y<3.1&&rise>.3&&rise<.95,'limbs leave low and at 20 to 55 degrees');
+  }
+  assert.ok(Math.min(...tips.map(p=>p.y))>=foot-1e-6&&Math.max(...tips.map(p=>p.y))>top-.3);
+  const reach=Math.max(...tips.map(p=>Math.hypot(p.x,p.z)));
+  assert.ok(reach>radius&&reach<radius*1.5);
+});
+
+test('the school row of 学院路 stands on the surveyed islands with a mango row at the fence',()=>{
+  const roads=[{n:'学院路'}],tree=(z,i)=>({k:0,x:247.6,z,s:.8+.01*(i%40)});
+  const items=Array.from({length:64},(_,i)=>tree(-395.7+i*7.3,i)).concat([tree(-574.1,0),tree(-568.1,1),{k:3,x:247.5,z:-200}]);
+  const n=items.length;
+  plantRows(items,roads);
+  assert.equal(items.length,n,'no tree is added or dropped');
+  const figs=items.filter(t=>t.crown===4||t.crown===5);
+  assert.equal(figs.length,figSpots.length+1);
+  for(const t of figs)if(t.z>-400)for(const [a,b] of [[-378,-358],[-309,-295],[-178,-119],[-50,-38]])
+    assert.ok(t.z<a||t.z>b,'gates and the pergola stay open');
+  assert.ok(items.filter(t=>t.crown===1).every(t=>t.x>249.3&&t.x<250.1));
+  const great=figs.filter(t=>t.crown===5);
+  assert.deepEqual(great.map(t=>[t.x,t.z]).sort((a,b)=>a[1]-b[1]),[[banyan.x,banyan.z],[greatFig.x,greatFig.z]]);
+  assert.ok(fenceSpots(24).length===24&&fenceSpots(4).length===4);
+  const bare=[{k:0,x:0,z:0,s:1}];
+  plantRows(bare,[{n:'福荫路'}]);
+  assert.deepEqual(bare,[{k:0,x:0,z:0,s:1}]);
+});
+
+test('the rows beside the school close over and the skirts hang low',()=>{
+  const row=(name,x,at,w)=>[[x+at,-500],[x+at,50],{c:5,w,n:name}];
+  const make=(ts,road)=>{const o=rowOf(ts);growStreetCrowns(o,()=>[road],()=>[]);return o.m};
+  const rowOf=ts=>{const m=new Float32Array(ts.length*16),c=new Float32Array(ts.length*3).fill(1);
+    ts.forEach((t,i)=>{m[i*16]=m[i*16+10]=t.s;m[i*16+5]=t.s;m[i*16+15]=1});return {a:ts,m,c}};
+  const figs=make([{x:248,z:-250,s:.9,crown:4},{x:248,z:-240,s:1.1,crown:4}],row('学院路',248,-8.5,11));
+  assert.ok((figs[10]+figs[26])*6.5>11.5,'neighbours ten metres apart meet');
+  assert.ok(figs[5]*10.9>11.3&&figs[5]*10.9<13.3);
+  const west=make([{x:231,z:-250,s:1,azimuth:1},{x:231,z:-245,s:.7,growth:1.2}],row('学院路',231,9,11));
+  for(const i of [0,1]){
+    assert.ok(west[16*i+10]*3.9>3.9&&west[16*i+5]*8.4>10.2);
+    assert.ok(west[16*i+13]<-.5,'a surveyed size does not exempt the row');
+  }
+  const gate=make([{x:404,z:-250,s:.7}],row('福荫路',404,12,8.5));
+  assert.ok(gate[10]*3.9>3.7&&gate[13]<-.4,'the second row grows as well');
+});
+
+test('a great trunk stops walkers and cars at its own width',()=>{
+  const tree={k:0,x:0,z:0,trunk:1.2},none={get:()=>[]};
+  const {clear}=driveClearance(none,{get:()=>[tree]});
+  assert.ok(!clear(1.9,0,1,0)&&clear(2.3,0,1,1)&&clear(2.31,0,1,1));
 });

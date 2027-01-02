@@ -4,7 +4,7 @@ import {dropUploadedArray} from './static-storage.js';
 import {greens,mandarins,basketMotion} from './market-basket.js';
 import {glovePoses,stitchGlove,handlebarControls,leverPath,leverPivot} from './handlebar.js';
 import {shrubShoots} from './shrub-shoots.js';
-import {streetTree,streetBark,barkGrain,barkNormals,horizonPalm,palmFan,fanCrown,fanBark} from './street-trees.js';
+import {streetTree,figTree,streetBark,barkGrain,barkNormals,horizonPalm,palmFan,fanCrown,fanBark} from './street-trees.js';
 import {canopyProfile} from './distance-canopy.js';
 // Procedural models: trees, cars, lamps, the bike and its rider.
 import * as T from './lib/three.module.min.js';
@@ -183,7 +183,18 @@ function barkMaterial(){
   // The bark photograph and its normal field move together. Draw the same
   // side of each tree through the near and intermediate mesh transition.
   material.onBeforeCompile=s=>{
-    s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`
+    // No two stems bow alike. The bend fades out below the first leaves, so
+    // the crown still sits on its branches and the foot on its spot.
+    s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
+      varying float vStem;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+      vStem=position.y;
+      #ifdef USE_INSTANCING
+        vec2 bow=6.283*fract(instanceMatrix[3].xz*vec2(.1381,.1927));
+        float stem=clamp(position.y/3.3,0.,1.);
+        transformed.xz+=sin(3.1416*stem)*(.03+.012*bow.y)*vec2(cos(bow.x),sin(bow.x))
+          +sin(6.2832*stem)*.035*vec2(cos(bow.y),sin(bow.y));
+      #endif
+    `).replace('#include <uv_vertex>',`
       #include <uv_vertex>
       #ifdef USE_INSTANCING
         vec2 barkPhase=fract(instanceMatrix[3].xz*vec2(.1381,.1927));
@@ -191,6 +202,17 @@ function barkMaterial(){
         vNormalMapUv+=barkPhase;
       #endif
     `);
+  };
+  // Pale lichen sits in patches on the stem. The foot is dark with damp.
+  const shade=material.onBeforeCompile;
+  material.onBeforeCompile=s=>{
+    shade(s);
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying float vStem;`).replace('#include <color_fragment>',`#include <color_fragment>
+      float patchy=texture2D(map,vMapUv*.21+.37,1.5).g;
+      float lichen=smoothstep(.2,.34,patchy)*smoothstep(.5,1.5,vStem)*(1.-smoothstep(3.,6.,vStem));
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.3,.32,.25),.5*lichen);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.47,.34),.75*(1.-smoothstep(.1,.7+patchy*2.,vStem)));`);
   };
   material.customProgramCacheKey=()=>'bark-phase';
   material.name='bark';
@@ -213,7 +235,7 @@ export function treeModels(compact=false){
     L.push([new T.CylinderGeometry(.19,.34,.5,n+4,1,true),M(0,.15,0),'#8a8174']);
     return merge(L,true);
   };
-  const crown=(tips,per,size,seed,jx,jy,proxy=0,shoots=[],mantle=false)=>{
+  const crown=(tips,per,size,seed,jx,jy,proxy=0,shoots=[],mantle=0)=>{
     const r=rng(seed),L=[],c=new T.Vector3();
     let lo=Infinity,hi=-Infinity;
     for(const t of tips){c.add(t);lo=Math.min(lo,t.y);hi=Math.max(hi,t.y)}
@@ -239,7 +261,7 @@ export function treeModels(compact=false){
           const rise=(t.y-c.y)/(hi-lo);
           const facing=i%3===1?out0.multiplyScalar(-.55).setY(.8):
             out0.multiplyScalar(.75).setY(.62+.9*Math.max(0,rise));
-          facing.add(new T.Vector3(direction()-.5,direction()-.5,direction()-.5).multiplyScalar(i%3===2?1.7:.95)).normalize();
+          facing.add(new T.Vector3(direction()-.5,direction()-.5,direction()-.5).multiplyScalar(i%3===2&&per>3?1.7:.95)).normalize();
           const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),facing)
             .multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),yaw+i*2.4));
           const p=t.clone();
@@ -256,7 +278,7 @@ export function treeModels(compact=false){
           const level=Math.min(1,Math.max(0,(p.y-lo)/(hi-lo)));
           // Fresh leaves catch the light on some of the outer sprays.
           const fresh=!inner&&level>.3&&direction()<.17?.5:0;
-          const rim=Math.min(1,Math.hypot(t.x-c.x,t.z-c.z)/3.4);
+          const rim=Math.min(1,Math.hypot(t.x-c.x,t.z-c.z)/mantle);
           const sh=(inner?.3:.34+.3*rim*rim+.14*direction())+.42*level+fresh*.34;
           const bend=(direction()<.5?-1:1)*(.05+.04*direction());
           L.push(card(p,n,side,q,sh,bend,inner?-.2:warmth*.55+fresh*.55));
@@ -294,6 +316,7 @@ export function treeModels(compact=false){
     return merge(L,true);
   };
   const A=streetTree(17,0,rng),B=streetTree(29,1,rng),O=streetTree(43,2,rng);
+  const F=figTree(23,rng);
   const TI=(()=>{const r=rng(61),W=[],tips=[],V=(x,y,z)=>new T.Vector3(x,y,z);for(let i=0;i<5;i++)W.push([V(0,i*1.75-.1,0),V(0,i*1.75+1.7,0),.17-i*.03,.14-i*.03,0]);[[2.6,2.9],[3.9,3],[5.2,2.5],[6.4,1.9],[7.5,1.2],[8.4,.5]].forEach(([y,R],t)=>{const n=6;for(let i=0;i<n;i++){const a=i/n*6.283+t*.6+r()*.3,e=V(Math.cos(a)*R,y+.45+r()*.15,Math.sin(a)*R),s=V(0,y,0);W.push([s,e,.05,.02,1]);for(const f of[.42,.72,1]){const m=s.clone().lerp(e,f);tips.push(m);if(f>.5)for(const o of[-1,1]){const q=m.clone().add(V(Math.cos(a+1.57*o)*R*.26,.05,Math.sin(a+1.57*o)*R*.26));W.push([m,q,.018,.01,2]);tips.push(q)}}}});return{W,tips}})();
   const leafB=foliage(g=>shrubShoots(g,rng,{seed:220,hue:82,density:31,width:1.13,crown:true}),{},undefined,1),fine=foliage(leafDraw(620,.62,78)),bloom=foliage(g=>{leafDraw(330,.98,80)(g);const r=rng(12);for(let i=0;i<29;i++){const a=r()*7,d=Math.sqrt(r())*108;g.save();g.translate(128+Math.cos(a)*d,128+Math.sin(a)*d);g.rotate(r()*7);g.scale(.75+r()*.5,.6+r()*.5);for(let k=0;k<5;k++){g.rotate(1.2566);g.fillStyle=`hsl(${312+r()*14},${41+r()*16}%,${37+r()*22}%)`;g.beginPath();g.ellipse(7,0,7.5,3.3,0,0,7);g.fill()}g.fillStyle='#e9c9dd';g.beginPath();g.arc(0,0,1.8,0,7);g.fill();g.restore()}});
   const kind=(Q,lf,per,s,sd,jx,jy,ps)=>{
@@ -301,7 +324,7 @@ export function treeModels(compact=false){
     const full=tiered?(compact?null:wood(Q.W,7)):streetBark(Q,true,compact);
     const simple=tiered?wood(Q.W.filter(w=>w[4]<2),3):streetBark(Q,false);
     const tips=tiered?Q.tips.filter((_,i)=>i%2===0):Q.tips;
-    const mantle=!tiered&&Q!==O;
+    const mantle=tiered||Q===O?0:Q===F?5.4:3.4;   // radius of the lit rim, or none
     const shoots=tiered?[]:Q.paths.filter(p=>p.level===2).map(p=>p.points[2]);
     return {
       hi:[[full||simple,bark],[crown(Q.tips,compact?Math.min(3,per):per,s,sd,jx,jy,0,shoots,mantle),lf]],
@@ -311,13 +334,13 @@ export function treeModels(compact=false){
   const palm=(n,seg)=>{const r=rng(8),L=[];for(let i=0;i<n;i++){const a=i*2.4+r()*.2,up=1.05-(i/n)*1.45;for(const sd of[-1,1]){let x=.1,y=7.5,e=up;const g=new T.BufferGeometry(),P=[],U=[],N=[],I=[];for(let k=0;k<=seg;k++){const t=k/seg,w=.62*sd,dr=.12+.34*t;P.push(x,y,0,x-.05,y-dr*.9,w);U.push(t,.5,t,.5+sd*.5);N.push(.2,.9,-sd*.1,.15,.8,sd*.5);if(k<seg)I.push(k*2,k*2+1,k*2+2,k*2+1,k*2+3,k*2+2);x+=Math.cos(e)*3.3/seg;y+=Math.sin(e)*3.3/seg;e-=(1.5+t*1.1)/seg}
       g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setIndex(I);L.push([g,M(0,0,0,0,a,0),new T.Color().setScalar(.62+.38*(1-i/n))])}}return merge(L,true)};
   const ptrunk=(n,fan=false)=>{
-    const shape=fan?[[.34,-.2],[.33,.12],[.27,.36],[.245,1.85],[.24,3.7],[.29,4.5],[.21,4.99],[.04,5.18]]:
+    const shape=fan?[[.3,-.2],[.27,.12],[.215,.4],[.18,1.85],[.17,3.5],[.24,3.85],[.33,4.3],[.27,4.75],[.05,5.1]]:
       [[.27,-.1],[.24,.4],[.185,1.2],[.2,3],[.19,4.8],[.145,6.1],[.15,6.3],[.13,7.1],[.07,7.6]];
     const g=new T.LatheGeometry(shape.map(p=>new T.Vector2(...p)),n);
     const o=merge([[g,null,'#fff']],true),{color,uv,position}=o.attributes;
     for(let i=0;i<position.count;i++){
       const y=position.getY(i),shade=.56+.44*T.MathUtils.smoothstep(y,.02,1.2);
-      const q=fan?[1,1,1]:y>6.2?[.2,.3,.1]:[.56,.55,.5];
+      const q=fan?y>3.6?[.5,.4,.34]:[1,1,1]:y>6.2?[.2,.3,.1]:[.56,.55,.5];
       color.setXYZ(i,q[0]*shade,q[1]*shade,q[2]*shade);
       uv.setY(i,(y-shape[0][1])/(shape.at(-1)[1]-shape[0][1]));
     }
@@ -331,17 +354,19 @@ export function treeModels(compact=false){
   const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58,(i%2?1:-1)*.077))}return merge(L,true)})();
   const low=[
     [A,5,8.7,1.15],[B,4.4,8.9,1.1],[O,5.1,7.15,1.25],[TI,4.45,10.28,1.03],
-    [{},3.7,9.38,0]
-  ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k,k<2?g=>foliage(g,{},undefined,1):foliage,rng));
+    [{},3.7,9.38,0],[F,6.9,11,1.6]
+  ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k===5?0:k,k<2||k===5?g=>foliage(g,{},undefined,1):foliage,rng));
   const pbMap=canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#c4bfb2';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true);
   fixedArtwork(pbMap);
   const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:pbMap});
   return {
-    low,
+    low:[...low.slice(0,4),low[5],low[5]],
     twins:compact?[]:[kind(streetTree(38,0,rng),leaf,5,1.5,1,1.5,1.05,2.05),
       kind(streetTree(58,1,rng),leafB,5,1.4,5,1.3,1.2,1.9)],
     more:[kind(B,leafB,5,1.4,5,1.3,1.2,1.9),kind(O,bloom,6,1.3,7,1.35,.9,2.08),
-      kind(TI,fine,3,1.05,9,.8,.18,1.75)],
+      kind(TI,fine,3,1.05,9,.8,.18,1.75),
+      // The fig row, and the two great figs with more and finer sprays.
+      kind(F,leaf,5,2,3,1.9,1.3,2.9),kind(F,leaf,compact?5:9,compact?1.9:1.45,3,1.5,1.1,2.9)],
     tree:{...kind(A,leaf,5,1.5,1,1.5,1.05,2.05),low:[low[0]]},
     fan:{matches:horizonPalm,hi:horizon(true),mid:horizon(false)},
     palm:{hi:[[ptrunk(14),pb],[palm(17,8),frond]],mid:[[ptrunk(5),pb],[palm(11,3),frond]],low:[low[4]]},
