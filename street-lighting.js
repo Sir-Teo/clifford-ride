@@ -5,6 +5,7 @@ import {beamShader,trafficLighting} from './traffic-lighting.js';
 import {spatialHash} from './navigation.js';
 import {releasePixels} from './texture-copies.js';
 import {bakeStrip,stripTexture,strip,lowSun} from './street-dusk.js';
+import {figureLight} from './figure-light.js';
 
 export function lensPosition(lamp){
   return {x:lamp.x+1.5*Math.cos(lamp.s),z:lamp.z-1.5*Math.sin(lamp.s)};
@@ -25,7 +26,7 @@ export function bakeStreetLights(lenses,box,width=2048){
   const sx=width/(east-west),sz=rows/(south-north);
   const data=new Uint8Array(width*rows);
   // A lamp gives its pool as a radius or as an angle from its height.
-  for(const {x,z,h=height,reach,spread=.96} of lenses){
+  for(const {x,z,h=height,reach,spread=.96,gain=1} of lenses){
     const radius=reach??h*Math.tan(spread);
     const cx=(x-west)*sx-.5,cz=(z-north)*sz-.5;
     const i0=Math.max(0,Math.ceil(cx-radius*sx)),i1=Math.min(width-1,Math.floor(cx+radius*sx));
@@ -38,7 +39,7 @@ export function bakeStreetLights(lenses,box,width=2048){
       const light=reach?1.2*cos**1.1*smooth((radius-Math.sqrt(d2))/(radius*.85)):
         cos**3*smooth((radius-Math.sqrt(d2))/(radius*.4));
       const index=j*width+i;
-      data[index]=Math.min(255,data[index]+Math.round(180*light));
+      data[index]=Math.min(255,data[index]+Math.round(180*light*gain));
     }
   }
   return {width,rows,data};
@@ -70,11 +71,12 @@ export function localLights(lenses,ground){
   };
 }
 
-export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,compact=false,wet={value:0}){
+export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,compact=false,wet={value:0},glow=[]){
   // Under a canopy the fitting is already at the measured centre. It
   // has no street bracket, and its mounting height sets the pool size.
+  // Glow from shop windows is only in the map, never one of the real lights.
   const lenses=lamps.map(lensPosition).concat(fixtures);
-  const {width,rows,data}=bakeStreetLights(lenses,box);
+  const {width,rows,data}=bakeStreetLights(lenses.concat(glow),box);
   const field=new T.DataTexture(data,width,rows,T.RedFormat);
   field.magFilter=T.LinearFilter;
   field.minFilter=T.LinearMipmapLinearFilter;
@@ -82,9 +84,12 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
   field.onUpdate=releasePixels;
   field.needsUpdate=true;
   // 学院路 gets its own narrow map with the shade of the crowns in it.
-  const school=trees?stripTexture(bakeStrip(lenses,trees,ground,compact?1:.5)):null;
-  const strength={value:0},traffic=trafficLighting();
-  const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
+  const school=trees?stripTexture(bakeStrip(lenses.concat(glow),trees,ground,compact?1:.5)):null;
+  const strength=figureLight.streetStrength,traffic=trafficLighting();
+  const transform=figureLight.streetTransform.value.set(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
+  // People read the same pools.
+  figureLight.streetField.value=field;figureLight.streetStrip.value=school;
+  if(school)figureLight.stripBox.value.set(strip.x,strip.z,strip.w,strip.d);
   // These static batches use map coordinates directly. Modulate diffuse
   // irradiance to preserve the asphalt texture, markings and surface colour.
   // Clipped hedges take the pool too, or a garden under its own lamp goes

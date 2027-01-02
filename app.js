@@ -471,7 +471,6 @@ import {mapFootprints} from './ride-charts.js';
 import {directions} from './school-directions.js';
 import {createWalker} from './foot-avatar.js';
 import {boarding} from './boarding.js';
-import {peopleSource} from './model-pack.js';
 import {followCamera} from './third-person.js';
 import {mover,push,met,land as touchdown,bodyTop,clears} from './foot-move.js';
 import {controls} from './controls.js';
@@ -511,6 +510,7 @@ import {rainSound} from './rain-sound.js';
 import {display} from './ride-display.js';
 import {bookmark,currentBookmark} from './bookmark.js';
 import {streetSky} from './street-sky.js';
+import {shopGlow} from './shop-glow.js';
 import {nightSky,duskSky,lampHalos,lowSun} from './street-dusk.js';
 import {atFuyiBed} from './fuyi-median.js';
 import {gateCircle,circlePlants} from './gate-roundabout.js';
@@ -533,6 +533,7 @@ import {living} from './living.js';
 import {busStopLimit} from './bus-stops.js';
 import {loadCars} from './assets.js';
 import {loadFolk} from './folk.js';
+import {roomFollower} from './figure-light.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
@@ -1945,7 +1946,7 @@ if(D.academy){
     fittings.concat(schoolLenses),W.walls));
   eveningCampus=campusEvening(S,W,fittings,wind,calm);
 }
-const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights,canopyLamps,D.academy?by[0].a:null,compact,weather.wet);
+const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights,canopyLamps,D.academy?by[0].a:null,compact,weather.wet,shopGlow(S,W.mats,W.night,ground));
 const halos=lampHalos(S,by[3].a.map(lensPosition),ground);
 const fuhua=mall&&!compact?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
@@ -2453,16 +2454,19 @@ function ensureSchool(){
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
-const readPeople=peopleSource(compact);
-const tailor=who=>({mesh,mat})=>art.figure({material:mat,geometry:mesh},
-  ()=>{const p=who().root.position;return Math.hypot(cam.position.x-p.x,cam.position.z-p.z)-.5});
+const tailor=who=>({mesh,mat})=>{
+  // Hair and lashes soften at their edges where the canvas has samples for it.
+  mat.alphaToCoverage=!!graphics.samples;
+  return art.figure({material:mat,geometry:mesh},
+    ()=>{const p=who().root.position;return Math.hypot(cam.position.x-p.x,cam.position.z-p.z)-.5});
+};
 // Paving and lawns can lie at another angle than the survey below them.
 const footing={ground:surf};
-const avatar=createWalker(footing,()=>readyToDress,readPeople,tailor(()=>avatar));
+const avatar=createWalker(footing,()=>readyToDress,compact,tailor(()=>avatar));
 S.add(avatar.root);
 // The driver who hands over a car in traffic. Compact shows the plain figure.
 function neighbour(id){
-  const w=createWalker(footing,()=>readyToDress&&!compact,readPeople,tailor(()=>w),id,false);
+  const w=createWalker(footing,()=>readyToDress&&!compact,compact,tailor(()=>w),id,false);
   w.root.traverse(o=>{for(const n of [teachingLayer,secondaryLayer,recreationLayer,passageLayer,southLayer])o.layers.enable(n)});
   S.add(w.root);return w;
 }
@@ -4046,6 +4050,14 @@ function frame(){
   gpu.end();
   art.update(cam);
 }
+// How far somebody is behind a school door, 0 at the sill and 1 after a stride or two.
+function behindDoor(x,z){
+  if(!door)return 0;
+  const hall=door.teaching(z,x);
+  if(hall.inside(x,z))return clamp(hall.depth(z,x)/1.2,0,1);
+  return door.wing.inside(x,z)?clamp((entranceZ-z)/1.2,0,1):0;
+}
+const roomOf=roomFollower(S);
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
 // The temporal filter follows the car or the figure in front of the lens.
 const bodyLow=new T.Vector3(),bodyHigh=new T.Vector3();
@@ -4300,6 +4312,7 @@ function tick(dt){
   }
   lawn?.update(dt,mode==='ride'&&!driving.active&&!lens.active?player:null,wind.value,calm,
     Math.abs(fx-292)<135&&Math.abs(fz+153)<126);
+  roomOf(player,player.y,mode==='ride'?behindDoor(player.x,player.z):0,dt,calm);
   finds?.update(dt,player,mode==='ride'&&!underground,time);avatar.root.visible=(!driving.active||boards.active)&&!lens.active&&(mode==='ride'||fly?.to==='ride');
   boards.update(dt,player);if(boards.active&&driving.active)avatar.update(0,0,0,0,0,dt);
   boards.doors.seat(playerModel.root,driving.active&&!boards.active,driving.car,playerModel.halfWidth);life.notice.car=driving.active;

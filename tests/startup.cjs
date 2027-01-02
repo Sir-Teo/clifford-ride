@@ -72,7 +72,7 @@ async function assets(page) {
   });
   for (const mode of ['mobile','desktop','missing-picture']) {
     if (mode === 'missing-picture') {
-      await page.route('**/folk/granny_yun.webp', r => r.abort());
+      await page.route('**/folk/granny.webp', r => r.abort());
       await page.reload(); // Clear the pictures held in memory.
     }
     const data = await page.evaluate(async few => {
@@ -87,9 +87,9 @@ async function assets(page) {
           m.material.map.image.width && m.material.normalMap.image.height))
       };
     },mode === 'mobile');
-    // Every other figure and both pupils on small screens. A lost picture
+    // Every other figure on small screens, two pupils among them. A lost picture
     // costs one person. The large pictures wait until somebody is close.
-    const count = {mobile:9,desktop:15,'missing-picture':14}[mode];
+    const count = {mobile:10,desktop:20,'missing-picture':19}[mode];
     assert.deepEqual(data, {count,meshes:2*count,ready:true});
     assert.equal(nearRequests,0);
   }

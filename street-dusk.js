@@ -205,7 +205,7 @@ export function bakeStrip(lamps,trees,ground,step=.5){
       const cos=h/Math.hypot(h,r);
       const light=cos**3.1*smooth((range*.9-r)/(range*.7))*throughCrowns(lens,x,z,crowns);
       const k=j*width+i;
-      data[k]=Math.min(255,data[k]+Math.round(235*light));
+      data[k]=Math.min(255,data[k]+Math.round(235*light*(p.gain??1)));
     }
   }
   return {data,width,rows};

@@ -54,4 +54,4 @@ The game combines mapped streets with details reconstructed from photographs and
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Terrain comes from Mapzen Terrain Tiles. Textures and skies come from Poly Haven (CC0). The renderer uses [three.js](lib/three-LICENSE.txt).
 
-The [Derbi scooter](https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b) by Scanamatics is adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). People use [Microsoft Rocketbox](models/ROCKETBOX-LICENSE.txt) models.
+The [Derbi scooter](https://sketchfab.com/3d-models/moped-derbi-ds-50-scooter-5e3ba0954ffc4a8f853c86cb7fdaa91b) by Scanamatics is adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). People are built from [MakeHuman](models/folk/MAKEHUMAN-LICENSE.txt) (CC0). Their movements come from [Microsoft Rocketbox](models/ROCKETBOX-LICENSE.txt) (MIT) and the [100STYLE dataset](https://doi.org/10.5281/zenodo.8127870) by Mason, Starke and Komura, adapted under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

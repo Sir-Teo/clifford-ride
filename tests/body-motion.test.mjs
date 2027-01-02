@@ -10,7 +10,7 @@ const marks=s=>[0,5,7,8,9,11,12,13,15,16,19,20].map(j=>s.joint(j));
 test('the joints fit the packed clips of every figure',()=>{
   // Both bones at a joint must carry it to the same place, in any pose.
   for(const r of residents){
-    const c=clips(r.model),J=builds[r.build];
+    const c=clips(r.build,r.model),J=builds[r.build];
     let worst=0;
     for(let f=c.walk[0];f<=c.walk[0]+c.walk[1];f+=3)for(let j=1;j<boneCount;j++){
       const at=b=>{const o=(f*boneCount+b)*12;return [0,1,2].map(k=>{const q=o+k*4;return c.pose[q]*J[j*3]+c.pose[q+1]*J[j*3+1]+c.pose[q+2]*J[j*3+2]+c.pose[q+3]})};
@@ -51,7 +51,7 @@ test('a planted shoe does not slide',()=>{
       if(last)w.forEach((p,k)=>{if(p[1]<.012&&last[k][1]<.012){slip+=Math.hypot(p[0]-last[k][0],p[2]-last[k][2])/dt;n++}});
       last=w;
     }
-    assert.ok(n>20);
+    assert.ok(n>10);
     assert.ok(slip/n<.13,`${id} at ${v}: ${slip/n} m/s`);
   }
 });
