@@ -3,6 +3,7 @@
 import {CylinderGeometry,SphereGeometry,TorusGeometry} from './lib/three.module.min.js';
 import {vanAxles,vanPail} from './xueyuan-van.js';
 import {discs} from './college-gates.js';
+import {schoolPergola,pergolaYard} from './school-pergola.js';
 import {schoolParking,schoolVerge} from './college-road.js';
 import {parkingBorder} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
@@ -35,8 +36,8 @@ const courts=[
     [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',0],[-56.5,5,'silver',3,'pearl']]},
   // East side opposite the last villa gardens. Leave islands of shade
   // between groups, with empty slots opening to the path behind them.
-  {lo:-43,hi:56,pairs:[
-    [-37.5,0,null,-1,'pearl'],[-25.1,-1,'ash',1,'silver'],[-14.3,1,'ink',-1,'pearl'],
+  {lo:pergolaYard.to,hi:56,pairs:[
+    [-31.1,-1,'pearl',0],[-22.9,-1,'pearl',1,'silver'],[-14.3,1,'ink',-1,'pearl'],
     [-3.5,1,'ruby',1,'ink'],[6.3,-1,'silver',0],[17.9,0,null,-1,'ash'],
     [28.6,1,'ash',1,'silver'],[39.1,-1,'pearl',1,'pearl'],[49.3,-1,'ink',0]]}
 ];
@@ -86,12 +87,23 @@ export function schoolPlant(t){
   // Keep the tree in the island rather than in the scooter recess.
   if(t.k===0&&t.x===247.8&&t.z===-348.8){t.x=254.04;return false}
   if(t.k===0&&t.x===247.8&&t.z===-343.3){t.x=248.6;t.z=-342.4}
+  // Trees and shrubs of the lawn before the pergola.
+  if(t.k===0&&t.x===257&&t.z===-43.2){t.x=264.6;t.z=-44.4}
+  if(t.x>246&&t.x<250&&t.z>-50&&t.z< -34.8){
+    if(t.k===2)return true;
+    if(t.z===-48.6)t.z=-51.8;
+    else if(t.z===-41.3){t.x=249.2;t.z=-36.2}
+    else if(t.z===-34.9){t.x=264.9;t.z=-38}
+    return false;
+  }
   if(!schoolParking(t.x,t.z))return false;
   // The four poles on the front path already align with planted dividers.
   // Seat them inside the hedge so that the entire strip remains usable.
   if(t.k===3){t.x=246.87;return false}
   if(t.k===2)return true;
-  const {pairs,lo,hi}=courts.find(r=>t.z>=r.lo&&t.z<=r.hi);
+  const here=courts.find(r=>t.z>=r.lo&&t.z<=r.hi);
+  if(!here)return false;
+  const {pairs,lo,hi}=here;
   const slot=pairs.find(([z])=>Math.abs(z-t.z)<bedWidth+.51);
   if(slot){
     const z=slot[0]+(slot[0]>t.z?-1:1)*(bedWidth+.88);
@@ -106,7 +118,8 @@ function court(W,{lo,hi,pairs},cars){
   const recreation=lo===-393;
   const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#bfd1df');
   const stone=lin(recreation?'#bab6a0':'#dbd9bc');
-  const apron=recreation?buf('lane',248,lo):P,concrete=recreation?lin('#edece5'):grey;
+  // The slabs of the road run on to the bays. There is no side walk.
+  const apron=buf('lane',248,lo),concrete=lin('#d6cfc4'),earth=lin('#6d6a48');
   const point=(x,z)=>[x,ground(x,z)+.143,z];
   // One continuous walking strip at the rear of the spaces and a
   // narrow concrete entrance strip between the blocks and the asphalt.
@@ -124,7 +137,22 @@ function court(W,{lo,hi,pairs},cars){
       clippedHedge(W,()=>251.83,a,b,.25,.862,[.448,.706,.278]);
       solid(251.83,(a+b)/2,.25,b-a);
     }
-  }else fence([[250.5,hi],[253.25,hi],[253.25,lo],[250.5,lo]]);
+  }else{
+    // The pergola closes the run between these two rows of bays.
+    fence(lo===-107?[[253.25,hi],[253.25,lo],[250.5,lo]]:[[250.5,hi],[253.25,hi],[253.25,-36.9]]);
+    // Separately clipped boxes stand against the bars, a good step apart,
+    // over one low hedge along the back of the bays. Seen at every stop
+    // from z −106 to 35. The spacing is typical, not counted.
+    const green=[.3,.46,.17],first=lo===-107?lo:-36.5;
+    clippedHedge(W,()=>252.03,lo+.1,hi-.1,.6,.6,[.4,.6,.22]);
+    solid(252.03,(lo+hi)/2,.6,hi-lo-.2);
+    for(let z=first+.5,i=0;z<hi-1.6;i++){
+      const l=1.5+.8*Math.abs(Math.sin(i*2.13)),e=Math.min(hi-.3,z+l);
+      clippedHedge(W,()=>252.78,z,e,.84,1.86+.14*Math.sin(i*1.7),green);
+      solid(252.78,(z+e)/2,.84,e-z);
+      z=e+1.1+.9*Math.abs(Math.sin(i*3.7));
+    }
+  }
   let prev=lo;
   for(const [z,a,A,b,B,gap=0] of [...pairs,[hi+bedWidth]]){
     const end=z-bedWidth;
@@ -144,8 +172,9 @@ function court(W,{lo,hi,pairs},cars){
       // This shoulder follows the slight bend of 192. The default
       // apron overlapped the carriageway and surfaced through the iron.
       const lip=recreation?245.48-.2*(v+395.8)/90.3:244.58;
-      pave(apron,lip,246.575,v,V,concrete,recreation?.175:.41);
-      pave(P,251.64,253.25,v,V,grey,.41);
+      pave(apron,lip,246.575,v,V,concrete,.175);
+      if(recreation||lo===-265)pave(P,251.64,253.25,v,V,grey,.41);
+      else pave(buf('hedge',252,lo),251.64,253.25,v,V,earth,.8);
     }
     if(last===hi)break;
     for(let j=0;j<4;j++)for(let k=0;k<4;k++){
@@ -219,6 +248,7 @@ export function academyFront(W){
   if(!schoolVerge(W.roads))return cars;
   garden(W);
   for(const c of courts)court(W,c,cars);
+  schoolPergola(W);
   schoolScooterBays(W);
   return cars;
 }

@@ -4,6 +4,8 @@
 // See docs/street-view-school.md.
 import {centre} from './xueyuan-edges.js';
 import {serviceLane} from './college-road.js';
+import {speed20} from './aqu-corner.js';
+import {yardWalls,yardHalf} from './villa-garages.js';
 import {CylinderGeometry} from './lib/three.module.min.js';
 
 export const laneAxis=z=>centre(z)-12.6;
@@ -11,7 +13,8 @@ export const laneAxis=z=>centre(z)-12.6;
 const mouths=[-460.4,-395.8,-350.6,-305.4,-260.2,-215.1,-169.9,-124.7,-96.7,-68.6,-40.6,-12.5,15.5,43.6];
 export const laneRuns=[[-496,-465],...mouths.slice(0,-1).map((z,i)=>[z+4.4,mouths[i+1]-4.4])];
 // The lattice gate faces the north lane, so the first stretch ends early.
-const discs=[[-455.9,224.2],[-345.9,224.1],[-264.6,224],[-246,224]],arrows=[[-515.3,225.1],[-301,224],[-243.4,223.8]];
+const discs=[[-455.9,224.2],[-345.9,224.1],[-264.6,224],[-246,224],
+  [-48,223.5],[-38,223.5],[10.9,223.3],[19.8,223.3]],arrows=[[-515.3,225.1],[-301,224],[-243.4,223.8],[-65.4,223.5],[-8.5,223.4],[39.1,223.2],[47.5,223.2]];
 
 export function villaLane(W){
   if(!serviceLane(W.roads[635]))return;
@@ -24,18 +27,21 @@ export function villaLane(W){
     solid(x,z,.45,.45);
   };
   for(const [a,b] of laneRuns){
-    const n=Math.ceil((b-a)/(compact?6:3)),step=(b-a)/n;
+    const n=Math.ceil((b-a)/(compact?6:3)),step=(b-a)/n,built=a>-122;
     for(let i=0;i<n;i++){
       const z=a+i*step,Z=z+step,m=(z+Z)/2;
       const p=(o,h,v)=>{const x=laneAxis(v)-o;return [x,ground(x,v)+h,v]};
+      const u=built?.78:0;
       const H=buf('hedge',p(4.1,0,m)[0],m),tone=1+.07*Math.sin(m*3.3),c=leaf.map(v=>v*tone),t=top.map(v=>v*tone);
       // Kerb with its lawn strip, then the hedge, .7 m high and wide.
       buf('kerb',p(2.9,0,m)[0],m).quad(p(2.88,.28,z),p(2.88,.28,Z),p(2.88,.1,Z),p(2.88,.1,z),[1,0,0],[[0,0],[1,0],[1,.2],[0,.2]],[.62,.6,.55]);
       buf('kerb',p(2.9,0,m)[0],m).quad(p(3.02,.28,z),p(3.02,.28,Z),p(2.88,.28,Z),p(2.88,.28,z),[0,1,0],[[0,0],[1,0],[1,.2],[0,.2]],[.62,.6,.55]);
-      H.quad(p(3.9,.3,z),p(3.9,.3,Z),p(3.02,.28,Z),p(3.02,.28,z),[0,1,0],[[z,0],[Z,0],[Z,.9],[z,.9]],grass);
-      const h=.98+.05*Math.sin(m*1.7),w=.07*Math.sin(m*2.3);
-      H.quad(p(3.9+w,.2,Z),p(3.9+w,.2,z),p(3.95,h,z),p(3.95,h,Z),[.98,.18,0],[[Z,0],[z,0],[z,.8],[Z,.8]],c,undefined,[.5,.5,1,1]);
-      H.quad(p(4.55,h,z),p(4.55,h,Z),p(3.95,h,Z),p(3.95,h,z),[0,1,0],[[z,0],[Z,0],[Z,.6],[z,.6]],t);
+      // The long extensions farther south leave room for the hedge alone.
+      if(!built)H.quad(p(3.9,.3,z),p(3.9,.3,Z),p(3.02,.28,Z),p(3.02,.28,z),[0,1,0],[[z,0],[Z,0],[Z,.9],[z,.9]],grass);
+      const h=(built?.82:.98)+.05*Math.sin(m*1.7),w=.07*Math.sin(m*2.3);
+      H.quad(p(3.9+w-u,.2,Z),p(3.9+w-u,.2,z),p(3.95-u,h,z),p(3.95-u,h,Z),[.98,.18,0],[[Z,0],[z,0],[z,.8],[Z,.8]],c,undefined,[.5,.5,1,1]);
+      H.quad(p(4.55-u,h,z),p(4.55-u,h,Z),p(3.95-u,h,Z),p(3.95-u,h,z),[0,1,0],[[z,0],[Z,0],[Z,.6],[z,.6]],t);
+      if(built&&yardWalls.some(([v])=>Math.abs(v-m)<yardHalf+1))continue;
       // South of 十六街 a second, taller hedge stands in for the bars.
       if(m>-391.4&&m<-374){
         const T=1.72+.06*Math.sin(m*2.9);
@@ -56,7 +62,7 @@ export function villaLane(W){
     const x=laneAxis((a+b)/2)-4.35;
     solid(x,(a+b)/2,.95,b-a);
     for(const [z,s] of [[a,1],[b,-1]])pier(laneAxis(z)-4.8,z+s*.1,true);
-    const mid=(a+b)/2;pier(laneAxis(mid)-4.8,mid,false);
+    const mid=(a+b)/2;if(!built)pier(laneAxis(mid)-4.8,mid,false);
   }
   const post=(x,z,face,colour)=>{
     const y=ground(x,z);
@@ -69,8 +75,12 @@ export function villaLane(W){
   for(const [z,x] of arrows)post(x,z,(X,y)=>{
     box('white',X,y-.16,z,.02,.27,.07,'#f2f4f4');
     for(const s of [-1,1])W.beam('white',W.V(X,y+.17,z),W.V(X,y+.02,z+s*.13),.02,.06,'#f2f4f4');
+    // The southern streets carry the small 20 plate below the arrow.
+    if(z>-70)W.sign('',X-.01,y-.56,z,Math.PI/2,.48,.48,{draw:speed20,streetPlate:true,pixelsPerMetre:150,glow:.08});
   },'#1f56a8');
 }
+
+const rgb=c=>[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)/255)**2.2);
 
 // Shrubs and trees of the imported lane edge. The bushes give way to the
 // clipped hedge, trees step back into the gardens, and about every second
@@ -96,4 +106,7 @@ export function laneItems(items,roads){
     items[write++]=t;
   }
   items.length=write;
+  // Three cars of the south end, which the moved lane had crowded out.
+  for(const [z,c] of [[2.6,'#c9ccca'],[-29,'#15171a'],[33.5,'#1a1c1f']])
+    items.push({x:laneAxis(z)-1.62,z,k:4,s:0,parkModel:1,c:rgb(c)});
 }

@@ -8,7 +8,43 @@ export const villaGarages=[
   [-280.5,-266.5,'lattice'],[-256.6,-241,'wall'],[-237,-226,'tile'],[-226,-219.5,'tile'],[-211,-207,'tile'],
   [-207,-194.5,'wall'],[-193,-177.5,'tile'],[-166,-153,'tile'],[-147,-128.5,'lattice']];
 
+// South of 八街 a full ground-floor extension takes the whole yard. Read
+// off the circles at z −83, −61 and −36. The rest repeat the same plan.
+// [middle, upper part]. 'teal' is a tiled canopy, 'wall' a terrace parapet.
+export const yardWalls=[[-110.7,'wall'],[-83.6,'wall'],[-56.5,'teal'],[-28.9,'glass'],[1.5,'wall'],[29.6,'teal'],[57.7,'wall']];
+export const yardFront=222.5,yardHalf=7.6;
+function extensions(W){
+  const {box,cyl,ball,beam,V,ground,solid,compact}=W,back=217.6,w=yardFront-back,mid=(yardFront+back)/2;
+  const wall='#d6d5cf',cap='#bcb9b0';
+  for(const [z,kind] of yardWalls){
+    const a=z-yardHalf,b=z+yardHalf,y=Math.max(ground(yardFront,a),ground(yardFront,b))-.1,l=b-a;
+    const low=Math.min(ground(back,z),ground(back,a),ground(back,b))-.3;
+    box('plain',mid,low,z,w,y+2.75-low,l,wall);
+    box('plain',mid+.12,y+2.75,z,w+.3,.1,l+.3,'#cfcdc5');box('plain',mid+.2,y+2.85,z,w+.46,.16,l+.46,cap);
+    solid(mid,z,w,l);
+    if(kind==='teal'){
+      box('plain',mid-.3,y+3.01,z-1.6,w-.4,.42,l-4,'#1f7f78');box('plain',mid-.2,y+3.43,z-1.6,w-.1,.12,l-3.7,'#8db3ab');
+      box('plain',yardFront-.5,y+3.01,z+5.6,.16,.72,3.6,wall);
+    }else box('plain',yardFront-.3,y+3.01,z+(kind==='glass'?-2.3:0),.18,kind==='glass'?.55:.95,kind==='glass'?l-5:l-.4,'#c9c7bf');
+    if(kind==='glass')for(let i=0;i<3;i++)box('metal',yardFront-.6,y+3.01,z+3.2+1.7*i,.9,.5,1.6,'#a9bfc0');
+    if(compact)continue;
+    // Meters with their cable loops, a globe lamp, an outdoor unit.
+    for(const [u,c] of [[-5.1,'#a8adac'],[-5.9,'#a9bcae']]){
+      box('metal',yardFront+.08,y+1.55,z+u,.16,.44,.6,c);
+      for(let i=0;i<6;i++){const p=t=>V(yardFront+.05,y+1.38+.22*Math.sin(t),z+u+.22*Math.cos(t));beam('metal',p(i*1.05),p(i*1.05+1.05),.03,.03,'#3a3c3c')}
+    }
+    beam('metal',V(yardFront+.05,y+2.1,z-1),V(yardFront+.05,y+2.1,z+4),.03,.03,'#8a8b88');
+    cyl('metal',yardFront+.3,y,z+2.2,.03,2.7,'#55595a',5);ball('white',yardFront+.3,y+2.82,z+2.2,.17,'#e6dcc2');
+    box('metal',yardFront-.35,y+(kind==='teal'?3.72:3.96),z+6.4,.34,.62,.86,'#dcdcd6');
+    for(const [s,t] of [[-.3,.5],[.3,.5]])box('white',yardFront+.02,y+.1,z+4.6*s*2,.012,2.5,t,'#c2c1ba');
+  }
+  // Three units one above the other on the house between 六街 and 七街.
+  const y=ground(218,-60)-.1;
+  for(let i=0;i<3;i++)box('metal',218.25,y+3.9+.78*i,-59.6,.36,.62,.9,'#e2e1db');
+}
+
 export function villaYards(W,rows=villaGarages){
+  extensions(W);
   const {buf,ground,box,lin,solid}=W,{back,front}=X,w=front-back,mid=(front+back)/2;
   const wall=lin('#e9e7df'),clay=lin('#a85b49'),uv=[[0,0],[1,0],[1,1],[0,1]];
   for(const [a,b,kind] of rows){

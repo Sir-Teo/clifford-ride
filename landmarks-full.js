@@ -101,6 +101,7 @@ import {foodLane,wonderlandSouth} from './wonderland-south.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
+import {pergolaFence} from './school-pergola.js';
 import {schoolVerge,schoolParking,gardenGates} from './college-road.js';
 import {hongfuRoad} from './hongfu-road.js';
 import {hongfuGardens} from './hongfu-gardens.js';
@@ -247,7 +248,7 @@ function cliffordSchool(site,sports){
   if(schoolVerge(W.roads)){
     fence([[250.5,south+depth/2],[250.5,-107]]);
     fence([[250.5,68],[250.5,56]]);
-    fence([[250.5,-43],[250.5,-50]]);
+    fence(pergolaFence);
   }else fence([[250.5,south+depth/2],[250.5,68]]);
   // The undercroft north of the canopy stands open to the road.
   let northEnd=-505;
