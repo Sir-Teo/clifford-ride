@@ -43,7 +43,10 @@ export const fuyinSecond=[-540,-533.8,-514.7,-508.5,-502.9,-493.1,-482.1,-474.1,
 export function bedSpots(beds=schoolBeds(),beside=besideBays){
   const out=[];
   for(const z of figSpots){
-    if(!beside(z)){out.push(z);continue}
+    if(!beside(z)){
+      if(out.every(o=>Math.abs(o-z)>4.4))out.push(z);
+      continue;
+    }
     let best;
     for(const [a,b] of beds){
       const m=Math.min(.8,(b-a)/2),v=Math.max(a+m,Math.min(b-m,z));
