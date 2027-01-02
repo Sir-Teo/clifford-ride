@@ -1,6 +1,6 @@
 // An optional walk in the model. Follow the same narrow openings used
 // by the walking tests. No steering or teleporting between waypoints.
-import {frontX,frontZ,classX,steps,floors,lastFloor,showcaseStops} from './international-plan.js';
+import {frontX,frontZ,classX,steps,floors,libraryFloor,showcaseStops} from './international-plan.js';
 import {entranceX,entranceZ,toCampus,toGallery} from './international-axis.js';
 import {streetStops} from './campus-street.js';
 
@@ -90,7 +90,7 @@ export function trailGuide(target,body,wing,lang){
       // Step out of the recess at the end wall before crossing the landing.
       add(local.x,top,'Clear the corner','绕过墙角');
       add(hall,top,'Around the rail','绕过扶手');
-    }else if(floor===lastFloor&&x<292.6&&z< -331.48){
+    }else if(floor===libraryFloor&&x<292.6&&z< -331.48){
       line.push([291.28,-329.26,'Back to the gallery','返回长廊']);
     }else{
       const west=local.z<frontZ+(steps.begin+steps.end)/2;

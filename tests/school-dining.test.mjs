@@ -23,7 +23,7 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     const f=floors[0],meshes=scene.children.filter(o=>o.isMesh);
     assert.equal(diningViews.length,6);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<=31210);
+    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<=31280); // 68 for the sill tiles and mottoes.
     // From either end the dark panel spreads to meet the sloping rails.
     for(const z of [4.316,15.05])for(const s of [-1,1]){
       const end=(x,y)=>new Raycaster(new Vector3(-7.066+x,y,z+s*1.72),

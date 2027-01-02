@@ -1,6 +1,7 @@
 // Clifford International School lists two art rooms and a maker space.
 // This pair of illustrative rooms borrows motifs from the school's Showcase,
 // not a surveyed layout. See docs/school-studios.md for the source limits.
+import {artMural,hatRow} from './school-room-extras.js';
 import {roomFittings,turned} from './school-details.js';
 import {modelShow} from './school-showcase.js';
 import {artwork,washCounter,easelWall,drawingTable,teachingDisplay} from './school-art-room.js';
@@ -327,6 +328,11 @@ function studio(W,maker){
       b(x+.204+j*.584,.516,z-.326,.027,.11,.045,graphite);
     }
     b(x,.737,z,1.787,.067,.609,pearl);
+    // The painted wall takes the two bays at the window end.
+    if(i<2&&!maker){
+      for(let j=0;j<3;j++)if((i+j)%3)bin(x+(j-1)*.52,.804,z,.436,.197,paint[(i+j)%8],i+j);
+      continue;
+    }
     if(i%2&&!maker){
       pin(x,1.134,11.74,i+2,1.105,pi);
       for(let j=0;j<3;j++)bin(x+(j-1)*.52,.804,z,.436,.197,paint[(i+j)%8],i+j);
@@ -366,6 +372,9 @@ export function makeArt(W){
   artwork(W);
   const {b,shadow,rod,cyl,plane,panel,pin}=studio(W,false);
   easelWall(W,pin);
+  b(-2.69,.804,11.776,3.6,2.66,.03,'#3a3d40');
+  artMural(W,-2.69,.81,11.7595,3.58,2.64,pi);
+  hatRow(W,[[1.2,2.52,11.795,pi,'#24262b',0],[1.79,2.6,11.795,pi,'#e7e1d2',1],[2.38,2.52,11.795,pi,'#2c5d9c',0]]);
   // Retain the first and last of the original exhibition canvases.
   for(const j of [0,3]){
     const z=j?9.881:3.481,x=-4.117;

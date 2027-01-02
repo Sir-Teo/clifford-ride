@@ -38,6 +38,6 @@ The [21 March 2026 programme](https://www.sohu.com/a/998368717_121293471) puts G
 
 ## Limits and checks
 
-The [school describes six floors](https://cliffordschool.org/about-us/our-campus/). The programme identifies numbered classrooms on the first five. The sixth floor remains exterior scenery. The [gallery layout](international-wing.md), floor colours, signs, connections between wings and stair dimensions are estimates for exploration. The [two gym levels](school-arena.md#which-gym-is-on-the-fourth-floor) are covered separately. These routes do not describe current access to the school.
+The [school describes six floors](https://cliffordschool.org/about-us/our-campus/). The programme identifies numbered classrooms on the first five. The sixth has [room 608](school-inside-rooms.md), from a 2024 poster. The [gallery layout](international-wing.md), floor colours, signs, connections between wings and stair dimensions are estimates for exploration. The [two gym levels](school-arena.md#which-gym-is-on-the-fourth-floor) are covered separately. These routes do not describe current access to the school.
 
 The [walking tests](../tests/school-international.test.mjs) cover both modes, smooth stair heights, rail clearance, open doors, all 15 aisles, drawing budgets and release of distant rooms. [Campus walk](../tests/campus-walk.cjs) checks both routes through Gate 5 and climbs and descends four flights with the regular movement controls. The [guided walk](../tests/school-trail.cjs) follows the turn at 小广场 and all four flights to 510.
