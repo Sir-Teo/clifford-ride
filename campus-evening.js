@@ -89,8 +89,8 @@ export function eveningFittings(ground,trees=[],canopies=[]){
   for(const {tree:[x,z],s} of beds)spot(x-.9,z-s*.7,{reach:7.2,level:.44,lift:6});
   // Ceiling lamps under the first gallery of the kindergarten, flush with
   // the slab. The north and east walks join at the corner of the yard.
-  const play=ground(353,-40)+.081+3.394;
-  for(const [x,z] of [[346.57,-54.4],[353.7,-54.4],[360.3,-54.4],[363.8,-47.4],[363.8,-39.7],[355,-32.6],[348,-32.6]])
+  const play=ground(353,-40)+.081+4.03;
+  for(const [x,z] of [[346.57,-57.2],[353.7,-57.2],[361,-57.2],[366.6,-49.5],[366.6,-37.5],[355.2,-29.8],[346.4,-29.8],[339.9,-49.6],[339.9,-37.4]])
     disc(x,play,z,.13,{reach:8.4,level:.5});
   return list;
 }

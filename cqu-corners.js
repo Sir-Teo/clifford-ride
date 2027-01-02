@@ -4,6 +4,8 @@
 import {DoubleSide,MeshStandardMaterial,SphereGeometry} from './lib/three.module.min.js';
 import {cquPoint,cquRoads} from './cqu-site.js';
 import {cquCars,cquTrees} from './cqu-parking.js';
+import {cquGables} from './cqu-gables.js';
+import {gardenGrowth} from './cqu-growth.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
 
 const ordinal={1:'FIRST',2:'SECOND',3:'THIRD',5:'FIFTH',6:'SIXTH',7:'SEVENTH',8:'EIGHTH',
@@ -201,7 +203,8 @@ function lamp(W,x,z,lift){
   cyl('metal',x,y+.24,z,.034,2.42,'#262725',W.compact?5:6);
   cyl('metal',x,y+2.63,z,.05,.1,'#20211f',6,.12);
   put('cquGlobe',ball,at(x,y+2.91,z),'#f4f1e6');
-  canopyLamps?.push({x,z,h:y+2.91-ground(x,z)});
+  // An opal ball throws sideways as well, so its pool reaches the beds.
+  canopyLamps?.push({x,z,h:y+2.91-ground(x,z),spread:1.24});
   walls.push([x-.06,z,x+.06,z]);
 }
 
@@ -296,5 +299,6 @@ export function cquCorners(W){
       if(open(x+.3,z,1.25))bins(W,x,z,1,(n*5+s.group)%4,.07);
     }
   }
-  return [];
+  cquGables(W);
+  return gardenGrowth(W);
 }

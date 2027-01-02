@@ -51,7 +51,7 @@ run(site.hash,[async(p,quality)=>{
           return;
         }
         b.h=Math.atan2(X-x,z-Z);
-        tick(Math.min(.05,d/5.4));
+        tick(Math.min(.05,d/7.1));
         if(blocked(b.x,b.z)||W.inWater(b.x,b.z)||!clearFoot(b.x,b.z,.3))
           throw Error('Obstruction '+[b.x,b.z]);
         step=Math.max(step,Math.abs(b.y-y));

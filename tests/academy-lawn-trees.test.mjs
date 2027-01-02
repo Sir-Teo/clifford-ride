@@ -17,7 +17,7 @@ test('the rear lawn keeps both gallery walks and the hydrant clear',()=>{
     const c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));
     assert.ok(x-(w*c+d*s)/2>343.2&&z+(w*s+d*c)/2< -83);
   }
-  assert.ok((cells.plain.ni+cells.hedge.ni)/3<480);
+  assert.ok((cells.plain.ni+cells.hedge.ni)/3<620);
   for(const b of Object.values(cells)){
     assert.ok(b.nv>0);
     for(let i=0;i<b.nv*3;i+=3){

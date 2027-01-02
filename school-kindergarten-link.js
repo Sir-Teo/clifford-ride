@@ -3,13 +3,14 @@
 import {lowerDoorWall} from './academy-plaza.js';
 import {dormStone} from './dorm-walk.js';
 
-const west=345.2,east=347.8,yard=-55,lift=.081;
+import {hall,passage} from './school-blue-plan.js';
+const [west,east]=passage,yard=hall.north,lift=.081;
 const lawn=x=>-78.7-(x-338)*.3/47.9;
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const ceiling=ground=>ground(346.5,lawn(346.5))+lift+3.12;
 
 function jambs([x,z],[X,Z]){
-  const back=z===yard&&Z===yard&&Math.min(x,X)===343&&Math.max(x,X)===364.4;
+  const back=z===yard&&Z===yard&&Math.min(x,X)===hall.west&&Math.max(x,X)===hall.east;
   if(!back&&!(Math.min(z,Z)===-79&&Math.max(z,Z)===-78.7&&Math.min(x,X)===338))return;
   const at=u=>[u,back?yard:lawn(u)];
   return x<X?[at(west),at(east)]:[at(east),at(west)];
@@ -49,7 +50,7 @@ export function kindergartenLink(W){
   const row=z=>[west,east].map(x=>section(x,z??lawn(x)));
   const high=([x,,z])=>[x,top,z];
   let prev=row(),light=1;
-  for(const [z,tone] of [[-75,.59],[-64,.56],[-59,.63],[yard,1]]){
+  for(const [z,tone] of [[-75,.59],[-67,.56],[-62.5,.63],[yard,.8]]){
     const [a,d]=prev,[b0,c]=prev=row(z);
     const A=high(a),B=high(b0),C=high(c),D=high(d);
     stone.quad(a,b0,c,d,[0,1,0],[a,b0,c,d].map(([x,,z])=>[x/3.84,z/3.84]),
@@ -59,7 +60,7 @@ export function kindergartenLink(W){
     b.quad(d,c,C,D,[-1,0,0],uv,wall,undefined,[light*.69,tone*.69,tone,light]);
     light=tone;
   }
-  for(const z of [-75,-69.5,-64,-59]){
+  for(const z of [-75,-70,-65,-61]){
     const p=(x,v)=>[346.5+x,top-.023,z+v];
     b.quad(p(-.54,-.11),p(.54,-.11),p(.54,.11),p(-.54,.11),[0,-1,0],uv,lin('#fffde9'));
   }

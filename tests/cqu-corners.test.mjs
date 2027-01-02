@@ -16,7 +16,8 @@ function build(fn,compact){
     if(!buffers.has(m))buffers.set(m,new W.Buf());
     seen.push([m,x,z]);return buffers.get(m);
   };
-  const env={...W,walls,night:[],canopyLamps:lamps,compact,tops:[],mats:{cquBoards:{},cquPlate:{},cquIron:{},shadeMirror:{},foyer:{}},
+  const env={...W,walls,night:[],canopyLamps:lamps,compact,tops:[],fits:compact?undefined:[],
+    cv:()=>[{},new Proxy({},{get:()=>()=>{},set:()=>true})],tx:()=>null,mats:{cquBoards:{},cquPlate:{},cquIron:{},shadeMirror:{},foyer:{}},
     V:(x,y,z)=>new Vector3(x,y,z),buf,at:()=>new Matrix4(),
     box(m,x,y,z,w,h,d){boxes.push([m,x,y,z,w,h,d]);tris+=12},cyl(m,x,y,z,r,h,c,n=14){tris+=4*n},
     beam(){tris+=12},pyr(){tris+=6},put(m,g){tris+=(g.index?.count??g.attributes.position.count)/3},
@@ -52,7 +53,7 @@ test('posts, lamps, bins, gates and booths leave the carriageways clear',()=>{
 
 test('the new street furniture keeps to its triangle budget',()=>{
   const full=built[0].map(b=>Math.round(b.tris)),small=built[1].map(b=>Math.round(b.tris));
-  assert.ok(full.reduce((a,b)=>a+b)<56000,full.join());
-  assert.ok(small.reduce((a,b)=>a+b)<51000,small.join());
+  assert.ok(full.reduce((a,b)=>a+b)<116000,full.join());
+  assert.ok(small.reduce((a,b)=>a+b)<64000,small.join());
   for(const b of built.flat())for(const g of b.buffers.values())for(let i=0;i<g.nv*3;i++)assert.ok(Number.isFinite(g.P[i]));
 });

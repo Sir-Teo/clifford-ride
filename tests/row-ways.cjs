@@ -24,7 +24,7 @@ require('./drive-fixture.cjs')('bike/-121.005/-100.25/0',[async(page,quality)=>{
           if(d<.01)break;
           const {x:X,z:Z,y:Y}=b;
           b.h=Math.atan2(x-X,Z-z);
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/7.1));
           distance+=Math.hypot(b.x-X,b.z-Z);
           step=Math.max(step,Math.abs(b.y-Y));
           if(j===1100)throw Error('Stopped at '+[r.verge,b.x,b.z]);

@@ -1,6 +1,6 @@
 # 祈福英语实验幼儿园 · The five-part window
 
-[Face the presentation bay](../index.html#survey/353.7/-47.7/0/15/72/1.55) or [look from the right](../index.html#survey/355.55/-47.27/344/16/79/1.59). From the [walkable courtyard](../index.html#campus/kindergarten), follow the yellow border north along the east wall and turn left towards the tricycle.
+[Face the presentation bay](../index.html#survey/353.7/-51.9/0/15/72/1.55) or [look from the right](../index.html#survey/355.55/-51.47/344/16/79/1.59). From the [walkable courtyard](../index.html#campus/kindergarten), follow the yellow border north along the east wall and turn left towards the tricycle.
 
 ## Matching the photographs
 
@@ -8,7 +8,7 @@ In [祈福新闻中心’s 21 February 2024 report](https://www.eol.cn/guangdong
 
 The [2021 portrait](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601736395246.jpg) shows the same window rhythm, yellow edge and tricycle. The [wider shot](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601724719981.jpg) shows the awards podium between broad white piers. This supports aligning the podium and tricycle under one frame. The model combines the earlier sports equipment with the clearer architectural view. It omits the seasonal decorations.
 
-[Look beside the brown door](../index.html#survey/349.75/-52.24/16/14/47/1.6). In both February photographs a red fixture sits above a pale box with a dark inset, just outside the door frame. The model estimates its dimensions and leaves its purpose unspecified. Adjacent graduation frames at [03:28.3–03:28.95](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) show round columns and railings along another arcade. The fixture placement comes from the kindergarten photographs alone.
+[Look beside the brown door](../index.html#survey/349.75/-56.44/16/14/47/1.6). In both February photographs a red fixture sits above a pale box with a dark inset, just outside the door frame. The model estimates its dimensions and leaves its purpose unspecified. Adjacent graduation frames at [03:28.3–03:28.95](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) show round columns and railings along another arcade. The fixture placement comes from the kindergarten photographs alone.
 
 Five faces use the existing wall material. Removing the two railing posts entirely concealed in the square piers saves six triangles overall. The [courtyard tests](../tests/school-kindergarten.test.mjs) count 7,006 triangles in full and 7,014 in compact, excluding the ground patch and sign.
 

@@ -1,5 +1,6 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
+import {gateSigns} from './school-gate-signs.js';
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
 import {schoolEastHedge} from './school-east-hedge.js';
 import {schoolEastFront} from './school-east-front.js';
@@ -172,6 +173,7 @@ export function schoolGarage(env){
   if(env.ground(405,-400)<env.ground(398,-388)-1)schoolEastHedge(env);
   const z0=(north+south)/2;
   boothPrint(env,centre,z0,north,soffitLevel(ground));
+  gateSigns(env,centre,z0,north,soffitLevel(ground));
   exitRailSigns(env);
   boothTree(env,centre-.258,ground(centre,z0)+.22,z0-2.815);
   for(const [a,b] of garageOpenings){

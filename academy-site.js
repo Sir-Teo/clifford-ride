@@ -1,3 +1,4 @@
+import {hall as blue} from './school-blue-plan.js';
 import {theatreEdge} from './academy-back-plan.js';
 import {northGalleryLift} from './field-gallery-north.js';
 import {middleGalleryLift} from './field-gallery-middle.js';
@@ -37,9 +38,11 @@ const lower=[
   [294.8,-86.8],[279.4,-86.8],[279.8,-16.4],[314.3,-16.6],[314.3,-23.2],
   // The third well opens into a ground-floor passage to the south.
   // Leave the full passage clear in the walk mesh. Its upper two
-  // storeys bridge the gap in school-rear-walk.js.
-  [327.6,-23.2],[327.6,-16.6],[360.5,-16.8],[360.5,-32],
-  [343,-32],[343,-55],[364.4,-55],[364.4,-8.8],[393.6,-9],
+  // storeys bridge the gap in school-rear-walk.js. The well includes the
+  // open galleries of the blue court, drawn in school-blue-court.js.
+  [327.6,-23.2],[327.6,-16.6],[360.5,-16.8],[360.5,blue.south],
+  [blue.west,blue.south],[blue.west,blue.north],[blue.east,blue.north],
+  [blue.east,blue.south],[364.4,blue.south],[364.4,-8.8],[393.6,-9],
   [393.5,-26.4],[386.1,-26.3],[385.9,-79],[338,-78.7],[337.7,-125.5]
 ];
 const dm=p=>p.flat().map(q=>Math.round(q*10));
@@ -109,8 +112,8 @@ export function academyWall(id,a,b){
     case 767:return Math.max(z,Z)<-124||
       Math.min(x,X)>385&&Math.max(z,Z)<=-9||
       Math.min(x,X)>=337.7&&Math.max(x,X)<=386&&Math.min(z,Z)>=-125.5&&Math.max(z,Z)<=-78.7||
-      Math.min(x,X)>=343&&Math.max(x,X)<=364.4&&
-      Math.min(z,Z)>=-55||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
+      Math.min(x,X)>=blue.west&&Math.max(x,X)<=blue.east&&
+      Math.min(z,Z)>=blue.north||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
       Math.max(z,Z)<-70&&Math.min(z,Z)>-96;
     default:return false;
   }
@@ -215,6 +218,8 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
   // The plaza tiles continue under Administration all the way to the stair.
   if(x>=334.65&&x<342&&Math.abs(z+153.28)<=7.9)return .116;
+  // Paved strip along the front of Lower Elementary.
+  if(x>=281.65&&x<=326.35&&z>=-128.45&&z< -125&&(x<299.65||x>315.65))return .116;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
     if(v>=8){

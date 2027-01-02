@@ -150,22 +150,27 @@ function boundary(W,run){
   const mid=(a+b)/2,angle=Math.atan((edge(b)-edge(a))/(b-a));
   const green=!west&&(n===3||n===4||n===5);
   for(const s of [north,south]){
-    const start=s===north?a:mid,end=s===north?mid:b;
+    // On the C side the blank gable itself stands behind the hedge, as in the
+    // views of 2 May 2017. Only the mouth of the rear alley is walled.
+    const start=s===north?(west?north.z-.1:a):mid,end=s===north?mid:west?south.z+.1:b;
     const pos=s===north?a:b,house=s===north?x:X;
     const limit=west?s.base+2.94:s.base+(n===9?3.67:3.06);
     const top=green&&s===south?ground(edge(pos),pos)+1.28:limit;
     const foot=Math.min(ground(edge(start),start),ground(edge(end),end))-.24;
     const z=(start+end)/2,w=edge(z),len=end-start;
-    box(tile,w,foot,z,.176,top-foot,len,white,angle);
+    box(tile,w,foot,z,.176,top-foot,len,west?'#dcdcd4':white,angle);
     box('plain',w,top,z,.208,.064,len,coping,angle);
     if(green&&s===south){
       box('hedge',w+.22,top-.28,z,.648,1.73,len-.05,[.71,.89,.68],angle);
     }
     if(west&&(s.seed%3||n===6||n===14))services(W,s);
     // Return to the existing garden post without crossing its gate.
-    const d=edge(pos),l=Math.abs(house-d),H=Math.min(top,s.base+2.32);
-    box(tile,(d+house)/2,foot,pos,l+.076,H-foot,.175,white);
-    box('plain',(d+house)/2,H,pos,l+.098,.064,.209,coping);
+    const d=edge(pos);
+    if(!west){
+      const l=Math.abs(house-d),H=Math.min(top,s.base+2.32);
+      box(tile,(d+house)/2,foot,pos,l+.076,H-foot,.175,white);
+      box('plain',(d+house)/2,H,pos,l+.098,.064,.209,coping);
+    }
     walls.push([d,pos,house,pos]);
   }
   if(west&&n>=18&&n<=20)endScreens(W,run,edge);

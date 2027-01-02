@@ -4031,10 +4031,10 @@ function renderWorld(){
   if(mode!=='ride'||fly||!door)return PO.render(S,sdir);
   if(cam.position.y<38&&kindergartenLift(x,z)){
     // At walking height the only long sight line out of the court
-    // passes through both ends of the 3.9 x 15.2 m passage. Keep the
+    // passes through both ends of the 3.9 x 11 m passage. Keep the
     // dorms in range there. The usual projection is needed on exit.
     const far=cam.far;
-    cam.far=Math.abs(x-362.45)<2.14+(-32-z)*.26?126:46;
+    cam.far=Math.abs(x-362.45)<2.14+(-27.8-z)*.355?126:46;
     cam.updateProjectionMatrix();
     try{return PO.render(S,sdir)}
     finally{cam.far=far;cam.updateProjectionMatrix()}

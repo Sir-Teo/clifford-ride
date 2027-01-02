@@ -21,7 +21,7 @@ async function check(page,quality){
       for(let i=0;i<Math.ceil(length/.27)+12;i++){
         const d=Math.hypot(x-b.x,z-b.z);if(d<.01){distance+=length;return}
         b.h=Math.atan2(x-b.x,b.z-z);const y=b.y;
-        tick(Math.min(.05,d/5.4));step=Math.max(step,Math.abs(b.y-y));
+        tick(Math.min(.05,d/7.1));step=Math.max(step,Math.abs(b.y-y));
       }
       throw Error('Blocked at '+[b.x,b.z]+' heading to '+[x,z]);
     }
