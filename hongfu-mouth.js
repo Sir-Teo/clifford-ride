@@ -81,6 +81,9 @@ export function streetMouth(env){
     box('plain',88.3,y-.1,-581.45,1.9,2.1,.05,'#2f8f45');box('metal',88.3,y+2,-581.45,2,.3,.03,'#33383a');
     walls.push([87.3,-581.45,89.3,-581.45]);
   }
+  // Shafts and a pipe run up the street front of the two corner houses.
+  for(const [x,z,w,d] of [[68.8,-580.66,.78,.34],[71.7,-580.6,.38,.22],[58.45,-580.26,.16,.16]])
+    box('plain',x,at(x,z)-.2,z,w,12.2,d,'#dcd6c8');
   // Square pier with a flower pot where the railings end.
   {
     const x=89.9,z=-581.6,y=at(x,z);
