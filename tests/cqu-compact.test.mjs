@@ -58,7 +58,7 @@ test('free ends have one casement per storey and slotted stairs keep their barre
     }
   }
   assert.deepEqual([ends,slots],[272,154]);
-  assert.ok(count<98000,count+' compact street detail vertices');
+  assert.ok(count<105000,count+' compact street detail vertices');
 });
 
 test('the compact openings keep the photographed floor and a recessed room behind each',()=>{

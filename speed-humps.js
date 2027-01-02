@@ -15,6 +15,7 @@ import {gateSurface} from './gate-approach.js';
 import {roadCell} from './road-surface.js';
 import {xueyuanSite} from './school-approach.js';
 import {seg,spatialHash} from './navigation.js';
+import {cquRoads} from './cqu-site.js';
 
 // The two views near z -326 show uninterrupted concrete. The next
 // raised surfaces on each side are the painted tables in luyi-tables.js.
@@ -75,6 +76,21 @@ export function speedHumps(roads,roadH,crossings){
     const x=X-offset*tz,z=Z+offset*tx;
     const point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
     strips.push({x,z,tx,tz,half:offset?2.2:2,count:offset?32:8,point,r,d,offset});
+  }
+  // Narrow diagonal bands across both mouths of each C区 street, just past
+  // the first house. Read from the 2 May 2017 views of every junction.
+  if(D?.cqu)for(const id of cquRoads){
+    const r=roads[id];
+    if(id===4||!r?.n.startsWith('福华'))continue;
+    const back=r.p[0][0]>r.p.at(-1)[0];
+    for(const [X,inward] of [[415,1],[602,-1]]){
+      let k=0;
+      r.p.forEach((p,i)=>{if(Math.abs(p[0]-X)<Math.abs(r.p[k][0]-X))k=i});
+      if(Math.abs(r.p[k][0]-X)>12)continue;
+      const d=3*Math.floor((r.L[k]+(back?-inward:inward)*(inward>0?10.5:12))/3)+1.5;
+      const [x,z,tx,tz]=at(r,d),point=(u,v)=>[x+u*tx-v*tz,z+u*tz+v*tx];
+      strips.push({x,z,tx,tz,half:2.15,count:14,point,r,d,diagonal:true});
+    }
   }
   // In the May 2017 panorama the strip spans both lanes between
   // the row of scooters and the small parking entrance on the east.

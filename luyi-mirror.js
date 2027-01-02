@@ -45,6 +45,12 @@ export function lakeMirror(W,x,z){
   trafficMirror(W,x,z,.24,-.97,'shadeMirror','#c45634','#34443d','#844331',true,16,3);
 }
 
+// Red rim on a green post, opposite the drive off 福华二十五街.
+export function driveMirror(W,x,z,dx,dz){
+  W.mats.shadeMirror??=polished();
+  trafficMirror(W,x,z,dx,dz,'shadeMirror','#c4382c','#39806a','#8d3327',false,24,3);
+}
+
 function trafficMirror({ground,buf,lin,box},x,z,dx,dz,key,rim,green,back,hasHood,N=48,rings=6){
   const y=ground(x,z),radius=.76,centre=new Vector3(x,y+2.38,z);
   const axis=new Vector3(dx,-.096,dz).normalize();

@@ -36,7 +36,7 @@ test('oblique ironwork blends partial coverage and leaves the depth buffer open'
 test('paired gate piers leave 1.9 m clear across each stair',()=>{
   assert.ok(faces.bquTile.length>sites.length);
   assert.equal(faces.cquPlate.length,2*sites.length);
-  assert.equal(faces.cquIron.length,4*sites.length);
+  assert.equal(faces.cquIron.length,2*sites.length);
   assert.ok(walls.every(w=>w.length===4&&w.every(Number.isFinite)));
   assert.ok(Object.values(faces).reduce((sum,b)=>sum+2*b.length,0)<300*sites.length);
   for(const s of sites){

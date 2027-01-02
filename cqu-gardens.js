@@ -9,6 +9,7 @@ import {compactLoggias,cquCompactEnds,photographedStreet,slotStair,streetRelief}
 import {cquTreeWell} from './cqu-parking.js';
 import {wallSeed} from './architecture.js';
 import {spatialHash} from './navigation.js';
+import {sheetUV} from './cqu-corners.js';
 
 const door=10.8,half=.95,apron=.07;
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -206,20 +207,48 @@ function path({s,gate,at,quad,steps,start,end,surface},compact=false){
 
 const iron='#302d29',cream='#e4e0cf',stained='#cbc5b2';
 const strip=n=>[[0,0],[n,0],[n,1],[0,1]];
-function entrance({s,gate,at,post,quad,face,surface,collision}){
+function entrance(entry){
+  const {s,gate,at,post,quad,face,surface}=entry;
   const centre=gate-.24,h=Math.max(s.base+1.85,surface(0,centre)+2.04)-(s.pitched?.76:0);
   const i=cquRoads.indexOf(s.road),x=i%4*192,y=Math.floor(i/4)*120;
   const uv=strip(1).map(([u,v])=>[(x+3+(s.side>0?u:1-u)*186)/768,1-(y+3+(1-v)*114)/720]);
+  porch(entry,10.884,h);
   for(const side of [-1,1]){
     const u=side*1.26;
     post(u,centre,.60,.48,at(u,centre)-.32,h,cream);
     face('cquPlate','#ffffff',u-.154,u+.154,gate+.008,h-.32,h-.128,uv);
-    // Leaves hinged inwards, entirely behind the piers when open.
-    const U=.96*side,V=centre-.965;
-    const y=Math.max(surface(U,V),surface(U,centre))+.12;
-    quad('cquIron',[[U,y,V],[U,y,centre],[U,h-.12,centre],[U,h-.12,V]],iron,strip(3));
-    for(const v of [centre,V])post(U,v,.035,.043,y,h-.125,iron,'metal');
-    collision(U,V,U,gate);
+  }
+}
+
+// Tiled walls run back from the gate piers to the house on both sides of
+// the passage. The residents' notice board hangs on one of them, beside the
+// black door. Seen on 一街 to 二十五街, 2 May 2017. Which wall, the sheets on
+// it and the paper on the door vary by house and are illustrative.
+function porch({s,gate,quad,tile,surface,collision},door,pier){
+  const back=11.34,front=gate-.47,low=s.base-.5;
+  if(front-back<.3)return;
+  const top=[s.base+2.02,pier],seed=wallSeed(s.seed,83);
+  for(const sign of [-1,1]){
+    const a=.965*sign,b=1.09*sign;
+    const side=(u,c,shade)=>quad(tile,[[u,low,back],[u,low,front],[u,top[1],front],[u,top[0],back]],c,undefined,shade);
+    side(a,cream,[.62,.74,.97,.86]);side(b,cream);
+    quad(tile,[[a,top[0],back],[a,top[1],front],[b,top[1],front],[b,top[0],back]],'#d8d4c6');
+    collision(sign*.97,back,sign*.97,gate);
+  }
+  const white='#ffffff',h=Math.max(s.base,surface(0,(back+front)/2));
+  // Read from left to right as seen from inside the passage.
+  const wall=(sign,v,w,y,H,uv)=>{
+    const u=sign*.948,V=v+w,flip=(sign>0)!==(s.side>0);
+    const t=flip?[uv[1],uv[0],uv[3],uv[2]]:uv;
+    quad('cquBoards',[[u,y,v],[u,y,V],[u,y+H,V],[u,y+H,v]],white,t);
+  };
+  const left=-s.side*(seed%5?1:-1),w=Math.min(.8,front-back-.1);
+  wall(left,back+.06,w,h+1.14,w*.88,sheetUV(['board','board1','board2'][seed%3]));
+  wall(-left,back+.05,.13,h+1.22,.2,sheetUV('bell'));
+  if((seed>>4)%5<3){
+    const u=((seed>>7)%2?.33:-.36)+.05*((seed>>9)%3),v=door,t=sheetUV((seed>>4)%5?'pink':'red');
+    const l=s.side>0?u-.1:u+.1,r=s.side>0?u+.1:u-.1,y=s.base+1.28+.05*((seed>>11)%4);
+    quad('cquBoards',[[l,y,v],[r,y,v],[r,y+.26,v],[l,y+.26,v]],white,t);
   }
 }
 
@@ -426,6 +455,7 @@ export function cquStreetDetails(env,sites){
     cquCompactEnds(local);
     if(!streetRelief(e.s))continue;
     compactLoggias(local);
+    porch(local,11.37,Math.max(e.s.base+1.85,e.surface(0,e.gate-.24)+2.04)-(e.s.pitched?.76:0));
     for(const side of [-1,1]){
       const u=side*1.56,U=side*e.s.width/2;
       const high=x=>local.at(x,e.gate)+.86;
