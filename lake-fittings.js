@@ -2,6 +2,7 @@
 // drums and the iron rail with a row of rings are clear in the school's 2023
 // run photograph. The older boat-landing picture shows the same posts standing
 // close together on the south shore and under the twin sails.
+import {lin as colour} from './mesh-buffer.js';
 const tau=Math.PI*2;
 const stone=['#a3947c','#b3a48b','#99896f','#ab9a80'],iron='#1b1f22';
 
@@ -34,7 +35,7 @@ export function bollard(mesh,lin,x,y,z,k=0){
 
 // A run of bollards along a list of points already at foot height. `bars` is
 // left out for stretches nobody can walk up to.
-export function bollardRun({buf,box,beam,lin,V},points,{pitch=1.2,mesh='plain',bars=true,compact=false,first=true,last=true}={}){
+export function bollardRun({buf,box,beam,V,compact,lin=colour},points,{pitch=1.2,mesh='plain',bars=true,first=true,last=true}={}){
   const lengths=[0];
   for(let i=1;i<points.length;i++)
     lengths.push(lengths[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].z-points[i-1].z));
@@ -67,10 +68,9 @@ export function bollardRun({buf,box,beam,lin,V},points,{pitch=1.2,mesh='plain',b
     for(let j=0;j<k;j++){
       const t=(.2+open*(j+.5)/k)/d,cx=a.x+(p.x-a.x)*t,cy=a.y+(p.y-a.y)*t+.812,cz=a.z+(p.z-a.z)*t;
       const q=(r,e)=>[cx+u*r*Math.cos(e),cy+r*Math.sin(e),cz+v*r*Math.cos(e)];
-      for(let e=0;e<8;e++){
-        const A=e*tau/8,B=(e+1)*tau/8;
-        rings.quad(q(.054,A),q(.054,B),q(.036,B),q(.036,A),[-v,0,u],[[0,0],[1,0],[1,1],[0,1]],metal);
-        rings.quad(q(.036,A),q(.036,B),q(.054,B),q(.054,A),[v,0,-u],[[0,0],[1,0],[1,1],[0,1]],metal);
+      for(let e=0;e<7;e++){
+        const A=e*tau/7,B=(e+1)*tau/7;
+        rings.quad(q(.056,A),q(.056,B),q(.035,B),q(.035,A),[-v,0,u],[[0,0],[1,0],[1,1],[0,1]],metal);
       }
     }
   });

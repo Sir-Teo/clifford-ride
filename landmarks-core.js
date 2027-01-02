@@ -914,7 +914,7 @@ function metro(compact=false,items=lakeItems){
 function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false,items=lakeItems){
   if(!wl)return;
   const lv=wl.y;
-  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,details:W.details,Buf:W.Buf};
+  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items,compact,details:W.details,Buf:W.Buf};
   lakePromenade(site,lv);
   lakeRecreation({...site,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
   if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});

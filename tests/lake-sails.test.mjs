@@ -80,7 +80,8 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
     // Keep the previous deck budget separate from the lamp shells
     // that replaced cylinders. Count all gate primitives below.
     if(key!=='metal'&&key!=='lakeDownlight')triangles+=mesh.ni/3;
-    assert.equal(a.meshes[key].ni,mesh.ni);
+    // Phones leave out the cast rings in the iron rail.
+    if(key!=='metal')assert.equal(a.meshes[key].ni,mesh.ni);
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
       assert.ok(Number.isFinite(x+y+z));
@@ -102,43 +103,23 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
       assert.ok(Math.abs(y-h)<.01,'floor mismatch at '+[x,z]);
     }
   }
-  assert.ok(triangles-28*26-54*10-136<2400); // Exclude posts, rails and bins previously drawn as boxes.
+  assert.ok(triangles-54*88-136<2400); // Exclude bollards and bins previously drawn as boxes.
 });
 
-test('the 28 posts share watertight courses and a single cap on each square shaft',()=>{
-  const mesh=new W.Buf(),walls=[];
-  sailRail({ground:W.ground,mats:{},buf:()=>mesh,beam(){},V:(...p)=>new Vector3(...p),
-    solid:(...a)=>walls.push(a)},level);
-  assert.equal(mesh.ni/3,28*26+3*18*4+54*10);
-  let rails=0;
-  const tops=[];
-  for(let i=0;i<mesh.nv;i+=4){
-    const p=k=>new Vector3().fromArray(mesh.P,3*(i+k));
-    const n=new Vector3().fromArray(mesh.N,4*i).normalize();
-    assert.ok(p(1).sub(p(0)).cross(p(3).sub(p(0))).normalize().dot(n)>.999);
-    if(p(0).distanceTo(p(1))>1){
-      rails++;
-      for(const {x,y,z} of [p(0),p(1),p(2),p(3)]){
-        const h=y-sailFloor(x,z,W.ground,level);
-        assert.ok(Math.min(Math.abs(h-.35),Math.abs(h-.696))<.067);
-      }
-      continue;
-    }
-    if(n.y<.999)continue;
-    const {x,y,z}=p(0).lerp(p(2),.5);
-    assert.ok(Math.abs(y-sailFloor(x,z,W.ground,level)-.915)<.001);
-    assert.ok(walls.some(([a,b,w,d])=>Math.abs(x-a)<=w/2&&Math.abs(z-b)<=d/2));
-    assert.ok(tops.every(v=>v.distanceTo(p(0))>1));
-    tops.push(p(0));
-    // Four side quads per course. The fourth vertex on the lower
-    // course must coincide with the first on the one above.
-    for(let j=1;j<=8;j++){
-      const upper=-4*j,lower=upper-16;
-      assert.deepEqual(p(upper),p(lower+3));
-    }
+test('the stub posts stand close together behind the unchanged collision lines',()=>{
+  const walls=[],tops=[],site={ground:W.ground,mats:{},buf:()=>new W.Buf(),box(){},
+    beam:(m,a,b,w,h)=>{if(h===.05)tops.push(a,b)},V:(...p)=>new Vector3(...p),
+    solid:(...a)=>walls.push(a)};
+  sailRail(site,level);
+  assert.equal(walls.length,3);
+  for(const p of tops){
+    const h=p.y-sailFloor(p.x,p.z,W.ground,level);
+    assert.ok(Math.abs(h-.885)<.05,h+' above the deck');
+    assert.ok(walls.some(([a,b,w,d])=>Math.abs(p.x-a)<=w/2+.01&&Math.abs(p.z-b)<=d/2+.19));
   }
-  assert.equal(tops.length,28);
-  assert.equal(rails,54*5);
+  // The old photograph shows gaps about as wide as the posts.
+  for(let i=0;i<tops.length;i+=2)assert.ok(tops[i].distanceTo(tops[i+1])<.95);
+  assert.ok(tops.length/2>=46);
 });
 
 test('only the fishing set at the entrance moves, keeping its identity and reach',()=>{

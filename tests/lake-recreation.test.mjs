@@ -44,10 +44,11 @@ function draw(compact){
   let pixels=0;
   const site={...W,compact,night:[],mats:{white:new MeshStandardMaterial({vertexColors:true})},walls,V:(...args)=>new Vector3(...args),
     buf:m=>buffers[m]??=new W.Buf(),water:noop,put:noop,at:noop,pool:noop,
-    inBld:()=>false,beam:noop,speck:noop,solid:noop,
+    inBld:()=>false,
+    // The upper rail starts on every bollard of the east promenade.
+    beam:(m,a,b,w,h)=>{if(m==='metal'&&w===.044&&h===.05)posts.push([a.x,a.y-.885,a.z])},speck:noop,solid:noop,
     box:(m,x,y,z,w,h,d)=>{
       assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&Math.min(w,h,d)>0);
-      if(m==='white'&&w===.14)posts.push([x,y,z]);
     },
     patch:(x,z,X,Z,d,paint)=>{pixels+=Math.round((X-x)*d)*Math.round((Z-z)*d);paint(pen,X-x,Z-z)},
     hip:(...a)=>houses.push(a),
@@ -206,7 +207,7 @@ test('the upper deck and both floating crossings follow their boards down to the
 
 test('water reaches each wall section on the bend and both sides share the same planted edge',()=>{
   const turf=new W.Buf(),walls=[];
-  const site={...W,V:(...p)=>new Vector3(...p),buf:()=>turf,box:()=>{},
+  const site={...W,V:(...p)=>new Vector3(...p),buf:m=>m==='hedge'?turf:new W.Buf(),box:()=>{},
     beam:(m,a,b,width,h)=>{if(h===.95)walls.push([a,b,width])}};
   for(const [i,a] of lake.entries())if(a[0]>536&&a[1]>700&&a[1]<790)
     promenadeRail(site,a,lake[i+1],level,lake);
