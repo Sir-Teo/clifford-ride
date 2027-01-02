@@ -37,4 +37,4 @@ Compact quality keeps the plain figures. A browser without `DecompressionStream`
 
 Of these numbers only the street count was observed. 139 public panoramas of the estate (2019 to 2022, daytime, dry) showed about four people and 0.03 umbrellas per person. The ages in the crowd lean older than the registered 14 % over 60, because older residents are out more by day. That lean is assumed.
 
-At six of nine fixed cameras the frame has the same or fewer triangles than the crowd before. The others gained at most 2 %. The International square gained 5 to 12 draw calls and the school gate about 30.
+At six of nine fixed cameras the frame has fewer triangles than with the crowd before. The other three gained less than 1 %. Draw calls went up by 3 to 10 in frames of 530 to 830.

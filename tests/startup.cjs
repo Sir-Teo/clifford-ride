@@ -71,7 +71,10 @@ async function assets(page) {
     if (/folk\/.*_near/.test(r.url())) nearRequests++;
   });
   for (const mode of ['mobile','desktop','missing-picture']) {
-    if (mode === 'missing-picture') await page.route('**/folk/granny_yun.webp', r => r.abort());
+    if (mode === 'missing-picture') {
+      await page.route('**/folk/granny_yun.webp', r => r.abort());
+      await page.reload(); // Clear the pictures held in memory.
+    }
     const data = await page.evaluate(async few => {
       const {loadFolk} = await import('./folk.js');
       const {Scene} = await import('./lib/three.module.min.js');
