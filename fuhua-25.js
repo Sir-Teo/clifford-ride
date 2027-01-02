@@ -115,8 +115,8 @@ export function fuhuaCourtGates(W){
   // knee-high strip of leaves on the street side.
   if(!W.compact)gardenIron(W);
   fence(W,mid-5.66,mid-10.9,z,lift);
-  fence(W,mid+5.66,mid+18,z,lift);
-  for(const [a,b] of [[mid-10.9,mid-5.9],[mid+5.9,mid+18]])
+  fence(W,mid+5.66,mid+13.5,z,lift);
+  for(const [a,b] of [[mid-10.9,mid-5.9],[mid+5.9,mid+13.5]])
     clippedHedge(W,()=>z-.62,a,b,.72,.42,[.66,.98,.62],-.14,true);
   return [];
 }

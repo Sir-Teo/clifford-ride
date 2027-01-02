@@ -25,7 +25,8 @@ const hydrants=[2,5,7,9,11,13,16];
 const cell={up:[0,352,78,78],20:[78,352,78,78],no:[0,432,78,78],kids:[78,432,78,78],
   board:[158,352,116,102],board1:[276,352,116,102],board2:[394,352,116,102],
   bell:[158,458,34,52],pink:[196,458,40,52],red:[240,458,40,52],avenue:[256,290,128,58],avenue2:[384,290,128,58],
-  back:[300,470,8,8],green:[330,470,8,8],c25:[350,458,70,52]};
+  back:[300,470,8,8],green:[330,470,8,8],c25:[350,458,70,52],
+  n25:[424,458,40,24],n26:[468,458,40,24],lawn:[424,484,40,26]};
 const plate=n=>{const i=streets.indexOf(n);return [i%4*128,(i>>2)*58,128,58]};
 const uv=([x,y,w,h],e=1)=>[[x+e,y+h-e],[x+w-e,y+h-e],[x+w-e,y+e],[x+e,y+e]].map(([u,v])=>[u/512,1-v/512]);
 
@@ -113,6 +114,13 @@ function paint(cv,size){
   g.fillStyle='#39806a';g.fillRect(326,466,16,16);
   {const [x,y]=cell.c25;g.fillStyle='#24506f';g.fillRect(x,y,70,52);g.fillStyle='#e9eee9';
     g.font='800 15px sans-serif';g.fillText('C',x+35,y+12);g.fillText('25',x+35,y+28);g.font='700 10px sans-serif';g.fillText('Street',x+35,y+43)}
+  // Booth numbers in red and the small green board on the corner lawn.
+  for(const [c,t] of [[cell.n25,'25'],[cell.n26,'26']]){
+    const [x,y,w,h]=c;
+    g.fillStyle='#ece7d8';g.fillRect(x,y,w,h);g.fillStyle='#b5342c';g.font='800 21px sans-serif';g.fillText(t,x+w/2,y+h/2+1);
+  }
+  {const [x,y]=cell.lawn;g.fillStyle='#2c7d6c';g.fillRect(x,y,40,26);g.fillStyle='#e3efe6';
+    g.font='800 11px '+font;g.fillText('C区',x+20,y+9);g.fillRect(x+5,y+17,30,1.6);g.fillRect(x+9,y+21,22,1.4)}
   return canvas;
 }
 
@@ -122,7 +130,9 @@ export function cquSheet({mats,cv,tx},compact){
 export const sheetUV=(name,e)=>uv(cell[name],e);
 
 // Two faced steel plate. (dx,dz) runs along its length.
-function card(W,[x,y,z],dx,dz,w,h,c,back=c){
+export function card(W,[x,y,z],dx,dz,w,h,c,back=c){
+  if(typeof c==='string')c=cell[c];
+  if(typeof back==='string')back=cell[back];
   const b=W.buf('cquBoards',x,z),one=[1,1,1],p=(s,t,d)=>[x+dx*s-dz*d,y+t,z+dz*s+dx*d],a=w/2;
   b.quad(p(-a,0,.012),p(a,0,.012),p(a,h,.012),p(-a,h,.012),[-dz,0,dx],uv(c),one);
   b.quad(p(a,0,-.012),p(-a,0,-.012),p(-a,h,-.012),p(a,h,-.012),[dz,0,-dx],uv(back),one);
@@ -186,10 +196,10 @@ function lamp(W,x,z,lift){
     mats.cquGlobe=new MeshStandardMaterial({vertexColors:true,roughness:.36,emissive:0xffd9a0,emissiveIntensity:0});
     night.push([mats.cquGlobe,1.5,0]);
   }
-  ball??=new SphereGeometry(.215,12,8);
-  cyl('metal',x,y-.3,z,.058,.55,'#20211f',8);
-  cyl('metal',x,y+.24,z,.034,2.42,'#262725',8);
-  cyl('metal',x,y+2.63,z,.05,.1,'#20211f',8,.12);
+  ball??=new SphereGeometry(.215,W.compact?8:11,W.compact?5:7);
+  W.box('metal',x,y-.3,z,.105,.55,.105,'#20211f');
+  cyl('metal',x,y+.24,z,.034,2.42,'#262725',W.compact?5:6);
+  cyl('metal',x,y+2.63,z,.05,.1,'#20211f',6,.12);
   put('cquGlobe',ball,at(x,y+2.91,z),'#f4f1e6');
   canopyLamps?.push({x,z,h:y+2.91-ground(x,z)});
   walls.push([x-.06,z,x+.06,z]);
@@ -226,7 +236,10 @@ export function cquCorners(W){
         return xs.length?end<0?Math.min(...xs):Math.max(...xs):null;
       };
       const S=on(1)??on(-1),N=on(-1)??on(1);
-      const at=(side,d)=>{const x=(side>0?S:N)+end*d;return [x,z(x)+side*(r.w/2+.3)]};
+      // The south row of 十二街 and the north row of 十三街 stop at the
+      // garden, but the signs stand out on 福华路.
+      const garden=end>0&&(n===12||n===13),east=Math.max(S,N);
+      const at=(side,d)=>{const x=(garden?east:side>0?S:N)+end*d;return [x,z(x)+side*(r.w/2+.3)]};
       const faces=((end<0?west:east)[n]??'').split(' ').filter(Boolean);
       let side=end<0?1:-1;
       if(faces[0]==='N'||faces[0]==='S')side=faces.shift()==='N'?-1:1;
@@ -237,6 +250,13 @@ export function cquCorners(W){
         gooseneck(W,x,Z,-end,0,plate(n),.07);
       }
       if(faces.length){const [x,Z]=at(side,.78);post(W,x,Z,end,0,faces,.07)}
+      if(n===25&&end<0){
+        // A small plate of its own on a black post.
+        const [x,Z]=at(1,1.5),y=ground(x,Z)+.07;
+        W.cyl('metal',x,y-.3,Z,.03,2.5,'#26292a',8);
+        card(W,[x-.03,y+1.72,Z],0,1,.58,.44,'c25','back');
+        W.walls.push([x-.045,Z,x+.045,Z]);
+      }
       if(n===9&&end<0){const [x,Z]=at(-1,1.3);gooseneck(W,x,Z-2.6,0,-1,cell.avenue,.07)}
       if(n===13&&end<0){
         const [x,Z]=at(-1,1.35),q=Z-3.1,y=ground(x,q)+.07;

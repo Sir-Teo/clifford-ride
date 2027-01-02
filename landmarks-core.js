@@ -95,6 +95,7 @@ import {eastPortals} from './east-portals.js';
 import {cquLinks} from './cqu-links.js';
 import {cquCorners} from './cqu-corners.js';
 import {fuhuaCourtGates} from './fuhua-25.js';
+import {cquLawn} from './cqu-lawn.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
 import {fuhuaFronts} from './fuhua-courts.js';
@@ -811,8 +812,8 @@ function northernApproaches(site,items=lakeItems){
   if(W.D.aqu&&W.D.bqu)eastPortals(site);
   if(W.D.cqu)items.push(...cquAvenue(site),...cquLinks({...site,put,at,canopyLamps}));
   if(W.D.cqu){
-    const corner={...site,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid};
-    items.push(...cquCorners(corner),...fuhuaCourtGates(corner));
+    const corner={...site,compact:!!site.compact,D:W.D,roads:W.roads,put,at,cyl,beam,V,pyr,canopyLamps,night,mats,cv,tx,solid};
+    items.push(...cquCorners(corner),...fuhuaCourtGates(corner),...cquLawn(corner));
   }
   if(W.D.cqu)items.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);

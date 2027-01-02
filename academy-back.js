@@ -30,7 +30,7 @@ function floor(W,m,x,X,z,Z,lift,c,s=.21){
 }
 
 // ---- angled bays, kerb and the planted edge
-const gaps=[[gate.n-4.6,-141.2],[nursery.n-.6,nursery.s+.6]];
+const gaps=[[gate.n-4.6,-141.2],[-86.6,-77.9],[nursery.n-.6,nursery.s+.6]];
 const openBay=z=>!gaps.some(([a,b])=>z>a&&z<b);
 function bays(W){
   const {ground}=W;
