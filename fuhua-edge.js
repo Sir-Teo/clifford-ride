@@ -187,6 +187,11 @@ export function fuhuaEdge(W,runs){
   oddments(W,first.axis);
 }
 
+// Paved yard south of the last shop, where cars stand in 1546032219B. Its
+// depth is not visible and is inferred.
+const yard=[609.1,626.6,-384.3,-376.6];
+export const inFuhuaYard=(x,z,pad=0)=>x>yard[0]-pad&&x<yard[1]+pad&&z>yard[2]-pad&&z<yard[3]+pad;
+
 // Single things along the road, each placed from the bearing and rough
 // distance in its view, so give or take a metre. Ending digits of the stops:
 // 1546136809B lean-to, hedge and bay. 1546226939B lean-to and gate.
@@ -224,6 +229,16 @@ function oddments(W,axis){
       box('metal',x+.04,y,z+t,.03,1.95+.22*Math.cos(t*1.7),.03,'#191817');
     }
     for(const h of [.12,1.05,1.85])box('metal',x+.03,y+h,z,.035,.05,1.86,'#191817');
+  }
+  {
+    const [l,r,a,b]=yard,B=buf('lane',617,-380),c=lin('#b3b7b8'),P=(x,z)=>[x,ground(x,z)+.045,z];
+    for(let i=0;i<9;i++)for(let j=0;j<4;j++){
+      const x=l+(r-l)*i/9,X=l+(r-l)*(i+1)/9,z=a+(b-a)*j/4,Z=a+(b-a)*(j+1)/4,q=[P(x,z),P(x,Z),P(X,Z),P(X,z)];
+      B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.31,z*.31]),c);
+    }
+    for(const z of [a,b])for(let i=0;i<9;i++){
+      const x=l+(r-l)*(i+.5)/9;box('kerb',x,ground(x,z)-.1,z,(r-l)/9,.22,.14,'#8d908d');
+    }
   }
   // Pale sealed patch in the southbound lane.
   {

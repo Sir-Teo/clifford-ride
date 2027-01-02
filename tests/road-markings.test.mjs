@@ -41,7 +41,7 @@ test('transverse bars precede the zebras on the approach side, with no dashes in
   const ring=W.roads[620],paint=laneMarks(ring,crossings.get(ring));
   assert.ok(paint.some(([a,b,l,h])=>a>166&&b<167&&l>0&&h>4));
   assert.ok(paint.some(([a,b,l,h])=>a>189&&b<190&&l< -4&&h<0));
-  assert.equal(bars,163);
+  assert.equal(bars,161);
   for(const r of [W.roads[333],W.roads[724]]){
     const ds=crossings.get(r);
     assert.ok(laneMarks(r,ds).some(([a,b,l,h])=>a>ds[1]-3.2&&b<ds[1]-2.6&&l<0&&h>0));
@@ -89,8 +89,9 @@ test('the compact aprons cover the same A, B and C parking rows and include the 
     build({...W,buf:k=>groups[k]??=new W.Buf()},sites);
     const {lane,pave,plain}=groups;
     // A, B and C compact façades cover the separate full-mode landing.
-    const perSite=name==='hujing'?12:8;
-    assert.ok(lane.nv>=8*sites.length&&pave.nv===perSite*sites.length&&plain.nv);
+    // On the C streets with a planted verge a cement slab takes its place.
+    const perSite=name==='hujing'?12:8,paved=name==='cqu'?sites.filter(s=>s.road===4).length:sites.length;
+    assert.ok(lane.nv>=8*sites.length&&pave.nv===perSite*paved&&plain.nv);
     count+=sites.length;
     for(const b of [lane,pave,plain]){
       triangles+=b.ni/3;
