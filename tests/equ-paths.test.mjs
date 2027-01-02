@@ -8,10 +8,13 @@ import {rowBoundary,equPoint} from '../equ-site.js';
 import {rowDoors} from '../equ-row.js';
 import {equGardens,terraceFences} from '../equ-gardens.js';
 import {equCars} from '../equ-parking.js';
+import {raised} from '../lake-drive-plan.js';
 W.setData(data);
 W.prepRoads();
 const {sites}=W.D.equ;
-const paths=equPaths(sites,W.ground,W.roads);
+// The two lake rows stand on gardens above the natural ground.
+const ground=raised(W.ground);
+const paths=equPaths(sites,ground,W.roads);
 
 test('every door reaches a street or a shared walk through the blocks',()=>{
   assert.equal(paths.walks.filter(t=>t.n).length,158+20+48);
@@ -27,7 +30,7 @@ test('every door reaches a street or a shared walk through the blocks',()=>{
     if(w.n){
       assert.ok(w.rise>=-.04&&w.rise<.185);
       assert.ok((w.end-w.start)/w.n>.24);
-      assert.ok(Math.abs(paths.lift(...w.a)+W.ground(...w.a)-w.y)<.025);
+      assert.ok(Math.abs(paths.lift(...w.a)+ground(...w.a)-w.y)<.025);
     }
     for(let u=.5;u<w.length;u+=.25){
       const [x,z]=w.point(u);
@@ -43,7 +46,7 @@ test('every door reaches a street or a shared walk through the blocks',()=>{
 });
 test('approach paving and stair risers have valid geometry',()=>{
   const B=new W.Buf();
-  drawEquPaths({buf:()=>B,ground:W.ground,lin:W.lin},paths);
+  drawEquPaths({buf:()=>B,ground:ground,lin:W.lin},paths);
   assert.ok(B.ni>50000&&B.ni<300000);
   assert.ok(B.P.subarray(0,3*B.nv).every(Number.isFinite));
 });
@@ -52,7 +55,7 @@ test('approach paving and stair risers have valid geometry',()=>{
 test('the collision ring allows a rider between the jambs of all 158 recessed entrances',()=>{
   let n=0;
   for(const s of sites)if(s.side){
-    const doors=rowDoors(s,W.ground),ring=rowBoundary(s,doors);
+    const doors=rowDoors(s,ground),ring=rowBoundary(s,doors);
     const fences=terraceFences(s,doors);
     for(const {u,v} of doors){
       for(const {l,r,d} of fences){
@@ -71,8 +74,8 @@ test('the collision ring allows a rider between the jambs of all 158 recessed en
 });
 
 test('trees and clipped hedges keep the steps, kerbs and parking clear',()=>{
-  const cars=equCars(sites,W.ground,W.roads,paths);
-  const planted=()=>equGardens(sites,W.ground,W.roads,cars,paths),plants=planted();
+  const cars=equCars(sites,ground,W.roads,paths);
+  const planted=()=>equGardens(sites,ground,W.roads,cars,paths,W.ground),plants=planted();
   assert.deepEqual(plants,planted());
   const counts=[0,0,0];
   for(const {x,z,k,s} of plants){
@@ -90,7 +93,8 @@ test('trees and clipped hedges keep the steps, kerbs and parking clear',()=>{
 
 test('adjacent wings share one strip of paving and keep both entrance spurs',()=>{
   const alleys=paths.walks.filter(w=>!w.n&&!w.road);
-  assert.equal(alleys.length,31);
+  // 31 passages, and the walk round each of the 15 blocks over the lake.
+  assert.equal(alleys.length,46);
   for(const [i,w] of alleys.entries()){
     const mid=w.point(w.length/2);
     for(const other of alleys.slice(i+1))

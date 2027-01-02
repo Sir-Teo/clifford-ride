@@ -5,8 +5,9 @@ import {eastCourtTrees} from './equ-east-court.js';
 import {equPoint} from './equ-site.js';
 import {seg,spatialHash} from './navigation.js';
 import {rng} from './world.js';
+import {terrace} from './lake-drive-plan.js';
 
-export function equGardens(sites,ground,roads,cars,paths){
+export function equGardens(sites,ground,roads,cars,paths,natural=ground){
   const plants=[],taken=spatialHash(8),limits=spatialHash(20);
   for(const i of [4,9,10,192,620,622,651,673,674,675,676,677,678,679,680,681,682,683]){
     const r=roads[i],w=r.w*.5+(r.s?2.1:0);
@@ -64,7 +65,15 @@ export function equGardens(sites,ground,roads,cars,paths){
     }
   }
   eastCourtTrees(place);
-  return plants;
+  // On the raised gardens over 环湖北路 only shrubs stand near the railing.
+  return plants.filter(t=>{
+    const y=terrace(natural,t.x,t.z);
+    if(y!==undefined){
+      if(t.z>355&&t.k<2)return false;
+      t.lift=Math.max(0,y-natural(t.x,t.z));
+    }
+    return !(t.z>355&&t.z<372&&t.x>245&&t.x<545&&y===undefined);
+  });
 }
 
 // The terrace photographs show short white plinths with black iron
@@ -85,6 +94,11 @@ export function terraceFences(s,doors){
     edge=u+gap;
   }
   return spans;
+}
+
+export function gardenGlass(mats){
+  mats.equGlass??=new MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.48,
+    roughness:.24,depthWrite:false,side:DoubleSide,forceSinglePass:true});
 }
 
 // Glazed infill on the walk-up type with the full-height stair window.
@@ -109,8 +123,7 @@ export function drawTerraceFences(env,s,doors){
     if(glazed){
       box('metal',x,h+.084,z,r-l,.037,.039,iron,-s.a);
       const [X,Z]=a,[U,V]=b,n=[-t*s.side,0,c*s.side];
-      mats.equGlass??=new MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.48,
-        roughness:.24,depthWrite:false,side:DoubleSide,forceSinglePass:true});
+      gardenGlass(mats);
       buf('equGlass',x,z).quad([X,h+.097,Z],[U,h+.097,V],[U,h+.963,V],[X,h+.963,Z],
         n,[[0,0],[1,0],[1,1],[0,1]],[.38,.69,.64],undefined,[.54,.54,.99,1]);
       box('metal',x,h+.098,z,.019,.864,.034,'#b2c6bf',-s.a);

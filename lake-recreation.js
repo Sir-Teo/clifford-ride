@@ -30,7 +30,7 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   const cream='#e9dfc0',dark='#544e40';
   solid(x,z,w,d,yaw);
   if(x>550){
-    box('plain',x,y-.65,z,w,3.06,d,cream,yaw);
+    box('plain',x,y-.65,z,w,3.06,d,'#e7e4d9',yaw);
     box('plain',x,y+2.31,z,w+.6,.16,d+.8,ivory,yaw);
     for(const v of [-.96,.96]){
       const X=x-1.32+v*Math.sin(yaw),Z=z+v+1.32*Math.sin(yaw);
@@ -60,7 +60,7 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   let prev=-b;
   // Two ridges, overhanging red tiles and a cream fascia.
   for(const s of [-1,1]){
-    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#d7a789',0,0,-s*.35);
+    box('tile',x+s*1.58,y+3.092,z,3.43,.115,d+.9,'#a8877c',0,0,-s*.35);
     p(s*3.13,0,2.405,.17,d+.96,.207,ivory);
   }
   for(const s of [-1,1]){

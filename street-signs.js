@@ -1,4 +1,5 @@
 import {firstBend,eastPlate,southPlate} from './luyi-first-east.js';
+import {driveSign} from './lake-drive-plan.js';
 import {qiRoad,qiPole} from './qingyi-south.js';
 // Guangzhou street plates. See docs/street-signs.md for sources and scope.
 import * as T from './lib/three.module.min.js';
@@ -234,7 +235,7 @@ export function bladeGeometry(){
 }
 
 export function streetSigns(scene,roads,index,streetName,compact=false){
-  const sites=signSites(roads,index,streetName).filter(s=>!s.meadows),materials=new Map(),blade=bladeGeometry();
+  const sites=signSites(roads,index,streetName).filter(s=>!s.meadows&&!(roads[620]?.lakeDrive&&driveSign(s))),materials=new Map(),blade=bladeGeometry();
   const group=new T.Group(),matrix=new T.Matrix4();
   // A flared foot, two collars and a tapered post in one shared profile.
   const profile=[[.092,0],[.092,.07],[.067,.09],[.055,.42],[.062,.43],[.062,.47],

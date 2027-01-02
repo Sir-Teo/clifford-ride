@@ -10,6 +10,7 @@ import {crown,fernCard,litterMat,philodendron,random,rock,shoot} from './lake-gr
 import {beachWidth,mossAt,sandHeight} from './lake-island.js';
 import {shoreField} from './lake-shore.js';
 import {onPier} from './lake-pier.js';
+import {wallZ,gardens,gardenLevel} from './lake-drive-plan.js';
 
 const tau=Math.PI*2,uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
 const green='#214b3b',cjk='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
@@ -303,15 +304,15 @@ function bowls(site){
 }
 
 // ---- 环湖北路: the retaining wall under the terrace, wholly grown over
-// It is open at the three stair doors, which the real wall may not be: the
-// terrace behind stands at street level in the game.
-export const creeperWall={runs:[[478,490.9],[493.6,509.7],[512.5,528.3],[531.2,544]],z:361.9,h:4.15};
+// The rubble, coping and railing behind it come from lake-drive.js.
+export const creeperWall={runs:[[472,541]],z:wallZ};
 function creepers(site){creeperWall.runs.forEach(([a,b],i)=>creeperRun(site,a,b,3107+i*97))}
 function creeperRun(site,a,b,seed){
-  const {buf,ground,put,at,walls,box,beam,V,compact,items}=site,{z,h}=creeperWall;
+  const {buf,ground,put,at,compact,items}=site,{z}=creeperWall;
   const wall=buf('hedge',(a+b)/2,z),bare=buf('plain',(a+b)/2,z),L=b-a,n=Math.round(L/1.6),step=L/n,rows=5;
   const rand=(s=>()=>((s=Math.imul(1664525,s)+1013904223>>>0)/4294967296))(seed);
-  const top=x=>ground(x,z)+h-.9*Math.max(0,(x-532)/12)**2,low=x=>ground(x,z+.3)-.25;
+  const top=x=>gardenLevel(ground,gardens.findIndex(([p,q])=>x>=p&&x<=q+.01))-.05,low=x=>ground(x,z+.3)+.1;
+  const h=4.2;
   // Dark stems and shade against the masonry. The leaves stand off it.
   const grid=[];
   for(let i=0;i<=n;i++){
@@ -328,7 +329,7 @@ function creeperRun(site,a,b,seed){
   // Ivy shoots overlap like shingles, thin under the fronds where the picture
   // shows bare stems, and spill over the coping and round both door jambs.
   const leaf=buf('dquFoliage',(a+b)/2,z),greens=[[.3,.3,.33],[.4,.37,.33],[.24,.27,.3],[.52,.46,.3],[.34,.33,.38]];
-  const ivy=compact?1.9:8.5;
+  const ivy=compact?1.5:7.6;
   for(let i=0,m=Math.round(L*h*ivy);i<m;i++){
     const x=a+((i*.618034)%1)*L,t=((i*.7548777+.3*Math.sin(i))%1+1)%1,bare=t>.3&&t<.56&&Math.sin(x*1.3)+.5*Math.sin(x*3.1)>-.5;
     if(bare&&i%4)continue;
@@ -337,32 +338,13 @@ function creeperRun(site,a,b,seed){
   }
   for(let x=a;x<b;x+=compact?.6:.27)
     shoot(leaf,x+.2*rand(),top(x)+.3,z+.02,Math.PI/2+(rand()-.5),.6+.5*rand(),.5,.3+.16*rand(),4+(rand()*3|0),greens[rand()*5|0].map(v=>v*1.1));
-  for(const [x,A] of [[a,Math.PI],[b,0]])for(let i=0;i<(compact?8:22);i++)
-    shoot(leaf,x,low(x)+(top(x)-low(x))*((i*.618034)%1)+.25,z+.1-.5*rand(),A+(rand()-.5)*1.1,.45+.3*rand(),.42,.16+.14*rand(),4+i%3,greens[i%5].map(v=>v*.75));
-  // Masonry behind, seen over the coping and at both ends.
-  const cap=lin('#aba290'),face=lin('#6d6555'),back=z-.45;
-  for(let i=0;i<n;i+=2){
-    const x=a+i*step,X=Math.min(b,x+2*step),q=(u,v,w)=>[u,v,w];
-    bare.quad(q(x,top(x)+.12,back),q(X,top(X)+.12,back),q(X,top(X)+.12,z+.12),q(x,top(x)+.12,z+.12),up,uv,cap);
-    bare.quad(q(X,top(X)-.06,z+.12),q(x,top(x)-.06,z+.12),q(x,top(x)+.12,z+.12),q(X,top(X)+.12,z+.12),[0,0,1],uv,cap);
-    bare.quad(q(x,ground(x,back)-.2,back),q(X,ground(X,back)-.2,back),q(X,top(X)+.12,back),q(x,top(x)+.12,back),[0,0,-1],uv,face);
-    const A=V(x,top(x)+.12,z-.15),B=V(X,top(X)+.12,z-.15),lift=(p,d)=>V(p.x,p.y+d,p.z);
-    for(const d of [.1,.92])beam('metal',lift(A,d),lift(B,d),.04,.045,'#191d1d');
-    for(let j=0;j<(compact?4:16);j++){
-      const t=j/(compact?4:16);
-      box('metal',x+(X-x)*t,A.y+(B.y-A.y)*t+.05,z-.15,j?.018:.05,j?.87:1,j?.018:.05,'#191d1d');
-    }
-  }
-  for(const [x,s] of [[a,-1],[b,1]])
-    bare.quad([x,ground(x,z)-.3,back],[x,ground(x,z)-.3,z+.1],[x,top(x)+.12,z+.1],[x,top(x)+.12,back],[s,0,0],uv,face);
-  walls.push([a,z+.2,b,z+.2],[a,back,b,back],[a,back,a,z+.2],[b,back,b,z+.2]);
   // A shaggy band of fronds at mid height over ropes of dead stalks and roots.
   for(let x=a+.7;x<b-.5;x+=(compact?1.25:.8)+rand()*.5){
-    const y=low(x)+(top(x)-low(x))*(.55+.2*rand()),s=.95+.6*rand(),f=.7+.6*rand(),many=compact?7:12;
+    const y=low(x)+(top(x)-low(x))*(.55+.2*rand()),s=.95+.6*rand(),f=.7+.6*rand(),many=compact?6:12;
     for(let k=0;k<many;k++)
       fernCard(leaf,x+.1*(rand()-.5),y+.12*rand(),z+.2,Math.PI/2+(k/(many-1)-.5)*2.9+.2*rand(),s*(.75+.35*rand()),
         [.34*f,.36*f,.44*f],{rise:.25+.65*rand(),fall:1.2,width:.4});
-    for(let k=0;k<(compact?5:20);k++){
+    for(let k=0;k<(compact?5:17);k++){
       const q=(k%2?.22:-.2)+(rand()-.5)*.26,l=.5+1.3*rand()**.7,d=z+.2+.2*rand(),w=.008+.013*rand(),f=.5+.7*rand(),lean=(rand()-.25)*.28;
       const first=bare.nv,c=lin(['#4d3d33','#64503f','#3b2e27','#75665a'][k%4]);
       for(const [t,e] of [[0,1],[.5,1.6],[1,.3]])for(const g of [-1,1])
@@ -373,7 +355,7 @@ function creeperRun(site,a,b,seed){
   // Hibiscus and ixora make a low leafy bank at the west end. Elephant ears
   // take over farther east, as in the picture.
   for(let i=0,x=a+.3;x<b-.2;i++,x+=.5+rand()*.22){
-    const v=z+.62+.55*rand(),y=ground(x,v),east=x>500;
+    const v=z+.5+.45*rand(),y=ground(x,v)+.28,east=x>505;
     if(!east||i%2)items?.push({x,y:y-.08,z:v,k:2,s:.82+.34*rand(),stretch:.92+.4*rand(),azimuth:i*2.4,c:[.5+.3*rand(),.72+.2*rand(),.46],circuit:true});
     if(east||i%4===0){
       const s=.5+.4*rand();
@@ -381,8 +363,7 @@ function creeperRun(site,a,b,seed){
     }
   }
   for(const [x,h] of [[480.4,.66],[481.9,.57],[482.3,.8],[500.3,.74]]){
-    if(x<a||x>b)continue;
-    const v=z+1.25,y=ground(x,v)+h;
+    const v=z+1.05,y=ground(x,v)+h+.28;
     for(let i=0;i<5;i++){
       const a=i*tau/5,p=(r,t,d)=>[x+r*Math.cos(t),y+r*Math.sin(t),v+.28+d];
       bare.quad(p(.012,a,0),p(.075,a-.5,.03),p(.1,a,.035),p(.075,a+.5,.03),[0,0,1],uv,lin('#c72c22'));
