@@ -28,7 +28,9 @@ for(const compact of [true,false]){
     assert.ok(hall);
     assert.ok(!scene.getObjectByName(label('library')),'no rooms on a flyover');
     assert.ok(hall.children.length<=7);
-    assert.ok(hall.children.reduce((n,m)=>n+m.geometry.index.count/3,0)<4000);
+    // Tile joints, tilted sashes, bins and the first-aid sign added 1,700.
+    const size=hall.children.reduce((n,m)=>n+m.geometry.index.count/3,0);
+        assert.ok(size<5200,String(size));
     assert.equal(door.pass(X+1.46,fairZ),false);
     for(const {id,z,h} of passageRooms){
       if(!passageWidth[id])continue;
