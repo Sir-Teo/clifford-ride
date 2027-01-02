@@ -4,7 +4,7 @@
 const timber='#a4582b',dark='#7d3f1f',pale='#d3a264',turf='#3f8d37';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 export const mound={x:722.9,z:748.9,a:3.1,b:2.75,h:1.3};
-export const sand={x:735.6,z:748.5,r:3.7};
+export const sand={x:735.6,z:748.8,r:3.3};
 
 export function lakesideGarden(W){
   const {box,cyl,lin,buf}=W,Y=(x,z)=>W.ground(x,z);

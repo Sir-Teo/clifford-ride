@@ -9,6 +9,7 @@ import {creeper} from './academy-lawn.js';
 import {vergeSprays,clippedGlobe} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
+import {courtGames} from './school-front-fittings.js';
 import {skippingStation,shadeStation} from './school-skipping.js';
 import {sportsPanels,westField,shadeWestField,standBins} from './school-sports-panels.js';
 import {sportsLayout,paintedCourt,sideline,laneWidth} from './school-sports-layout.js';
@@ -1092,6 +1093,7 @@ export function makeSchoolSports(env,data){
   northBend(env,y);
   sportsPanels(env,y);
   skippingStation(env,y);
+  courtGames(env);
   approachLight(env);
   for(const frame of p.goals)goal(env,y,frame);
   for(const [x,z,face] of p.masts)flood(env,x,y,z,face);

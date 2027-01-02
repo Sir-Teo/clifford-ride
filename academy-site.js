@@ -215,6 +215,8 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
   // The plaza tiles continue under Administration all the way to the stair.
   if(x>=334.65&&x<342&&Math.abs(z+153.28)<=7.9)return .116;
+  // Paved strip along the front of Lower Elementary.
+  if(x>=281.65&&x<=326.35&&z>=-128.45&&z< -125&&(x<299.65||x>315.65))return .116;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
     if(v>=8){
