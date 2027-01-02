@@ -1,3 +1,4 @@
+import {columnWraps} from './school-column-wrap.js';
 // International School lightwell. See docs/grad-backgrounds.md for the
 // two references to the court and the limits of the corridor reconstruction.
 export const wellViews=[
@@ -385,6 +386,9 @@ function lobby(W,r,onlyLobby=false){
     for(let j=-1;j<=1;j++)W.panel('plain',d*4.099,1.079,12.602+j*.713,.67,1.414,-d*pi/2,'#495456');
     b(d*4.141,0,13.714,.199,2.596,.137,'#c6b79e');
   }
+  // The headings turn towards the door and the guidance office. The first
+  // wrap starts a quarter turn before its letters.
+  columnWraps(W,[[-2.249,13.24,-pi/2+.25],[2.249,13.24,pi/2+.15]]);
   // 03:34.72–87. A two-tone card on the right column, offset towards
   // the aisle. The line of small print is indistinct in both frames.
   W.panel('plain',2.143,1.646,13.567,.244,.148,-.31,'#b27374');

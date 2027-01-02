@@ -77,7 +77,8 @@ for(const compact of [true,false])test(id+' studio doorway, table aisles and ret
       }
       assert.ok(x<=-4.79&&Math.abs(z-1.46)<.42,'Missed sill from '+[u,v]);
     }
-    assert.equal(meshes.length,8);
+    // The art room's painted wall is one further sheet.
+    assert.equal(meshes.length,id==='art'?9:8);
     assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(id==='art'?33020:25000));
   }finally{
     room?.dispose();

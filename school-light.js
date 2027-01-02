@@ -186,6 +186,15 @@ float tooth(vec3 p){
   q+=dot(q,q.yzx+19.19);
   return fract((q.x+q.y)*q.z)-.5;
 }
+#ifdef ROOM_FINE
+// Smooth noise through the corners of a cell, for plaster and slow wear.
+float cloud(vec3 p){
+  vec3 i=floor(p),f=fract(p);f*=f*(3.-2.*f);
+  vec2 e=vec2(.5,1.5);
+  return mix(mix(mix(tooth(i+e.xxx),tooth(i+e.yxx),f.x),mix(tooth(i+e.xyx),tooth(i+e.yyx),f.x),f.y),
+    mix(mix(tooth(i+e.xxy),tooth(i+e.yxy),f.x),mix(tooth(i+e.xyy),tooth(i+e.yyy),f.x),f.y),f.z);
+}
+#endif
 float transom(vec3 p,vec3 r){
   float direction=dot(r,windowN);
   if(direction<.07)return 0.;
@@ -227,6 +236,16 @@ vec3 bounceLight(vec3 base){
     light+=lampTone*pool*(.64+.36*n.y)*(1.-.5*overhead);
   }
   light*=1.+coarse*.067+fine*.094;
+#ifdef ROOM_FINE
+  // Rolled paint has a low relief that catches light from above. It is
+  // drawn within about three metres and only on matt, unprinted surfaces.
+  light*=1.+.045*cloud(schoolP*2.1)+.025*cloud(schoolP*6.7);
+  float near=(1.-smoothstep(.0022,.0065,scale))*step(polish,.2)*step(.01,polish)*(1.-.6*abs(n.y));
+  if(near>0.){
+    vec3 lean=vec3(.4,.8,.45);lean-=n*dot(lean,n);
+    light*=1.+near*.2*(cloud(schoolP*128.)-cloud(schoolP*128.+lean*.55));
+  }
+#endif
   float direct=local.b*(.26+.74*max(0.,dot(n,roomSun)));
   light+=sunTone*direct;
   // The floor and the lacquer on horizontal furniture catch a soft
@@ -372,7 +391,7 @@ export function roomLighting(){
       const finish=m===mats.plain ? .16 : m===mats.metal ? .23 :
         polished.some(k=>mats[k]===m) ? .42 : 0;
       const roofed=!sunlit;
-      m.customProgramCacheKey=()=>roofed?'room-volume':'yard-volume';
+      m.customProgramCacheKey=()=>(roofed?'room-volume':'yard-volume')+(compact?'':'-fine');
       m.onBeforeCompile=s=>{
         Object.assign(s.uniforms,sky);
         s.uniforms.roomWash={value:day};s.uniforms.lampRig={value:rig};
@@ -390,6 +409,7 @@ export function roomLighting(){
             float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z)),knee=.35,span=.52;
             if(peak>knee)outgoingLight*=(knee+span*(1.-exp(-(peak-knee)/span)))/peak;
             #include <opaque_fragment>`);
+        if(!compact)s.fragmentShader='#define ROOM_FINE\n'+s.fragmentShader;
         if(roofed)sealed(s);
       };
     }
