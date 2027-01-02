@@ -44,7 +44,7 @@ test('three detail levels reach the same secondary forks without changing the di
         assert.ok(mean(ring(0))>mean(ring(2*(sides+1)))*1.2);
         assert.ok(Math.max(...ring(0))<.5);
         const cut=p.count-1;
-        assert.ok(p.getY(cut)>1&&p.getY(cut)<2.3);
+        assert.ok(p.getY(cut)>1&&p.getY(cut)<2.7);
         assert.ok(radius(cut)<.5);
       }
       const vertices=Array.from({length:p.count},(_,i)=>new Vector3().fromBufferAttribute(p,i));

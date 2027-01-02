@@ -35,7 +35,7 @@ export function streetTree(seed,kind,rng){
   const between=(a,b,t,twist,radius,y)=>a.clone().lerp(b,t).add(polar(twist,radius,y));
   const bearing=r()*tau,lean=bearing+2.53,root=V(0,-.14,0);
   // The two forms of a kind divide at clearly different heights.
-  const split=(upright?2.05:1.9)+r()*.39+(seed%2?-.09:.55);
+  const split=(upright?2.4:1.9)+r()*.39+(seed%2?-.09:.55);
   const chest=polar(lean,(bloom?.1:.15)+r()*.11,split*scale);
   const trunk=[root,polar(lean+.6,.03,.24),polar(lean-(bloom?.52:1.3),bloom?.082:.15,split*scale*.51),chest];
   const girth=(bloom?.224:upright?.125:.137)*(.94+r()*.15)*scale;
