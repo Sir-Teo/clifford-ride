@@ -9,17 +9,17 @@ const yellow=[.72,.42,.05],black=[.028,.028,.03],white=[.76,.76,.73],rubber=[.05
 const red=[.52,.05,.035],blue=[.03,.12,.33],navy=[.03,.045,.1],up=[0,1,0];
 const corner=[[-1,-1],[-1,1],[1,1],[1,-1]],unit=[[0,0],[0,1],[1,1],[1,0]];
 
-// Eleven hoops in a 2.86 m panel. The tile holds one hoop and the short
-// link to its neighbour. Posts and feet are solid.
-const panel=2.86,hoops=11;
+// Ten wide hoops in a 2.9 m panel of thin tube. The tile holds one hoop and
+// the short link plate to its neighbour. Posts and feet are solid.
+const panel=2.9,hoops=10;
 function hoopMaterial(mats,cv,tx){
   if(mats.hoop)return;
   const [c,g]=cv(64,256);
   g.clearRect(0,0,64,256);
   g.strokeStyle=g.fillStyle='#fff';
-  g.lineWidth=7;
-  g.beginPath();g.moveTo(15,256);g.lineTo(15,24);g.arc(32,24,17,Math.PI,0);g.lineTo(49,256);g.stroke();
-  g.fillRect(0,47,15,11);g.fillRect(49,47,15,11);
+  g.lineWidth=4.5;
+  g.beginPath();g.moveTo(10,256);g.lineTo(10,26);g.ellipse(32,26,22,23,0,Math.PI,0);g.lineTo(54,256);g.stroke();
+  g.fillRect(0,58,10,10);g.fillRect(54,58,10,10);
   g.fillRect(0,240,64,12);
   const map=tx(c);
   map.wrapS=T.RepeatWrapping;map.anisotropy=8;
@@ -47,8 +47,9 @@ export function streetBarriers(env,rows){
   }
   function block(x,z,tx,tz,base){
     const y=level(x,z,base);
-    stack(x,z,tx,tz,y,[[.19,.19,-.03,black],[.19,.19,.12,black],[.15,.15,.21,yellow],
-      [.13,.13,.21,yellow],[.13,.13,.36,black],[.135,.135,.49,yellow]]);
+    // Rubber: a straight stack of four bands on a barely wider base.
+    stack(x,z,tx,tz,y,[[.175,.175,-.03,black],[.172,.172,.13,black],[.15,.15,.27,yellow],
+      [.148,.148,.4,black],[.145,.145,.54,yellow],[.12,.12,.56,yellow]]);
   }
   function link([x,z],[X,Z],base,height,kind){
     const n=kind==='tape'?20:7,y=level(x,z,base)+height,Y=level(X,Z,base)+height;
@@ -89,7 +90,7 @@ export function streetBarriers(env,rows){
       walls.push([x-tx*width/2,z-tz*width/2,x+tx*width/2,z+tz*width/2]);
     }
   };
-  for(const {type,line,pitch=3.4,base=.165,link:kind,height=.4,skip,yaw=0,at:places,...o} of rows){
+  for(const {type,line,pitch=3.4,base=.165,link:kind,height=.36,skip,yaw=0,at:places,...o} of rows){
     if(type==='bars'){
       // Older welded rail: plain uprights, with a tall hoop on every
       // other pair and short legs.
@@ -113,7 +114,7 @@ export function streetBarriers(env,rows){
         for(let i=0;i<=n;i++){
           const x=a+(c-a)*i/n,z=b+(d-b)*i/n,y=level(x,z,base);
           if(i||j===1){
-            stack(x,z,tx,tz,y,[[.24,.17,-.03,rubber],[.24,.17,.03,rubber],[.13,.09,.1,rubber]]);
+            stack(x,z,tx,tz,y,[[.15,.25,-.03,rubber],[.15,.25,.03,rubber],[.1,.1,.17,rubber]]);
             stack(x,z,tx,tz,y,[[.07,.03,.08,white],[.07,.03,.95,white]]);
           }
           if(i===n)continue;
@@ -124,10 +125,11 @@ export function streetBarriers(env,rows){
       }
     }else if(type==='blocks'){
       let prev,k=0;
-      for(const p of places?places.map(([x,z])=>({x,z,tx:1,tz:0})):walkLine(line,pitch)){
+      for(const p of places?places.map(([x,z,n])=>({x,z,n,tx:1,tz:0})):walkLine(line,pitch)){
         const q=[p.x,p.z];
         if(!skip?.includes(k)){
-          block(...q,p.tx,p.tz,base);
+          // A third number sets that many blocks side by side.
+          for(let i=0;i<(p.n??1);i++)block(p.x-i*.33,p.z,p.tx,p.tz,base);
           walls.push([q[0]-.16,q[1],q[0]+.16,q[1]],[q[0],q[1]-.16,q[0],q[1]+.16]);
           if(prev&&kind){
             link(prev,q,base,height,kind);

@@ -89,7 +89,7 @@ test('every bracket points over the road or its parking apron, including both si
     lenses.push(lens);
   }
   assert.deepEqual(shoulder,[-448.6,-403.4]);
-  assert.equal(lenses.length,3638);
+  assert.equal(lenses.length,3636);
   assert.equal(before,44);
   assert.equal(avenue,61);
   assert.equal(parking,22);

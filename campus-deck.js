@@ -7,7 +7,7 @@ import {sportsDayBlocks} from './school-sports-day.js';
 import {skippingBlocks} from './school-skipping.js';
 import {panelBlocks} from './school-sports-panels.js';
 import {northBendBlocks} from './school-north-bend.js';
-import {offDeck,cornerX,cornerSouth} from './school-corner.js';
+import {offDeck,cornerGap,cornerSouth} from './school-corner.js';
 import {bankAt,standHeight,lip,depth,tiers} from './school-track-stand.js';
 
 export function createDeck(W){
@@ -104,7 +104,7 @@ export function createDeck(W){
     const passage=z>deckPassage.n+.036+r&&z<deckPassage.s-.081-r;
     if(east){
       if(!passage&&x<355.61+r||x>396.1-r||z< -579.72+r||z> -406.78-r)return false;
-    }else if(x<(z<cornerSouth?cornerX(z)+.44:251.61)+r||!passage&&x>355.53-r||z< -579.56+r||z> -404.44-r)return false;
+    }else if((z<cornerSouth+1&&cornerGap(x,z)<.44+r)||z>=cornerSouth&&x<251.61+r||!passage&&x>355.53-r||z< -579.56+r||z> -404.44-r)return false;
     if(x<258&&z>=-550&&z<=-432){
       if(camera&&eye!=null){
         const h=eye-level;

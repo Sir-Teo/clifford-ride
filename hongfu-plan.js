@@ -42,6 +42,10 @@ export function planHongfu(roads){
   return true;
 }
 
+// Kerb of the forecourt where 鸿福路 turns into 绿怡东路, west to east, from
+// stops 0830549996P and 0829592526P. Inferred west of 250.
+export const cornerKerb=[[244,-622.3],[247.5,-619.5],[250.5,-616.8],[254,-614.1],[262,-610.4],[269,-608.1],[274.5,-606.3],[279.5,-604.75]];
+
 // Concrete between the carriageways, which share one slab as far as the
 // underpass island. Draw these just below the lanes in the same finish.
 const fill=(w,p)=>{
@@ -52,7 +56,9 @@ const fill=(w,p)=>{
 export const funnels=[fill(19.2,[[177,-593.8],[232,-593.8]]),
   fill(11,[[228,-594.6],[275,-595.4],[300,-597.4],[335,-601],[353,-601.8]]),
   // The wedge before the nose of the traffic island.
-  fill(1.9,[[205,-603.5],[214,-603.5]])];
+  fill(1.9,[[205,-603.5],[214,-603.5]]),
+  // The turning lane widens in front of the corner restaurants.
+  fill(5,[[280,-602.4],[274.5,-603.9],[262,-608],[253.6,-611]])];
 
 // Edges drawn by hongfu-street.js instead of the generic kerb.
 export function ownEdge(r,x,side){
@@ -60,7 +66,8 @@ export function ownEdge(r,x,side){
   if(r.i===569)return x>reach[0];
   if(r.i===267)return x<380;
   if(r.i===11)return side<0?x<347:x<reach[1]||x>244.5&&x<390;
-  return r.i===568&&x<(side>0?214:380);
+  // The forecourt west of 279 has its own low kerb. See wonderland-south.js.
+  return r.i===568&&(side>0?x<214||x>242&&x<cornerKerb.at(-1)[0]:x<380);
 }
 
 // Full-width stripes at 活力花园 and both arms before 学院路.

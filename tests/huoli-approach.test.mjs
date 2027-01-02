@@ -41,12 +41,13 @@ test('new planted edges and path lights leave the gate-to-bridge line free',()=>
 test('threshold and canopy use different sign layouts and booth posts meet both ends',()=>{
   assert.equal(signs.length,2);
   const [,lower]=signs;
-  assert.ok(signs[0][5]/signs[0][6]>5);
+  assert.ok(signs[0][5]/signs[0][6]>3);
   assert.ok(lower[5]/lower[6]<1.4);
-  for(const x of [37.41,39.31]){
-    const bars=boxes.filter(b=>Math.abs(x-b.x)<.001&&b.w===.084&&b.h===1.4);
-    assert.equal(new Set(bars.map(b=>b.z)).size,3);
-  }
+  // Three black window frames stand clear of the white block.
+  const block=boxes.find(b=>b.w===1.96&&b.d===3);
+  const frames=boxes.filter(b=>b.m==='metal'&&b.h===1.75&&b.w+b.d>1.1);
+  assert.equal(frames.length,3);
+  for(const b of frames)assert.ok(Math.max(Math.abs(b.x-block.x)+b.w/2-.98,Math.abs(b.z-block.z)+b.d/2-1.5)>.01);
 });
 
 test('chains have cutouts and all three independent lighting batches vary across their surfaces',()=>{

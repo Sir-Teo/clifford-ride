@@ -6,12 +6,13 @@ import {turnClear} from './hongfu-corner-plan.js';
 import {north as N,south as S,slab} from './hongfu-plan.js';
 import {streetEdge,streetHedge,goldHedge,ironFence} from './street-edge.js';
 import {streetBarriers} from './street-barriers.js';
-import {paint,strip,arrow,disc} from './street-marks.js';
+import {paint,strip,arrow,disc,wornDouble} from './street-marks.js';
 import {denseTree,bareTree,travellersPalm,limb} from './street-planting.js';
 import {looseStrip} from './loose-planting.js';
 import {streetMouth} from './hongfu-mouth.js';
 import {huoli2Podium} from './huoli2-podium.js';
 import {hongfuMall} from './hongfu-mall.js';
+import {hongfuWest,westLids,westRepairs,westTrenches} from './hongfu-west.js';
 
 const level=.165,up=[0,1,0],half=Math.PI/2;
 const cement=[.9,.81,.69],soil=[.42,.33,.22],brick=[.5,.33,.27];
@@ -23,10 +24,12 @@ const bed=[[1.9,'lane',soil,.1]];
 const southLine=[[-88,S],[196,S],[226,-585.3]];
 const southZ=x=>x<196?S:S-(x-196)*1.1/30;
 const edges=[
-  {line:[[-88,N],[31,N]],out:-1,walk},
-  {line:[[46.2,N],[149.5,N],[151.6,-604.3],[152.2,-607],[152.2,-614]],out:-1,walk},
+  // Yellow and black stones round both corners of the gate of 活力花园.
+  {line:[[20.6,N],[29.3,N],[30.9,-604.9],[31.2,-608.6]],out:-1,kerb:'band',walk:bed},
+  {line:[[46.2,-609],[46.6,-606],[47.8,-604.3],[49.6,N],[52.6,N]],out:-1,kerb:'band',walk},
+  {line:[[52.6,N],[149.5,N],[151.6,-604.3],[152.2,-607],[152.2,-614]],out:-1,walk},
   // A stone-edged planter, with no footway, in front of 活力花园二期.
-  {line:[[162.5,N-.6],[163.3,N],[199.4,N],[201.7,-604.1],[207.4,-608.45]],out:-1,kerb:'brown',rise:.34,walk:bed,solid:true},
+  {line:[[162.5,N-.6],[163.3,N],[199.4,N],[201.7,-604.1],[207.4,-608.45]],out:-1,kerb:'rose',rise:.4,walk:bed,solid:true},
   // Traffic island between the slip road and the stripes.
   {line:[[212.9,-603.9],[213.6,N],[222.3,N],[223.3,-604.2],[223.5,-612.6]],out:-1,kerb:'plain',walk:[]},
   {line:[[212.9,-603.9],[222.6,-612.8],[223.5,-612.6]],kerb:'plain',walk:[]},
@@ -40,6 +43,21 @@ const edges=[
   {line:[[105.6,S],[196,S],[226,-585.3]],kerb:'plain',walk:[[1.9,'lane',[.5,.41,.32]]]}
 ];
 
+// Tall leafy hedge through the railings of the villas: a dark body above
+// the middle rail that hangs lower here and there, under sunlit new leaves.
+function villaHedge(env,a,b,z){
+  const {buf}=env,g=x=>env.ground(x,z(x)),step=3.6,n=Math.round((b-a)/step),w=(b-a)/n;
+  for(let i=0;i<n;i++){
+    const x=a+i*w,k=(i*7%5)/4,low=[.95,1.12,.5,1.02,.78][i*3%5],h=1.86+.2*k;
+    streetHedge(env,{a:x,b:x+w+.02,z,width:.62,height:h,bottom:low,colour:[.24,.33,.12]});
+    // Deep shade of the garden behind the lower half.
+    buf('plain',x,z(x)).quad([x+w,g(x+w)+.3,z(x+w)+.45],[x,g(x)+.3,z(x)+.45],[x,g(x)+h-.2,z(x)+.45],[x+w,g(x+w)+h-.2,z(x+w)+.45],[0,0,-1],[[0,0],[1,0],[1,1],[0,1]],[.022,.03,.014]);
+    const at=(y,o)=>t=>[x+t,g(x+t)+y,z(x+t)+o];
+    looseStrip(env,at(low+.12,-.3),w,[0,-1],{h:.5,w:.2,tone:[.15,.24,.06],hang:true,seed:200+i,gaps:.25});
+    looseStrip(env,at(h-.5,-.27),w,[0,-1],{h:.6,w:.2,tone:[.24,.36,.085],seed:300+i});
+    looseStrip(env,at(h-.1,0),w,[0,-1],{h:.34,w:.3,tone:[.86,.84,.14],both:true,seed:400+i});
+  }
+}
 const hedges=[
   {a:50.5,b:62.6,z:x=>N-2.05-Math.max(0,57-x)*.09,width:.75,height:.6,colour:dark},
   {a:66.6,b:73,z:N-2.0,width:.8,height:.5,gold:true},
@@ -47,7 +65,7 @@ const hedges=[
   {a:96.6,b:106,z:N-2.0,width:.7,height:.42,colour:dark},
   {a:117,b:131,z:N-1.95,width:.95,height:.72,colour:leaf},
   {a:131,b:137.7,z:N-1.95,width:.95,height:.66,gold:true},
-  {a:164.2,b:200.6,z:N-.78,width:.8,height:.78,gold:true},
+  {a:164.2,b:200.6,z:N-.8,width:.95,height:.98,gold:true},
   {a:201.2,b:206.9,z:x=>-604.9-(x-201.2)*.8,width:.95,height:.78,gold:true},
   {a:213.9,b:217.1,z:-604.35,width:1.2,height:.62,colour:dark},
   {a:220.9,b:223,z:-604.75,width:1.7,height:.66,colour:dark},
@@ -58,8 +76,6 @@ const hedges=[
   {a:204.5,b:226,z:x=>southZ(x)+1.75,width:.7,height:.72,colour:dark},
   // Tall hedge grown through the railings of the villas, open at the
   // kindergarten gate.
-  {a:107.3,b:113.6,z:S+2.75,width:.7,height:2.12,bottom:.34,colour:[.62,.78,.36]},
-  {a:120.4,b:198.4,z:x=>southZ(x)+2.95,width:.7,height:2.12,bottom:.34,colour:[.62,.78,.36]},
   {a:121,b:204,z:x=>southZ(x)+2.15,width:.5,height:.34,colour:dark}
 ];
 const fences=[
@@ -80,10 +96,9 @@ const barriers=[
     link:'tape',height:.37},
   {type:'bars',line:[[86,N-.95],[90.3,N-.95]],base:.285},
   blocks(113.5,142.7,N+.7,3.5),
-  blocks(-70,48,S-.55,6.4),
   blocks(54.4,92,S-.55,6.3,{link:'bar'}),
   blocks(107,160,S-.55,6.1,{link:'bar'}),
-  blocks(166.1,193,S-.55,6.1),
+  blocks(166.1,193,S-.55,6.1,{link:'bar'}),
   {type:'blocks',line:[[199.5,S-.68],[224,-585.75]],pitch:6.1,link:'bar'},
   // Centre of the approach to 学院路, on the double yellow line.
   {type:'blocks',line:[[180.4,-595.85],[211.6,-595.85]],pitch:6.5,link:'bar'},
@@ -127,9 +142,9 @@ export function hongfuTrees(){
   for(const [i,x] of [33,41.5,49.5,61.6,69.2,77.5,86.5].entries())
     dense(x,S+1.5+(i%3)*.4,(x===61.6?1.75:1.5)+.1*Math.sin(i*2),green,{crown:i%3?1:0,azimuth:i*1.9,n:x===61.6?6:4});
   for(let i=0;i<14;i++)items.push({k:2,x:34+i*4.1,z:S+2.2+(i%3)*.15,s:.9+.35*((i*5)%3)/2,c:i%3?[.55,.72,.36]:[1.1,1.1,.45],azimuth:i*2});
-  for(let i=0;i<10;i++)dense(-84+i*11.4,S+1.6,1.2+.08*Math.sin(i*2.7),green,{azimuth:i*2.6});
   // Terminalia in flat tiers along the planter, turning in December.
-  for(let i=0;i<7;i++)items.push(tree(165.6+i*5.9,N-1.3,1.02+.06*(i%3),3,[1.95,1.5,.5],{azimuth:i*1.3,stretch:.98+.06*(i%2)}));
+  for(const [i,[x,s]] of [[169.2,1.22],[170.9,1.14],[177.6,1.02],[184.9,.92],[192.2,.95],[199.4,.9]].entries())
+    items.push(tree(x,N-1.3,s,3,[2.05,1.25,.48],{azimuth:i*1.3,stretch:1+.08*(i%2)}));
   // One wide fig closes over the island.
   dense(214.6,-605.6,2.0,[.42,.56,.34],{azimuth:1.1,stretch:.92,n:6,spread:4.3});
   dense(232.2,-576.6,1.9,green,{azimuth:.5,n:6});dense(226.6,-575.4,1.5,green,{azimuth:2.5});
@@ -142,38 +157,37 @@ export function hongfuTrees(){
   items.push(tree(110.4,N-2.6,.94,1,[.9,.95,.45],{azimuth:2.2}));
   for(const [i,x] of [108.5,114,119.5,124.5,129.5,134].entries())
     dense(x,N-5.4-(i%2)*1.6-(x>122?3.6:0),1.42+.08*(i%3),i%2?green:[.72,.9,.42],{azimuth:i*2,n:5});
-  for(let i=0;i<12;i++)dense(-80+i*9.6,N-3.4-(i%2),.95+.05*(i%3),green,{azimuth:i*1.7,n:3});
   // Shrubs and broad banana leaves behind the railings.
   for(let i=0;i<8;i++)items.push({k:2,x:51.5+i*2.9,z:N-4.5-(i%2)*.7,s:1.15+.3*(i%3),c:i%4?[.8,1,.5]:[1.3,1.2,.4],azimuth:i*2});
   for(let i=0;i<17;i++)items.push({k:2,x:94.8+i*2.45,z:N-4.3-(i%3)*.6,s:1.9+.45*((i*5)%4),c:i%5?[.6,.82,.4]:[1.05,1.1,.4],azimuth:i*2.3,stretch:1.25});
-  // Two silver fan palms by the gate, two dark ones before the shop.
-  for(const [x,z,s,c,stretch=1] of [[49.3,N-4.6,1.42,[1.75,1.95,2.3]],[52.6,N-4.8,1.24,[1.75,1.95,2.3]],[132.6,N-3.6,1,[.95,1.05,1.25],1.85],[136.8,N-3.6,.95,[.95,1.05,1.25],1.9]])
+  // Four silver fan palms, two by the steps and two tall ones by the shop.
+  for(const [x,z,s,c,stretch=1] of [[49.3,N-4.6,1.42,[1.75,1.95,2.3]],[52.6,N-4.8,1.24,[1.75,1.95,2.3]],[131.9,N-3.9,1.12,[1.75,1.95,2.3],1.85],[136.5,N-3.9,1.06,[1.75,1.95,2.3],1.95]])
     items.push({k:1,fanBed:true,x,z,s,c,azimuth:x,stretch});
   // Young trees and shrubs between the clipped hedge and the railings.
   for(let i=0;i<10;i++)items.push({k:2,x:112.6+i*1.85,z:N-2.75+.2*Math.sin(i*2.2),s:1.5+.4*((i*3)%4)/3,lift:.15,c:i%3?[.62,.82,.36]:[1,1.1,.4],azimuth:i*2.3,stretch:1.3});
   for(const x of [76.4,79.4,82])items.push({k:1,x,z:N-5.3,s:.86+x%2*.1,azimuth:x});
   for(const [x,z] of [[72.3,-605.2],[74.2,-605.1]])items.push(tree(x,z,.5,0,green,{azimuth:x}));
   for(const [x,s] of [[20,157],[48,157],[82,157],[146,157]])items.push({k:3,x,z:x<100?S+1.35:S+.4,s:s/100});
-  for(const [x,s] of [[-20,471],[14,471],[53,471],[107,471]])items.push({k:3,x,z:N-.42,s:s/100});
+  for(const [x,s] of [[53,471],[107,471]])items.push({k:3,x,z:N-.42,s:s/100});
   return items;
 }
 // Generic roadside planting and lamps that the pictures do not show.
-export const hongfuClear=t=>t.k<4&&turnClear(t.x,t.z)||t.k<4&&t.x>-92&&t.z<-580.6&&
-  (t.x<230&&t.z>-609.5||t.x>130&&t.x<209&&t.z>-624||t.x>230&&t.x<392&&t.z>-621.5);
+export const hongfuClear=t=>t.k<4&&turnClear(t.x,t.z)||t.k<4&&t.x>-123&&t.z<-580.6&&
+  (t.x<230&&t.z>-609.5||t.x<29&&t.z>-624||t.x>130&&t.x<209&&t.z>-624||t.x>230&&t.x<392&&t.z>-621.5);
 
 function surface(env){
-  const {buf,ground}=env,white=paint(env,[.70,.70,.67]),yellow=paint(env,[.56,.36,.07],'white');
+  const {buf,ground}=env,white=paint(env,[.70,.70,.67]);
   // Wide slotted covers over the cross drains.
-  const dark=paint(env,[.045,.045,.045],'white');
-  for(const [a,b,c,d] of trenches){
+  const dark=paint(env,[.16,.15,.14],'white');
+  for(const [a,b,c,d] of [...trenches,...westTrenches]){
     const n=Math.round((b-a)/.42);
-    for(let i=0;i<n;i++)strip(dark,a+.55+i*(b-a)/n,c,a+i*(b-a)/n,d,.085);
+    for(let i=0;i<n;i++)strip(dark,a+.55+i*(b-a)/n,c,a+i*(b-a)/n,d,.045);
     strip(dark,a+.5,c,b+.3,c,.07);strip(dark,a-.1,d,b-.3,d,.07);
   }
   // Steel frame of a plain cover in two leaves.
   for(const [x,z,X,Z] of [[187.1,-588.8,190.8,-588.8],[187.1,-586.2,190.8,-586.2],[187.1,-588.8,187.1,-586.2],[190.8,-588.8,190.8,-586.2],[188.95,-588.8,188.95,-586.2]])
     strip(dark,x,z,X,Z,.05);
-  for(const [a,b,x,z,shade] of repairs){
+  for(const [a,b,x,z,shade] of [...repairs,...westRepairs]){
     const n=Math.ceil((x-a)/2.4),m=Math.ceil((z-b)/2.4);
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
       const p=(s,t)=>{const X=a+(x-a)*s/n,Z=b+(z-b)*t/m;return [X,ground(X,Z)+level+.007,Z]};
@@ -182,7 +196,7 @@ function surface(env){
     }
   }
   strip(white,164,N+.28,200,N+.28,.12);
-  for(const z of [-595.98,-595.72])strip(yellow,179.6,z,212.4,z,.13);
+  wornDouble(env,[[179.6,-595.85,0],[212.4,-595.85,0]]);
   strip(white,186,-591.3,212,-591.3,.13);
   strip(white,186,-586.35,212,-586.35,.13);
   strip(white,212.3,-595.5,212.3,-585.2,.36);
@@ -191,7 +205,7 @@ function surface(env){
   strip(white,212.4,-603.75,206.9,-603.1,.14);strip(white,212.1,-604,207.6,-606,.14);strip(white,206.9,-603.1,207.6,-606,.14);
   arrow(white,207,-593.5,1,-1);arrow(white,207,-588.8,1);
   arrow(white,197,-593.5,1,-1);arrow(white,197,-588.8,1);
-  for(const [x,z] of lids){
+  for(const [x,z] of [...lids,...westLids]){
     const P=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([u,v])=>[x+u*.42,ground(x+u*.42,z+v*.42)+level+.013,z+v*.42]);
     buf('laneIron',x,z).quad(...P,up,[[0,0],[0,1],[1,1],[1,0]],[1,1,1]);
   }
@@ -486,8 +500,8 @@ function looseHedges(env){
 function globes(env){
   const gold=goldHedge(env);
   for(let i=0;i<13;i++){
-    const x=165.2+i*2.75,z=N-.95,r=.46+.05*(i%3);
-    env.ball(i%3===1?'hedge':gold,x,env.ground(x,z)+.92,z,r,i%3===1?[.66,.84,.36]:[1,1,1],.94);
+    const x=165.2+i*2.75,z=N-.95,r=.54+.06*(i%3);
+    env.ball(i%3===1?'hedge':gold,x,env.ground(x,z)+1.04,z,r,i%3===1?[.66,.84,.36]:[1,1,1],.94);
   }
 }
 
@@ -495,6 +509,7 @@ export function hongfuStreet(env){
   if(env.roads[569]?.finish!=='hongfu')return [];
   for(const e of edges)streetEdge(env,{...e,walls:env.walls});
   for(const h of hedges)streetHedge(env,h);
+  villaHedge(env,107.3,113.6,()=>S+2.75);villaHedge(env,120.4,198.4,x=>southZ(x)+2.95);
   for(const f of fences)ironFence(env,f);
   surface(env);paving(env);
   streetBarriers(env,barriers);
@@ -504,5 +519,5 @@ export function hongfuStreet(env){
   // Three parked scooters under the tree east of the slip road.
   for(const [x,z,a,c] of [[243.42,-605.34,.12,[.051,.062,.077]],[246.08,-604.87,.92,[.47,.024,.024]],[247.37,-604.91,.92,[.387,.019,.022]]])
     items.push({x,z,k:5,s:Math.PI+a,c});
-  return [...hongfuTrees(),...items,...hongfuMall(env)];
+  return [...hongfuTrees(),...hongfuWest(env),...items,...hongfuMall(env)];
 }

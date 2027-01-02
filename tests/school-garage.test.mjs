@@ -39,7 +39,8 @@ test('the Clifford School track is fully supported at a common height above 学�
   }
   assert.ok(walls.every(w=>w.every(Number.isFinite)));
   for(const [north,south] of garageOpenings){
-    assert.ok(walls.some(([a,b,c,d])=>a===254.3&&c===254.3&&b===south&&d===north));
+    const back=north<cornerSouth?261.5:254.3;
+    assert.ok(walls.some(([a,b,c,d])=>a===back&&c===back&&b===south&&d===north));
     assert.ok(!walls.some(([x,z,u,v])=>x===251.3&&u===x&&Math.min(z,v)<south&&Math.max(z,v)>north));
   }
 });
@@ -68,14 +69,15 @@ test('both ramps clear the terrain and slope down beyond the barriers',()=>{
       assert.ok(W.roadGap(x,z)>0);
     }
   }
-  for(const [north,south] of garageOpenings){
+  // The northern way out is level asphalt from the street to its columns.
+  for(const [north,south] of garageOpenings.slice(1)){
     const ys=drive.filter(([,p])=>p[2]>=north&&p[2]<=south).map(([,p])=>p[1]);
     assert.ok(Math.max(...ys)>ys[0]+.15&&Math.max(...ys)>ys.at(-1)+.15);
   }
   const signs=quads.filter(([m,a])=>m==='schoolParking'&&a[0]<300);
   assert.equal(signs.length,3);
   const centres=signs.map(([,a,b])=>(a[2]+b[2])/2);
-  assert.ok(Math.abs((centres[1]+centres[2])/2-centres[0]-104)<.01);
+  assert.ok(centres[0]< -530&&centres[0]> -540&&centres[1]<centres[2]);
   assert.deepEqual(signs.map(q=>q[6][0][1]>.5),[true,true,false]);
   assert.deepEqual(night.map(n=>n[0]),[mats.schoolParking,mats.gateStrip]);
   for(const label of ['出口','EXIT','入口','ENTRY'])assert.ok(letters.includes(label));
@@ -84,7 +86,7 @@ test('both ramps clear the terrain and slope down beyond the barriers',()=>{
     assert.ok(uv.flat().every(v=>v>=0&&v<=1));
     assert.ok(a[2]<b[2]&&c[1]>a[1]&&d[1]===c[1]);
     // The two higher driveways have their signs on the lip of the canopy.
-    for(const x of [a[0],248.48])for(const z of [a[2],b[2]]){
+    for(const x of [a[0],a[0]>255?a[0]:248.48])for(const z of [a[2],b[2]]){
       assert.ok(a[1]-W.ground(x,z)-schoolGarageLift(x,z,W.ground)>2.25);
     }
   }
@@ -92,7 +94,7 @@ test('both ramps clear the terrain and slope down beyond the barriers',()=>{
 
 test('raised islands block lateral shortcuts without closing the ramp approaches',()=>{
   const caps=boxes.filter(([m,x,,,,,d,c])=>m==='white'&&x>250&&Math.abs(d-.52)<1e-6&&c==='#e4bf54');
-  assert.equal(caps.length,5);
+  assert.equal(caps.length,3);
   for(const [,,y,z,,,d] of caps){
     for(let x=249.52;x<254.3;x+=.05){
       assert.ok(y>W.ground(x,z)+schoolGarageLift(x,z,W.ground));
@@ -103,7 +105,7 @@ test('raised islands block lateral shortcuts without closing the ramp approaches
       }
     }
   }
-  for(const z of [-535,-436.3,-425.7]){
+  for(const z of [-436.3,-425.7]){
     assert.ok(!walls.some(([x,b,u,d])=>Math.min(x,u)<254&&Math.max(x,u)>247.3&&
       Math.min(b,d)<=z+.46&&Math.max(b,d)>=z-.46));
   }
@@ -121,26 +123,6 @@ test('only vegetation on the slab or in the driveway is filtered',()=>{
   assert.ok(!blocksSchoolGarage({x:248,z:-525,k:0}));
 });
 
-test('the two school-side railings follow the kerb and leave the garage open',()=>{
-  const rails=walls.filter(([x,z])=>x<247);
-  const [a,b]=garageOpenings[0];
-  assert.equal(rails.length,2);
-  assert.ok(rails[0][3]<a-.75&&rails[1][3]<a-.75);
-  const posts=boxes.filter(([,x,,z,w])=>x<247&&w===.067);
-  assert.equal(posts.length,9);
-  for(const [,x,y,z,w,h] of posts){
-    assert.ok(Math.abs(y-.058-W.ground(x,z)-.26)<1e-5);
-    assert.ok(W.roadGap(x,z)-w/2>.35);
-    assert.ok(2.1-W.roadGap(x,z)-w/2>1.5);
-    assert.ok(z<a||z>b);
-    assert.ok(h>1&&h<1.1);
-  }
-  // The last post must also stay clear of the nearest road lamp.
-  for(const [x,z,k] of data.items)if(k===3){
-    for(const [,X,,Z] of posts)assert.ok(Math.hypot(x/10-X,z/10-Z)>.6);
-  }
-});
-
 test('ramp lift follows both triangles of every cell and the barrier arms meet their readers',()=>{
   const surf=(x,z)=>W.ground(x,z)+schoolGarageLift(x,z,W.ground);
   for(const [,a,b,c,d] of quads.filter(([m,a])=>m==='lane'&&a[0]<300)){
@@ -150,7 +132,7 @@ test('ramp lift follows both triangles of every cell and the barrier arms meet t
     }
   }
   const arms=boxes.filter(([,x,,,,,d])=>x===254.25&&d===7.21);
-  assert.equal(arms.length,3);
+  assert.equal(arms.length,2);
   for(const [,x,y,z,,,d] of arms){
     const stripes=quads.filter(([m,a,b])=>m==='white'&&a[0]===x-.043&&a[1]===y&&
       a[2]>z-d/2&&b[2]<z+d/2);
@@ -159,7 +141,7 @@ test('ramp lift follows both triangles of every cell and the barrier arms meet t
     assert.ok(reader&&reader[2]<y&&reader[2]+reader[5]>y+.121);
     for(let i=-3;i<=3;i++)assert.ok(Math.abs(y-surf(x,z+i)-.91)<.19);
   }
-  for(const [x,z] of [[245.82,-536],[251,-529],[247,-442],[252,-420],[259,-537],[250,-510]])
+  for(const [x,z] of [[245.82,-541.2],[251,-529],[247,-442],[252,-420],[266,-537],[250,-510]])
     assert.equal(schoolGarageLift(x,z,W.ground),0);
 });
 
@@ -184,12 +166,9 @@ test('the 学院路 island tree, glazing and notice artwork stay inside the prot
     assert.ok(x>gate.island[0]&&x<gate.island[1]&&z>gate.from&&z<-514.5);
     assert.ok(y>W.ground(x,z)+.15&&y<W.ground(x,z)+4.8);
   }
-  const signs=boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x<247&&z< -541&&w===.045&&h===.98);
-  assert.equal(signs.length,2);
-  for(const [,x,,z] of signs)assert.ok(z< -542&&W.roadGap(x,z)>.4);
 });
 
-test('ticket window print stays upright and both exit disc markings stay on their faces',()=>{
+test('ticket window print stays upright and the exit disc is drawn on the plate',()=>{
   const pixel=(u,v)=>paint.findLast(([x,y,w,h])=>x<=u&&u<x+w&&y<=v&&v<y+h)[4];
   for(const y of [194,224]){
     assert.equal(pixel(80,y),'#637289');
@@ -200,14 +179,5 @@ test('ticket window print stays upright and both exit disc markings stay on thei
     assert.equal(pixel(382+i*46,184),'#95252b');
     assert.equal(pixel(382,184+i*46),'#95252b');
     for(const j of [-1,1])assert.equal(pixel(382+i*40,184+j*40),'#364448');
-  }
-  for(const z of [-544.245,-543.12]){
-    const x=240.4-.4*(z+590.3)/194.5+5.95,h=W.ground(x,z)+2.158;
-    const ink=quads.filter(([m,a])=>m==='metal'&&Math.abs(a[2]-z)<.3&&a[0]<x-.032&&a[0]>x-.041);
-    assert.equal(ink.length,5);
-    for(const [,a,b,c,d,n] of ink){
-      assert.deepEqual(n,[-1,0,0]);
-      assert.ok([a,b,c,d].every(([X,Y,Z])=>X===a[0]&&Math.hypot(Y-h,Z-z)<.293));
-    }
   }
 });

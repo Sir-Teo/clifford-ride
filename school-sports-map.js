@@ -84,7 +84,7 @@ export function sportsMap(data){
     if(s>=1.5&&!lines)detail();
     g.fillStyle='#ebdfca';g.fillRect(355.9,-580,40.5,173.5);
     g.fill(walk);g.fillRect(350,-406.5,10.1,2.5);
-    g.fillStyle='#b9b2a2';g.fillRect(253.48,-549,3.75,53);g.fillRect(253.48,-487,3.75,54);
+    g.fillStyle='#b9b2a2';g.fillRect(253.48,-525.2,3.75,29.2);g.fillRect(253.48,-487,3.75,54);
     g.fillStyle='#d89b85';g.fillRect(339.53,-384,56.16,sideline+384);g.fill(track);
     barYardMap(g,s);
     if(s>=1.5){g.fillStyle='#bf8380';g.fill(bands)}
