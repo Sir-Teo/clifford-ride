@@ -42,7 +42,7 @@ test('both smoothed bus paths clear the two islands, the columns and the parked 
         if(g<gap){gap=g;worst=[a,b,z]}
       }
     }
-    assert.ok(gap>.03,[dir,fps,speed,gap,worst].join(' '));
+    assert.ok(gap>.05,[dir,fps,speed,gap,worst].join(' '));
   }
   for(const z of [-571,-545,-480,-430])for(const dir of [-1,1])assert.equal(carriageOffset(z,2.53,dir),2.53);
 });

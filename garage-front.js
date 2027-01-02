@@ -132,9 +132,9 @@ export function garageBays(W){
   kerbBin({...W,ground:(x,z)=>ground(x,z)+.143},246,-443.6,true);
   // Creepers over the school fence, thickest along the top rail.
   for(const [a,b] of [[-504.6,-442.6],[-419.4,-402.4]])for(let z=a;z<b;z+=8){
-    const l=Math.min(8,b-z),line=h=>t=>[250.42,ground(250.42,z+t)+h,z+t];
-    looseStrip(W,line(1.35),l,[-1,0],{h:.62,w:.42,tone:tones.lime,both:true,gaps:.2,seed:Math.round(-z)});
-    looseStrip(W,line(1.6),l,[-1,0],{h:.7,w:.34,tone:tones.dark,hang:true,gaps:.45,seed:Math.round(-z)+3});
+    const l=Math.min(8,b-z),line=h=>t=>[250.62,ground(250.62,z+t)+h,z+t];
+    looseStrip(W,line(1.35),l,[-1,0],{h:.62,w:.3,tone:tones.lime,both:true,gaps:.2,seed:Math.round(-z)});
+    looseStrip(W,line(1.6),l,[-1,0],{h:.7,w:.24,tone:tones.dark,hang:true,gaps:.45,seed:Math.round(-z)+3});
     looseStrip(W,line(.02),l,[-1,0],{h:.8,w:.4,tone:tones.dark,gaps:.25,seed:Math.round(-z)+5});
   }
   for(const [z,parkModel,c,turn=0] of stalls)items.push({x:247.95,z,k:4,parkModel,c,s:Math.PI/2+turn});

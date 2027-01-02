@@ -58,7 +58,7 @@ export function gateIsland(W){
     let i=1;while(i<plan.length-1&&plan[i][0]<z)i++;
     const a=plan[i-1],b=plan[i];return a[j]+(b[j]-a[j])*Math.max(0,Math.min(1,(z-a[0])/(b[0]-a[0])));
   };
-  const lime=[.43,.6,.13],wine=[.15,.055,.07];
+  const lime=[.43,.6,.13],wine=[.3,.09,.14];
   clippedHedge(W,z=>at(1,z)+.44,-513.6,-506.1,.62,.6,lime,.2);
   clippedHedge(W,z=>at(2,z)-.44,-513.6,-506.1,.62,.6,lime,.2);
   for(const [u,w] of [[.3,1.5],[.7,1.5]])
@@ -66,8 +66,18 @@ export function gateIsland(W){
   clippedHedge(W,()=>241.9,-506.8,-506.05,1.3,.58,lime,.2);
   for(const j of [1,2]){
     const s=j>1?1:-1;
-    looseStrip(W,t=>{const z=-513.5+t,x=at(j,z)-s*.2;return [x,ground(x,z)+.5,z]},7.3,[s,0],{h:.3,w:.36,tone:tones.lime,seed:520+j});
+    looseStrip(W,t=>{const z=-513.5+t,x=at(j,z)-s*.2;return [x,ground(x,z)+.5,z]},7.3,[s,0],{h:.3,w:.36,tone:[.4,.55,.12],seed:520+j});
   }
+  // Loose dark red shoots over the clipped fill.
+  for(const u of [.2,.4,.6,.8]){
+    const mid=z=>{const l=at(1,z)+.6,r=at(2,z)-.6;return l+(r-l)*u};
+    looseStrip(W,t=>{const z=-513.4+t,x=mid(z);return [x,ground(x,z)+.6,z]},6.3,[u<.5?-1:1,0],{h:.26,w:.5,tone:[.17,.06,.085],seed:530+Math.round(u*10)});
+  }
+  // The straight arrow in the west lane, level with the one beside it.
+  const paint=buf('paint',234.6,-527),h=W.roadY(5)+.016,spot=(x,z)=>[x,ground(x,z)+h,z],white=[1,1,1];
+  const face=(...q)=>paint.quad(...q.map(a=>spot(...a)),up,[[0,0],[0,1],[1,1],[1,0]],white);
+  for(let i=0;i<3;i++)face([234.49,-529.1+.57*i],[234.49,-528.53+.57*i],[234.71,-528.53+.57*i],[234.71,-529.1+.57*i]);
+  face([234.2,-527.4],[234.59,-526.3],[234.61,-526.3],[235,-527.4]);
   solid(242.1,-510,3.2,6.6);
   // Low planting round the small evergreen at the north tip.
   clippedHedge(W,()=>241.9,-523.1,-520.9,2.3,.5,[.34,.47,.16],.2);
@@ -88,9 +98,20 @@ export function gateIsland(W){
     const Z=Math.min(-504,z+2.5),x=v=>k?248:lip(v),X=v=>k?250.3:248,t=tone.map(v=>v*(.97+.05*Math.sin(z*2.3+k)));
     C.quad(p(x(z),z,.147),p(x(Z),Z,.147),p(X(Z),Z,.147),p(X(z),z,.147),up,[[x(z),z],[x(Z),Z],[X(Z),Z],[X(z),z]].map(([a,b])=>[a*.175,b*.175]),t);
   }
+  // Folding blue board for visitors' parking. Its small print is not legible.
+  {
+    const x=247.5,z=-493.4,y=ground(x,z)+.15;
+    for(const s of [-1,1])for(const u of [-.07,.1])beam('metal',V(x+u,y,z+s*.32),V(x,y+1.15,z+s*.32),.025,.025,'#b9bcba');
+    W.sign('',x-.05,y+.82,z,-Math.PI/2,.72,.6,{streetPlate:true,pixelsPerMetre:110,glow:.05,draw(g,w,h){
+      g.fillStyle='#1f5fae';g.fillRect(0,0,w,h);g.fillStyle='#eef2f2';g.font='bold '+h*.2+'px "Noto Sans CJK SC",sans-serif';
+      g.textAlign='center';g.textBaseline='middle';g.fillText('停车场入口',w/2,h*.2);
+      for(let k=0;k<3;k++)g.fillRect(w*.12,h*(.42+k*.15),w*(.7-.1*k),h*.05);
+    }});
+    solid(x,z,.2,.7);
+  }
   // Rope of cones keeps the school lanes apart beyond the bed.
   let prev;
-  for(const [x,z] of [[247.75,-495.3],[247.15,-492]]){
+  for(const [x,z] of [[247.8,-495.3],[247.15,-492]]){
     const y=ground(x,z)+.15;
     box('kerb',x,y-.02,z,.36,.05,.36,'#26282c');
     for(let i=0;i<5;i++)cyl('kerb',x,y+.03+i*.13,z,.13-.022*i,.13,i%2?'#e6e5dc':'#232b3c',8);

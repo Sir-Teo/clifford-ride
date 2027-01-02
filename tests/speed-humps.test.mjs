@@ -22,7 +22,10 @@ const {roadH,nearRoad}=roadIndex(W.roads),crossings=[];
 for(const [r,marks] of zebraCrossings(W.roads)){
   for(const d of marks)crossings.push([...W.at(r,d).slice(0,2),r.w/2]);
 }
-const strips=speedHumps(W.roads,roadH,crossings),lift=humpField(strips);
+const every=speedHumps(W.roads,roadH,crossings),lift=humpField(every);
+// The three tables that run on over the wider villa side of 学院路 have
+// their own test at the end.
+const strips=every.filter(s=>!s.slab);
 const close=(a,b,e=1e-6)=>assert.ok(Math.abs(a-b)<e,a+' versus '+b);
 
 test('all 115 rubber strips and 156 painted tables clear side streets, gutters and crossing paint',()=>{
@@ -539,5 +542,35 @@ test('on 福怡路 and the 2017 garden approaches every painted arrowhead meets 
       ends.add([Math.floor(j),Math.sign(u)].join());
     }
     assert.equal(ends.size,2*s.count);
+  }
+});
+
+for(const compact of [false,true])test('the 学院路 tables reach the villa kerb on the wider slabs, compact='+compact,()=>{
+  const wide=every.filter(s=>s.slab),road=W.buf('lane',...W.roads[192].p[0]);
+  assert.deepEqual(wide.map(s=>s.d),[184.5,433.5,481.5]);
+  const start=road.ni;
+  W.makeRoads([],compact);
+  for(const s of wide){
+    const batch=new W.Buf();
+    drawHump(s,batch,compact);
+    close(lift(s.x,s.z),.05);
+    let checked=0;
+    for(let i=0;i<batch.nv;i++){
+      if(batch.N[4*i+1]===0)continue;
+      const [x,y,z]=batch.P.subarray(3*i,3*i+3),p=road.P;
+      let top=-1e9;
+      for(let j=start;j<road.ni;j+=3){
+        const a=road.I[j]*3,b=road.I[j+1]*3,c=road.I[j+2]*3;
+        const u=p[b]-p[a],v=p[b+2]-p[a+2],l=p[c]-p[a],m=p[c+2]-p[a+2],det=u*m-v*l,dx=x-p[a],dz=z-p[a+2];
+        if(Math.abs(det)<1e-6)continue;
+        const A=(dx*m-dz*l)/det,B=(u*dz-v*dx)/det;
+        if(A>=0&&B>=0&&A+B<=1)top=Math.max(top,p[a+1]*(1-A-B)+p[b+1]*A+p[c+1]*B);
+      }
+      if(top<-1e8)continue;
+      checked++;
+      const h=lift(...s.point((x-s.x)*s.tx+(z-s.z)*s.tz,0));
+      assert.ok(y-top-h>-.001&&y-top-h<.03,[s.d,y-top-h].join());
+    }
+    assert.ok(checked>20);
   }
 });

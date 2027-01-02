@@ -47,7 +47,7 @@ test('十三街 still joins the service lane and only 十六街 opens onto 学�
 test('both painted tables have wheel contact and both zebra ends keep their raised pavement',()=>{
   const cut=W.kerbCuts(D.bays);
   for(const [r,d] of [[sixteen,22.9],[main,184.5]]){
-    const local=tables.filter(t=>t.r===r&&Math.abs(d-t.d)<8);
+    const local=tables.filter(t=>t.r===r&&!t.slab&&Math.abs(d-t.d)<8);
     assert.deepEqual(local.map(t=>[t.d,t.table]),[[d,true]]);
     const t=local[0];
     for(const side of [-1,1]){

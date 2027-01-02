@@ -88,6 +88,7 @@ import {gateIsland} from './gate-island.js';
 import {garageBays,garageFront} from './garage-front.js';
 import {onSlab,garageBay,gatePlaza} from './xueyuan-edges.js';
 import {westVerge,vergeItems} from './xueyuan-verge.js';
+import {villaYards} from './villa-garages.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {schoolNotices,noticeApron} from './school-notices.js';
 import {shadeLift,southRow} from './luyi-east-parking.js';
@@ -1238,6 +1239,7 @@ if(atSchoolVerge){
   gateIsland(site);
   eastGarden.push(...academyFront(site),...schoolNotices(site));
   westVerge(site);
+  villaYards(site);
   eastGarden.push(...garageBays(site));
 }
 const atDormGate=D.academy&&dormFront(W.roads);
@@ -1912,7 +1914,7 @@ types[4].push(...bendParking(W.roads[580]),...lateCars);
 // redundant car where a generated row overlaps a perpendicular bay.
 let skipped=0;
 types[4]=types[4].filter((t,i)=>{
-  if(duplicateBay(t.x*10,t.z*10)){skipped++;return false}
+  if(t.gone||duplicateBay(t.x*10,t.z*10)){skipped++;return false}
   if(skipped){t.samplePaint=(t.samplePaint||0)+skipped;skipped=0}
   t.parkModel=parkedModel(t,i);
   return true;

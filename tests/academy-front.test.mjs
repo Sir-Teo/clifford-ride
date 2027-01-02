@@ -24,7 +24,7 @@ test('both rows of triangles straddle the crossing without rubber ridges or cent
   assert.deepEqual(marks.get(r).filter(d=>d>310&&d<650),[468.5]);
   // The villa end of the zebra meets a planted bed, not a side walk.
   assert.deepEqual([-1,1].map(k=>!!warningStrip(r,468.5,k,cut,()=>false)),[true,false]);
-  const tables=strips.filter(t=>t.r===r&&t.d>310&&t.d<650);
+  const tables=strips.filter(t=>t.r===r&&!t.slab&&t.d>310&&t.d<650);
   assert.deepEqual(tables.map(t=>t.d),[433.5,481.5]);
   for(const t of tables){
     assert.ok(t.table&&t.centred);

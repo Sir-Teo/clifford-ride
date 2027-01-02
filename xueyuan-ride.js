@@ -26,13 +26,12 @@ export function xueyuanView(d,remaining){
 export function carriageOffset(z,usual,dir=1){
   if(z<-543||z>-487)return usual;
   const reach=Math.min(smooth((z+543)/16),smooth((-487-z)/18));
-  return usual+((dir>0?1.95:6.3)-usual)*reach;
+  return usual+((dir>0?1.8:6.33)-usual)*reach;
 }
 
 const silver=[.49,.51,.53],pearl=[.82,.83,.81],ink=[.023,.026,.029],
-  grey=[.135,.144,.16],blue=[.022,.071,.124],wine=[.21,.029,.026];
-const west=[[-500.4,0,ink],[-494.2,2,pearl],[-488,5,silver],[-481.8,4,pearl],
-  [-475.6,2,grey],[-469.4,0,wine],[-463.2,5,silver],[-457,2,pearl]];
+  grey=[.135,.144,.16],blue=[.022,.071,.124],wine=[.21,.029,.026],bronze=[.13,.1,.075];
+const west=[[-489.5,1,ink],[-483.7,2,pearl],[-471,0,grey],[-465.6,0,bronze],[-460.2,0,silver],[-454.6,0,wine]];
 export function xueyuanCars(){
   return west.map(([z,parkModel,c],i)=>({
     x:centre(z)-6.5,z,k:4,parkModel,c,s:heading+(i?0:Math.PI)

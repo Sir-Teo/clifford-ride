@@ -121,7 +121,7 @@ test('the two pairs of leaves, kiosk and Lakeside Point sign stay inside Qifu an
 });
 
 test('the restored rows clear garage mouths, crossings, tables and traffic in both directions',()=>{
-  assert.equal(cars.length,36);
+  assert.equal(cars.length,38);
   const covers=cars.filter(c=>c.silverCover);
   assert.equal(covers.length,1);
   const [car]=covers;

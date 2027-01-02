@@ -230,6 +230,15 @@ export function speedHumps(roads,roadH,crossings){
     if(second)strips.push(second);
   }
   strips.push(...luyiTables(roads,crossings));
+  // The villa side of 学院路 is two metres wider than the mapped road and
+  // the painted tables run on to its kerb.
+  if(xueyuanSite(school))for(const d of [184.5,433.5,481.5]){
+    const [X,Z,tx,tz]=at(school,d),offset=6.45;
+    const main=strips.find(s=>s.r===school&&s.d===d);
+    if(!main)continue;
+    const point=(u,v)=>[X+u*tx-(v+offset)*tz,Z+u*tz+(v+offset)*tx],[x,z]=point(0,0);
+    strips.push({x,z,tx,tz,half:.95,count:2,point,r:school,d,offset,slab:true,table:true,centred:main.centred});
+  }
   if(D.fuyi)strips.push(...fuyiTables(roads,crossings));
   if(D.hospitalNorth)strips.push(...hospitalTables(roads,crossings));
   return strips;
@@ -310,6 +319,10 @@ export function drawHump(strip,batch=buf('kerb',strip.x,strip.z),compact=false){
     if(strip.freight&&Math.abs(v+offset)>r.w/2){
       const [x,z]=point(u,v);
       return [x,ground(x,z)+freightLift(x,z)+h,z];
+    }
+    if(strip.slab){
+      const [x,z]=point(u,v);
+      return [x,ground(x,z)+height+h+.008,z];
     }
     if(apronBand&&v+offset>r.w/2){
       const [x,z]=point(u,v);

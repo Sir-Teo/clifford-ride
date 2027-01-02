@@ -7,8 +7,8 @@ import {looseStrip,tones} from './loose-planting.js';
 import {edges,centre,west,westTrees,clumps,lowBeds,lamps} from './xueyuan-edges.js';
 import {matureTrees} from './garage-front.js';
 
-const leaf=[.30,.43,.13],bush=[.2,.33,.09],up=[0,1,0];
-const sunny=[.33,.47,.115],shady=[.17,.31,.07];
+const leaf=[.30,.43,.13],bush=[.25,.38,.11],up=[0,1,0];
+const sunny=[.33,.47,.115],shady=[.21,.35,.08];
 const chunk=(a,b,l,fn)=>{const n=Math.max(1,Math.round((b-a)/l));for(let i=0;i<n;i++)fn(a+(b-a)*i/n,a+(b-a)*(i+1)/n)};
 
 function kerb(W){
@@ -26,6 +26,26 @@ function kerb(W){
   run(from,-402.1);run(-387.9,to);
 }
 
+// A separate bush: a loose dome on a narrow foot, flattened by the shears
+// where it meets the wire.
+function roundBush({buf,ground,compact},axis,a,b,width,height,colour){
+  const m=(a+b)/2,x=axis(m),B=buf('hedge',x,m),y=ground(x,m),n=compact?6:8,l=(b-a)/2+.06,w=width/2+.06;
+  const rows=compact?[[.06,.6],[.5,1],[.96,.6]]:[[.06,.5],[.34,.95],[.68,1],[.9,.8],[1,.34]];
+  const p=(k,i)=>{
+    const t=(i%n+.5)*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t),q=(c**4+s**4)**-.25,j=i%n;
+    const r=rows[k][1]*q*(1+.11*Math.sin(m*7.3+j*2.1+k*1.7));
+    return [x+c*r*w,y+height*(rows[k][0]+.03*Math.sin(m*3.1+j*1.9+k)),m+s*r*l];
+  };
+  const ring=2*Math.PI*((w+l)/2)/n;
+  for(let k=1;k<rows.length;k++)for(let i=0;i<n;i++){
+    const t=(i+1)*2*Math.PI/n,up=k===rows.length-1?.8:k===1?-.1:.25,f=Math.sqrt(1-up*up);
+    const u=i*ring+m,v0=rows[k-1][0]*height,v1=rows[k][0]*height,A=.3+.68*rows[k-1][0],C=.3+.68*rows[k][0];
+    B.quad(p(k-1,i+1),p(k-1,i),p(k,i),p(k,i+1),[f*Math.cos(t),up,f*Math.sin(t)],[[u+ring,v0],[u,v0],[u,v1],[u+ring,v1]],colour,undefined,[A,A,C,C]);
+  }
+  const top=rows.length-1,c=[x,y+height*1.02,m];
+  for(let i=0;i<n;i+=2)B.quad(p(top,i+2),p(top,i+1),p(top,i),c,[0,1,0],[[1,0],[.5,.5],[0,0],[.5,1]],colour);
+}
+
 function planting(W){
   const {ground}=W,line=(o,h)=>(a=>t=>{const z=a+t,x=centre(z)-o;return [x,ground(x,z)+h,z]});
   for(const [lo,hi] of lowBeds)chunk(lo,hi,16,(a,b)=>{
@@ -35,11 +55,13 @@ function planting(W){
   });
   for(const [h,...row] of clumps)for(let i=0;i<row.length;i+=2){
     const a=row[i],b=row[i+1],n=row[i]*12.9898,r=Math.abs(Math.sin(n)),o=9.12+.12*Math.sin(n*3),H=h*(.93+.13*r),w=.88+.2*r;
-    const tint=r>.72?[.27,.36,.1]:bush;
-    clippedHedge(W,z=>centre(z)-o,a,b,w,H,tint);
-    const tone=r>.72?sunny:shady;
-    looseStrip(W,line(o-w*.3,H*.62)(a),b-a,[1,0],{h:H*.42,w:.34,tone,seed:Math.round(-a*10)});
-    if(!W.compact)looseStrip(W,line(o-w*.34,H*.2)(a),b-a,[1,0],{h:H*.45,w:.3,tone,seed:Math.round(-a*10)+5,gaps:.15});
+    const tint=h>2?[.34,.43,.12]:r>.72?[.31,.41,.12]:bush,tone=r>.72||h>2?sunny:shady;
+    const clipped=b-a>4.2;
+    (clipped?clippedHedge:roundBush)(W,z=>centre(z)-o,a,b,w,H,tint);
+    // Overlapping layers, so no dark band shows between them.
+    const rows=clipped?[[.02,.5],[.34,.46],[.62,.4]]:[[.2,.5],[.56,.44]];
+    for(const [i,[y,t]] of (W.compact?rows.slice(-1):rows).entries())
+      looseStrip(W,line(o-w*.34,H*y)(a),b-a,[1,0],{h:H*t,w:.32,tone,seed:Math.round(-a*10)+i*5});
   }
 }
 
@@ -72,7 +94,7 @@ function fittings(W){
   const foot=(z,o)=>{const x=centre(z)-o;return [x,ground(x,z),z]};
   const pole=(z,o,h,c,r=.05)=>{const [x,y]=foot(z,o);cyl('metal',x,y-.1,z,r,h+.1,c,7);solid(x,z,.1,.1);return [x,y,z]};
   // Camera masts: a grey box at head height and a bullet camera on an arm.
-  for(const [z,o,h,at] of [[-544.5,8.9,4.6,2.1],[-507.9,8.1,3.5,0],[-273.2,8.8,4.7,2.5],[7.7,8.8,4.7,2.5]]){
+  for(const [z,o,h,at] of [[-544.5,8.9,4.6,2.1],[-507.1,9,3.5,0],[-273.2,8.8,4.7,2.5],[7.7,8.8,4.7,2.5]]){
     const [x,y]=pole(z,o,h,white);
     if(at)box('metal',x+.12,y+at,z,.18,.42,.3,'#b9bdb9');
     beam('metal',V(x,y+h-.35,z),V(x+.42,y+h-.3,z+.1),.03,.03,grey);
@@ -81,7 +103,7 @@ function fittings(W){
   }
   // White tripod that props the wire opposite the gate, and leaning stays.
   {
-    const [x,y,z]=foot(-509.6,9.3),head=V(x,y+1.25,z);
+    const [x,y,z]=foot(-508.9,8.35),head=V(x,y+1.25,z);
     for(const [u,v] of [[.75,-.5],[.75,.6],[-.3,0]])beam('metal',V(x+u,y,z+v),head,.06,.06,'#d9d5cc');
     beam('metal',V(x,y+1.2,z),V(x,y+2,z),.06,.06,'#d9d5cc');
   }
@@ -140,13 +162,16 @@ export function vergeItems(items,roads){
     // The school side beside the garage: no conifers and no flower bushes.
     if(t.z>-580&&t.z<-402&&e>4&&e<11.6&&t.y===undefined){
       if(t.k===0)school.push(t);
-      else if(t.k===2||t.k===4&&e<5)drop.add(t);
+      else if(t.k===2)drop.add(t);
+      else if(t.k===4&&e<5)t.gone=true;
     }
     if(!inside(t))continue;
     const o=centre(t.z)-t.x;
     if(t.k===0&&o<9.6)trees.push(t);
     else if(t.k===2&&o<11)drop.add(t);
-    else if(t.k===4&&o<7)t.x=centre(t.z)-6.5;
+    // The imported row stood at even intervals. The pictured one comes
+    // from college-verges.js and xueyuan-ride.js.
+    else if(t.k===4&&o<7&&!t.c)t.gone=true;
   }
   trees.sort((a,b)=>a.z-b.z);
   const spots=westTrees.slice();
