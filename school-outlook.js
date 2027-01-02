@@ -76,10 +76,10 @@ vec3 nightView(vec3 r,vec3 n){
   return paneGlint(c,r,n);
 }`;
 // The picture was taken level, 3.6 wide and 1.4 high at unit distance,
-// with .9 below the eye. It stands 24 m beyond glass on the +x side.
+// with .9 below the eye. It stands 9 m beyond glass on the +x side.
 const beyondGlass=`if(paneReady>0.&&r.x>0.){
-  vec2 q=(paneP+r*(24./max(.1,r.x))-paneFrom).zy/24.;
-  vec3 scene=texture2D(paneScene,vec2(q.x/3.6+.5,clamp((q.y+.9)/1.4,.002,.998))).rgb;
+  vec2 q=(paneP+r*(9./max(.1,r.x))-paneFrom).zy/9.;
+  vec3 scene=texture2D(paneScene,vec2(q.x/3.6+.5,max(.002,1.-abs(1.-(q.y+.9)/1.4)))).rgb;
   c=paneHour.y>.5?paneGlint(scene*.55,r,n):scene;
 }`;
 // cloth: the painted map is a drawn curtain, lit from the room side.

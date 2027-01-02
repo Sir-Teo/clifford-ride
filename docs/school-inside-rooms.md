@@ -60,7 +60,7 @@ from them is used.
 | [Dining hall](https://teozeng.dev/clifford-ride/#school/dining/1) | Pool beyond the windows, grey tiles below the sill, tall mottoes with 拒绝浪费 | [Window](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i05ba061babed4960/version/1773041421/image.jpg), [serving room](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5bd50064f0ff3cce/version/1773041421/image.jpg), uploaded March 2026 | Certain for one children's dining room. Using this hall is inferred |
 
 The pool beyond the dining hall is a picture of the game's own pool, taken
-from its west side by day, at dusk and at night. It stands 24 metres behind
+from its west side by day, at dusk and at night. It stands nine metres behind
 the glass, so it slides past the frames as you walk. The hall loads one of the
 three, about 80 KB, or under 30 KB on a phone. In the game the pool lies on
 the other side of the building, so the view itself is inferred.
