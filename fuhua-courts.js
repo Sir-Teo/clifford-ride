@@ -58,12 +58,16 @@ export function fuhuaWalk(W){
   };
 }
 
+// Behind the cement corners the hedge bends back into the side street and
+// meets the planted verge there.
+const cornerHedge=(a,b)=>({a:a-1.3,b:b+1.3,bend:z=>.75*Math.max(0,a-z,z-b)**2});
+
 function pavement(W,run){
   const {axis,side,n,a,b,taper}=run;
-  const line=hedgeLine(run),inside=footwayAtKerb(run),turn=side<0&&!inside&&!W.compact?hedgeTurn(a+.2,b-.2):null;
+  const line=hedgeLine(run),inside=footwayAtKerb(run),turn=side<0&&!W.compact?(inside?cornerHedge:hedgeTurn)(a+.2,b-.2):null;
   const centre=z=>axis(z)+side*(line+(turn?turn.bend(z):0));
   // The door of the first gable opens straight on to the footway.
-  const spans=n===2&&inside?[[a+.2,-522.85],[-521.55,b-.2]]:side>0&&n===3?[[-285.8,-284.5],[-281.6,b-.2]]:[turn?[turn.a,turn.b]:[a+.2,b-.2]];
+  const spans=n===2&&inside?[[turn?.a??a+.2,-522.85],[-521.55,turn?.b??b-.2]]:side>0&&n===3?[[-285.8,-284.5],[-281.6,b-.2]]:[turn?[turn.a,turn.b]:[a+.2,b-.2]];
   for(const [u,v] of spans){
     clippedHedge(W,centre,u,v,.7,.684+.033*Math.cos(n*2.43)+(inside?.1:0),W.lin(inside?'#93a78d':'#d0e3c8'),.12);
     W.walls.push([centre(u),u,centre(v),v]);

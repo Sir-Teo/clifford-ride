@@ -30,6 +30,8 @@ Positions in the panoramas drift north by four to six metres at the top of C区.
 | Triangle with two children at 十三街 | Certain that it is a yellow warning triangle. The figures are likely |
 | 福荫路 plate at 九街 | Certain. Its English line is too small to read and is inferred |
 | Sign posts, plates and globe lamps stand in the [planted verge](cqu-verges.md), not on the lane edge | Certain on 五街 to 十四街 (for example 09004800121705021632217249B) |
+| Discs at the eastern ends of 二街, 五街, 六街 and 八街 | Certain as to type (09004800121705021545312359B, …545506489B, …545574959B, …546136809B). The exact corner is read from a wide view |
+| Discs across 福华路 at 八街, 九街 and 十街 | Certain as to type (…546136809B, …546226939B, …546304049B). Placed by the angle in one view |
 | Rows of bicycles on both sides of 一街 at 福华路 | Certain (09004800121705021545261839B). The count is illustrative |
 | Yellow diagonal bands across each mouth | Certain. Width, height and the exact distance from the corner are fitted |
 | Globe lamps | Certain on six streets. The spacing of about 40 m is regular in the game and uneven in the street |

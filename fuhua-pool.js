@@ -1,6 +1,7 @@
 // The two-level pool facing 福华二街. The front bowl follows the bend
 // between the two roads. The five gilded caps are separate sculptures.
 import {CatmullRomCurve3,Vector3,Shape,ShapeGeometry} from './lib/three.module.min.js';
+import {fuhuaFork} from './fuhua-fork.js';
 
 const tau=Math.PI*2,up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const outline=[[608.55,-514],[610,-518.8],[613,-521.46],[616.58,-522.1],
@@ -44,30 +45,6 @@ function gildedCap({cyl,lin,buf},y,[x,z,r,h,tilt]){
     metal.quad(p(1,-.043),q(1,-.043),q(.052,.237),p(.052,.237),[0,-1,0],uv,gold[4]);
   }
   cyl('metal',x,y+h+.17*r,z,.122*r,.197*r,'#c6872a',12);
-}
-
-function island({box,ground,walls,buf},items){
-  // Clipped wedge in the open end of the fork, north of the pool.
-  const points=[[608.11,-533.65],[614.88,-528.25],[608.21,-525.13]];
-  for(const [i,[x,z]] of points.entries()){
-    const [a,b]=points[(i+1)%3],l=Math.hypot(a-x,b-z);
-    walls.push([x,z,a,b]);
-    box('plain',(x+a)/2,ground(x,z)-.094,(z+b)/2,l+.06,.412,.17,'#ada692',Math.atan2(z-b,a-x));
-  }
-  const hedge=buf('hedge',610,-529),green=[1.22,1.06,.56],y=ground(610,-529)+.49;
-  const top=points.map(([x,z])=>[x,y,z]),mid=top.map(([x,,z],i)=>{
-    const [a,,b]=top[(i+1)%3];
-    return [(x+a)/2,y,(z+b)/2];
-  });
-  for(const [i,p] of top.entries()){
-    const [x,,z]=p,q=top[(i+1)%3],[a,,b]=q,l=Math.hypot(a-x,b-z);
-    const cover=[p,mid[(i+2)%3],[610.4,y,-529.01],mid[i]];
-    hedge.quad(...cover,up,cover.map(([u,,v])=>[u*.4,v*.4]),green);
-    hedge.quad([x,y-.55,z],p,q,[a,y-.55,b],[(b-z)/l,0,(x-a)/l],
-      [[0,0],[0,.24],[l*.4,.24],[l*.4,0]],green);
-  }
-  for(const [x,z,s] of [[609.47,-530.55,.82],[610.93,-528.4,1.03],[609.27,-526.93,.71]])
-    items.push({x,z,k:1,s,crown:1,azimuth:x*3,c:[.78,.95,.74]});
 }
 
 export function fuhuaPool(env){
@@ -127,6 +104,6 @@ export function fuhuaPool(env){
     for(let i=0;i<8;i++)items.push({x:x+.633*Math.cos(i*tau/8),z:z+.633*Math.sin(i*tau/8),
       y:level+1.414,k:2,s:.55,c:i===1?[2.03,.57,.48]:[1.04,1.16,.73]});
   }
-  island(env,items);
+  fuhuaFork(env,items);
   return items;
 }

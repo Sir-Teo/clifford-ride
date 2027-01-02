@@ -51,8 +51,7 @@ Seen in the pictures:
 - Bamboo over mesh closes one garden on the east side and a pair of low hedges another (…546265919B, …546304049B).
 - Single things: tiled lean-to roofs over two east court walls and a hedge at the end of the first (…546136809B, …546226939B), a glazed bay on the wall end at 八街 (…546136809B), a double iron gate before a villa (…546226939B), a pale patch in the lane (…546304049B), a brown direction board by the pool (…545312359B) and white parasols behind a planter at the last shop (…546032219B). The two storeys end about 60 m down the row and one tall restaurant carries on to a paved yard, some ten metres past the mapped outline (…545574959B, …546032219B). Its pent roof, plain parapet, planters, five parasols and the glazed south side behind lattice boxes follow the pictures (also 09004800121705021623462209B). The east side is inferred. The yard lies level with the lane.
 - No stripes cross 福华路 inside the north gate or 福临路 at its mouth (…545196919B, …545312359B), so the generated ones were removed.
-
-Still different: the planted island by the pool has a lane of its own behind it, which does not fit between the mapped kerb and the pool rim.
+- Where 福临路 leaves 福华路 the island is filled with low clipped cover out to the kerbs, and a slip lane passes behind it beside the pool (…545346779B, …545402109B). [`fuhua-fork.js`](../fuhua-fork.js) fits both between the mapped kerbs and the pool rim, which leaves the lane about four metres. Traffic does not use it.
 
 Inferred: the door of the gable south of 三街 that no stop shows, distances along each wall to about half a metre, species, and the backs of all fittings. The works by the shops, goods on the rails and passing vehicles were left out. Generated benches and bins were removed from this stretch because no picture shows them.
 

@@ -257,6 +257,7 @@ import {equModel} from './equ-site.js';
 import {aquModel,aquStreet} from './aqu-site.js';
 import {bquModel} from './bqu-site.js';
 import {cquModel,vergeCut as bedCut} from './cqu-site.js';
+import {coverCut,slipCut} from './fuhua-fork.js';
 import {mouthCut,yardCut} from './cqu-mouths.js';
 import {hujingModel} from './hujing-site.js';
 import {springGrade} from './spring-grade.js';
@@ -1727,7 +1728,7 @@ function kerbs(bays,compact){
         // Only the outside shoulders of the two 月明轩 drives return
         // around the grass banks. Their last stones are in yue-entrance.
         const gateReturn=D.yue&&s===1&&(r.i===D.yue.start+2&&d<13.7||r.i===D.yue.start+7&&d>15.4);
-        const nx=tz*s,nz=-tx*s,K=gateReturn||cement&&(s<0?!compact&&mouthCut(q[1]):yardCut(q[1]))||D.cqu&&!r.s&&bedCut(r,k[0],k[2])||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const nx=tz*s,nz=-tx*s,K=gateReturn||!compact&&D.cqu&&r.s&&slipCut(r.i,s,k[0],k[2])||cement&&(s<0?!compact&&mouthCut(q[1]):yardCut(q[1]))||D.cqu&&!r.s&&bedCut(r,k[0],k[2])||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
         const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour),top1=paint||(cement?wornTop:C),face1=paint||(cement?wornFace:F);
         if(compact&&!entry){
           // Keep the short red and white stones separate to avoid
@@ -1759,7 +1760,7 @@ function kerbs(bays,compact){
         if(r.s){
           const verge=r.i===649&&s>0&&villaMargins(r,q[1]);
           const edge=verge?(o,y)=>P(villaOffset(verge,o),y):P;
-          const a=edge(h+1.1,0),O=!K||cement&&s<0&&mouthCut(q[1])||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
+          const a=edge(h+1.1,0),O=!K||!compact&&D.cqu&&coverCut(r.i,s,k[0],k[2])||cement&&s<0&&mouthCut(q[1])||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
             [edge(h+.17,top-.01),edge(h+1.2,top-.01),edge(h+2.1,top-.01),edge(h+2.1,-.05)];
           if(O&&verge)O.push(edge(h+.17,-.05));
           if(O&&w0){

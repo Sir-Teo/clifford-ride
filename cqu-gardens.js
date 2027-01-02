@@ -4,6 +4,7 @@
 // planting and replacement privacy panels are illustrative.
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
 import {linkLift,landingLift} from './cqu-links.js';
+import {forkLift} from './fuhua-fork.js';
 import {cornerLift,mouthCorner} from './cqu-mouths.js';
 import {cquPoint,cquRoads,vergeGaps,vergeKerb} from './cqu-site.js';
 import {compactLoggias,cquCompactEnds,photographedStreet,porchFront,porchHead,slotStair,streetRelief} from './cqu-compact.js';
@@ -72,7 +73,7 @@ export function cquApproaches(sites,ground){
 export function cquLift(x,z,sites,ground){
   if(!sites?.length)return 0;
   if(x>590&&z< -240){
-    const lift=cornerLift(x,z);
+    const lift=cornerLift(x,z)||forkLift(x,z);
     if(lift)return lift;
   }
   if(z< -405&&landingLift(x,z))return .145;

@@ -196,7 +196,7 @@ function oddments(W,axis){
   const {box,cyl,ground,buf,lin,compact}=W,tile=W.mats?.bquTile?'bquTile':'plain';
   // Tiled lean-to roofs that show over the east court walls.
   for(const z of [-343.6,-281.2]){
-    const x=axis(z)+11.25,y=ground(x,z)+2.95;
+    const x=axis(z)+11.25,y=ground(x,z)+3.4;
     box('plain',x,y,z,1.5,.06,2.3,'#a4533f',0,0,-.5);
     box('plain',x,y-.09,z,1.52,.07,2.34,'#d9d9d3',0,0,-.5);
   }
@@ -235,9 +235,9 @@ function oddments(W,axis){
     for(const x of [612.7,615.3,618.6,621.2,624.6]){
       const y=ground(x,z)+.12,w=2.15;
       box('plain',x,y+.1,z,w-.12,.86,.42,'#3d2d22');
-      for(const q of [-1,1])box('plain',x+q*(w/2-.05),y-.1,z,.1,1.2,.52,'#96512f');
-      for(const h of [.06,.95])box('plain',x,y+h,z,w,.1,.52,'#96512f');
-      if(!compact)for(const t of [-1,1])for(let k=0;k<7;k++)box('plain',x-.78+k*.26,y+.15,z+.225+.006*t,.045,.95,.012,'#a75c38',0,0,t*.62);
+      for(const q of [-1,1])box('plain',x+q*(w/2-.05),y-.1,z,.1,1.2,.52,'#7d4a33');
+      for(const h of [.06,.95])box('plain',x,y+h,z,w,.1,.52,'#7d4a33');
+      if(!compact)for(const t of [-1,1])for(let k=0;k<7;k++)box('plain',x-.78+k*.26,y+.15,z+.225+.006*t,.045,.95,.012,'#8a5238',0,0,t*.62);
       looseStrip(W,t=>[x-w/2+t,ground(x,z)+1.08,z],w,[0,1],{h:.38,w:.42,tone:tones.dark,seed:x|0,both:true});
       W.solid(x,z,w,.52);
     }

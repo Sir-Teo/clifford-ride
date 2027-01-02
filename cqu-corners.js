@@ -19,7 +19,7 @@ const zh=n=>'第'+(n<10?'':n<20?'十':'二十')+(n%10?'一二三四五六七八�
 // up = blue arrow, 20 = the limit below it, no = no entry.
 export const west={2:'no',3:'N up',5:'no',7:'no',8:'up 20',9:'N no',10:'up 20',11:'no',
   12:'up 20',13:'no',15:'up 20',16:'N no',18:'no',20:'no',21:'up 20',22:'no',23:'up 20',25:'no'};
-export const east={1:'S up',3:'no',9:'up 20',10:'no',11:'up 20',12:'no',13:'up 20',15:'no',
+export const east={1:'S up',2:'N up 20',3:'no',5:'N up',6:'N no',8:'N no',9:'up 20',10:'no',11:'up 20',12:'no',13:'up 20',15:'no',
   17:'no',18:'up 20',20:'up 20',21:'no',22:'up 20',23:'no',25:'up 20'};
 const hydrants=[2,5,7,9,11,13,16],eastHydrants=[13,18];
 
@@ -241,10 +241,13 @@ export function cquCorners(W){
       const S=on(1)??on(-1),N=on(-1)??on(1);
       // The south row of 十二街 and the north row of 十三街 stop at the
       // garden, but the signs stand out on 福华路.
-      const garden=end>0&&(n===12||n===13),east=Math.max(S,N);
+      const garden=end>0&&(n===12||n===13),far=Math.max(S,N);
+      // At 一街 and north of 二街 the rows end early, and the signs stand at
+      // the corner of the lawn by 福华路 (1545261839B, 1545312359B).
+      const lawn=side=>end>0&&(n===1&&side>0||n===2&&side<0);
       // Posts stand at the end of the planted verge where there is one.
-      const beds=side=>!garden&&row.some(s=>s.side===-side);
-      const at=(side,d,bed)=>{const x=(garden?east:side>0?S:N)+end*(bed?bed-.9:d);return [x,z(x)+side*(r.w/2+(bed?2.14:.3))]};
+      const beds=side=>!garden&&!lawn(side)&&row.some(s=>s.side===-side);
+      const at=(side,d,bed)=>{if(lawn(side)){const x=593.9-d;return [x,z(x)+side*(r.w/2+2.5)]}const x=(garden?far:side>0?S:N)+end*(bed?bed-.9:d);return [x,z(x)+side*(r.w/2+(bed?2.14:.3))]};
       const faces=((end<0?west:east)[n]??'').split(' ').filter(Boolean);
       let side=end<0?1:-1;
       if(faces[0]==='N'||faces[0]==='S')side=faces.shift()==='N'?-1:1;
@@ -301,6 +304,9 @@ export function cquCorners(W){
       if(open(x+.3,z,1.25))bins(W,x,z,1,(n*5+s.group)%4,.12);
     }
   }
+  // Discs across 福华路 at the mouths of 八街, 九街 and 十街, facing it. Stops
+  // 09004800121705021546136809B, ...546226939B and ...546304049B.
+  for(const [x,z,f] of [[608.8,-326.1,['up','20']],[612.5,-285.1,['no']],[610,-244.3,['up','20']]])post(W,x,z,-1,0,f,.1);
   cquGables(W);
   return gardenGrowth(W);
 }

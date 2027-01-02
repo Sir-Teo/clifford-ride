@@ -25,7 +25,7 @@ export const yardCut=z=>z>lip[2]&&z<yard[3];
 export const inFuhuaYard=(x,z,pad=0)=>within(x,z,yard,pad)||within(x,z,lip,pad);
 export const atYardBed=(x,z)=>within(x,z,yardBed,.3);
 export function makeYard({ground,box,buf,lin}){
-  const B=buf('lane',617,-380),c=lin('#b3b7b8'),P=(x,z)=>[x,ground(x,z)+.155,z];
+  const B=buf('lane',617,-380),c=lin('#a7b4bd'),P=(x,z)=>[x,ground(x,z)+.155,z];
   for(const [l,r,a,b] of [yard,lip]){
     const n=Math.round((r-l)/2),m=Math.round((b-a)/2);
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
