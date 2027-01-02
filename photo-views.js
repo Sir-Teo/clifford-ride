@@ -189,7 +189,7 @@ export const schoolFilmViews={
   '#tents2019':['Sports day · Shelters 2019','运动会 · 帐篷 2019','#campus/tents'],
   '#jump2019':['Sports day · Long jump 2019','运动会 · 跳远 2019','#campus/sandpit'],
   '#buses2022':['Xueyuan · School buses 2022','学院路 · 校车 2022','#campus/coaches'],
-  '#buswest2023':['Bus 1 · Hongfu booth','村巴1号线 · 鸿福路岗亭','#xueyuan'],
+  '#buswest2023':['Bus 1 · Hongfu junction','村巴1号线 · 鸿福路路口','#xueyuan'],
   '#busone2023':['Bus 1 · Xueyuan junction 2023','村巴1号线 · 学院路口 2023','#xueyuan']
 };
 export const hongfuDetailViews={

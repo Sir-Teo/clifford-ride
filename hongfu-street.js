@@ -4,7 +4,7 @@
 import {directionBoard} from './xueyuan-crossing.js';
 import {turnClear} from './hongfu-corner-plan.js';
 import {north as N,south as S,slab} from './hongfu-plan.js';
-import {streetEdge,streetHedge,ironFence} from './street-edge.js';
+import {streetEdge,streetHedge,goldHedge,ironFence} from './street-edge.js';
 import {streetBarriers} from './street-barriers.js';
 import {paint,strip,arrow,disc} from './street-marks.js';
 import {denseTree,bareTree,travellersPalm,limb} from './street-planting.js';
@@ -119,10 +119,8 @@ export function hongfuTrees(){
     dense(x,S+1.5+(i%3)*.4,(x===61.6?1.75:1.5)+.1*Math.sin(i*2),green,{crown:i%3?1:0,azimuth:i*1.9,n:x===61.6?6:4});
   for(let i=0;i<14;i++)items.push({k:2,x:34+i*4.1,z:S+2.2+(i%3)*.15,s:.9+.35*((i*5)%3)/2,c:i%3?[.55,.72,.36]:[1.1,1.1,.45],azimuth:i*2});
   for(let i=0;i<10;i++)dense(-84+i*11.4,S+1.6,1.2+.08*Math.sin(i*2.7),green,{azimuth:i*2.6});
-  // Terminalia in flat tiers along the planter, turning in December,
-  // with clipped globes between them.
+  // Terminalia in flat tiers along the planter, turning in December.
   for(let i=0;i<7;i++)items.push(tree(165.6+i*5.9,N-1.3,1.02+.06*(i%3),3,[1.4,1.16,.46],{azimuth:i*1.3,stretch:.98+.06*(i%2)}));
-  for(let i=0;i<13;i++)items.push({k:2,x:165.2+i*2.75,z:N-.95,s:1.02+.1*(i%3),lift:.52,c:i%3===1?[1,1.15,.5]:[3.1,2.1,.35],azimuth:i*2.1,stretch:.92});
   // One wide fig closes over the island.
   dense(214.6,-605.6,2.0,[.42,.56,.34],{azimuth:1.1,stretch:.92,n:6,spread:4.3});
   dense(232.2,-576.6,1.9,green,{azimuth:.5,n:6});dense(226.6,-575.4,1.5,green,{azimuth:2.5});
@@ -458,6 +456,15 @@ function looseHedges(env){
       looseStrip(env,line(off,rise)(a,b),b-a,[0,-1],{h,w,tone,gaps,seed:++n});
 }
 
+// Clipped globes between the terminalia, two gold to one green.
+function globes(env){
+  const gold=goldHedge(env);
+  for(let i=0;i<13;i++){
+    const x=165.2+i*2.75,z=N-.95,r=.46+.05*(i%3);
+    env.ball(i%3===1?'hedge':gold,x,env.ground(x,z)+.92,z,r,i%3===1?[.66,.84,.36]:[1,1,1],.94);
+  }
+}
+
 export function hongfuStreet(env){
   if(env.roads[569]?.finish!=='hongfu')return [];
   for(const e of edges)streetEdge(env,{...e,walls:env.walls});
@@ -465,7 +472,7 @@ export function hongfuStreet(env){
   for(const f of fences)ironFence(env,f);
   surface(env);paving(env);
   streetBarriers(env,barriers);
-  furniture(env);looseHedges(env);
+  furniture(env);looseHedges(env);globes(env);
   const items=[];
   streetMouth({...env,items});huoli2Podium({...env,items});
   // Three parked scooters under the tree east of the slip road.
