@@ -156,7 +156,7 @@ export function cquLawn(W){
   box('plain',592.1,ground(592.1,-161.4)+.38,-161.4,.3,.05,.3,'#46617c');
   for(const u of [-.12,.12])for(const v of [-.12,.12])box('plain',592.1+u,ground(592.1,-161.4)-.03,-161.4+v,.03,.42,.03,'#3d546c');
   // Booth 26 between the bays, with a striped bollard at the corner.
-  const X=kerbX+skew(-82.3)+1.75,Z=-82.3;
+  const X=kerbX+skew(-83.8)+1.75,Z=-83.8;
   guardBooth(W,X,Z,bayLift,'n26',[0,1]);
   parasol(W,X-.15,Z+2.15,bayLift,'#a99c9e');
   const Y=ground(X+1.1,Z-1)+bayLift;
