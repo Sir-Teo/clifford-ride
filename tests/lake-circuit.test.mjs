@@ -7,6 +7,7 @@ import {lakeCircuit,creeperWall,buoys} from '../lake-circuit.js';
 import {clearCircuit,benches,globes,play,paddle,knot} from '../lake-circuit-plan.js';
 import {shoreField,shoreDistance} from '../lake-shore.js';
 import {lakeLife} from '../lake-life.js';
+import {lin} from '../mesh-buffer.js';
 import {onPier} from '../lake-pier.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
@@ -30,7 +31,7 @@ test('fittings are finite, on dry ground and clear of the roads',()=>{
   for(const compact of [false,true]){
     const meshes={},walls=[],signs=[];
     const count=()=>{};
-    lakeCircuit({compact,ground:W.ground,mats:{white:new T.MeshStandardMaterial(),northPool:1},night:[],V:(...a)=>new T.Vector3(...a),
+    lakeCircuit({compact,ground:W.ground,mats:{white:new T.MeshStandardMaterial(),northPool:1},night:[],lin,V:(...a)=>new T.Vector3(...a),
       buf:m=>meshes[m]??=new W.Buf(),box:count,cyl:count,beam:count,put:count,at:count,sign:(...a)=>signs.push(a),solid:count,walls},lake,lake.y);
     for(const m of Object.values(meshes))assert.ok(m.P.subarray(0,m.nv*3).every(Number.isFinite));
     const sum=Object.values(meshes).reduce((n,m)=>n+m.ni/3,0);
