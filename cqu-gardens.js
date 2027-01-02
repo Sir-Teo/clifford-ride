@@ -173,7 +173,7 @@ const gapKerb=({s,u:a,U,t,T},u)=>{
 };
 function passages(W,sites,compact){
   const {ground,buf,lin}=W;
-  const lane=lin('#c3c8cb'),stone=lin('#8d908d'),side=lin('#7b7e7b'),soil=lin('#77705a');
+  const lane=lin('#cbc3ba'),stone=lin('#8d908d'),side=lin('#7b7e7b'),soil=lin('#77705a');
   for(const g of cquApproaches(sites,ground).gaps){
     if(!compact&&mouthCorner(W,g,limit,laneTop))continue;
     const {s,u:a,U:b}=g,n=g.end?4:Math.max(1,Math.ceil((b-a)/(compact?5.8:2.9)));
@@ -197,7 +197,7 @@ function passages(W,sites,compact){
 // road surface carried out to it. The lane mesh ends at the mapped kerb.
 const laneTop=.124;
 function roadside({s,gate,at,quad,verge},compact){
-  const a=s.width/2,n=Math.ceil((a-half)/(compact?5.8:2.9)),lane='#c3c8cb',stone='#8d908d';
+  const a=s.width/2,n=Math.ceil((a-half)/(compact?5.8:2.9)),lane='#cbc3ba',stone='#8d908d';
   const P=(u,v,h)=>[u,at(u,v)+h,v];
   const strip=(m,c,u,U,v,V,h,H,shade)=>{
     const p=[P(u,v,h),P(u,V,H),P(U,V,H),P(U,v,h)];
@@ -484,7 +484,7 @@ function pot({s,quad},u,v,y,r,h,c){
 }
 
 // The low homes of 一街 to 六街 keep fronts of their own.
-const lowFront=(s,side)=>s.pitched?wallSeed(s.seed,113+(side<0?0:1))%7:-1;
+const lowFront=(s,side)=>s.pitched?s.last&&s.side>0?2:wallSeed(s.seed,113+(side<0?0:1))%7:-1;
 
 // Coping and top rail of one street front, which step up with the street.
 // Planting leans on this line.
@@ -533,12 +533,13 @@ function garden(entry,side,plants){
       plants.push({x,z,k:2,s:.17+.02*((k>>6)%4),y:h+.11,c:k%9===1?[2.1,.6,.5]:[[.62,.88,.46],[.5,.7,.4],[.78,.95,.5]][k%3]});
     }
   }else{
-    panel('cquIron',iron,v,0,rail,strip(Math.round(Math.abs(U-u)/.32)));
+    // The last garden on 七街 has white pickets, 09004800121705021623552449B.
+    panel('cquIron',s.road===174&&s.last&&s.side>0?'#dfe0da':iron,v,0,rail,strip(Math.round(Math.abs(U-u)/.32)));
     panel('metal','#423a31',v+.016,rail-.12,rail-.085);
   }
   // Coloured sheets behind the bars. Green on 八街, yellow and teal on
   // 十六街, frosted on 三街, cream and grey elsewhere.
-  const pick=wallSeed(s.seed,91+side),near=s.road===251?0:s.road===699?1+pick%2:s.road===695?3:pick%6;
+  const pick=wallSeed(s.seed,91+side),near=s.road===251?0:s.road===699?1+pick%2:s.road===695?3:3+pick%3;
   if(((random()<.21&&random()>=0)||pick%100<15)&&front<0)
     panel('plain',['#1f7a55','#cdb45a','#2f7f83','#a9b7b4','#cfc8b2','#7f8785'][near],v-.027,.13,rail-.15);
   collision(side*.96,v,U,v);

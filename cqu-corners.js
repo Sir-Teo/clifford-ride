@@ -28,7 +28,7 @@ const cell={up:[0,352,78,78],20:[78,352,78,78],no:[0,432,78,78],kids:[78,432,78,
   board:[158,352,116,102],board1:[276,352,116,102],board2:[394,352,116,102],
   bell:[158,458,34,52],pink:[196,458,40,52],red:[240,458,40,52],avenue:[256,290,128,58],avenue2:[384,290,128,58],
   back:[300,470,8,8],green:[330,470,8,8],c25:[350,458,70,52],
-  n25:[424,458,40,24],n26:[468,458,40,24],lawn:[424,484,40,26]};
+  n25:[424,458,40,24],n26:[468,458,40,24],lawn:[424,484,40,26],yield:[472,485,25,25]};
 const plate=n=>{const i=streets.indexOf(n);return [i%4*128,(i>>2)*58,128,58]};
 const uv=([x,y,w,h],e=1)=>[[x+e,y+h-e],[x+w-e,y+h-e],[x+w-e,y+e],[x+e,y+e]].map(([u,v])=>[u/512,1-v/512]);
 
@@ -121,6 +121,7 @@ function paint(cv,size){
     const [x,y,w,h]=c;
     g.fillStyle='#ece7d8';g.fillRect(x,y,w,h);g.fillStyle='#b5342c';g.font='800 21px sans-serif';g.fillText(t,x+w/2,y+h/2+1);
   }
+  {const [x,y]=cell.yield;g.fillStyle='#e9e7e0';g.fillRect(x,y,25,25);g.fillStyle='#232425';g.font='800 23px '+font;g.fillText('让',x+12.5,y+13.5)}
   {const [x,y]=cell.lawn;g.fillStyle='#2c7d6c';g.fillRect(x,y,40,26);g.fillStyle='#e3efe6';
     g.font='800 11px '+font;g.fillText('C区',x+20,y+9);g.fillRect(x+5,y+17,30,1.6);g.fillRect(x+9,y+21,22,1.4)}
   return canvas;
@@ -187,7 +188,18 @@ function post(W,x,z,nx,nz,faces,lift){
     disc(W,x+nx*.046,y+h,z+nz*.046,nx,nz,f==='no'?.31:.285,f);
     W.box('metal',x+nx*.018,y+h-.012,z+nz*.018,.05,.03,.05,'#6d756f');
   }
+  // Streets closed to cars from 福华路 give way to it, on the same post. Seen at
+  // 三街, 六街 and 十街 (1612367089B, 1615097049B, 1626267999B).
+  if(nx>0&&faces.includes('no'))giveWay(W,x-.05,y+top-.3,z);
   walls.push([x-.045,z,x+.045,z]);
+}
+function giveWay({buf},x,y,z){
+  const B=buf('cquBoards',x,z),t=(r,d,c)=>{
+    const g=[cell.back[0]+4,cell.back[1]+4].map((v,i)=>i?1-v/512:v/512),p=(u,v)=>[x-d,y+v*r,z-u*r];
+    B.quad(p(0,-1),p(-.87,.5),p(.87,.5),p(.87,.5),[-1,0,0],[g,g,g,g],c);
+  };
+  t(.42,0,[1.5,.16,.12]);t(.31,.004,[2.4,2.4,2.3]);
+  B.quad(...[[-.5,-.45],[.5,-.45],[.5,.55],[-.5,.55]].map(([u,v])=>[x-.008,y+v*.25,z+u*.25]),[-1,0,0],uv(cell.yield),[1,1,1]);
 }
 
 // Opal ball on a slim black pole, standing in the kerb hedge.

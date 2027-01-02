@@ -107,7 +107,8 @@ function hall(env,b,i){
   const d=i?16.6:470+hallStep,x=i?664:623.5,z=i?-466.3:-470+d/2,w=i?34:21;
   const edges=rect(x-w/2,z-d/2,x+w/2,z+d/2);
   const lo=i?30.345:30.235,roof=lo+(i?8.25:7.76);
-  box('plain',x,29.51,z,w,roof-29.51,d,ivory);
+  // The shops have the white mosaic of the terraces, 09004800121705021545506489B.
+  box(!i&&env.mats?.bquTile?'bquTile':'plain',x,29.51,z,w,roof-29.51,d,i?ivory:'#e6e8e6');
   for(let j=0;j<4;j++){
     walls.push([...p[j],...p[(j+1)%4]]);
     if(!i&&(j===0||j===3))continue;

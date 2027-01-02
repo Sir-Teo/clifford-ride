@@ -25,6 +25,11 @@ export const hallCars=[-449.5,-443.1,-413.2,-406.9,-399.6].map((z,i)=>({
 export function hallCycles(W){
   const list=[[606.1,-433.3,1.35,'#c98a98',{case:'#efeee5'}],[605.7,-431.9,1.75,'#c5c8c8',{}],
   [606,-430.7,1.5,'#2b3a55',{case:'#333135'}],[605.9,-429.4,1.66,'#3a3a40',{}],[606.6,-426.2,.2,'#5b6570',{bike:true}]];
+  // At the mouths of 八街, 九街 and 十二街 on 2 May 2017.
+  for(const [x,z,a,c,o] of [[577.3,-334,1.5,'#2b2e33',{}],[583.4,-293.3,1.4,'#8e2733',{bike:true}],[584.6,-293.2,1.7,'#303e4d',{}],
+    [582.3,-162.9,1.9,'#d9dadb',{case:'#b3352b'}],[584.9,-162.8,2.4,'#262a31',{}]]){
+    parkedCycles(W,[[x,z,a,c,{...o,lift:.125}]]);W.solid(x,z,.7,1);
+  }
   parkedCycles(W,list.map(([x,z,a,c,o])=>[x,z,a,c,{...o,lift:.275}]));
   for(const [x,z] of list)W.solid(x,z,.7,1);
 }

@@ -105,9 +105,16 @@ export function mouthCorner(W,g,limit,laneTop){
   for(let i=1;i<us.length;i++){
     const u=us[i-1],U=us[i],k=kerb(u),K=kerb(U),t=Math.hypot(U-u,K-k),n=[(k-K)/t,0,s.side*(U-u)/t];
     const soil=planted;
-    quad('lane',[P(u,k-.02,laneTop),P(u,limit(s,u)+.06,laneTop),P(U,limit(s,U)+.06,laneTop),P(U,K-.02,laneTop)],up,'#c3c8cb');
+    quad('lane',[P(u,k-.02,laneTop),P(u,limit(s,u)+.06,laneTop),P(U,limit(s,U)+.06,laneTop),P(U,K-.02,laneTop)],up,'#cbc3ba');
     const e=.17,B=Math.min(rear(u),k-e),C=Math.min(rear(U),K-e);
-    quad('lane',[P(u,B,h-.006),P(u,k-e+.01,h-.006),P(U,K-e+.01,h-.006),P(U,C,h-.006)],up,soil?'#64584a':'#a9adae');
+    // South of 七街 the clipped hedge fills the turn, with paving behind it.
+    const d=x0-s.x-(u+U)/2,green=soil&&d<5.75;
+    quad('lane',[P(u,B,h-.006),P(u,k-e+.01,h-.006),P(U,K-e+.01,h-.006),P(U,C,h-.006)],up,soil&&d>7.3?'#64584a':'#a9adae');
+    if(green){
+      const o=e+.12,t=h+.5,f=k-o,F=K-o;
+      quad('hedge',[P(u,B,t),P(u,f-.05,t),P(U,F-.05,t),P(U,C,t)],up,'#9db38f',.9);
+      buf('hedge',s.x+b,s.z).quad(P(u,f,h),P(U,F,h),P(U,F-.05,t),P(u,f-.05,t),n,[[u,0],[U,0],[U,.5],[u,.5]],lin('#9db38f'),undefined,[.4,.4,.95,.95]);
+    }
     quad('kerb',[P(u,k-e,h),P(u,k,h),P(U,K,h),P(U,K-e,h)],up,'#6d7072');
     buf('kerb',s.x+b,s.z).quad(P(u,k,.05),P(U,K,.05),P(U,K,h),P(u,k,h),n,[[u*.5,0],[U*.5,0],[U*.5,.08],[u*.5,.08]],lin('#565a5c'));
   }

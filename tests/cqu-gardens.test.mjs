@@ -169,7 +169,7 @@ test('trees and their beds keep inside the kerb, and passages carry it across',(
     const s=rows.find(s=>Math.abs(t.x-s.x)<s.width/2&&Math.abs((t.z-s.z-(t.x-s.x)*s.slope)*s.side-13.57)<.01);
     if(!s)continue;
     n++;
-    assert.ok(t.lean*s.side>.12&&t.lean*s.side<.25,'leans to the road');
+    assert.ok(t.lean*s.side>.12&&t.lean*s.side<.31,'leans to the road');
     assert.ok(Math.abs(t.x-s.x)>1.9);
     close(lift(t.x,t.z),.24);
   }

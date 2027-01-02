@@ -127,12 +127,13 @@ export function cquLawn(W){
   const j=r.p.findIndex(([,z])=>z<-149),[a,b]=r.p[j],[A,B]=r.p[j-1],axis=z=>a+(A-a)*(z-b)/(B-b);
   const kerb=z=>axis(z)-5.02;
   for(const [n,s] of [[-160.4,-143.8],[-142.2,-132.8]]){
-    clippedHedge(W,kerb,n,s,.78,.66,W.lin('#d0e3c8'),.1);
+    clippedHedge(W,kerb,n,s,.78,.66,W.lin('#9db38f'),.1);
     W.walls.push([kerb(n),n,kerb(s),s]);
   }
-  // Low hedge by 十三街, broken where people cross to the bench.
-  for(const [w,e] of [[581.9,584.9],[590.4,594.6]]){
-    clippedHedge(W,()=>-130.35,w,e,.7,.5,[.72,1.05,.66],-.14,true);
+  // Low hedge by 十三街, broken where people cross to the bench. Stop
+  // 09004800121705021641012069B shows the eastern run unbroken.
+  for(const [w,e] of [[581.9,584.9],[586.5,594.9]]){
+    clippedHedge(W,()=>-130.35,w,e,.7,.5,[.42,.56,.36],-.14,true);
     W.walls.push([w,-130.35,e,-130.35]);
   }
   // Worn slabs between the lawn and the hedge, and across the gap.

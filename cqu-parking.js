@@ -119,14 +119,17 @@ function plant(site){
     }
     return true;
   }
+  // Large trees lean over both ends of every street and close the view, as at
+  // 09004800121705021616127749B and 09004800121705021639199739B.
+  const closes=u=>u<0?site.first&&site.x<436:site.last&&site.x>570;
   function place(u,v,k,s,c,azimuth){
     const bed=vergeKerb(site);
     if(bed&&k===0){
-      if((seed*3+(u>0?5:0))%9===0)return true;
+      if((seed*3+(u>0?5:0))%9===0&&!closes(u))return true;
       // Trunks rise from the verge and lean out over the road, as they do
       // along the whole of 五街 to 十七街. Half a metre of crown may brush
       // the balconies.
-      const U=.4*u+.6*Math.sign(u)*Math.max(2.12,a/2),lean=.13+.11*((seed+(u>0?7:0))%11)/10;
+      const U=.4*u+.6*Math.sign(u)*Math.max(2.12,a/2),lean=(closes(u)?.06:0)+.13+.11*((seed+(u>0?7:0))%11)/10;
       const [x,z]=cquPoint(site,U,bed-.55);
       const t={x,z,k,s:Math.min(s+.09,(bed-.55-site.depth+.5+6*lean)/6.4),c,azimuth,lift:.2,lean:lean*site.side};
       streetCrown(t,site,Math.sign(u));
@@ -160,7 +163,7 @@ function plant(site){
   }
   for(const sign of [-1,1]){
     const edge=a-.68;
-    if(random()<(shade ? .98 : .72)){
+    if(random()<(shade ? .98 : .72)||vergeKerb(site)&&closes(sign)){
       const u=sign*(2.18+random()*(edge-2.18));
       const v=kerb(u)-(road===4?2.1:0)-.86-random()*.38;
       const s=Math.min((v-site.depth-.08)/6.4,(shade ? .75 : .62)+random()*.24);

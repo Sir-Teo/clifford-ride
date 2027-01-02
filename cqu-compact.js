@@ -96,7 +96,7 @@ export function entryHood(s,panel,mosaic='bquTile'){
   // Square clay tiles faded to pink on almost every door in May 2017.
   const k=s.seed%7;
   const W=deep?.209:.189,H=deep?.109:.0615;
-  panel(mosaic,[a,b,c,d],deep?k===3?'#a8553f':k===5?'#b9705c':'#b8523f':k===3?'#cfa79a':k===5?'#c47a68':faded,
+  panel(mosaic,[a,b,c,d],deep?k===3?'#96594a':k===5?'#a9705f':'#a35f4f':k===3?'#cfa79a':k===5?'#c47a68':faded,
     [[0,H],[0,0],[W,0],[W,H]]);
   const t=1/2.56,skin=(p,f)=>panel(deep?mosaic:'plain',p,deep?'#e1e3e0':ledge,deep?p.map(f):undefined);
   skin([B,C,c,b],([x,y])=>[x*t,y*t]);

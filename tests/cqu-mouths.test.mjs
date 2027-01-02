@@ -8,7 +8,7 @@ import {cornerBikes} from '../cqu-growth.js';
 
 W.setData(data);W.prepRoads();
 const {ground,roads,roadY,D}=W,sites=D.cqu.sites,limit=(s,u)=>s.kerb(u);
-const parts={lane:new W.Buf(),kerb:new W.Buf()};
+const parts={lane:new W.Buf(),kerb:new W.Buf(),hedge:new W.Buf()};
 const env={ground,roads,roadY,lin:W.lin,buf:m=>parts[m]};
 const made=cquApproaches(sites,ground).gaps.filter(g=>{
   const n=corners.length;

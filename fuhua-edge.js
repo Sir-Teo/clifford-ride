@@ -6,6 +6,7 @@
 import {sideDoor,wallFrame} from './facade-kit.js';
 import {looseStrip,smallTree,climber,tones} from './loose-planting.js';
 import {card} from './cqu-corners.js';
+import {bquGate} from './bqu-gardens.js';
 import {gardenIron} from './cqu-gardens.js';
 import {domedBin} from './cqu-lawn.js';
 import {makeYard,yardBed} from './cqu-mouths.js';
@@ -275,6 +276,34 @@ function oddments(W,axis){
 // mesh north of 福临四街, and a pair of low hedges before the next gable,
 // with a tiled hood and a vine on wires across its door.
 export const openGarden=(run,s)=>run.side>0&&(run.n===3&&s===run.south?'bamboo':run.n===4&&s===run.north?'hedge':null);
+// The alleys behind those gardens, where they open on 福临四街. White scroll
+// leaves between marble piers in the bamboo to the north, black ones between
+// brick piers to the south. Stop 09004800121705021626397669B.
+function fourthGate(W,z,x,north){
+  const {box,ground,buf,lin,walls,compact}=W,white=north>0,y=ground(x+2,z)+.1,tile=white?'#b59a92':'#8f817a';
+  const n=5,P=(u,i)=>[x+.4+u,ground(x+.4+u,z-north*i*1.8)+.11,z-north*i*1.8],B=buf('pave',x+2,z);
+  for(let i=0;i<n;i++){const q=[P(0,i),P(0,i+1),P(3.1,i+1),P(3.1,i)];if(white)q.reverse();B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.6,z*.6]),lin(tile))}
+  for(const u of [.95,2.95]){
+    box(white?'white':'plain',x+u,y-.3,z,.42,1.25,.42,white?'#c9c6c0':'#9b8d80');box('plain',x+u,y+.95,z,.52,.07,.52,white?'#8f8a84':'#6f675f');
+    W.solid?.(x+u,z,.42,.42);
+  }
+  if(!compact&&W.cv)gardenIron(W);
+  for(const [u,d] of [[1.16,1],[2.74,-1]]){
+    // Both leaves stand half open into the alley.
+    const a=.9,c=Math.cos(a)*d,s=-north*Math.sin(a),F=wallFrame(W,x+u,z,-s,c),l=d>0?0:-.8;
+    F.sheet(W.mats?.cquIron?'cquIron':'rail',d>0?0:-.8,d>0?.8:0,y+.08,y+1.1,0,white?'#d9d5c8':'#1b1a18',[[0,0],[3,0],[3,1],[0,1]]);
+    for(const h of [.08,.62,1.08])F.block('metal',l+.4,0,y+h,.8,.03,.03,white?'#d9d5c8':'#1b1a18');
+  }
+  walls.push([x+.95,z,x-.1,z],[x+2.95,z,x+4.2,z]);
+  for(const [a,l] of white?[[-.25,1],[3.25,1.5]]:[[3.25,1.2]])for(const [o,v,h] of white?[[0,0,2],[.25,1.3,2.1],[.45,2.5,1.8]]:[[0,0,1.2]])
+    looseStrip(W,t=>[x+a+t,y-.1+v,z-north*.3],l,[0,north],{h,w:.5+o,tone:white?tones.lime:tones.dark,seed:a*8+v*5+40|0,both:true,step:.5});
+  // A curtain of bamboo along the north kerb hides the gardens beyond.
+  if(white)for(const s of W.D.bqu.sites)if(s.side>0&&Math.abs(s.z+s.side*13-z)<5&&s.x<650)for(const d of [-1,1]){
+    const gate=bquGate(s).u,w=s.width/2-d*gate-1.4;
+    for(const [v,h] of [[0,1.9],[1.4,2.2]])looseStrip(W,t=>{const X=s.x+gate+d*(1.4+t),Z=s.z+s.slope*(X-s.x)+bquGate(s).v+.3;return [X,ground(X,Z)+v,Z]},w,[0,1],
+      {h,w:.6,tone:v?tones.lime:tones.moss,seed:s.index+d+v*9|0,step:compact?1.3:.7});
+  }
+}
 function gardens(W,runs){
   const {ground}=W;
   for(const run of runs)for(const s of [run.north,run.south]){
@@ -286,12 +315,14 @@ function gardens(W,runs){
       F.sheet('plain',a,b,g(a)-.3,g(a)+2.6,-.12,'#1f2a1c',unit);
       for(const [o,y,h,tone,step] of [[0,0,1.9,tones.dark,.6],[.05,1.25,2,tones.moss,.6],[.3,2.3,1.9,tones.weed,.7]])
         looseStrip(W,t=>[x(a+t)+o,g(a+t)-.2+y,a+t],b-a,[-1,0],{h,w:.55,tone,seed:o*40+y*8|0,both:y>2,...(W.compact?{}:{step})});
+      fourthGate(W,run.b-.3,run.axis(run.b)+7.5,1);
       if(!W.compact)for(let i=0;i<9;i++){
         const z=a+.8+i*(b-a-1.6)/8,h=3.2+.7*Math.sin(i*5.1);
         W.box('plain',x(z)+.2,g(z)-.2,z,.035,h,.035,i%2?'#7d8a4b':'#96985c',0,.06*Math.sin(i*3),.05*Math.cos(i*7));
       }
     }else{
       const a=run.a+.3,b=mid-.2;
+      fourthGate(W,run.a+.3,run.axis(run.a)+7.5,-1);
       looseStrip(W,t=>[x(a+t)+.35,g(a+t)-.2,a+t],b-a,[-1,0],{h:1.15,w:.5,tone:tones.dark,seed:91,both:true});
       const F=wallFrame(W,run.x,0,-1,0),z=-235.2,y=ground(run.x-.3,z)+.1;
       sideDoor(F,z,y,{width:2.5,tint:'#8a4b3c',bronze:true});
